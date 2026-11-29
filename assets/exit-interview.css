@@ -1,0 +1,715 @@
+/* EXIT INTERVIEW — page-scoped rules for exit-interview.html.
+   ──────────────────────────────────────────────────────────────────────────
+   One instrument holds the page: personnel paperwork. The first novel arrives
+   as the exit interview form its title names, typed up, with the cover
+   paper-clipped on as Attachment A, two carbon copies showing underneath and
+   a coffee ring where somebody set a mug down. The second novel arrives as a
+   sealed personnel file in a manila folder, mostly blacked out.
+
+   Like the clipboards on academia.html, the paper breaks the dark theme on
+   purpose. Every colour inside a sheet reads as literal paper, typewriter
+   ribbon, stamp ink or pencil, not as a site token. Gold stays outside the
+   paper, on the small labels that introduce each instrument. */
+
+@font-face {
+  font-family: "Caveat";
+  src: url("fonts/caveat-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.ei-desk,
+.ei-file-sec {
+  --ei-paper: #f1ecdd;
+  --ei-ink: #1f1e24;
+  --ei-print: #5b4e3a;
+  --ei-rule: #a89a80;
+  --ei-red: #a8281f;
+  --ei-type: "Courier New", Courier, "Nimbus Mono PS", "Liberation Mono", monospace;
+  --ei-printed: "Arial Narrow", "Helvetica Neue", Arial, Helvetica, sans-serif;
+}
+
+.ei-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the gold label that introduces each instrument, off the paper */
+.ei-label {
+  max-width: 860px;
+  margin: 0 auto 1.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+section.ei-desk { padding-top: 3rem; }
+
+/* A stamp waiting to land hangs scaled up, and the carbons lean past the
+   sheet; neither may push the page sideways on a phone. clip, unlike
+   hidden, makes no scroll box, and the margin leaves the carbons' edges. */
+section.ei-desk,
+section.ei-file-sec {
+  overflow-x: clip;
+  overflow-clip-margin: 1.25rem;
+}
+
+/* ─── THE FORM ────────────────────────────────────────────────────────────
+   Three sheets in a stack: the white top copy, the canary and the pink
+   carbons behind it, each set a degree off so their edges show. */
+.ei-form {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.ei-form::before,
+.ei-form::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.ei-form::before { background: #f2dfe2; transform: rotate(1.3deg) translate(4px, 6px); }
+.ei-form::after { background: #f3e9b8; transform: rotate(-0.8deg) translate(-3px, 4px); }
+
+.ei-sheet {
+  position: relative;
+  z-index: 1;
+  padding: 2.4rem 2.6rem 1.6rem;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.045) 0, transparent 2rem),
+    radial-gradient(120% 80% at 50% 0%, transparent 60%, rgba(120, 96, 50, 0.08) 100%),
+    var(--ei-paper);
+  color: var(--ei-ink);
+  font-family: var(--ei-printed);
+  font-size: 1rem;
+  line-height: 1.45;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* a mug set down on the remarks, a long time ago */
+.ei-ring {
+  position: absolute;
+  z-index: 0;
+  right: 7%;
+  bottom: 11%;
+  width: 9.5rem;
+  height: 9.5rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, transparent 59%, rgba(122, 78, 34, 0.22) 61.5%,
+      rgba(122, 78, 34, 0.08) 64%, transparent 67%, transparent 68.5%,
+      rgba(122, 78, 34, 0.1) 69.5%, transparent 71%),
+    radial-gradient(circle at 40% 38%, rgba(122, 78, 34, 0.05), transparent 58%);
+  transform: rotate(-20deg) scaleY(0.96);
+}
+
+.ei-sheet > *:not(.ei-ring) { position: relative; z-index: 1; }
+
+/* ── the printed header ─────────────────────────────────────────────── */
+.ei-formno {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.1rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--ei-ink);
+  font-family: var(--ei-printed);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ei-print);
+}
+
+.ei-head h2 {
+  margin: 0;
+  font-family: var(--ei-printed);
+  font-size: clamp(1.55rem, 5vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--ei-ink);
+}
+
+.ei-head h2::after { display: none; }
+
+.ei-instr {
+  margin: 0.35rem 0 1.6rem;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ei-print);
+}
+
+/* ── parts and fields ───────────────────────────────────────────────── */
+.ei-part { margin-top: 1.6rem; }
+.ei-top .ei-part { margin-top: 0; }
+
+.ei-part h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--ei-ink);
+  color: var(--ei-paper);
+  font-family: var(--ei-printed);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.ei-part h3 span {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.ei-q {
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+  color: var(--ei-print);
+}
+
+.ei-fields { margin: 0; }
+
+.ei-fields > div {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.42rem 0 0.32rem;
+  border-bottom: 1px solid var(--ei-rule);
+}
+
+.ei-fields > .ei-row-bars { align-items: start; }
+
+.ei-fields dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ei-print);
+}
+
+/* typed in on a machine with a tired ribbon */
+.ei-fields dd,
+.ei-typed,
+.ei-refs li {
+  font-family: var(--ei-type);
+  color: var(--ei-ink);
+  text-shadow: 0.3px 0 0 rgba(31, 30, 36, 0.55), 0 0 1px rgba(31, 30, 36, 0.25);
+}
+
+.ei-fields dd {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.ei-fields-tight > div { grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr); }
+
+.ei-typed {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.ei-refs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ref;
+}
+
+.ei-refs li {
+  counter-increment: ref;
+  padding: 0.35rem 0 0.3rem 2.4rem;
+  border-bottom: 1px solid var(--ei-rule);
+  position: relative;
+  font-size: 0.98rem;
+}
+
+.ei-refs li::before {
+  content: counter(ref) ".";
+  position: absolute;
+  left: 0.3rem;
+  font-family: var(--ei-printed);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ei-print);
+  text-shadow: none;
+}
+
+/* ── the top block: attachment beside Part 1 ─────────────────────────── */
+.ei-top {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.ei-attach {
+  position: relative;
+  margin: 0.4rem 0 0;
+  padding: 0.4rem;
+  background: #fbf9f2;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transform: rotate(-1.6deg);
+}
+
+.ei-attach img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ei-attach figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ei-print);
+}
+
+/* a steel paper clip, drawn as two nested loops */
+.ei-clip {
+  position: absolute;
+  z-index: 2;
+  top: -1.3rem;
+  left: 1.4rem;
+  width: 1.05rem;
+  height: 3.6rem;
+  border: 2.5px solid #8e949b;
+  border-bottom: 0;
+  border-radius: 0.55rem 0.55rem 0 0;
+  transform: rotate(4deg);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.ei-clip::before {
+  content: "";
+  position: absolute;
+  left: 0.12rem;
+  top: 0.5rem;
+  width: 0.45rem;
+  height: 3.6rem;
+  border: 2.5px solid #a5abb2;
+  border-radius: 0 0 0.4rem 0.4rem;
+  border-top: 0;
+}
+
+/* ── the reason box, which stays empty ───────────────────────────────── */
+.ei-box {
+  position: relative;
+  min-height: 7.5rem;
+  border: 1.5px solid var(--ei-ink);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 1.85rem, rgba(90, 120, 170, 0.22) 1.85rem calc(1.85rem + 1px));
+}
+
+/* ── the maybes ──────────────────────────────────────────────────────── */
+.ei-checks {
+  position: relative;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.ei-checks legend {
+  padding: 0;
+  margin-bottom: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ei-print);
+}
+
+.ei-checks label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: var(--ei-printed);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.ei-checks input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -11px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ei-mark {
+  position: relative;
+  flex: 0 0 auto;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1.5px solid var(--ei-ink);
+  background: #fbf9f2;
+}
+
+/* struck with the X key, the way a typed form gets ticked */
+.ei-mark::after {
+  content: "X";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ei-type);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ei-ink);
+  opacity: 0;
+  transform: scale(1.4);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.ei-checks input:checked + .ei-mark::after { opacity: 1; transform: none; }
+
+.ei-checks input:focus-visible + .ei-mark {
+  outline: 2px solid var(--ei-red);
+  outline-offset: 3px;
+}
+
+.ei-checks label:hover .ei-mark { background: #fff; }
+
+/* the interviewer's pencil, which only speaks when the boxes multiply */
+.ei-pencil {
+  min-height: 1.6rem;
+  margin: 0.2rem 0 0;
+  padding-left: 2rem;
+  font-family: "Caveat", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: #4b4b4b;
+  transform: rotate(-2deg);
+  transform-origin: left center;
+}
+
+/* ── signatures and the carbon legend ────────────────────────────────── */
+.ei-sign {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2.4rem;
+}
+
+.ei-sign p { margin: 0; }
+
+.ei-line {
+  display: block;
+  height: 2.2rem;
+  border-bottom: 1px solid var(--ei-ink);
+}
+
+.ei-cap {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ei-print);
+}
+
+.ei-carbon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin: 1.8rem 0 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--ei-rule);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ei-print);
+}
+
+/* ─── RUBBER STAMPS ───────────────────────────────────────────────────────
+   Red ink, a double border, a few degrees off true, and a speckle mask so the
+   ink reads as pressed rather than printed. With JavaScript and motion
+   allowed, each one waits off the page until its paper scrolls in, then
+   lands. Without either, it simply sits there. */
+.ei-stamp {
+  position: absolute;
+  z-index: 3;
+  display: inline-block;
+  padding: 0.2rem 0.7rem 0.15rem;
+  border: 3px double var(--ei-red);
+  border-radius: 4px;
+  font-family: var(--ei-printed);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--ei-red);
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: rotate(var(--tilt, -8deg));
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 0 55%, rgba(0, 0, 0, 0.75) 70%, #000 100%),
+    repeating-radial-gradient(circle at 17% 23%, #000 0 1.4px, rgba(0, 0, 0, 0.72) 1.6px 2.6px);
+  mask-image: radial-gradient(circle at 30% 40%, #000 0 55%, rgba(0, 0, 0, 0.75) 70%, #000 100%),
+    repeating-radial-gradient(circle at 17% 23%, #000 0 1.4px, rgba(0, 0, 0, 0.72) 1.6px 2.6px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.ei-stamp-incomplete {
+  right: 6%;
+  top: 50%;
+  margin-top: -1.2rem;
+  font-size: clamp(1.2rem, 4.5vw, 1.8rem);
+  --tilt: -9deg;
+}
+
+/* across the empty photograph slot, centred however wide the slot runs */
+.ei-stamp-classified {
+  top: 38%;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
+  font-size: clamp(1.05rem, 3.4vw, 1.35rem);
+  --tilt: -24deg;
+}
+
+.ei-stamp-no {
+  right: 1.4rem;
+  top: 1rem;
+  padding: 0.1rem 0.5rem;
+  border-width: 2px;
+  border-style: solid;
+  font-size: 0.82rem;
+  --tilt: -4deg;
+}
+
+html.ei-armed .ei-stamp {
+  opacity: 0;
+  transform: rotate(var(--tilt, -8deg)) scale(1.4);
+}
+
+html.ei-armed .ei-stamp.landed {
+  animation: ei-thump 0.42s cubic-bezier(0.3, 0, 0.4, 1) forwards;
+}
+
+@keyframes ei-thump {
+  0% { opacity: 0; transform: rotate(var(--tilt, -8deg)) scale(1.4); }
+  70% { opacity: 0.9; transform: rotate(var(--tilt, -8deg)) scale(0.96); }
+  100% { opacity: 0.88; transform: rotate(var(--tilt, -8deg)) scale(1); }
+}
+
+/* ─── THE SEALED FILE ─────────────────────────────────────────────────────
+   A manila folder with a typed tab, a sheet inside it, and the second novel's
+   few known facts showing between black bars. */
+section.ei-file-sec { padding-top: 3.5rem; }
+
+.ei-folder {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.ei-tab {
+  position: relative;
+  display: inline-block;
+  margin-left: 1.4rem;
+  padding: 0.55rem 1.6rem 0.35rem;
+  border-radius: 8px 8px 0 0;
+  background: #d6b674;
+}
+
+.ei-tab h2 {
+  margin: 0;
+  padding: 0.05rem 0.6rem;
+  background: #f6f1e2;
+  font-family: "Courier New", Courier, "Nimbus Mono PS", monospace;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #1f1e24;
+}
+
+.ei-tab h2::after { display: none; }
+
+/* the folder's body: manila, a little worn at the edges */
+.ei-jacket {
+  padding: 0.9rem;
+  border-radius: 0 6px 6px 6px;
+  background:
+    radial-gradient(140% 100% at 50% 50%, transparent 70%, rgba(90, 60, 20, 0.22) 100%),
+    #d6b674;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.ei-dossier {
+  position: relative;
+  padding: 2rem 2.4rem 1.6rem;
+  background: linear-gradient(180deg, var(--ei-paper), #ebe4d0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  color: var(--ei-ink);
+  font-family: var(--ei-printed);
+}
+
+.ei-dossier .ei-formno { margin-top: 0.5rem; padding-right: 7.5rem; }
+
+.ei-dossier .ei-top { margin-top: 1.4rem; }
+
+/* the empty photograph slot where a cover will go */
+.ei-photo {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  padding: 1rem;
+  border: 1.5px dashed var(--ei-print);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), rgba(91, 78, 58, 0.35) 50%, transparent calc(50% + 0.6px)),
+    linear-gradient(to top left, transparent calc(50% - 0.6px), rgba(91, 78, 58, 0.35) 50%, transparent calc(50% + 0.6px)),
+    #e6dfca;
+  text-align: center;
+}
+
+.ei-photo > span:first-child {
+  padding: 0.3rem 0.5rem;
+  background: #e6dfca;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ei-print);
+}
+
+/* fixed bars: a black marker run across whole lines */
+.ei-bars { display: block; }
+
+.ei-bars i {
+  display: block;
+  width: var(--w, 90%);
+  max-width: 100%;
+  height: 0.95em;
+  margin: 0.18em 0 0.32em;
+  background: #111;
+  border-radius: 1px 3px 2px 1px;
+}
+
+.ei-bars-inline { display: inline; }
+
+.ei-bars-inline i {
+  display: inline-block;
+  vertical-align: -0.1em;
+  margin: 0.15em 0.25em 0.15em 0;
+}
+
+.ei-remarks { line-height: 2; }
+
+/* the few bars that lift: filler only, never a fact about the book */
+.ei-lift {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0.25em 0 0;
+  padding: 0 0.35em;
+  border: 0;
+  border-radius: 1px 3px 2px 1px;
+  background: transparent;
+  font: inherit;
+  color: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+  background-image: linear-gradient(#111, #111);
+  background-size: 100% 0.95em;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-size 0.25s ease, color 0.25s ease;
+}
+
+.ei-lift[aria-pressed="true"] {
+  color: var(--ei-ink);
+  background-size: 100% 0;
+}
+
+@media (hover: hover) {
+  .ei-lift:hover {
+    color: var(--ei-ink);
+    background-size: 100% 0;
+  }
+}
+
+.ei-lift:focus-visible {
+  outline: 2px solid var(--ei-red);
+  outline-offset: 1px;
+}
+
+.ei-dossier .ei-carbon { justify-content: flex-start; gap: 0.2rem 2rem; }
+
+/* ─── TABLET AND PHONE ──────────────────────────────────────────────────── */
+@media (max-width: 719px) {
+  .ei-sheet { padding: 2rem 1.4rem 1.4rem; }
+  .ei-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .ei-attach { width: min(220px, 70%); margin: 0.8rem auto 0.2rem; }
+  .ei-photo { width: min(200px, 64%); margin: 0 auto; }
+  .ei-dossier { padding: 1.6rem 1.4rem 1.4rem; }
+}
+
+@media (max-width: 520px) {
+  section.ei-desk { padding-top: 2.25rem; }
+  .ei-form::before { transform: rotate(0.8deg) translate(2px, 5px); }
+  .ei-form::after { transform: rotate(-0.5deg) translate(-2px, 3px); }
+  .ei-sheet { padding: 1.6rem 1rem 1.2rem; }
+  .ei-fields > div,
+  .ei-fields-tight > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .ei-sign { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .ei-ring { width: 7rem; height: 7rem; right: 4%; }
+  .ei-tab { margin-left: 0.6rem; padding: 0.45rem 1rem 0.3rem; }
+  .ei-jacket { padding: 0.55rem; }
+  .ei-dossier { padding: 1.3rem 0.9rem 1.2rem; }
+  .ei-dossier .ei-formno { padding-right: 0; margin-top: 2.6rem; }
+  .ei-stamp-no { top: 0.7rem; right: 0.9rem; }
+  .ei-stamp-incomplete { right: 7%; font-size: 1.05rem; letter-spacing: 0.12em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ei-mark::after,
+  .ei-lift { transition: none; }
+  html.ei-armed .ei-stamp,
+  html.ei-armed .ei-stamp.landed {
+    animation: none;
+    opacity: 0.88;
+    transform: rotate(var(--tilt, -8deg));
+  }
+}
