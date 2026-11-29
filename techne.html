@@ -8,6 +8,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/techne.css?v=d4487309">
 <link rel="canonical" href="https://daatdata.net/techne">
 <meta property="og:title" content="Techne — Da'at Data">
 <meta property="og:description" content="Seven Obsidian plugins, written in public: eleven calendars at once, Gateway session logging, dogears, external attachments, and more.">
@@ -30,8 +31,10 @@
      one here, and check it with an unauthenticated request rather than from
      a signed-in browser, which sees private repositories too.
 
-     The chips carry a name and one line each. A name alone tells a reader
-     nothing, and these tools do unobvious things. -->
+     The plugins sit in one program window, PLUGINS.EXE (assets/techne.css
+     and assets/techne.js), each with a name and one line. A name alone tells
+     a reader nothing, and these tools do unobvious things. The toggles only
+     talk to the status bar; they install and remove nothing. -->
 </head>
 <body>
 
@@ -212,46 +215,130 @@
 <div class="wrap">
 
   <section class="first">
-    <div class="chip-grid">
+    <!-- THE PLUGIN MANAGER. One window, a dark-mode 98 skin crossed with
+         Obsidian's Community plugins pane. Without script every plugin below
+         reads as its own panel and the list links down to each; assets/techne.js
+         turns the list into vertical tabs and wires the toggles. The toggles
+         change nothing but the status bar and the row's own lamp. -->
+    <div class="tk-win" id="tk-win">
+      <div class="tk-tbar">
+        <svg class="tk-tico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M3 3h4v1.2a1.4 1.4 0 1 0 2 0V3h4v4h-1.2a1.4 1.4 0 1 0 0 2H13v4H3z" fill="#e8c887" stroke="#2a1a05" stroke-width="0.8"/>
+        </svg>
+        <span class="tk-tt">PLUGINS.EXE &mdash; Community plugins</span>
+        <span class="tk-tbtn" aria-hidden="true">_</span>
+        <span class="tk-tbtn" aria-hidden="true">&#9633;</span>
+        <span class="tk-tbtn" aria-hidden="true">&times;</span>
+      </div>
+      <div class="tk-menu" aria-hidden="true">
+        <span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>H</u>elp</span>
+      </div>
 
-      <a class="chip" href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener">
-        <img class="chip-shot" src="assets/techne-eleven-days.png" alt="Ten calendar cards in a grid, each showing today's date in one system, from Illuminati and Chinese to Hebrew and Mayan, with the Gregorian date above." width="640" height="292" loading="lazy" decoding="async">
-        <span class="chip-name">Eleven Days</span>
-        <span class="chip-line">One date across eleven calendars at once, Gregorian through Discordian. The moon phase comes with it.</span>
-      </a>
+      <div class="tk-body">
+        <div class="tk-side">
+          <label class="tk-search">
+            <span class="tk-search-l">Search installed plugins</span>
+            <input type="search" id="tk-q" autocomplete="off" spellcheck="false" placeholder="Filter&hellip;">
+          </label>
+          <p class="tk-side-h">Installed plugins <span id="tk-count">(7)</span></p>
+          <ul class="tk-list" id="tk-list">
+            <li class="tk-row" data-id="eleven-days"><a class="tk-pick" href="#tk-eleven-days">Eleven Days</a></li>
+            <li class="tk-row" data-id="hemi-sync-helper"><a class="tk-pick" href="#tk-hemi-sync-helper">Hemi-Sync Helper</a></li>
+            <li class="tk-row" data-id="digital-dogear"><a class="tk-pick" href="#tk-digital-dogear">Digital Dogear</a></li>
+            <li class="tk-row" data-id="external-attachments"><a class="tk-pick" href="#tk-external-attachments">External Attachments</a></li>
+            <li class="tk-row" data-id="wikipedia-to-obsidian"><a class="tk-pick" href="#tk-wikipedia-to-obsidian">Wikipedia to Obsidian</a></li>
+            <li class="tk-row" data-id="e-reader-transcriber"><a class="tk-pick" href="#tk-e-reader-transcriber">E-Reader Transcriber</a></li>
+            <li class="tk-row" data-id="daily-note-lookback"><a class="tk-pick" href="#tk-daily-note-lookback">Daily Note Lookback</a></li>
+          </ul>
+          <p class="tk-none" id="tk-none" hidden>No plugin matches that.</p>
+        </div>
 
-      <a class="chip" href="https://github.com/DyllonWright/Hemi-Sync-Helper" target="_blank" rel="noopener">
-        <span class="chip-name">Hemi-Sync Helper</span>
-        <span class="chip-line">Logs a Gateway session into the daily note — wave, track, and a focus level that fills itself in.</span>
-      </a>
+        <div class="tk-detail">
 
-      <a class="chip" href="https://github.com/DyllonWright/Digital-Dogear" target="_blank" rel="noopener">
-        <img class="chip-shot" src="assets/techne-digital-dogear.png" alt="A year of logged dogears drawn as a heatmap of green squares, brighter where a day held more entries." width="640" height="253" loading="lazy" decoding="async">
-        <span class="chip-name">Digital Dogear</span>
-        <span class="chip-line">One-line dogears for whatever you read or watch, with ranges, sequence breaks and a heatmap.</span>
-      </a>
+          <article class="tk-plug" id="tk-eleven-days">
+            <h3 class="tk-name">Eleven Days</h3>
+            <p class="tk-meta">by DyllonWright &middot; <span class="tk-path">github.com/DyllonWright/Eleven-Days</span></p>
+            <figure class="tk-shot">
+              <img src="assets/techne-eleven-days.png" alt="Ten calendar cards in a grid, each showing today's date in one system, from Illuminati and Chinese to Hebrew and Mayan, with the Gregorian date above." width="640" height="292" loading="lazy" decoding="async">
+            </figure>
+            <p class="tk-desc">One date across eleven calendars at once, Gregorian through Discordian. The moon phase comes with it.</p>
+            <p class="tk-acts">
+              <a class="tk-btn" href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener">View source on GitHub</a>
+              <a class="tk-btn" href="eleven-days">Run it on this site</a>
+            </p>
+          </article>
 
-      <a class="chip" href="https://github.com/DyllonWright/Obsidian-External-Attachments" target="_blank" rel="noopener">
-        <img class="chip-shot" src="assets/techne-obsidian-external-attachments.png" alt="A rainbow test image rendered at full note width, then again at 300 pixels, both inside a dashed outline." width="640" height="589" loading="lazy" decoding="async">
-        <span class="chip-name">External Attachments</span>
-        <span class="chip-line">Keeps attachments on another drive and renders them as though they never moved. Wikilinks survive.</span>
-      </a>
+          <article class="tk-plug" id="tk-hemi-sync-helper">
+            <h3 class="tk-name">Hemi-Sync Helper</h3>
+            <p class="tk-meta">by DyllonWright &middot; <span class="tk-path">github.com/DyllonWright/Hemi-Sync-Helper</span></p>
+            <div class="tk-noshot" aria-hidden="true"><span>NO PREVIEW.BMP</span></div>
+            <p class="tk-desc">Logs a Gateway session into the daily note — wave, track, and a focus level that fills itself in.</p>
+            <p class="tk-acts">
+              <a class="tk-btn" href="https://github.com/DyllonWright/Hemi-Sync-Helper" target="_blank" rel="noopener">View source on GitHub</a>
+            </p>
+          </article>
 
-      <a class="chip" href="https://github.com/DyllonWright/Wikipedia-To-Obsidian-Markdown" target="_blank" rel="noopener">
-        <span class="chip-name">Wikipedia to Obsidian</span>
-        <span class="chip-line">Pulls an article in as a clean note: sections picked, tables flattened, references turned into footnotes.</span>
-      </a>
+          <article class="tk-plug" id="tk-digital-dogear">
+            <h3 class="tk-name">Digital Dogear</h3>
+            <p class="tk-meta">by DyllonWright &middot; <span class="tk-path">github.com/DyllonWright/Digital-Dogear</span></p>
+            <figure class="tk-shot">
+              <img src="assets/techne-digital-dogear.png" alt="A year of logged dogears drawn as a heatmap of green squares, brighter where a day held more entries." width="640" height="253" loading="lazy" decoding="async">
+            </figure>
+            <p class="tk-desc">One-line dogears for whatever you read or watch, with ranges, sequence breaks and a heatmap.</p>
+            <p class="tk-acts">
+              <a class="tk-btn" href="https://github.com/DyllonWright/Digital-Dogear" target="_blank" rel="noopener">View source on GitHub</a>
+            </p>
+          </article>
 
-      <a class="chip" href="https://github.com/DyllonWright/E-Reader-Screenshot-Transcriber" target="_blank" rel="noopener">
-        <span class="chip-name">E-Reader Transcriber</span>
-        <span class="chip-line">Turns e-reader screenshots into dated, searchable notes through local OCR, overlaps deduplicated.</span>
-      </a>
+          <article class="tk-plug" id="tk-external-attachments">
+            <h3 class="tk-name">External Attachments</h3>
+            <p class="tk-meta">by DyllonWright &middot; <span class="tk-path">github.com/DyllonWright/Obsidian-External-Attachments</span></p>
+            <figure class="tk-shot">
+              <img src="assets/techne-obsidian-external-attachments.png" alt="A rainbow test image rendered at full note width, then again at 300 pixels, both inside a dashed outline." width="640" height="589" loading="lazy" decoding="async">
+            </figure>
+            <p class="tk-desc">Keeps attachments on another drive and renders them as though they never moved. Wikilinks survive.</p>
+            <p class="tk-acts">
+              <a class="tk-btn" href="https://github.com/DyllonWright/Obsidian-External-Attachments" target="_blank" rel="noopener">View source on GitHub</a>
+            </p>
+          </article>
 
-      <a class="chip" href="https://github.com/DyllonWright/Obsidian-Daily-Note-Lookback-Plugin" target="_blank" rel="noopener">
-        <span class="chip-name">Daily Note Lookback</span>
-        <span class="chip-line">Pulls past daily notes in on demand instead of at open time, so a large vault stops lagging on a phone.</span>
-      </a>
+          <article class="tk-plug" id="tk-wikipedia-to-obsidian">
+            <h3 class="tk-name">Wikipedia to Obsidian</h3>
+            <p class="tk-meta">by DyllonWright &middot; <span class="tk-path">github.com/DyllonWright/Wikipedia-To-Obsidian-Markdown</span></p>
+            <div class="tk-noshot" aria-hidden="true"><span>NO PREVIEW.BMP</span></div>
+            <p class="tk-desc">Pulls an article in as a clean note: sections picked, tables flattened, references turned into footnotes.</p>
+            <p class="tk-acts">
+              <a class="tk-btn" href="https://github.com/DyllonWright/Wikipedia-To-Obsidian-Markdown" target="_blank" rel="noopener">View source on GitHub</a>
+            </p>
+          </article>
 
+          <article class="tk-plug" id="tk-e-reader-transcriber">
+            <h3 class="tk-name">E-Reader Transcriber</h3>
+            <p class="tk-meta">by DyllonWright &middot; <span class="tk-path">github.com/DyllonWright/E-Reader-Screenshot-Transcriber</span></p>
+            <div class="tk-noshot" aria-hidden="true"><span>NO PREVIEW.BMP</span></div>
+            <p class="tk-desc">Turns e-reader screenshots into dated, searchable notes through local OCR, overlaps deduplicated.</p>
+            <p class="tk-acts">
+              <a class="tk-btn" href="https://github.com/DyllonWright/E-Reader-Screenshot-Transcriber" target="_blank" rel="noopener">View source on GitHub</a>
+            </p>
+          </article>
+
+          <article class="tk-plug" id="tk-daily-note-lookback">
+            <h3 class="tk-name">Daily Note Lookback</h3>
+            <p class="tk-meta">by DyllonWright &middot; <span class="tk-path">github.com/DyllonWright/Obsidian-Daily-Note-Lookback-Plugin</span></p>
+            <div class="tk-noshot" aria-hidden="true"><span>NO PREVIEW.BMP</span></div>
+            <p class="tk-desc">Pulls past daily notes in on demand instead of at open time, so a large vault stops lagging on a phone.</p>
+            <p class="tk-acts">
+              <a class="tk-btn" href="https://github.com/DyllonWright/Obsidian-Daily-Note-Lookback-Plugin" target="_blank" rel="noopener">View source on GitHub</a>
+            </p>
+          </article>
+
+        </div>
+      </div>
+
+      <div class="tk-status">
+        <span id="tk-on">7 of 7 enabled</span>
+        <span class="tk-msg" id="tk-msg" role="status" aria-live="polite">Ready.</span>
+      </div>
     </div>
   </section>
 
@@ -285,7 +372,7 @@
 
 </div>
 
-<script src="assets/sections.js"></script>
+<script src="assets/techne.js?v=3d99b993"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>
