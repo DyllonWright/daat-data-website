@@ -4,22 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Upside Down Thought of the Day — Da'at Data</title>
-<meta name="description" content="Sixty-one thoughts, each one turned over, each one indexed to a sefirah. One draws at random; the rest stream below, crown to kingdom.">
+<meta name="description" content="A thought a day, each one turned over and set on the next sefirah down the Tree of Life. Draw one, walk the Tree, or search what got said.">
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/thoughts.css?v=d7871b05">
 <link rel="canonical" href="https://daatdata.net/thoughts">
 <meta property="og:title" content="Upside Down Thought of the Day — Da'at Data">
-<meta property="og:description" content="Sixty-one thoughts, each one turned over, each one indexed to a sefirah.">
+<meta property="og:description" content="A thought a day, each one turned over and set on the next sefirah down the Tree of Life.">
 <meta property="og:image" content="https://daatdata.net/assets/social-card.jpg">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://daatdata.net/thoughts">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Upside Down Thought of the Day — Da'at Data">
-<meta name="twitter:description" content="Sixty-one thoughts, each one turned over, each one indexed to a sefirah.">
+<meta name="twitter:description" content="A thought a day, each one turned over and set on the next sefirah down the Tree of Life.">
 <meta name="twitter:image" content="https://daatdata.net/assets/social-card.jpg">
 
-<!-- THE THOUGHT OF THE DAY (overhaul workstream 3, 2026-10-31).
+<!-- THE THOUGHT OF THE DAY (rebuilt 2026-11-29).
 
      THE TAB LABEL RENDERS UPSIDE DOWN. The rotation lives in site.css as
      .sitenav .flip, applied to a span inside the link rather than to the link
@@ -28,17 +29,15 @@
      the characters in the markup, and never reach for a Unicode upside-down
      alphabet: both wreck the text for anyone not looking at it.
 
-     THE TREE STAYS A GROUPING, NOT AN INDEX. The owner settled that on
-     2026-10-31, asked directly. The random draw leads; the catalogue streams
-     beneath it grouped by sefirah, crown to kingdom. Making the Tree the
-     page's primary navigation stays a later decision, and the data carries
-     over unchanged if it goes that way.
+     THE TREE LEADS NOW. On 2026-10-31 the owner kept the Tree a quiet grouping
+     under a random draw; on 2026-11-29 the owner asked for it as the page's
+     centrepiece. The random draw still opens the page: a spark runs the
+     lightning flash down to whatever it lands on.
 
-     THE DATA. data/thoughts.json comes from scripts/build-website-data.py,
-     which reads the hub's verified channel record. All 61 shorts index to a
-     sefirah; nobody specified that, the harvest surfaced it. Text, date and
-     ID travel verbatim — never guess an ID, and never write a thought the
-     channel did not publish. -->
+     THE DATA. data/thoughts.json and data/thoughts-said.json come from a
+     script in the hub repo. Every row names a public upload; never guess an
+     ID, and never write a thought the channel did not publish.
+     assets/thoughts.js renders all of it; assets/thoughts.css styles it. -->
 </head>
 <body>
 
@@ -205,37 +204,84 @@
 <!-- MASTHEAD:END -->
 
 <header class="page-hero">
-  <div class="wrap">
-    <p class="kicker">Sixty-one of them</p>
+  <div class="wrap tt-hero">
+    <p class="kicker">One a day &middot; crown to kingdom</p>
     <h1>Upside Down <em>Thought of the Day.</em> <svg class="sat sat-lg sat-flip" role="img" aria-label="A small ringed planet, upside down"><use href="assets/planet-sprite.svg#sat-smile"/></svg></h1>
     <p class="standfirst">
-      A thought, turned over, handed back. Sixty-one of them, and every one landed on
-      a sefirah &mdash; nobody planned that.
+      A thought, turned over, handed back. Each day&rsquo;s short lands on the next sefirah
+      down the Tree, so every eleven days the lightning reaches the kingdom and starts
+      again at the crown.
     </p>
+    <details class="tt-nerd"><summary>Stats for nerds</summary>
+      <div class="tt-nerdgrid" id="tt-nerd"></div>
+    </details>
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap wide">
 
   <section class="first">
-    <div class="thought-draw"></div>
+    <div id="tt-waiting" class="note">
+      <h3>Drawing a thought&hellip;</h3>
+      <p>The Tree fills in a moment.</p>
+    </div>
+
+    <div id="tt-stage" hidden>
+      <div class="tt-map">
+        <div class="tt-treebox">
+          <div class="tt-tree" id="tt-tree"></div>
+          <div class="tt-treebar">
+            <p>Each sefirah carries its thoughts as moons; brighter ones drew more eyes.
+              Click a sefirah to walk them.</p>
+            <button class="tt-turn" id="tt-turn" type="button" aria-pressed="false">Turn it over</button>
+          </div>
+        </div>
+        <article class="tt-card" id="tt-card" aria-live="polite"></article>
+      </div>
+    </div>
 
     <noscript>
       <div class="note">
-        <h3>The draw needs JavaScript</h3>
-        <p>All sixty-one sit on
-          <a href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener">the YouTube channel</a>
-          as shorts.</p>
+        <h3>The Tree needs JavaScript</h3>
+        <p>Every thought also sits on
+          <a href="https://www.youtube.com/@DaatData/shorts" target="_blank" rel="noopener">the YouTube channel</a>
+          as a short.</p>
       </div>
     </noscript>
   </section>
 
   <section>
     <div class="section-heading">
-      <h2>All of them, by sefirah</h2>
-      <p>Crown to kingdom.</p>
+      <h2>Eleven days to a turn</h2>
+      <p>Each row holds one pass down the Tree. A dashed cell marks a day the short skipped.</p>
     </div>
-    <div class="thought-stream"></div>
+    <div class="tt-almanac" id="tt-almanac"></div>
+    <p class="tt-legend">Brighter cells drew more views. Click one to read it.</p>
+  </section>
+
+  <section>
+    <div class="section-heading">
+      <h2>Every thought</h2>
+      <p>Search what got said, not only the titles.</p>
+    </div>
+    <div class="tt-tools">
+      <div>
+        <label for="tt-search">Search</label>
+        <input id="tt-search" type="search" placeholder="soul, Aristotle, fear&hellip;" autocomplete="off">
+      </div>
+      <div>
+        <label for="tt-sort">Order</label>
+        <select id="tt-sort">
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+          <option value="views">Most watched</option>
+          <option value="tree">Crown to kingdom</option>
+        </select>
+      </div>
+    </div>
+    <div class="tt-chips" id="tt-chips"></div>
+    <p class="tt-count" id="tt-count" aria-live="polite"></p>
+    <div id="tt-list"></div>
   </section>
 
   <footer>
@@ -251,7 +297,7 @@
 
 </div>
 
-<script src="assets/sections.js"></script>
+<script src="assets/thoughts.js?v=1be2cd61"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

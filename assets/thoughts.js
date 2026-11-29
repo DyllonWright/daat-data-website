@@ -1,0 +1,722 @@
+/* ── THE THOUGHT OF THE DAY ──────────────────────────────────────────────────
+   Loaded only by thoughts.html. Reads data/thoughts.json on load and
+   data/thoughts-said.json (every transcript, ~55 KB gzipped) only once a
+   reader opens one or searches, so a cold visit stays light.
+
+   Three instruments, one selection:
+     the Tree     — eleven sefirot, each carrying its thoughts as moons; a
+                    spark runs the lightning flash down to whatever gets drawn,
+                    and the whole tree turns over on request (upside down,
+                    as advertised)
+     the almanac  — the shorts walk the Tree one sefirah a day, so every
+                    eleven days make one row
+     the catalogue — every thought, searchable through what got said
+
+   Every string reaches the DOM through textContent, never innerHTML.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var W = 400, H = 640, CX = 200, CY = 320;
+
+  /* Queen-scale colours, nudged to read on near-black. Binah's black gets a
+     violet-grey rim; Malkuth draws quartered; Da'at wears the house ring. */
+  var SEF = {
+    "Keter":    { en: 'Crown',         he: 'כתר',           x: 200, y: 52,  c: '#f4efe2' },
+    "Chokhmah": { en: 'Wisdom',        he: 'חכמה',     x: 322, y: 122, c: '#a7afbc' },
+    "Binah":    { en: 'Understanding', he: 'בינה',     x: 78,  y: 122, c: '#8f86a8', dark: true },
+    "Da'at":    { en: 'Knowledge',     he: 'דעת',           x: 200, y: 196, c: '#c9a24b', ring: true },
+    "Chesed":   { en: 'Mercy',         he: 'חסד',           x: 322, y: 262, c: '#5f8fd0' },
+    "Gevurah":  { en: 'Severity',      he: 'גבורה', x: 78, y: 262, c: '#d0563f' },
+    "Tiferet":  { en: 'Beauty',        he: 'תפארת', x: 200, y: 336, c: '#e2b84a' },
+    "Netzach":  { en: 'Victory',       he: 'נצח',           x: 322, y: 432, c: '#5fae6e' },
+    "Hod":      { en: 'Splendor',      he: 'הוד',           x: 78,  y: 432, c: '#e08a3c' },
+    "Yesod":    { en: 'Foundation',    he: 'יסוד',     x: 200, y: 506, c: '#9a6fd0' },
+    "Malkuth":  { en: 'Kingdom',       he: 'מלכות', x: 200, y: 588, c: '#b3a84e', quartered: true }
+  };
+
+  /* The twenty-two paths. Da'at sits on none of them: it hangs over the abyss. */
+  var PATHS = [
+    ['Keter', 'Chokhmah'], ['Keter', 'Binah'], ['Keter', 'Tiferet'],
+    ['Chokhmah', 'Binah'], ['Chokhmah', 'Tiferet'], ['Chokhmah', 'Chesed'],
+    ['Binah', 'Tiferet'], ['Binah', 'Gevurah'],
+    ['Chesed', 'Gevurah'], ['Chesed', 'Tiferet'], ['Chesed', 'Netzach'],
+    ['Gevurah', 'Tiferet'], ['Gevurah', 'Hod'],
+    ['Tiferet', 'Netzach'], ['Tiferet', 'Yesod'], ['Tiferet', 'Hod'],
+    ['Netzach', 'Hod'], ['Netzach', 'Yesod'], ['Netzach', 'Malkuth'],
+    ['Hod', 'Yesod'], ['Hod', 'Malkuth'], ['Yesod', 'Malkuth']
+  ];
+
+  var R = 21;              // a sefirah's radius
+  var MOON_R = R + 11;     // the orbit its thoughts ride
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var data = null, list = [], tree = [], byId = {}, bySef = {};
+  var said = null, saidWait = null;
+  var cur = -1;            // index into list
+  var flip = 0, flipTarget = 0, flipping = 0;
+  var nodes = {}, lines = [], flash, abyss, sparkLayer;
+  var searchTerm = '', filterSef = null, sortBy = 'new';
+
+  /* ── small helpers ───────────────────────────────────────────────────── */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text != null) { n.textContent = text; }
+    return n;
+  }
+  function sv(tag, attrs, parent) {
+    var n = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) { if (attrs.hasOwnProperty(k)) { n.setAttribute(k, attrs[k]); } }
+    if (parent) { parent.appendChild(n); }
+    return n;
+  }
+  function $(id) { return document.getElementById(id); }
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function day(iso) {
+    var p = iso.split('-');
+    return (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0];
+  }
+  function shortDay(iso) {
+    var p = iso.split('-');
+    return (+p[2]) + ' ' + MONTHS[+p[1] - 1];
+  }
+  function clock(s) {
+    if (s == null) { return ''; }
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function watchUrl(t, at) {
+    return 'https://www.youtube.com/watch?v=' + encodeURIComponent(t.yt) + (at ? '&t=' + at + 's' : '');
+  }
+  function num(n) { return n == null ? '' : n.toLocaleString('en-US'); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  /* the point p turned by the current flip about the tree's centre */
+  function turned(x, y) {
+    var a = Math.PI * flip;
+    var dx = x - CX, dy = y - CY;
+    return [CX + dx * Math.cos(a) - dy * Math.sin(a), CY + dx * Math.sin(a) + dy * Math.cos(a)];
+  }
+
+  /* ── transcripts, on demand ─────────────────────────────────────────── */
+  function needSaid() {
+    if (said) { return Promise.resolve(said); }
+    if (!saidWait) {
+      saidWait = fetch('data/thoughts-said.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+        .then(function (d) { said = d.said || {}; return said; })
+        .catch(function (e) { saidWait = null; throw e; });
+    }
+    return saidWait;
+  }
+
+  /* ── the Tree ──────────────────────────────────────────────────────── */
+  function buildTree() {
+    var host = $('tt-tree');
+    var svg = sv('svg', { viewBox: '-74 0 ' + (W + 148) + ' ' + H, role: 'group', 'aria-label': 'The Tree of Life, eleven sefirot' });
+    var defs = sv('defs', {}, svg);
+    var glow = sv('radialGradient', { id: 'tt-glow' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#e8c887', 'stop-opacity': '.30' }, glow);
+    sv('stop', { offset: '100%', 'stop-color': '#e8c887', 'stop-opacity': '0' }, glow);
+    var spark = sv('radialGradient', { id: 'tt-spark' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#fffaf0', 'stop-opacity': '1' }, spark);
+    sv('stop', { offset: '45%', 'stop-color': '#e8c887', 'stop-opacity': '.8' }, spark);
+    sv('stop', { offset: '100%', 'stop-color': '#e8c887', 'stop-opacity': '0' }, spark);
+
+    sv('circle', { cx: CX, cy: CY, r: 300, fill: 'url(#tt-glow)', class: 'tt-aura' }, svg);
+
+    abyss = sv('line', { class: 'tt-abyss' }, svg);
+    var pathG = sv('g', { class: 'tt-paths' }, svg);
+    PATHS.forEach(function (p) {
+      lines.push({ a: p[0], b: p[1], n: sv('line', { class: 'tt-path' }, pathG) });
+    });
+    flash = sv('polyline', { class: 'tt-flash' }, svg);
+    sparkLayer = sv('g', { class: 'tt-sparks' }, svg);
+
+    var nodeG = sv('g', { class: 'tt-nodes' }, svg);
+    tree.forEach(function (name) {
+      var s = SEF[name];
+      var g = sv('g', { class: 'tt-node', tabindex: '0', role: 'button',
+        'data-sef': name }, nodeG);
+      g.style.setProperty('--c', s.c);
+      var count = (bySef[name] || []).length;
+      g.setAttribute('aria-label', name + ', ' + s.en + ', ' + plural(count, 'thought', 'thoughts'));
+
+      sv('circle', { class: 'tt-orbit', r: MOON_R, cx: 0, cy: 0 }, g);
+      if (s.ring) {
+        // Da'at: a dark body inside the house ring, tilted like the masthead's
+        sv('circle', { class: 'tt-body tt-hidden', r: R, cx: 0, cy: 0 }, g);
+        sv('ellipse', { class: 'tt-ring', cx: 0, cy: 0, rx: R + 15, ry: 6.5, transform: 'rotate(-18)' }, g);
+      } else if (s.quartered) {
+        var q = ['#c8b84a', '#7c7c3c', '#9a4a2a', '#141110'];
+        var pts = [[0, -R, R, 0], [R, 0, 0, R], [0, R, -R, 0], [-R, 0, 0, -R]];
+        // citrine above, olive and russet to the sides, black below
+        var order = [0, 1, 3, 2];
+        pts.forEach(function (p, i) {
+          sv('path', { d: 'M0 0 L' + p[0] + ' ' + p[1] + ' A' + R + ' ' + R + ' 0 0 1 ' + p[2] + ' ' + p[3] + ' Z',
+            fill: q[order[i]], transform: 'rotate(-45)' }, g);
+        });
+        sv('circle', { class: 'tt-rim', r: R, cx: 0, cy: 0 }, g);
+      } else {
+        sv('circle', { class: 'tt-body' + (s.dark ? ' tt-dark' : ''), r: R, cx: 0, cy: 0 }, g);
+      }
+      sv('circle', { class: 'tt-hit', r: MOON_R + 6, cx: 0, cy: 0 }, g);
+
+      var moons = sv('g', { class: 'tt-moons' }, g);
+      var label = sv('g', { class: 'tt-label' }, g);
+      var t1 = sv('text', { class: 'tt-name', y: -2 }, label);
+      t1.textContent = name;
+      var t2 = sv('text', { class: 'tt-en', y: 12 }, label);
+      t2.textContent = s.en.toUpperCase() + ' · ' + count;
+
+      var mlist = [];
+      (bySef[name] || []).forEach(function (t, i, arr) {
+        var a = -Math.PI / 2 + (i / arr.length) * Math.PI * 2;
+        var r = 2.2 + Math.min(2.6, Math.log10((t.views || 0) + 1) * 0.95);
+        var m = sv('circle', { class: 'tt-moon', r: r.toFixed(2),
+          cx: (Math.cos(a) * MOON_R).toFixed(2), cy: (Math.sin(a) * MOON_R).toFixed(2) }, moons);
+        m.style.opacity = (0.45 + Math.min(0.55, Math.log10((t.views || 0) + 1) / 5)).toFixed(2);
+        var tip = sv('title', {}, m);
+        tip.textContent = t.title + ' — ' + shortDay(t.date);
+        m.addEventListener('click', function (e) { e.stopPropagation(); select(t._i, 'tree'); });
+        mlist.push(m);
+        t._moon = m;
+      });
+
+      g.addEventListener('click', function () { stepSef(name); });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stepSef(name); }
+      });
+      nodes[name] = { g: g, label: label, t1: t1, t2: t2 };
+    });
+
+    host.textContent = '';
+    host.appendChild(svg);
+    layout();
+  }
+
+  /* place everything for the current flip */
+  function layout() {
+    var pos = {};
+    tree.forEach(function (name) { pos[name] = turned(SEF[name].x, SEF[name].y); });
+    lines.forEach(function (l) {
+      var a = pos[l.a], b = pos[l.b];
+      l.n.setAttribute('x1', a[0].toFixed(1)); l.n.setAttribute('y1', a[1].toFixed(1));
+      l.n.setAttribute('x2', b[0].toFixed(1)); l.n.setAttribute('y2', b[1].toFixed(1));
+    });
+    var ab1 = turned(46, SEF["Da'at"].y), ab2 = turned(354, SEF["Da'at"].y);
+    abyss.setAttribute('x1', ab1[0].toFixed(1)); abyss.setAttribute('y1', ab1[1].toFixed(1));
+    abyss.setAttribute('x2', ab2[0].toFixed(1)); abyss.setAttribute('y2', ab2[1].toFixed(1));
+    flash.setAttribute('points', tree.map(function (n) { return pos[n][0].toFixed(1) + ',' + pos[n][1].toFixed(1); }).join(' '));
+
+    tree.forEach(function (name) {
+      var p = pos[name], n = nodes[name];
+      n.g.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')');
+      // the moons ride with the turn; the label stays upright, on the outward side
+      n.g.querySelector('.tt-moons').setAttribute('transform', 'rotate(' + (180 * flip).toFixed(1) + ')');
+      var side = p[0] < CX - 4 ? -1 : 1;
+      var off = (MOON_R + 9) * side;
+      var anchor = side < 0 ? 'end' : 'start';
+      n.t1.setAttribute('x', off); n.t2.setAttribute('x', off);
+      n.t1.setAttribute('text-anchor', anchor); n.t2.setAttribute('text-anchor', anchor);
+    });
+  }
+
+  function turnOver() {
+    flipTarget = flipTarget ? 0 : 1;
+    var btn = $('tt-turn');
+    btn.setAttribute('aria-pressed', flipTarget ? 'true' : 'false');
+    btn.textContent = flipTarget ? 'Turn it back' : 'Turn it over';
+    $('tt-tree').classList.toggle('is-over', !!flipTarget);
+    sparkLayer.textContent = '';
+    if (reduceMotion) { flip = flipTarget; layout(); return; }
+    // a second press mid-turn reverses from wherever the tree has got to
+    var run = ++flipping, from = flip, goal = flipTarget, t0 = null;
+    var dur = 1100 * Math.abs(goal - from);
+    requestAnimationFrame(function frame(ts) {
+      if (run !== flipping) { return; }
+      if (t0 === null) { t0 = ts; }
+      var k = dur ? Math.min(1, (ts - t0) / dur) : 1;
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      flip = from + (goal - from) * e;
+      layout();
+      if (k < 1) { requestAnimationFrame(frame); }
+    });
+  }
+
+  /* the spark: from the crown down the lightning flash to the drawn sefirah */
+  function strike(t, then) {
+    var k = tree.indexOf(t.sefirah);
+    if (reduceMotion || k < 0) { then(); return; }
+    var pts = [];
+    for (var i = 0; i <= k; i++) { pts.push(turned(SEF[tree[i]].x, SEF[tree[i]].y)); }
+    var segs = [], total = 0;
+    for (var j = 1; j < pts.length; j++) {
+      var d = Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+      segs.push(d); total += d;
+    }
+    sparkLayer.textContent = '';
+    var trail = sv('polyline', { class: 'tt-trail',
+      points: pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') }, sparkLayer);
+    var dot = sv('circle', { class: 'tt-spark', r: 11, cx: pts[0][0], cy: pts[0][1], fill: 'url(#tt-spark)' }, sparkLayer);
+    trail.style.strokeDasharray = total + ' ' + total;
+    trail.style.strokeDashoffset = total;
+    if (!total) { flare(); return; }
+    var dur = 260 + total * 1.15, t0 = null;
+    requestAnimationFrame(function frame(ts) {
+      if (t0 === null) { t0 = ts; }
+      var p = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 2);
+      var dist = e * total, s = 0;
+      while (s < segs.length - 1 && dist > segs[s]) { dist -= segs[s]; s++; }
+      var f = segs[s] ? Math.min(1, dist / segs[s]) : 1;
+      var x = pts[s][0] + (pts[s + 1][0] - pts[s][0]) * f;
+      var y = pts[s][1] + (pts[s + 1][1] - pts[s][1]) * f;
+      dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1));
+      trail.style.strokeDashoffset = (total * (1 - e)).toFixed(1);
+      if (p < 1) { requestAnimationFrame(frame); } else { flare(); }
+    });
+    function flare() {
+      sparkLayer.classList.add('is-done');
+      setTimeout(function () { sparkLayer.textContent = ''; sparkLayer.classList.remove('is-done'); }, 700);
+      then();
+    }
+  }
+
+  function draw() {
+    var i = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && i === cur) { i = (i + 1) % list.length; }
+    strike(list[i], function () { select(i, 'draw'); });
+  }
+
+  /* clicking a sefirah walks its moons, newest first */
+  function stepSef(name) {
+    var group = bySef[name] || [];
+    if (!group.length) { return; }
+    var at = cur >= 0 && list[cur].sefirah === name ? group.indexOf(list[cur]) : -1;
+    var next = at < 0 ? group[group.length - 1] : group[(at - 1 + group.length) % group.length];
+    select(next._i, 'tree');
+  }
+
+  /* ── the reading card ──────────────────────────────────────────────── */
+  function select(i, from) {
+    if (i < 0 || i >= list.length) { return; }
+    cur = i;
+    var t = list[i], s = SEF[t.sefirah];
+
+    tree.forEach(function (name) { nodes[name].g.classList.toggle('is-on', name === t.sefirah); });
+    list.forEach(function (o) { if (o._moon) { o._moon.classList.toggle('is-on', o === t); } });
+    var almanac = document.querySelectorAll('.tt-cell.is-on');
+    for (var a = 0; a < almanac.length; a++) { almanac[a].classList.remove('is-on'); }
+    if (t._cell) { t._cell.classList.add('is-on'); }
+
+    var card = $('tt-card');
+    card.style.setProperty('--c', s.c);
+    card.textContent = '';
+
+    var head = el('p', 'tt-sef');
+    head.appendChild(el('span', 'tt-swatch'));
+    head.appendChild(document.createTextNode(t.sefirah + ' · ' + s.en));
+    var he = el('span', 'tt-he', s.he);
+    he.setAttribute('lang', 'he');
+    he.setAttribute('dir', 'rtl');
+    head.appendChild(he);
+    card.appendChild(head);
+
+    var q = el('h2', 'tt-thought', t.title);
+    card.appendChild(q);
+    if (t.sub) { card.appendChild(el('p', 'tt-sub', t.sub)); }
+
+    var meta = el('p', 'tt-meta');
+    var bits = [day(t.date), 'turn ' + t._turn];
+    if (t.seconds) { bits.push(clock(t.seconds)); }
+    if (t.views != null) { bits.push(plural(t.views, 'view', 'views')); }
+    meta.textContent = bits.join(' · ');
+    card.appendChild(meta);
+
+    var row = el('div', 'tt-actions');
+    var watch = el('a', 'btn btn-primary', 'Watch the short');
+    watch.href = watchUrl(t); watch.target = '_blank'; watch.rel = 'noopener';
+    row.appendChild(watch);
+    var again = el('button', 'btn btn-secondary', 'Draw another');
+    again.type = 'button';
+    again.addEventListener('click', draw);
+    row.appendChild(again);
+    card.appendChild(row);
+
+    var walk = el('div', 'tt-walk');
+    var prev = list[i - 1], next = list[i + 1];
+    var pb = el('button', 'tt-step', prev ? '‹ ' + prev.sefirah : '‹ the first');
+    pb.type = 'button'; pb.disabled = !prev;
+    pb.setAttribute('aria-label', prev ? 'The day before: ' + prev.title : 'No earlier thought');
+    pb.addEventListener('click', function () { select(i - 1, 'walk'); });
+    var nb = el('button', 'tt-step', next ? next.sefirah + ' ›' : 'the latest ›');
+    nb.type = 'button'; nb.disabled = !next;
+    nb.setAttribute('aria-label', next ? 'The day after: ' + next.title : 'No later thought yet');
+    nb.addEventListener('click', function () { select(i + 1, 'walk'); });
+    walk.appendChild(pb);
+    walk.appendChild(el('span', 'tt-walk-note', 'one day at a time'));
+    walk.appendChild(nb);
+    card.appendChild(walk);
+
+    var said_ = el('details', 'tt-said');
+    var sum = el('summary', null, 'What got said');
+    said_.appendChild(sum);
+    var bodyBox = el('div', 'tt-said-body');
+    said_.appendChild(bodyBox);
+    said_.addEventListener('toggle', function () {
+      if (said_.open && !bodyBox.childNodes.length) { fillSaid(bodyBox, t); }
+    });
+    if (from === 'list' || $('tt-card').dataset.keepOpen === '1') { said_.open = true; fillSaid(bodyBox, t); }
+    said_.addEventListener('toggle', function () { $('tt-card').dataset.keepOpen = said_.open ? '1' : ''; });
+    card.appendChild(said_);
+
+    if (from !== 'load' && history.replaceState) {
+      history.replaceState(null, '', '#' + t.id);
+    }
+  }
+
+  function fillSaid(box, t, term) {
+    box.textContent = '';
+    box.appendChild(el('p', 'tt-wait', 'Fetching the transcript…'));
+    needSaid().then(function (all) {
+      box.textContent = '';
+      var paras = all[t.id] || [];
+      if (!paras.length) { box.appendChild(el('p', 'tt-wait', 'No transcript for this one yet.')); return; }
+      paras.forEach(function (p) {
+        var para = el('p', 'tt-para');
+        var stamp = el('a', 'tt-stamp', clock(p[0]));
+        stamp.href = watchUrl(t, p[0]); stamp.target = '_blank'; stamp.rel = 'noopener';
+        stamp.setAttribute('aria-label', 'Watch from ' + clock(p[0]));
+        para.appendChild(stamp);
+        marked(para, p[1], term || searchTerm);
+        box.appendChild(para);
+      });
+      box.appendChild(el('p', 'tt-note', 'Machine-transcribed from the short’s audio, then corrected. Wording may slip.'));
+    }, function () {
+      box.textContent = '';
+      box.appendChild(el('p', 'tt-wait', 'The transcript did not load. Served over http it will.'));
+    });
+  }
+
+  /* append text with every hit of term wrapped in <mark>, safely */
+  function marked(parent, text, term) {
+    if (!term) { parent.appendChild(document.createTextNode(text)); return; }
+    var low = text.toLowerCase(), at = 0, k;
+    while ((k = low.indexOf(term, at)) !== -1) {
+      if (k > at) { parent.appendChild(document.createTextNode(text.slice(at, k))); }
+      parent.appendChild(el('mark', null, text.slice(k, k + term.length)));
+      at = k + term.length;
+    }
+    if (at < text.length) { parent.appendChild(document.createTextNode(text.slice(at))); }
+  }
+
+  /* ── the almanac: one row per turn of the Tree ──────────────────────── */
+  function buildAlmanac() {
+    var host = $('tt-almanac');
+    host.textContent = '';
+    var grid = el('div', 'tt-grid');
+    grid.setAttribute('role', 'grid');
+    grid.setAttribute('aria-label', 'Every thought, one row per turn down the Tree');
+
+    var head = el('div', 'tt-row tt-row-head');
+    head.setAttribute('role', 'row');
+    head.appendChild(el('span', 'tt-rowlab', ''));
+    tree.forEach(function (name) {
+      var h = el('span', 'tt-colhead');
+      h.setAttribute('role', 'columnheader');
+      h.style.setProperty('--c', SEF[name].c);
+      h.appendChild(el('i', null));
+      h.appendChild(el('b', null, name));
+      head.appendChild(h);
+    });
+    grid.appendChild(head);
+
+    var turns = [];
+    list.forEach(function (t) {
+      if (!turns.length || t._turn !== turns.length) { turns.push([]); }
+      turns[turns.length - 1].push(t);
+    });
+    turns.forEach(function (turn, n) {
+      var r = el('div', 'tt-row');
+      r.setAttribute('role', 'row');
+      var lab = el('span', 'tt-rowlab');
+      var tb = el('b');
+      tb.appendChild(el('span', 'tt-tw', 'Turn '));
+      tb.appendChild(document.createTextNode(String(n + 1)));
+      lab.appendChild(tb);
+      lab.appendChild(el('span', null, shortDay(turn[0].date)));
+      r.appendChild(lab);
+      tree.forEach(function (name) {
+        var t = null;
+        for (var j = 0; j < turn.length; j++) { if (turn[j].sefirah === name) { t = turn[j]; break; } }
+        if (!t) {
+          var gap = el('span', 'tt-cell tt-gap');
+          gap.setAttribute('role', 'gridcell');
+          gap.setAttribute('aria-label', name + ': skipped this turn');
+          r.appendChild(gap);
+          return;
+        }
+        var b = el('button', 'tt-cell');
+        b.type = 'button';
+        b.setAttribute('role', 'gridcell');
+        b.style.setProperty('--c', SEF[name].c);
+        b.style.setProperty('--o', (0.4 + Math.min(0.6, Math.log10((t.views || 0) + 1) / 4.2)).toFixed(2));
+        b.setAttribute('aria-label', name + ', ' + day(t.date) + ': ' + t.title);
+        b.title = t.title + ' — ' + shortDay(t.date);
+        b.addEventListener('click', function () { select(t._i, 'almanac'); scrollToCard(); });
+        t._cell = b;
+        r.appendChild(b);
+      });
+      grid.appendChild(r);
+    });
+    host.appendChild(grid);
+  }
+
+  function scrollToCard() {
+    var card = $('tt-card');
+    var rect = card.getBoundingClientRect();
+    if (rect.top < 0 || rect.top > window.innerHeight * 0.6) {
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  /* ── the catalogue ─────────────────────────────────────────────────── */
+  function buildCatalogue() {
+    var chips = $('tt-chips');
+    chips.textContent = '';
+    var all = el('button', 'tt-chip', 'All');
+    all.type = 'button';
+    all.setAttribute('aria-pressed', 'true');
+    all.addEventListener('click', function () { filterSef = null; syncChips(); renderList(); });
+    chips.appendChild(all);
+    tree.forEach(function (name) {
+      var c = el('button', 'tt-chip');
+      c.type = 'button';
+      c.dataset.sef = name;
+      c.style.setProperty('--c', SEF[name].c);
+      c.appendChild(el('i', null));
+      c.appendChild(document.createTextNode(name));
+      c.appendChild(el('u', null, String((bySef[name] || []).length)));
+      c.setAttribute('aria-pressed', 'false');
+      c.addEventListener('click', function () { filterSef = filterSef === name ? null : name; syncChips(); renderList(); });
+      chips.appendChild(c);
+    });
+
+    var input = $('tt-search');
+    var timer = null;
+    input.addEventListener('focus', function () { needSaid().catch(function () {}); });
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        searchTerm = input.value.trim().toLowerCase();
+        if (searchTerm) { needSaid().then(renderList, renderList); } else { renderList(); }
+      }, 140);
+    });
+    $('tt-sort').addEventListener('change', function (e) { sortBy = e.target.value; renderList(); });
+    renderList();
+  }
+
+  function syncChips() {
+    var cs = $('tt-chips').querySelectorAll('.tt-chip');
+    for (var i = 0; i < cs.length; i++) {
+      var on = cs[i].dataset.sef ? cs[i].dataset.sef === filterSef : !filterSef;
+      cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function hitIn(t) {
+    if (!searchTerm) { return { ok: true }; }
+    var head = (t.title + ' ' + (t.sub || '') + ' ' + t.sefirah).toLowerCase();
+    if (head.indexOf(searchTerm) !== -1) { return { ok: true }; }
+    var paras = (said && said[t.id]) || [];
+    for (var i = 0; i < paras.length; i++) {
+      var k = paras[i][1].toLowerCase().indexOf(searchTerm);
+      if (k !== -1) { return { ok: true, para: paras[i], at: k }; }
+    }
+    return { ok: false };
+  }
+
+  function renderList() {
+    var host = $('tt-list');
+    host.textContent = '';
+    var rows = list.filter(function (t) { return !filterSef || t.sefirah === filterSef; });
+    var hits = [];
+    rows.forEach(function (t) { var h = hitIn(t); if (h.ok) { hits.push({ t: t, h: h }); } });
+    hits.sort(function (a, b) {
+      if (sortBy === 'old') { return a.t._i - b.t._i; }
+      if (sortBy === 'views') { return (b.t.views || 0) - (a.t.views || 0) || b.t._i - a.t._i; }
+      if (sortBy === 'tree') { return tree.indexOf(a.t.sefirah) - tree.indexOf(b.t.sefirah) || a.t._i - b.t._i; }
+      return b.t._i - a.t._i;
+    });
+
+    $('tt-count').textContent = searchTerm || filterSef
+      ? plural(hits.length, 'thought', 'thoughts') + ' of ' + list.length
+      : plural(list.length, 'thought', 'thoughts');
+
+    if (!hits.length) {
+      host.appendChild(el('p', 'tt-empty', searchTerm && !said
+        ? 'Searching what got said…'
+        : 'Nothing here says that. Try a shorter word.'));
+      return;
+    }
+
+    var ol = el('ol', 'tt-rows');
+    hits.forEach(function (x) {
+      var t = x.t;
+      var li = el('li', 'tt-item');
+      li.style.setProperty('--c', SEF[t.sefirah].c);
+      var btn = el('button', 'tt-itembtn');
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'false');
+      var when = el('span', 'tt-when', shortDay(t.date));
+      var dot = el('i', 'tt-dot');
+      dot.setAttribute('title', t.sefirah);
+      var what = el('span', 'tt-what');
+      var ti = el('span', 'tt-title');
+      marked(ti, t.title, searchTerm);
+      what.appendChild(ti);
+      if (t.sub) {
+        var su = el('span', 'tt-itemsub');
+        marked(su, t.sub, searchTerm);
+        what.appendChild(su);
+      }
+      btn.appendChild(when);
+      btn.appendChild(dot);
+      btn.appendChild(what);
+      btn.appendChild(el('span', 'tt-views', t.views != null ? num(t.views) : ''));
+      li.appendChild(btn);
+
+      if (x.h.para) {
+        var snip = el('p', 'tt-snip');
+        var txt = x.h.para[1], k = x.h.at;
+        var a = Math.max(0, k - 70), b = Math.min(txt.length, k + searchTerm.length + 90);
+        marked(snip, (a ? '…' + txt.slice(a, b).replace(/^[^\s]*\s+/, '') : txt.slice(a, b)) + (b < txt.length ? '…' : ''), searchTerm);
+        li.appendChild(snip);
+      }
+
+      var open = el('div', 'tt-open');
+      open.hidden = true;
+      li.appendChild(open);
+      btn.addEventListener('click', function () {
+        var was = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', was ? 'false' : 'true');
+        open.hidden = was;
+        if (!was && !open.childNodes.length) {
+          var acts = el('p', 'tt-openacts');
+          var w = el('a', null, 'Watch the short ↗');
+          w.href = watchUrl(t); w.target = '_blank'; w.rel = 'noopener';
+          acts.appendChild(w);
+          var up = el('button', 'tt-linkbtn', 'Show it on the Tree ↑');
+          up.type = 'button';
+          up.addEventListener('click', function () { select(t._i, 'list'); scrollToCard(); });
+          acts.appendChild(up);
+          open.appendChild(acts);
+          var box = el('div', 'tt-said-body');
+          open.appendChild(box);
+          fillSaid(box, t);
+        }
+      });
+      ol.appendChild(li);
+    });
+    host.appendChild(ol);
+  }
+
+  /* ── stats for nerds ───────────────────────────────────────────────── */
+  function nerdStats() {
+    var host = $('tt-nerd');
+    if (!host) { return; }
+    var secs = 0, words = 0, top = null, turns = 0;
+    list.forEach(function (t) {
+      secs += t.seconds || 0; words += t.words || 0;
+      if (!top || (t.views || 0) > (top.views || 0)) { top = t; }
+      turns = Math.max(turns, t._turn);
+    });
+    var full = 0;
+    for (var n = 1; n <= turns; n++) {
+      var seen = {};
+      list.forEach(function (t) { if (t._turn === n) { seen[t.sefirah] = 1; } });
+      if (Object.keys(seen).length === tree.length) { full++; }
+    }
+    var stats = [
+      [list.length, 'thoughts out'],
+      [turns, 'turns begun, ' + full + ' whole'],
+      [Math.round(secs / 60), 'minutes said'],
+      [num(words), 'words said'],
+      [num(top ? top.views : 0), 'views on the most watched'],
+      [shortDay(list[list.length - 1].date), 'the latest']
+    ];
+    host.textContent = '';
+    stats.forEach(function (s) {
+      var d = el('div');
+      d.appendChild(el('b', null, String(s[0])));
+      d.appendChild(el('span', null, s[1]));
+      host.appendChild(d);
+    });
+    if (data.viewsAsOf) {
+      var foot = el('p', 'tt-asof', 'Views as counted on ' + day(data.viewsAsOf) + '.');
+      host.parentNode.appendChild(foot);
+    }
+  }
+
+  /* ── boot ──────────────────────────────────────────────────────────── */
+  function start(d) {
+    data = d;
+    tree = Array.isArray(d.tree) ? d.tree : [];
+    list = (Array.isArray(d.thoughts) ? d.thoughts : []).filter(function (t) { return SEF[t.sefirah]; });
+    if (!list.length) { return; }
+    var turn = 0, prev = 99;
+    list.forEach(function (t, i) {
+      t._i = i;
+      var k = tree.indexOf(t.sefirah);
+      if (k <= prev) { turn++; }
+      prev = k;
+      t._turn = turn;
+      byId[t.id] = t;
+      (bySef[t.sefirah] = bySef[t.sefirah] || []).push(t);
+    });
+
+    $('tt-waiting').hidden = true;
+    $('tt-stage').hidden = false;
+    buildTree();
+    buildAlmanac();
+    buildCatalogue();
+    nerdStats();
+    $('tt-turn').addEventListener('click', turnOver);
+
+    var want = decodeURIComponent((location.hash || '').slice(1));
+    if (want && byId[want]) {
+      select(byId[want]._i, 'load');
+    } else {
+      var i = Math.floor(Math.random() * list.length);
+      select(i, 'load');
+      if (!reduceMotion) {
+        // the first draw lands with a strike once the tree scrolls into view
+        var tr = $('tt-tree');
+        var fired = false;
+        var go = function () { if (fired) { return; } fired = true; strike(list[i], function () {}); };
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) {
+            if (es[0].isIntersecting) { io.disconnect(); setTimeout(go, 250); }
+          }, { threshold: 0.4 });
+          io.observe(tr);
+        }
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    fetch('data/thoughts.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+      .then(start)
+      .catch(function () {
+        var w = $('tt-waiting');
+        if (!w) { return; }
+        w.textContent = '';
+        w.appendChild(el('h3', null, 'The Tree did not load'));
+        w.appendChild(el('p', null, 'This page reads data/thoughts.json at load time, and that read failed. '
+          + 'Opening the file straight off disk does that; served over http it works.'));
+      });
+  });
+})();
