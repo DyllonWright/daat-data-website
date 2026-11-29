@@ -8,6 +8,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/nn.css?v=9d0611ee">
 <link rel="canonical" href="https://daatdata.net/non-nominalism">
 <meta property="og:title" content="Non-Nominalism — Da'at Data">
 <meta property="og:description" content="Denominationalism has fractured past repair. Non-Nominalism goes past the names, ad fontes, to reconcile the words that Aristotelian dialectic and Hegel trampled.">
@@ -192,26 +193,76 @@
 <script src="assets/eleven/band.js"></script>
 <!-- MASTHEAD:END -->
 
-<header class="page-hero">
+<header class="page-hero nn-hero">
   <div class="wrap">
-    <p class="kicker">An argument</p>
+    <p class="kicker">An argument &middot; <i>ad fontes</i></p>
     <h1>Non-Nominalism or was it Non-Non-Nominalism&hellip; or maybe <em>Nom-Nom-Nominalism</em></h1>
+    <div class="standfirst">
+      <p>Denominationalism has fractured past repair, and one more name will not mend it.
+      This work goes past the names, straight to the source: <em>ad fontes</em>.</p>
+      <p>Non-Nominalism attempts to reconcile the words that Aristotelian dialectic and Hegel trampled.</p>
+    </div>
   </div>
 </header>
 
 <div class="wrap">
 
-  <section class="first">
-    <div class="prose">
-      <p>
-        Denominationalism has fractured past repair, and one more name will not mend it.
-        This work answers by going past the names, straight to the source:
-        <em>ad fontes</em>.
-      </p>
-      <p>
-        Non-Nominalism attempts to reconcile the words that Aristotelian dialectic and Hegel trampled.
-      </p>
+  <section class="first nn-open">
+    <p class="pull">&ldquo;The word is not the object.&rdquo;<br><em>Alfred Korzybski, <cite>Science and Sanity</cite>, 1933</em></p>
+  </section>
+
+  <section class="nn-dig" aria-labelledby="nn-dig-h">
+    <div class="section-heading left">
+      <h2 id="nn-dig-h">The dig</h2>
+      <p>Pick a word off the surface and dig. Each spadeful lifts one stratum: the form the word
+      took, the tongue that spoke it, roughly when, and what it meant then. An asterisk marks a
+      form no text preserves, rebuilt by comparing its descendants. Where the scholars split,
+      the shaft forks.</p>
     </div>
+
+    <div id="nn-waiting" class="note">
+      <h3>The site stays closed</h3>
+      <p>The strata load from <code>data/nn.json</code>. Serve the page over http to dig.</p>
+    </div>
+
+    <div id="nn-stage" class="nn-stage" hidden>
+      <div class="nn-words" id="nn-words" role="tablist" aria-label="Words to dig"></div>
+
+      <div class="nn-plate" id="nn-plate" role="tabpanel" tabindex="-1">
+        <p class="nn-platehead"><span id="nn-platenum">Plate I</span> &middot; section through <i id="nn-platename">nominal</i></p>
+        <div class="nn-pit">
+          <div class="nn-gauge" aria-hidden="true">
+            <span class="nn-gauge-top">surface</span>
+            <span class="nn-gauge-rail"><span class="nn-gauge-fill" id="nn-gauge-fill"></span></span>
+            <span class="nn-gauge-bot">root</span>
+          </div>
+          <ol class="nn-shaft" id="nn-shaft"></ol>
+        </div>
+        <div class="nn-tools">
+          <button type="button" class="nn-btn nn-btn-main" id="nn-dig">Dig a layer</button>
+          <button type="button" class="nn-btn" id="nn-all">Dig to the root</button>
+          <button type="button" class="nn-btn" id="nn-fill">Backfill</button>
+          <span class="nn-count" id="nn-count"></span>
+        </div>
+        <div class="nn-kin" id="nn-kin" hidden>
+          <h3>Same root, other branches</h3>
+          <ul id="nn-kinlist"></ul>
+          <p class="nn-kinnote" id="nn-kinnote"></p>
+        </div>
+        <p class="nn-src"><span>Sources</span> <span id="nn-srclist"></span></p>
+      </div>
+      <p class="nn-live" id="nn-live" aria-live="polite"></p>
+    </div>
+
+    <noscript>
+      <div class="note">
+        <h3>This page needs JavaScript</h3>
+        <p>The strata render from <code>data/nn.json</code>, which you can read as it stands.</p>
+      </div>
+    </noscript>
+
+    <p class="nn-rule">A root records where a word came from, never what it must mean now.
+    Every layer above names its source; where the sources disagree, so does the dig.</p>
   </section>
 
   <footer>
@@ -227,5 +278,6 @@
 
 </div>
 
+<script src="assets/nn.js?v=89e58e1e"></script>
 </body>
 </html>
