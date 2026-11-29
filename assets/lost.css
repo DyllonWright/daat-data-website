@@ -1,0 +1,199 @@
+/* ─── CHAPEL PERILOUS (the 404) ─────────────────────────────────────────────
+   One room for every address the site does not keep. A Saturn that has
+   slipped its axis drifts beside the heading, a ledger reads the visitor's
+   own path back, one Horrible Idea turns up at random, and three doors lead
+   out. Page weight stays small on purpose: this file, lost.js, and assets
+   every other page already caches. */
+
+.lost header.page-hero { padding: 2.5rem 0 1.5rem; }
+.lost section.first { padding: 1.5rem 0 2.5rem; }
+.lost section { padding: 2.25rem 0; }
+
+.lost-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  gap: 2rem;
+  align-items: center;
+}
+
+/* ── the Saturn that lost its axis ──
+   The dashed line marks where the axis ought to run; the planet drifts away
+   from it on one cycle and tumbles on another, so the two never line up the
+   same way twice in a short visit. */
+.lost-stage {
+  position: relative;
+  height: 13rem;
+  margin: 0 auto;
+  width: 13rem;
+  max-width: 100%;
+}
+.lost-axis {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  bottom: 4%;
+  border-left: 1px dashed var(--gold-deep);
+  opacity: 0.7;
+}
+.lost-axis::before,
+.lost-axis::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-deep);
+}
+.lost-axis::before { top: -4px; }
+.lost-axis::after { bottom: -4px; }
+
+.lost-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7rem;
+  height: 7rem;
+  margin: -3.5rem 0 0 -3.5rem;
+  animation: lost-drift 23s ease-in-out infinite;
+}
+.lost-sat {
+  width: 100%;
+  height: 100%;
+  display: block;
+  color: var(--gold-bright);
+  filter: drop-shadow(0 0 14px rgba(232, 200, 135, 0.22));
+  animation: lost-tumble 17s linear infinite;
+}
+
+@keyframes lost-drift {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(2.2rem, -1.6rem); }
+  50%  { transform: translate(0.6rem, 2rem); }
+  75%  { transform: translate(-2.4rem, 0.4rem); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes lost-tumble {
+  0%   { transform: rotate(-14deg) scale(1); }
+  40%  { transform: rotate(150deg) scale(0.9); }
+  60%  { transform: rotate(205deg) scale(0.94); }
+  100% { transform: rotate(346deg) scale(1); }
+}
+
+/* ── the ledger: the path the visitor tried, read back ── */
+.lost-ledger {
+  max-width: 40rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px dashed var(--border-soft);
+  background: rgba(13, 11, 8, 0.72);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}
+.lost-ledger div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.lost-ledger dt {
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  padding-top: 0.12rem;
+}
+.lost-ledger dd { margin: 0; overflow-wrap: anywhere; }
+.lost-ledger .lost-path { color: var(--gold-bright); }
+.lost-ledger .lost-blink {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  background: var(--gold);
+  animation: lost-blink 1.1s steps(1) infinite;
+}
+@keyframes lost-blink { 50% { opacity: 0; } }
+
+/* ── one horrible idea, at random ── */
+.lost-idea { max-width: 40rem; }
+.lost-idea h2,
+.lost-sub-h {
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  margin: 0 0 0.35rem;
+}
+.lost-idea .lost-sub { color: var(--ink-faint); margin: 0 0 1.1rem; font-size: 0.92rem; }
+.lost-idea blockquote {
+  margin: 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 2px solid var(--gold);
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+  line-height: 1.35;
+  color: var(--ink);
+}
+.lost-idea blockquote .back { display: block; color: var(--gold-bright); font-style: italic; }
+.lost-idea .lost-cite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.lost-idea .lost-cite a,
+.lost-small {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold-bright);
+}
+.lost-small {
+  padding: 0 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.lost-small:hover { border-color: var(--gold); }
+
+/* ── the doors out ── */
+.lost-sub-h { margin-bottom: 1rem; }
+.lost-doors { justify-content: flex-start; }
+.lost-doors .btn { min-height: 44px; font-family: inherit; cursor: pointer; }
+button.btn { line-height: inherit; }
+
+.lost-fnord {
+  margin: 1.75rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 720px) {
+  .lost-hero { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .lost-stage { height: 10rem; width: 11rem; order: -1; }
+  .lost-orbit { width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; }
+}
+@media (max-width: 480px) {
+  .lost-ledger div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .lost-ledger div + div { margin-top: 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lost-orbit { animation: none; transform: translate(1.4rem, -0.6rem); }
+  .lost-sat { animation: none; transform: rotate(-38deg); }
+  .lost-ledger .lost-blink { animation: none; }
+}

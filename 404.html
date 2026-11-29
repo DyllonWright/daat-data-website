@@ -3,12 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Not found — Da'at Data</title>
-<meta name="description" content="No page at that address.">
+<title>Chapel Perilous — Da'at Data</title>
+<meta name="description" content="No page at that address. You have wandered into Chapel Perilous.">
 <meta name="robots" content="noindex, follow">
+
+<!-- THE BASE. Pages serves this one file at whatever depth the stray URL
+     reached, /a/b/c included, and every other page on the site links its
+     assets and nav relatively ("assets/site.css", href="videos"). From
+     /a/b/c those would resolve to /a/b/assets/… and match nothing, leaving
+     a bare, unstyled page whose nav leads deeper into the dark. One base
+     tag pins every relative URL in this file, the generated masthead
+     included, to the site root. Keep it above the first link. -->
+<base href="/">
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/lost.css?v=e536fb5a">
 
 <!-- THE 404. Cloudflare Pages serves this file, with a 404 status, for any
      path that matches nothing. Without it Pages falls through to index.html
@@ -19,7 +29,7 @@
      everything between its markers, so leave them in place and re-run the
      script rather than editing the header here. -->
 </head>
-<body>
+<body class="lost">
 
 <div class="stars" aria-hidden="true"></div>
 
@@ -185,23 +195,56 @@
 
 <header class="page-hero">
   <div class="wrap">
-    <p class="kicker">Nothing here</p>
-    <h1>No page at that address. <svg class="sat sat-lg" role="img" aria-label="A small ringed planet, puzzled"><use href="assets/planet-sprite.svg#sat-sleepy"/></svg></h1>
-    <p class="standfirst">
-      A link pointed somewhere this site does not keep anything. The work all
-      sits one click away in the nav above, and the hub page lists every piece
-      of it.
-    </p>
+    <div class="lost-hero">
+      <div>
+        <p class="kicker">Error 404 &middot; an unmapped room</p>
+        <h1>You&rsquo;ve wandered into <em>Chapel Perilous.</em></h1>
+        <p class="standfirst">
+          Robert Anton Wilson gave this place its name: the chamber a seeker
+          reaches once the evidence stops sorting itself into accident or
+          design. Nobody finds it on purpose. People leave it by one of two
+          doors, paranoid or agnostic, and the agnostic one opens from right
+          here.
+        </p>
+      </div>
+      <div class="lost-stage" role="img" aria-label="A small ringed planet, shocked, drifting off its own axis">
+        <span class="lost-axis" aria-hidden="true"></span>
+        <div class="lost-orbit" aria-hidden="true">
+          <svg class="lost-sat"><use href="assets/planet-sprite.svg#sat-shock"/></svg>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
 <div class="wrap">
 
-  <section class="first">
-    <div class="dogear">
-      <p><a href="/">Back to the hub page</a></p>
-      <span class="fold"></span>
+  <section class="first" aria-label="Where you tried to go">
+    <dl class="lost-ledger">
+      <div><dt>Requested</dt><dd><span class="lost-path">an address this page cannot read without JavaScript</span><span class="lost-blink" aria-hidden="true"></span></dd></div>
+      <div><dt>Found</dt><dd>nothing, or something dressed very convincingly as nothing</dd></div>
+      <div><dt>Verdict</dt><dd>maybe</dd></div>
+    </dl>
+  </section>
+
+  <section class="lost-idea" hidden aria-labelledby="lost-idea-h">
+    <h2 id="lost-idea-h">While the walls settle</h2>
+    <p class="lost-sub">One horrible idea, drawn at random from the pile.</p>
+    <blockquote></blockquote>
+    <p class="lost-cite">
+      <span>&mdash; Da&rsquo;at Data<span class="lost-src-sep"> &middot; </span><span class="lost-src"></span></span>
+      <button type="button" class="lost-small" data-again hidden>Draw another</button>
+      <a href="horrible-ideas">More where that came from</a>
+    </p>
+  </section>
+
+  <section aria-labelledby="lost-doors-h">
+    <h2 id="lost-doors-h" class="lost-sub-h">Ways out</h2>
+    <div class="cta-row lost-doors">
+      <a class="btn btn-primary" href="/">Back to the hub</a>
+      <button type="button" class="btn btn-secondary" data-random hidden>Take me somewhere random</button>
     </div>
+    <p class="lost-fnord" aria-hidden="true">Hail Eris &middot; fnord &middot; 23</p>
   </section>
 
   <footer>
@@ -217,6 +260,7 @@
 
 </div>
 
+<script src="assets/lost.js?v=f8645486"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>
