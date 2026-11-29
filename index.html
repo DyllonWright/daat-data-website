@@ -12,6 +12,7 @@
      Every asset and its source: docs/fleet/PROJECTS.md → Asset provenance. -->
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/orrery.css?v=7dfa2c18">
 <link rel="canonical" href="https://daatdata.net/">
 <meta property="og:title" content="Da'at Data — Where Consciousness Meets Complexity">
 <meta property="og:description" content="Most people choose between science and spirituality. Da'at Data studies the systems beneath both — tarot, astrology, dream analysis, and Western esotericism, treated as symbolic technologies worth serious inquiry.">
@@ -245,46 +246,117 @@
       <svg class="sat" aria-hidden="true"><use href="assets/planet-sprite.svg#sat-ring"/></svg>
     </div>
 
+  <!-- THE ORRERY (2026-11-29). Replaced the four-card "The work" grid: every
+       body of work on the site now orbits one centre, the brand's Saturn
+       standing in for Da'at. The <ol> below holds the real links and all the
+       copy; assets/orrery.js reads it and draws the stage, and without
+       JavaScript the list stands alone as a plain index. Consulting and
+       Patronage stay off the orrery on purpose (CLAUDE.md -> Scope: nothing
+       here sells); the masthead nav still reaches both.
+       Copy for the first four comes from the old cards; the rest paraphrase
+       each page's own standfirst, in E-Prime. -->
   <section id="work">
     <div class="section-heading">
       <h2>The work</h2>
-      <p>Four lines of inquiry, each coming at the same question from a different side.</p>
+      <p>Eleven bodies of work round one centre, each circling the same question from its own distance.</p>
     </div>
-    <div class="work-grid">
-
-      <a class="work-card work-sun" href="videos">
-        <span class="tag">Sixty-nine cuts</span>
-        <h3>Videos</h3>
-        <p>Esoteric machinery translated into something a layperson can carry. Identity
-          dissolution in three minutes on a black screen. Hidden history and the words that
-          hold it.</p>
-        <span class="more">The series →</span>
-      </a>
-
-      <a class="work-card work-eclipse" href="exodus">
-        <span class="tag">Measured</span>
-        <h3>Project Exodus</h3>
-        <p>A graded binaural tape series rebuilt from measurement rather than imitation. 103
-          tracks measured frame by frame, every tone pair and level written down.</p>
-        <span class="more">The measurements →</span>
-      </a>
-
-      <a class="work-card work-saturn" href="non-nominalism">
-        <span class="tag">An argument</span>
-        <h3>Non-Nominalism</h3>
-        <p>Denominationalism has fractured past repair. This one goes past the names,
-          straight to the source.</p>
-        <span class="more">The argument →</span>
-      </a>
-
-      <a class="work-card work-shadow" href="exit-interview">
-        <span class="tag">A novel</span>
-        <h3>Exit Interview</h3>
-        <p>A man gives two weeks' notice at an insurance company after ten years. The form
-          asks his reason for leaving, and the box stays empty.</p>
-        <span class="more">The premise →</span>
-      </a>
-
+    <div class="orr" id="orrery">
+      <figure class="orr-stage" hidden>
+        <svg class="orr-sky" viewBox="0 0 1000 560" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="orr-sat-body" cx="34%" cy="28%" r="78%">
+              <stop offset="0%" stop-color="#f7ecd4"/>
+              <stop offset="45%" stop-color="#c9a24b"/>
+              <stop offset="100%" stop-color="#4a3310"/>
+            </radialGradient>
+            <radialGradient id="orr-sat-shade" cx="74%" cy="80%" r="76%">
+              <stop offset="0%" stop-color="#000" stop-opacity="0.55"/>
+              <stop offset="60%" stop-color="#000" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="orr-halo">
+              <stop offset="0%" stop-color="#e8c887" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#e8c887" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="orr-shine" cx="34%" cy="30%" r="75%">
+              <stop offset="0%" stop-color="#fff" stop-opacity="0.6"/>
+              <stop offset="38%" stop-color="#fff" stop-opacity="0"/>
+              <stop offset="70%" stop-color="#000" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+            </radialGradient>
+          </defs>
+          <path class="orr-ticks" d=""/>
+          <g class="orr-orbits"></g>
+          <g class="orr-core" transform="translate(500 280)">
+            <circle r="135" fill="url(#orr-halo)"/>
+            <g transform="rotate(-14)">
+              <path d="M -104 0 A 104 30 0 0 1 104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.35"/>
+              <path d="M -92 0 A 92 26.5 0 0 1 92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.2"/>
+              <path d="M -78 0 A 78 22.5 0 0 1 78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.3"/>
+            </g>
+            <circle r="52" fill="url(#orr-sat-body)"/>
+            <g transform="rotate(-14)" opacity="0.28" fill="none" stroke="#f2ead9" stroke-width="1.2">
+              <path d="M -50 -12 Q 0 0 50 -12"/>
+              <path d="M -46 14 Q 0 26 46 14"/>
+            </g>
+            <circle r="52" fill="url(#orr-sat-shade)"/>
+            <circle r="51.5" fill="none" stroke="#f2ead9" stroke-width="1" opacity="0.4"/>
+            <g transform="rotate(-14)">
+              <path d="M 104 0 A 104 30 0 0 1 -104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.8"/>
+              <path d="M 92 0 A 92 26.5 0 0 1 -92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.45"/>
+              <path d="M 78 0 A 78 22.5 0 0 1 -78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.65"/>
+            </g>
+          </g>
+          <g class="orr-bodies"></g>
+          <text class="orr-label" visibility="hidden"></text>
+        </svg>
+        <button class="orr-pause" type="button" aria-pressed="false">Stop the clockwork</button>
+        <figcaption class="orr-fig">Fig. I &middot; The system of the work, drawn to no scale whatsoever</figcaption>
+      </figure>
+      <div class="orr-plate" hidden aria-hidden="true">
+        <span class="orr-swatch"></span>
+        <div class="orr-copy">
+          <p class="orr-tag">The centre</p>
+          <p class="orr-title">Da&rsquo;at</p>
+          <p class="orr-line">The sefirah with no number, where knowing gathers. Point at or tap any body circling it to read what it holds.</p>
+        </div>
+        <a class="orr-go" href="#work" tabindex="-1" hidden>Go there</a>
+      </div>
+      <ol class="orr-index">
+        <li data-c="#e8c887" data-s="15" data-more="The series" style="--orr-c:#e8c887">
+          <a href="videos"><span class="orr-name">Videos</span> <span class="orr-sub"><span class="orr-kind">Sixty-nine cuts.</span> <span class="orr-line-i">Esoteric machinery translated into something a layperson can carry. Identity dissolution in three minutes on a black screen.</span></span></a>
+        </li>
+        <li data-c="#6f9ac4" data-s="13" data-more="The measurements" data-ring style="--orr-c:#6f9ac4">
+          <a href="exodus"><span class="orr-name">Project Exodus</span> <span class="orr-sub"><span class="orr-kind">Measured.</span> <span class="orr-line-i">A graded binaural tape series rebuilt from measurement rather than imitation: 103 tracks measured frame by frame.</span></span></a>
+        </li>
+        <li data-c="#c9a24b" data-s="16" data-more="The argument" style="--orr-c:#c9a24b">
+          <a href="non-nominalism"><span class="orr-name">Non-Nominalism</span> <span class="orr-sub"><span class="orr-kind">An argument.</span> <span class="orr-line-i">Denominationalism has fractured past repair. This one goes past the names, straight to the source.</span></span></a>
+        </li>
+        <li data-c="#b8402e" data-s="14" data-more="The premise" style="--orr-c:#b8402e">
+          <a href="exit-interview"><span class="orr-name">Exit Interview</span> <span class="orr-sub"><span class="orr-kind">A novel.</span> <span class="orr-line-i">A man gives two weeks’ notice after ten years. The form asks his reason for leaving, and the box stays empty.</span></span></a>
+        </li>
+        <li data-c="#7fae55" data-s="11" data-more="The poems" style="--orr-c:#7fae55">
+          <a href="poetry"><span class="orr-name">Poetry</span> <span class="orr-sub"><span class="orr-kind">Seventy-two poems.</span> <span class="orr-line-i">Seventy-two poems from the years between twenty and twenty-five, written before the name Da’at.</span></span></a>
+        </li>
+        <li data-c="#c9703f" data-s="12" data-more="The spiral" style="--orr-c:#c9703f">
+          <a href="inspiration"><span class="orr-name">Inspiration</span> <span class="orr-sub"><span class="orr-kind">The reading log.</span> <span class="orr-line-i">Every book logged in the journal while reading it, wound onto one spiral: a loop a year, an arc a book.</span></span></a>
+        </li>
+        <li data-c="#ff7060" data-s="10" data-more="The quotes" style="--orr-c:#ff7060">
+          <a href="horrible-ideas"><span class="orr-name">Horrible Ideas</span> <span class="orr-sub"><span class="orr-kind">Free to reuse.</span> <span class="orr-line-i">Real lines from the videos, the shorts and the notebook. Reuse them freely; pin the blame on Da’at Data.</span></span></a>
+        </li>
+        <li data-c="#a58bd6" data-s="9" data-more="Draw one" style="--orr-c:#a58bd6">
+          <a href="thoughts"><span class="orr-name">Thought of the Day</span> <span class="orr-sub"><span class="orr-kind">Sixty-one thoughts.</span> <span class="orr-line-i">Sixty-one thoughts, each turned over and indexed to a sefirah. One draws at random; the rest run crown to kingdom.</span></span></a>
+        </li>
+        <li data-c="#5fb3a8" data-s="12" data-more="The plugins" data-ring style="--orr-c:#5fb3a8">
+          <a href="techne"><span class="orr-name">Techne</span> <span class="orr-sub"><span class="orr-kind">Seven plugins.</span> <span class="orr-line-i">Seven Obsidian plugins, written in public: eleven calendars at once, session logs, dogears and more.</span></span></a>
+        </li>
+        <li data-c="#d8ab3f" data-s="13" data-more="The converter" style="--orr-c:#d8ab3f">
+          <a href="eleven-days"><span class="orr-name">Eleven Days</span> <span class="orr-sub"><span class="orr-kind">One date, eleven calendars.</span> <span class="orr-line-i">Today in Gregorian, Hebrew, Islamic, Mayan, Thelemic, Discordian and the rest, with the moon and the zodiac.</span></span></a>
+        </li>
+        <li data-c="#d6e2f0" data-s="11" data-more="The papers" style="--orr-c:#d6e2f0">
+          <a href="academia"><span class="orr-name">Academia</span> <span class="orr-sub"><span class="orr-kind">Papers.</span> <span class="orr-line-i">Published research on explainable AI and human-AI teaming, from the University of Alabama in Huntsville.</span></span></a>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -393,6 +465,7 @@
 
 </div>
 
+<script src="assets/orrery.js?v=051047ef"></script>
 <script src="assets/carousel.js"></script>
 <script src="assets/chime.js"></script>
 </body>
