@@ -1,0 +1,46 @@
+# Daily Obsidian download counts for techne.html.
+#
+# Writes downloads.json to the `stats` branch, which holds that one file and
+# nothing else. The page fetches it from raw.githubusercontent.com on load and
+# falls back to the counts baked into the HTML when the fetch fails. Nothing
+# here touches `main`, so the review rule on `main` stays as it stands and no
+# deploy runs.
+name: Plugin download counts
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # once a day, 06:17 UTC
+  workflow_dispatch:       # Actions tab → Run workflow, for a refresh on demand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugin-downloads
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch counts from Obsidian's registry
+        run: python scripts/refresh-plugin-downloads.py --json "$RUNNER_TEMP/downloads.json"
+
+      - name: Publish to the stats branch
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir stats && cd stats
+          git init -q -b stats
+          cp ../downloads.json .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads.json
+          git commit -q -m "chore(stats): plugin downloads for $(date -u +%F)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stats
