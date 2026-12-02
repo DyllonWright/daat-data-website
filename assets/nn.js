@@ -342,7 +342,6 @@
       if ((e.key === "Enter" || e.key === " ") && this.classList.contains("nn-denial")) { e.preventDefault(); pressOn(); }
     });
     var have = {};
-    try { (localStorage.getItem("nn-found") || "").split(",").forEach(function (n) { if (HINT[n]) have[n] = true; }); } catch (e) { /* private mode */ }
     function tally() {
       var hunt = $("nn-hunt"), n = 0, next = null;
       ORDER.forEach(function (k) {
@@ -363,13 +362,11 @@
       }
       hunt.hidden = false;
     }
-    ORDER.forEach(function (k) { if (have[k]) fig.classList.add("nn-" + k + "-found"); });
     tally();
 
     function found(name) {
       if (!have[name]) {
         have[name] = true;
-        try { localStorage.setItem("nn-found", Object.keys(have).join(",")); } catch (e) { /* private mode */ }
         tally();
       }
       fig.classList.add("nn-" + name + "-found");
