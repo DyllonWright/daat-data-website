@@ -46,10 +46,11 @@
         { "lang": "Old English", "era": "c. 450–1150", "form": "god", "sense": "a god", "note": "Neuter at first, like its Germanic parent. It turned masculine as the word came to carry the Christian God." },
         { "lang": "Proto-Germanic", "era": "reconstructed · last centuries BC", "form": "*gudą", "sense": "god, deity (a neuter noun)", "star": true },
         {
-          "lang": "Origin", "era": "disputed", "form": "?", "sense": "Wiktionary files the origin under “unknown”. Three candidates compete:", "star": true,
+          "lang": "Origin", "era": "disputed", "form": "?", "sense": "Wiktionary files the origin under “unknown”. The candidates compete:", "star": true,
           "forks": [
             { "form": "*ǵʰewH-", "sense": "to call, to invoke: “the invoked”", "by": "traditional derivation, one reading" },
             { "form": "*ǵʰew-", "sense": "to pour: “poured out”, as in a libation", "by": "traditional derivation, the other reading" },
+            { "form": "*gʷʰew-", "sense": "a third Indo-European root, compared with Old Church Slavonic gověti", "by": "a further proposal" },
             { "form": "non-Indo-European", "sense": "a word borrowed from outside the family", "by": "Robert Beekes, 2000" }
           ],
           "note": "Both Indo-European roots strain the sound laws: the first should leave a long ū, and the second shows up in Germanic only as *ǵʰewd-."
@@ -71,7 +72,7 @@
         { "lang": "Old French", "era": "9th–14th c.", "form": "espirit", "sense": "spirit" },
         { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "spīritus", "sense": "breath, breathing; a light breeze; spirit, ghost; mind; energy, courage" },
         { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "spīrō", "sense": "to breathe, to blow, to exhale; to live" },
-        { "lang": "Proto-Indo-European", "era": "reconstructed · c. 4500–2500 BC", "form": "*(s)peys-", "sense": "to blow, to breathe", "star": true }
+        { "lang": "Proto-Indo-European", "era": "reconstructed · proposed", "form": "*(s)peys-", "sense": "to blow, to breathe", "star": true, "note": "Unsettled. Kroonen proposes the root, linking Germanic *fīsaną; de Vaan doubts the link and calls the word probably onomatopoeic." }
       ],
       "kin": ["inspire", "respire", "transpire", "sprite", "esprit"],
       "sources": [
@@ -92,7 +93,7 @@
           "forks": [
             { "form": "relegō", "sense": "to go over again, to read again", "by": "Cicero" },
             { "form": "religō", "sense": "to bind fast", "by": "Lactantius and later Christian writers" },
-            { "form": "*h₂leg-", "sense": "to care, to heed, through an unattested *religō", "by": "a tentative modern reading" }
+            { "form": "*h₂leg-", "sense": "to observe, to venerate: an unattested *religō, through Proto-Italic *legō, “to care”", "by": "a tentative modern reading" }
           ]
         }
       ],

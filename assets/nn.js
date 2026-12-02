@@ -9,6 +9,8 @@
   "use strict";
 
   var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+  // A spade, drawn inline: a fixed constant, never data.
+  var SPADE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 2h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 13h10v4.5a5 5 0 0 1-10 0z" fill="currentColor"/></svg>';
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -26,7 +28,7 @@
   function depthOf(w) { return dug[w.id] || 1; }
 
   /* ─── one stratum ────────────────────────────────────────────────────── */
-  function stratum(layer, i, total, open, fresh) {
+  function stratum(layer, i, total, open, fresh, next) {
     var li = el("li", "nn-layer");
     li.style.setProperty("--d", total > 1 ? (i / (total - 1)).toFixed(3) : "0");
     if (layer.star) li.classList.add("nn-recon");
@@ -35,8 +37,19 @@
 
     if (!open) {
       li.classList.add("nn-buried");
-      li.appendChild(el("span", "nn-buried-mark", i === total - 1 ? "the root" : "unexcavated"));
       li.setAttribute("aria-label", "Stratum " + (i + 1) + ", still buried");
+      // The whole buried band takes the spade; only the next one carries a
+      // button, so the keyboard meets one dig target, not a dozen.
+      li.addEventListener("click", function () { digTo(i + 1); });
+      if (next) {
+        li.classList.add("nn-next");
+        var b = el("button", "nn-spade");
+        b.type = "button";
+        b.setAttribute("aria-label", "Dig to stratum " + (i + 1));
+        b.innerHTML = SPADE;
+        li.appendChild(b);
+      }
+      li.appendChild(el("span", "nn-buried-mark", i === total - 1 ? "the root" : "unexcavated"));
       return li;
     }
     if (fresh && !calm) li.classList.add("nn-fresh");
@@ -81,7 +94,7 @@
     var shaft = $("nn-shaft");
     while (shaft.firstChild) shaft.removeChild(shaft.firstChild);
     layers.forEach(function (layer, i) {
-      shaft.appendChild(stratum(layer, i, n, i < d, fresh && i === d - 1));
+      shaft.appendChild(stratum(layer, i, n, i < d, fresh && i === d - 1, i === d));
     });
 
     $("nn-gauge-fill").style.height = (n > 1 ? ((d - 1) / (n - 1)) * 100 : 100) + "%";
@@ -132,14 +145,25 @@
 
   function dig(all) {
     var w = words[current];
+    digTo(all ? w.layers.length : depthOf(w) + 1);
+  }
+
+  function digTo(target) {
+    var w = words[current];
     var n = w.layers.length;
     var d = depthOf(w);
-    if (d >= n) return;
-    dug[w.id] = all ? n : d + 1;
+    if (d >= n || target <= d) return;
+    dug[w.id] = Math.min(target, n);
+    var spadeHadFocus = document.activeElement && document.activeElement.className === "nn-spade";
     draw(true);
     announce(w, dug[w.id] - 1);
     // A button that just went dead would drop keyboard focus to <body>.
     if (document.activeElement && document.activeElement.disabled) $("nn-fill").focus();
+    if (spadeHadFocus || document.activeElement === document.body) {
+      var s = document.querySelector(".nn-spade");
+      (s || $("nn-fill")).focus({ preventScroll: true });
+    }
+    $("nn-stage").classList.add("nn-started");
   }
 
   function backfill() {
@@ -196,6 +220,36 @@
     $("nn-stage").hidden = false;
     select(start, false);
   }
+
+  /* ─── the climb ──────────────────────────────────────────────────────── */
+  var TIERS = [
+    " ",
+    "The Monad. Climbers who set out from rival camps stand on the same step.",
+    "God, Allah, Brahman, Tao, Ein Sof: five words, one gesture. Every hand points up.",
+    "Traditions. The arguing goes on, but some neighbours have started to stand together.",
+    "Denominations. Each camp guards its banner and fights the next camp over a word."
+  ];
+  (function climb() {
+    var fig = $("nn-pyr");
+    if (!fig) return;
+    var cap = $("nn-pyr-cap");
+    var tiers = fig.querySelectorAll(".nn-tier");
+    function pick(g) {
+      var on = g.getAttribute("aria-pressed") !== "true";
+      for (var i = 0; i < tiers.length; i++) tiers[i].setAttribute("aria-pressed", "false");
+      g.setAttribute("aria-pressed", on ? "true" : "false");
+      fig.classList.toggle("nn-picked", on);
+      fig.classList.add("nn-touched");
+      cap.textContent = on ? TIERS[+g.getAttribute("data-tier")] : "";
+      cap.classList.toggle("nn-nameless", on && g.getAttribute("data-tier") === "0");
+    }
+    for (var i = 0; i < tiers.length; i++) {
+      tiers[i].addEventListener("click", function () { pick(this); });
+      tiers[i].addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(this); }
+      });
+    }
+  })();
 
   fetch("data/nn.json")
     .then(function (r) {

@@ -11,11 +11,19 @@
 .nn-hero .standfirst p:last-child { margin-bottom: 0; }
 .nn-hero .standfirst em { font-style: italic; color: var(--gold-bright); }
 
-section.nn-open { padding: 2.75rem 0 0.5rem; }
-section.nn-open .pull { margin: 0; }
-section.nn-open .pull cite { font-style: italic; }
+section.nn-dig { padding-top: 1.5rem; border-top: 0; }
+.nn-hero { padding-bottom: 0.5rem; }
 
-section.nn-dig { padding-top: 3.25rem; border-top: 0; }
+/* Section labels: small engraved caps, so the instruments lead, not the headings. */
+.nn-h {
+  margin: 0 0 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: normal;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
 
 /* ─── SPECIMEN TAGS ─────────────────────────────────────────────────────── */
 .nn-words {
@@ -261,11 +269,17 @@ section.nn-dig { padding-top: 3.25rem; border-top: 0; }
 
 /* ─── TOOLS ─────────────────────────────────────────────────────────────── */
 .nn-tools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 1.1rem;
+  margin: 0 -0.35rem 0.9rem;
+  padding: 0.45rem 0.35rem;
+  background: rgba(10, 8, 6, 0.92);
+  backdrop-filter: blur(4px);
 }
 
 .nn-btn {
@@ -351,11 +365,142 @@ section.nn-dig { padding-top: 3.25rem; border-top: 0; }
   color: var(--ink-faint);
 }
 
+/* ─── THE SPADE ─────────────────────────────────────────────────────────
+   Buried ground answers the pointer: a spade cursor, a lift on hover, and
+   on the next stratum a spade that keeps tapping the dirt. */
+.nn-buried {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v11M8.5 2h7' stroke='%23e8c887' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M7 13h10v4.5a5 5 0 0 1-10 0z' fill='%23e8c887'/%3E%3C/svg%3E") 14 26, pointer;
+  transition: filter 0.2s;
+}
+.nn-buried:hover { filter: brightness(1.35); }
+.nn-next {
+  justify-content: space-between;
+  box-shadow: inset 0 2px 0 rgba(232, 200, 135, 0.35);
+}
+.nn-spade {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.4rem 0;
+  padding: 0;
+  background: rgba(232, 200, 135, 0.12);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold-bright);
+  cursor: inherit;
+}
+.nn-spade svg { width: 22px; height: 22px; }
+.nn-spade:hover { background: rgba(232, 200, 135, 0.24); }
+.nn-spade:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+/* ─── THE CLIMB ─────────────────────────────────────────────────────────── */
+section.nn-climb { padding-top: 3rem; }
+.nn-pyr { margin: 0; }
+.nn-pyr-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.nn-rays path { stroke: rgba(232, 200, 135, 0.22); stroke-width: 1; stroke-dasharray: 2 9; fill: none; }
+.nn-band { fill: rgba(232, 200, 135, 0.05); stroke: rgba(201, 162, 75, 0.45); stroke-width: 1.2; transition: fill 0.3s, stroke 0.3s; }
+.nn-tier-4 .nn-band { fill: rgba(184, 64, 46, 0.12); stroke: rgba(255, 112, 96, 0.4); }
+.nn-tier-3 .nn-band { fill: rgba(184, 120, 60, 0.08); }
+.nn-tier-1 .nn-band { fill: rgba(232, 200, 135, 0.1); }
+.nn-tier-0 .nn-band { fill: url(#nn-cap-glow); stroke: #fff6dc; }
+
+.nn-folk { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nn-folk circle { stroke-width: 1.4; }
+.nn-tier-4 .nn-folk { stroke: #e7a08f; }
+.nn-tier-4 .nn-folk circle { fill: #2a120d; }
+.nn-tier-3 .nn-folk { stroke: #d8c3a2; }
+.nn-tier-3 .nn-folk circle { fill: #1c150d; }
+.nn-tier-2 .nn-folk, .nn-tier-1 .nn-folk { stroke: var(--gold-bright); }
+.nn-tier-2 .nn-folk circle, .nn-tier-1 .nn-folk circle { fill: #2a200f; }
+.nn-blade { stroke: #f2ead9; stroke-width: 1.3; }
+.nn-spark { fill: #ffd27a; stroke: none; opacity: 0; }
+.nn-flag { fill: #b8402e; stroke: #e7a08f; stroke-width: 0.8; }
+.nn-zig { stroke: #ff9a80; stroke-width: 1.2; }
+.nn-hands { stroke: #fff6dc; stroke-width: 1.6; }
+
+.nn-pyr-word {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  fill: var(--gold-bright);
+  stroke: none;
+  text-anchor: middle;
+}
+.nn-pyr-one { font-size: 22px; font-style: normal; letter-spacing: 0.06em; fill: #fff6dc; }
+
+.nn-lead { stroke: rgba(201, 162, 75, 0.4); stroke-width: 1; stroke-dasharray: 2 4; }
+.nn-pyr-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 24px;
+  fill: var(--ink-dim);
+  transition: fill 0.3s;
+}
+.nn-tier-4 .nn-pyr-label { fill: #e7a08f; }
+.nn-tier-0 .nn-pyr-label { fill: #fff6dc; }
+
+.nn-tier { cursor: pointer; outline: none; }
+.nn-tier:hover .nn-band, .nn-tier:focus-visible .nn-band { stroke: #fff6dc; stroke-width: 2; }
+.nn-tier:hover .nn-pyr-label, .nn-tier:focus-visible .nn-pyr-label { fill: var(--gold-bright); }
+.nn-tier > * { transition: opacity 0.35s; }
+.nn-picked .nn-tier[aria-pressed="false"] > * { opacity: 0.28; }
+.nn-tier[aria-pressed="true"] .nn-band { stroke: #fff6dc; stroke-width: 2.2; }
+
+.nn-pyr-cap {
+  position: relative;
+  min-height: 3.2rem;
+  margin: 0.75rem auto 0;
+  max-width: 34rem;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+/* The capstone's caption stays empty: a lit line where a name would go. */
+.nn-pyr-cap.nn-nameless::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 1.4rem;
+  width: 7rem; height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #fff6dc, transparent);
+  box-shadow: 0 0 12px rgba(255, 246, 220, 0.8);
+}
+
+/* ─── THE ARGUMENT ──────────────────────────────────────────────────────── */
+section.nn-thesis { padding-top: 3rem; }
+section.nn-thesis .pull { margin: 0 0 1.75rem; }
+section.nn-thesis .pull cite { font-style: italic; }
+.nn-argue-text { max-width: 620px; }
+.nn-argue-text p { margin: 0 0 0.95rem; font-size: 1.12rem; line-height: 1.6; color: var(--ink-dim); }
+.nn-argue-text em { color: var(--gold-bright); }
+.nn-argue-text .nn-lede { font-family: var(--serif); font-size: 1.6rem; line-height: 1.3; color: var(--ink); }
+
 /* ─── MOTION ────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
+  .nn-spade svg { animation: nn-tap 1.6s ease-in-out infinite; transform-origin: 50% 0; }
+  .nn-started .nn-spade svg { animation-iteration-count: 2; }
+  .nn-btn-main:not(:disabled) { animation: nn-beckon 2.4s ease-in-out infinite; }
+  .nn-started .nn-btn-main { animation: none; }
+  .nn-rays path { animation: nn-flow 2.8s linear infinite; }
+  .nn-halo { animation: nn-breathe 5s ease-in-out infinite; transform-origin: 400px 96px; }
+  .nn-tier-4 .nn-fight { animation: nn-jostle 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); transform-box: fill-box; transform-origin: 50% 100%; }
+  .nn-tier-4 .nn-spark { animation: nn-flash 0.9s ease-out infinite; animation-delay: calc(var(--d) * -1); }
+  .nn-argue { animation: nn-sway 2.2s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); transform-box: fill-box; transform-origin: 50% 100%; }
   .nn-fresh { animation: nn-unearth 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .nn-fresh .nn-form { animation: nn-dust 0.9s ease-out; }
 }
+@keyframes nn-tap { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 75% { transform: translateY(3px) rotate(-8deg); } }
+@keyframes nn-beckon { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 200, 135, 0); } 50% { box-shadow: 0 0 0 6px rgba(232, 200, 135, 0.14); } }
+@keyframes nn-flow { to { stroke-dashoffset: -22; } }
+@keyframes nn-breathe { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes nn-jostle { from { transform: translateX(-1.5px) rotate(-2.5deg); } to { transform: translateX(1.5px) rotate(2.5deg); } }
+@keyframes nn-flash { 0%, 55% { opacity: 0; } 62% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nn-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 @keyframes nn-unearth {
   from { clip-path: inset(0 0 100% 0); filter: brightness(0.5); }
   to { clip-path: inset(0 0 0 0); filter: brightness(1); }
@@ -376,4 +521,7 @@ section.nn-dig { padding-top: 3.25rem; border-top: 0; }
   .nn-layer { padding: 0.75rem 0.75rem 0.85rem; }
   .nn-word { font-size: 1.05rem; padding: 0.5rem 0.75rem; }
   .nn-count { margin-left: 0; width: 100%; }
+  .nn-pyr-label { font-size: 34px; }
+  .nn-pyr-word { font-size: 20px; }
+  .nn-argue-text .nn-lede { font-size: 1.35rem; }
 }
