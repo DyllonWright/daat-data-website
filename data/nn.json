@@ -1,0 +1,182 @@
+{
+  "_about": "The etymology dig on non-nominalism.html. One object per word, surface layer first, root last. Every layer traces to the sources listed with its word; a layer nobody could verify stays out. A leading * marks a reconstructed form that no text preserves.",
+  "words": [
+    {
+      "id": "nominal",
+      "surface": "nominal",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "nominal", "sense": "in name only; of or bearing a name" },
+        { "lang": "Middle English", "era": "c. 1150–1500", "form": "nominalle", "sense": "of nouns: a grammarians’ word first" },
+        { "lang": "Latin", "era": "borrowed into Middle English", "form": "nōminālis", "sense": "of names, built on the oblique stem nōmin-" },
+        { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "nōmen, nōminis", "sense": "a name; a title; the family name in a Roman’s three names", "note": "The long ō comes from a false association with gnōscō, “know, recognise”: speakers heard knowing inside naming." },
+        { "lang": "Proto-Indo-European", "era": "reconstructed · c. 4500–2500 BC", "form": "*h₁nómn̥", "sense": "name", "star": true, "note": "Even the root’s spelling stays contested: *h₃néh₃mn̥, *nómn̥ and *h₁néh₃mn̥ all have defenders." }
+      ],
+      "kin": ["name (English, via Old English nama)", "ónoma (Greek)", "nā́man (Sanskrit)", "lāman (Hittite)", "ainmm (Old Irish)"],
+      "sources": [
+        { "label": "Wiktionary: nominal", "url": "https://en.wiktionary.org/wiki/nominal#English" },
+        { "label": "Wiktionary: nomen", "url": "https://en.wiktionary.org/wiki/nomen#Latin" },
+        { "label": "Wiktionary: *h₁nómn̥", "url": "https://en.wiktionary.org/wiki/Reconstruction:Proto-Indo-European/h%E2%82%81n%C3%B3mn%CC%A5" }
+      ]
+    },
+    {
+      "id": "denomination",
+      "surface": "denomination",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "denomination", "sense": "a named branch of a religion; also a unit of money" },
+        { "lang": "Early Modern English", "era": "1650s → 1716", "form": "denomination", "sense": "the money sense arrives by the 1650s; “a religious sect” first turns up in 1716" },
+        { "lang": "Middle English", "era": "late 14th c.", "form": "denominacioun", "sense": "a naming; the act of giving a name" },
+        { "lang": "Old French", "era": "9th–14th c.", "form": "denominacion", "sense": "designation, naming" },
+        { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "dēnōminātiō", "sense": "in rhetoric, metonymy: calling a thing by the name of something next to it; also derivation" },
+        { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "dēnōminō", "sense": "to name, to designate: dē- + nōminō, from nōmen, “name”" },
+        { "lang": "Proto-Indo-European", "era": "reconstructed · c. 4500–2500 BC", "form": "*h₁nómn̥", "sense": "name", "star": true, "note": "The same root that sits under nominal." }
+      ],
+      "kin": ["nominal", "name", "nōmen (Latin)"],
+      "sources": [
+        { "label": "Wiktionary: denomination", "url": "https://en.wiktionary.org/wiki/denomination#English" },
+        { "label": "Wiktionary: dēnōminātiō", "url": "https://en.wiktionary.org/wiki/denominatio#Latin" },
+        { "label": "Etymonline: denomination", "url": "https://www.etymonline.com/word/denomination" }
+      ]
+    },
+    {
+      "id": "god",
+      "surface": "god",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "god, God", "sense": "a deity; with a capital, the God of the monotheisms" },
+        { "lang": "Middle English", "era": "c. 1150–1500", "form": "god", "sense": "god, deity" },
+        { "lang": "Old English", "era": "c. 450–1150", "form": "god", "sense": "a god", "note": "Neuter at first, like its Germanic parent. It turned masculine as the word came to carry the Christian God." },
+        { "lang": "Proto-Germanic", "era": "reconstructed · last centuries BC", "form": "*gudą", "sense": "god, deity (a neuter noun)", "star": true },
+        {
+          "lang": "Origin", "era": "disputed", "form": "?", "sense": "Wiktionary files the origin under “unknown”. The candidates compete:", "star": true,
+          "forks": [
+            { "form": "*ǵʰewH-", "sense": "to call, to invoke: “the invoked”", "by": "traditional derivation, one reading" },
+            { "form": "*ǵʰew-", "sense": "to pour: “poured out”, as in a libation", "by": "traditional derivation, the other reading" },
+            { "form": "*gʷʰew-", "sense": "a third Indo-European root, compared with Old Church Slavonic gověti", "by": "a further proposal" },
+            { "form": "non-Indo-European", "sense": "a word borrowed from outside the family", "by": "Robert Beekes, 2000" }
+          ],
+          "note": "Both Indo-European roots strain the sound laws: the first should leave a long ū, and the second shows up in Germanic only as *ǵʰewd-."
+        }
+      ],
+      "kin": ["Gott (German)", "god (Dutch)", "goð (Old Norse)", "guþ (Gothic)", "gud (Swedish)"],
+      "kinNote": "Not related to good.",
+      "sources": [
+        { "label": "Wiktionary: god", "url": "https://en.wiktionary.org/wiki/god#English" },
+        { "label": "Wiktionary: *gudą", "url": "https://en.wiktionary.org/wiki/Reconstruction:Proto-Germanic/gud%C4%85" }
+      ]
+    },
+    {
+      "id": "spirit",
+      "surface": "spirit",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "spirit", "sense": "the animating or immaterial part; a ghost; a mood; a distilled liquor" },
+        { "lang": "Middle English", "era": "c. 1150–1500", "form": "spirit", "sense": "spirit", "note": "In this sense it pushed aside the native gast, which survives as ghost." },
+        { "lang": "Old French", "era": "9th–14th c.", "form": "espirit", "sense": "spirit" },
+        { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "spīritus", "sense": "breath, breathing; a light breeze; spirit, ghost; mind; energy, courage" },
+        { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "spīrō", "sense": "to breathe, to blow, to exhale; to live" },
+        { "lang": "Proto-Indo-European", "era": "reconstructed · proposed", "form": "*(s)peys-", "sense": "to blow, to breathe", "star": true, "note": "Unsettled. Kroonen proposes the root, linking Germanic *fīsaną; de Vaan doubts the link and calls the word probably onomatopoeic." }
+      ],
+      "kin": ["inspire", "respire", "transpire", "sprite", "esprit"],
+      "sources": [
+        { "label": "Wiktionary: spirit", "url": "https://en.wiktionary.org/wiki/spirit#English" },
+        { "label": "Wiktionary: spīritus", "url": "https://en.wiktionary.org/wiki/spiritus#Latin" }
+      ]
+    },
+    {
+      "id": "religion",
+      "surface": "religion",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "religion", "sense": "a system of belief and worship" },
+        { "lang": "Middle English", "era": "c. 1150–1500", "form": "religioun", "sense": "religion", "note": "It displaced Old English ǣfæstnes, “religion, lawfulness”." },
+        { "lang": "Old French", "era": "9th–14th c.", "form": "religion", "sense": "religion" },
+        { "lang": "Latin", "era": "attested 1st c. BC", "form": "religiō", "sense": "scrupulousness; religious awe; a sacred obligation; the sanctity of a place", "note": "Only in Late Latin does religiō come to mean a system of belief." },
+        {
+          "lang": "Origin", "era": "disputed since antiquity", "form": "?", "sense": "Ancient and modern readers still disagree:", "star": true,
+          "forks": [
+            { "form": "relegō", "sense": "to go over again, to read again", "by": "Cicero" },
+            { "form": "religō", "sense": "to bind fast", "by": "Lactantius and later Christian writers" },
+            { "form": "*h₂leg-", "sense": "to observe, to venerate: an unattested *religō, through Proto-Italic *legō, “to care”", "by": "a tentative modern reading" }
+          ]
+        }
+      ],
+      "kin": ["dīligō (Latin, “to esteem”)", "legō (Latin, “to gather, to read”)"],
+      "kinNote": "Kin only on the first and third readings.",
+      "sources": [
+        { "label": "Wiktionary: religion", "url": "https://en.wiktionary.org/wiki/religion#English" },
+        { "label": "Wiktionary: religiō", "url": "https://en.wiktionary.org/wiki/religio#Latin" },
+        { "label": "Wikipedia: Religio", "url": "https://en.wikipedia.org/wiki/Religio" }
+      ]
+    },
+    {
+      "id": "heresy",
+      "surface": "heresy",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "heresy", "sense": "a belief at odds with an established doctrine" },
+        { "lang": "Middle English", "era": "c. 1150–1500", "form": "heresie", "sense": "heresy", "note": "It displaced the native Old English dwield." },
+        { "lang": "Old French", "era": "9th–14th c.", "form": "heresie", "sense": "heresy" },
+        { "lang": "Latin", "era": "Late Latin, 3rd–6th c.", "form": "haeresis", "sense": "a sect; heresy" },
+        { "lang": "Ancient Greek", "era": "Classical, 5th–4th c. BC", "form": "αἵρεσις", "translit": "haíresis", "sense": "a choice; a system of principles, a school of thought" },
+        { "lang": "Ancient Greek", "era": "Classical, 5th–4th c. BC", "form": "αἱρέομαι", "translit": "hairéomai", "sense": "to take for oneself, to choose: the middle voice of αἱρέω, “to take”" },
+        { "lang": "Proto-Indo-European", "era": "reconstructed · possible", "form": "*ser-", "sense": "proposed, not settled", "star": true, "note": "Mallory and Adams suggest it, comparing Welsh herw, “theft, raid”." }
+      ],
+      "kin": ["heresiology"],
+      "sources": [
+        { "label": "Wiktionary: heresy", "url": "https://en.wiktionary.org/wiki/heresy#English" },
+        { "label": "Wiktionary: haeresis", "url": "https://en.wiktionary.org/wiki/haeresis#Latin" }
+      ]
+    },
+    {
+      "id": "symbol",
+      "surface": "symbol",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "symbol", "sense": "a thing that stands for another; a sign, a mark" },
+        { "lang": "Late Middle English", "era": "15th c.", "form": "symbol, simbal", "sense": "a creed: a formal summary of religious belief", "note": "In the English record the creed sense comes first; “a thing that stands for another” follows." },
+        { "lang": "French", "era": "borrowed into English", "form": "symbole", "sense": "symbol; creed" },
+        { "lang": "Latin", "era": "Late & Church Latin", "form": "symbolum", "sense": "a sign, a token; in Church Latin, a creed" },
+        { "lang": "Ancient Greek", "era": "Classical, 5th–4th c. BC", "form": "σύμβολον", "translit": "súmbolon", "sense": "a token, a tally, a watchword: a sign by which one infers something" },
+        { "lang": "Ancient Greek", "era": "Classical, 5th–4th c. BC", "form": "συμβάλλω", "translit": "sumbállō", "sense": "to throw together; to compare; to tally: σύν, “with”, + βάλλω, “throw”" }
+      ],
+      "kin": ["symbolic", "symbolum (Church Latin, “creed”)"],
+      "kinNote": "The dig stops in Greek: no source here pushes σύμβολον further down.",
+      "sources": [
+        { "label": "Wiktionary: symbol", "url": "https://en.wiktionary.org/wiki/symbol#English" },
+        { "label": "Wiktionary: symbolum", "url": "https://en.wiktionary.org/wiki/symbolum#Latin" },
+        { "label": "Merriam-Webster: symbol", "url": "https://www.merriam-webster.com/dictionary/symbol" }
+      ]
+    },
+    {
+      "id": "truth",
+      "surface": "truth",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "truth", "sense": "agreement with fact or reality" },
+        { "lang": "Middle English", "era": "c. 1150–1500", "form": "treuthe, trouthe", "sense": "loyalty; honesty; a pledge or oath (troth); goodness; and, later in the list, truth, reality" },
+        { "lang": "Old English", "era": "c. 450–1150", "form": "trēowþ", "sense": "faith, loyalty: trēowe, “faithful”, + -þ" },
+        { "lang": "Proto-Germanic", "era": "reconstructed · last centuries BC", "form": "*triwwiþō ← *triwwiz", "sense": "faithfulness ← faithful, true", "star": true, "note": "*triwwiz never meant “correct”. Other words, *sanþaz and *sunjaz, carried that job." },
+        { "lang": "Proto-Indo-European", "era": "reconstructed · c. 4500–2500 BC", "form": "*drew- / *deru-", "sense": "firm, hard, solid; faithful", "star": true, "note": "Possibly an extension of *dóru, “tree”. Compare Latin rōbustus, “tough”, from rōbur, “red oak”." }
+      ],
+      "kin": ["true", "troth", "treu (German)", "trouw (Dutch)", "dearbh (Irish, “sure”)", "tree (perhaps)"],
+      "sources": [
+        { "label": "Wiktionary: true", "url": "https://en.wiktionary.org/wiki/true#English" },
+        { "label": "Wiktionary: treuthe", "url": "https://en.wiktionary.org/wiki/treuthe#Middle_English" },
+        { "label": "Wiktionary: *triwwiz", "url": "https://en.wiktionary.org/wiki/Reconstruction:Proto-Germanic/triwwiz" },
+        { "label": "Etymonline: truth", "url": "https://www.etymonline.com/word/truth" }
+      ]
+    },
+    {
+      "id": "real",
+      "surface": "real",
+      "layers": [
+        { "lang": "Modern English", "era": "now", "form": "real", "sense": "actually existing; genuine; in law, of land and buildings" },
+        { "lang": "Middle English", "era": "c. 1150–1500", "form": "real", "sense": "actual" },
+        { "lang": "Old French", "era": "9th–14th c.", "form": "reel", "sense": "actual" },
+        { "lang": "Latin", "era": "post-Classical", "form": "reālis", "sense": "actual, substantial; in philosophy, having objective existence; in law, of immovable property, of things" },
+        { "lang": "Latin", "era": "Classical, 1st c. BC – 3rd c. AD", "form": "rēs", "sense": "a thing, an object; a matter, an affair; a story" },
+        { "lang": "Proto-Indo-European", "era": "reconstructed · c. 4500–2500 BC", "form": "*reh₁ís", "sense": "wealth, goods", "star": true }
+      ],
+      "kin": ["rái (Sanskrit, “property, wealth”)", "real estate"],
+      "sources": [
+        { "label": "Wiktionary: real", "url": "https://en.wiktionary.org/wiki/real#English" },
+        { "label": "Wiktionary: reālis", "url": "https://en.wiktionary.org/wiki/realis#Latin" },
+        { "label": "Wiktionary: rēs", "url": "https://en.wiktionary.org/wiki/res#Latin" }
+      ]
+    }
+  ]
+}
