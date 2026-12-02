@@ -461,7 +461,9 @@
       else if (!next) next = k;
     });
     box.setAttribute("aria-label", "Hidden things found: " + got + " of 3");
-    hint.textContent = next ? HUNT_HINT[next] : HUNT_DONE;
+    // The line invites the hunt before anything turns up, then counts.
+    var lead = got === 0 ? "Three things hide on this page. " : got + " of 3 found. ";
+    hint.textContent = next ? lead + HUNT_HINT[next] : HUNT_DONE;
     hint.classList.toggle("fx-hint--done", !next);
   }
   function foundHunt(k) {
