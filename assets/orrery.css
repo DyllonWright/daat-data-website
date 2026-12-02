@@ -373,54 +373,73 @@ header.hero--orrery h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom:
 /* The thesis rides above the orbits as an epigraph, not a headline. */
 header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height: 1.45; max-width: 46rem; margin-bottom: 1.25rem; }
 
-/* ── the map: Da'at Data Dot Net, sorted ─────────────────────────────────
-   A sideways tree on wide screens, an indented one on phones. Every
-   connector comes from borders on the lists, so the markup stays plain. */
-.dmap { padding: 2.5rem 0 3rem; }
-.dmap-tree { display: flex; align-items: center; justify-content: center; --dm-line: rgba(201, 162, 75, 0.38); }
-.dmap ul { list-style: none; margin: 0; padding: 0 0 0 1.4rem; position: relative; display: flex; flex-direction: column; justify-content: center; }
-.dmap ul::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.4rem; border-top: 1px solid var(--dm-line); }
-.dmap li { position: relative; display: flex; align-items: center; padding: 0.3rem 0 0.3rem 1.4rem; }
-.dmap li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.4rem; border-top: 1px solid var(--dm-line); }
-.dmap li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--dm-line); }
-.dmap li:first-child::after { top: 50%; }
-.dmap li:last-child::after { bottom: 50%; }
-.dmap li:only-child::after { display: none; }
-.dmap ul.dmap-pages { padding-left: 1.4rem; }
-.dmap ul.dmap-pages li { padding: 0.12rem 0 0.12rem 1.4rem; }
-.dmap ul.dmap-pages::before, .dmap ul.dmap-pages li::before, .dmap ul.dmap-pages li::after { border-color: rgba(201, 162, 75, 0.2); }
-
-.dmap-root, .dmap-node {
-  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-  white-space: nowrap; padding: 0.4rem 0.7rem; border: 1px solid var(--dm-line); background: #0b0906;
+/* ── the map: a file explorer for Da'at Data Dot Net ─────────────────────
+   The orrery above already plays; this stays a plain, quiet index. */
+.fx { padding: 2.5rem 0 3rem; }
+.fx-window {
+  --fx-rule: rgba(201, 162, 75, 0.22);
+  max-width: 38rem; margin: 0 auto; background: #0b0906; border: 1px solid var(--fx-rule);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
 }
-.dmap-root { color: #f2ead9; border-color: var(--gold); }
-.dmap-node { color: var(--gold); }
-.dmap-axis { color: #f2ead9; }
-
-.dmap-pages a {
-  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 32px;
-  font-family: var(--serif); font-size: 1.02rem; color: #f2ead9; text-decoration: none; white-space: nowrap;
+.fx-bar {
+  display: flex; align-items: center; gap: 0.9rem; padding: 0.55rem 0.85rem;
+  background: #14100a; border-bottom: 1px solid var(--fx-rule);
 }
-.dmap-pages a::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%;
-  background: var(--orr-c); box-shadow: 0 0 6px var(--orr-c); }
-.dmap-pages a:hover, .dmap-pages a:focus-visible { color: var(--gold-bright); }
-.dmap-pages a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.fx-dots { display: flex; gap: 0.35rem; }
+.fx-dots i { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1px solid rgba(201, 162, 75, 0.5); }
+.fx-path {
+  flex: 1; padding: 0.2rem 0.6rem; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em;
+  color: #f2ead9; background: #050403; border: 1px solid var(--fx-rule);
+}
+.fx-path::after { content: " /"; color: var(--gold); }
+.fx-head {
+  display: flex; justify-content: space-between; padding: 0.35rem 0.85rem;
+  font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(201, 162, 75, 0.7); border-bottom: 1px solid var(--fx-rule);
+}
+.fx-body { padding: 0.35rem 0 0.5rem; }
 
-@media (max-width: 760px) {
-  .dmap-tree { display: block; }
-  .dmap-root { display: inline-block; }
-  .dmap ul { display: block; padding-left: 0.9rem; margin-left: 0.6rem; }
-  .dmap ul::before { display: none; }
-  .dmap li { display: block; padding: 0.35rem 0 0.35rem 1.1rem; }
-  .dmap li::before { top: 1.05rem; width: 0.9rem; }
-  .dmap li:first-child::after { top: 0; }
-  .dmap li:last-child::after { bottom: auto; height: 1.05rem; }
-  .dmap li:only-child::after { display: block; }
-  .dmap ul.dmap-pages { display: flex; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; gap: 0 0.9rem; padding-left: 0.2rem; margin: 0.3rem 0 0 0.6rem; }
-  .dmap ul.dmap-pages li { padding: 0; }
-  .dmap ul.dmap-pages li::before, .dmap ul.dmap-pages li::after { display: none; }
-  .dmap-pages a { min-height: 40px; }
+.fx details details, .fx .fx-files { margin-left: 1.35rem; border-left: 1px dotted var(--fx-rule); }
+.fx .fx-files { list-style: none; margin-top: 0; margin-bottom: 0; padding: 0; }
+
+.fx summary {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 34px; padding: 0 0.85rem 0 0.6rem;
+  font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.06em; color: var(--gold);
+  list-style: none; cursor: pointer; user-select: none;
+}
+.fx summary::-webkit-details-marker { display: none; }
+.fx summary::before {
+  content: ""; width: 0.4rem; height: 0.4rem; margin-right: 0.1rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s ease;
+}
+.fx details[open] > summary::before { transform: rotate(45deg) translate(-2px, -1px); }
+
+/* Folder: a tab and a body; open, it hollows out. */
+.fx-ico { position: relative; width: 1rem; height: 0.72rem; margin-top: 0.12rem; background: currentColor; border-radius: 1px; }
+.fx-ico::before { content: ""; position: absolute; left: 0; top: -0.2rem; width: 0.45rem; height: 0.22rem; background: currentColor; border-radius: 1px 1px 0 0; }
+.fx details[open] > summary .fx-ico { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+.fx summary:hover, .fx-files a:hover { background: rgba(201, 162, 75, 0.08); }
+.fx summary:focus-visible, .fx-files a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
+
+.fx-files a {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 34px; padding: 0 0.85rem 0 1.4rem;
+  color: #f2ead9; text-decoration: none;
+}
+/* File: a page with its corner folded, in the body's orrery colour. */
+.fx-files a::before {
+  content: ""; flex: none; width: 0.68rem; height: 0.86rem; background: var(--orr-c);
+  clip-path: polygon(0 0, 62% 0, 100% 32%, 100% 100%, 0 100%); opacity: 0.9;
+}
+.fx-name { flex: 1; font-family: var(--serif); font-size: 1.02rem; }
+.fx-kind { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; color: var(--ink-dim); white-space: nowrap; }
+.fx-files a:hover .fx-name { color: var(--gold-bright); }
+
+@media (max-width: 480px) {
+  .fx details details, .fx .fx-files { margin-left: 0.9rem; }
+  .fx-files a { padding-left: 1rem; min-height: 40px; }
+  .fx summary { min-height: 40px; }
 }
 
 /* Phones: the plate grows to the longest line (Da'at's) instead of clipping it. */

@@ -12,7 +12,7 @@
      Every asset and its source: docs/fleet/PROJECTS.md → Asset provenance. -->
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/orrery.css?v=266a0d54">
+<link rel="stylesheet" href="assets/orrery.css?v=58779cfb">
 <link rel="canonical" href="https://daatdata.net/">
 <meta property="og:title" content="Da'at Data — Where Consciousness Meets Complexity">
 <meta property="og:description" content="Most people choose between science and spirituality. Da'at Data studies the systems beneath both — tarot, astrology, dream analysis, and Western esotericism, treated as symbolic technologies worth serious inquiry.">
@@ -312,33 +312,30 @@
 
 <div class="wrap">
 
-  <!-- THE MAP: how the work sorts, serious vs satire, then career vs hobby.
-       Plain nested lists; the connectors come from CSS alone. -->
-  <section id="map" class="dmap" aria-label="How the work sorts">
-    <div class="dmap-tree">
-      <span class="dmap-root">Da&rsquo;at Data Dot Net</span>
-      <ul class="dmap-branches">
-        <li><span class="dmap-node dmap-axis">Serious</span>
-          <ul>
-            <li><span class="dmap-node">Career</span>
-              <ul class="dmap-pages"><li><a href="academia" style="--orr-c:#d6e2f0">Academia</a></li><li><a href="techne" style="--orr-c:#5fb3a8">Techne</a></li></ul>
-            </li>
-            <li><span class="dmap-node">Hobby</span>
-              <ul class="dmap-pages"><li><a href="non-nominalism" style="--orr-c:#c9a24b">Non-Nominalism</a></li><li><a href="exodus" style="--orr-c:#6f9ac4">Project Exodus</a></li><li><a href="eleven-days" style="--orr-c:#d8ab3f">Eleven Days</a></li><li><a href="poetry" style="--orr-c:#7fae55">Poetry</a></li><li><a href="inspiration" style="--orr-c:#c9703f">Inspiration</a></li></ul>
-            </li>
-          </ul>
-        </li>
-        <li><span class="dmap-node dmap-axis">Satire</span>
-          <ul>
-            <li><span class="dmap-node">Career</span>
-              <ul class="dmap-pages"><li><a href="videos" style="--orr-c:#e8c887">Videos</a></li><li><a href="exit-interview" style="--orr-c:#b8402e">Between Great Works</a></li></ul>
-            </li>
-            <li><span class="dmap-node">Hobby</span>
-              <ul class="dmap-pages"><li><a href="horrible-ideas" style="--orr-c:#ff7060">Horrible Ideas</a></li><li><a href="thoughts" style="--orr-c:#a58bd6">Thought of the Day</a></li></ul>
-            </li>
-          </ul>
-        </li>
-      </ul>
+  <!-- THE MAP, as a file explorer: serious vs satire, then career vs hobby.
+       Native <details>, so the folders open and close with no script. -->
+  <section id="map" class="fx" aria-label="How the work sorts">
+    <div class="fx-window">
+      <div class="fx-bar"><span class="fx-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fx-path">Da&rsquo;at Data Dot Net</span></div>
+      <div class="fx-head" aria-hidden="true"><span>Name</span><span>Kind</span></div>
+      <div class="fx-body">
+        <details open><summary><span class="fx-ico" aria-hidden="true"></span>Serious</summary>
+          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Career</summary>
+            <ul class="fx-files"><li><a href="academia" style="--orr-c:#d6e2f0"><span class="fx-name">Academia</span><span class="fx-kind">Papers</span></a></li><li><a href="techne" style="--orr-c:#5fb3a8"><span class="fx-name">Techne</span><span class="fx-kind">Plugins</span></a></li></ul>
+          </details>
+          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Hobby</summary>
+            <ul class="fx-files"><li><a href="non-nominalism" style="--orr-c:#c9a24b"><span class="fx-name">Non-Nominalism</span><span class="fx-kind">Argument</span></a></li><li><a href="exodus" style="--orr-c:#6f9ac4"><span class="fx-name">Project Exodus</span><span class="fx-kind">Audio</span></a></li><li><a href="eleven-days" style="--orr-c:#d8ab3f"><span class="fx-name">Eleven Days</span><span class="fx-kind">Calendars</span></a></li><li><a href="poetry" style="--orr-c:#7fae55"><span class="fx-name">Poetry</span><span class="fx-kind">Poems</span></a></li><li><a href="inspiration" style="--orr-c:#c9703f"><span class="fx-name">Inspiration</span><span class="fx-kind">Reading log</span></a></li></ul>
+          </details>
+        </details>
+        <details open><summary><span class="fx-ico" aria-hidden="true"></span>Satire</summary>
+          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Long cons</summary>
+            <ul class="fx-files"><li><a href="videos" style="--orr-c:#e8c887"><span class="fx-name">Videos</span><span class="fx-kind">Video</span></a></li><li><a href="exit-interview" style="--orr-c:#b8402e"><span class="fx-name">Between Great Works</span><span class="fx-kind">Novels</span></a></li></ul>
+          </details>
+          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Short cons</summary>
+            <ul class="fx-files"><li><a href="horrible-ideas" style="--orr-c:#ff7060"><span class="fx-name">Horrible Ideas</span><span class="fx-kind">Quotes</span></a></li><li><a href="thoughts" style="--orr-c:#a58bd6"><span class="fx-name">Thought of the Day</span><span class="fx-kind">Daily</span></a></li></ul>
+          </details>
+        </details>
+      </div>
     </div>
   </section>
 
