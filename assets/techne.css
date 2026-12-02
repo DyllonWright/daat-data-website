@@ -763,3 +763,12 @@ button.tk-pick:hover { background: var(--tk-hover); }
     color: var(--tk-ink-faint);
   }
 }
+.tk-haiku {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
