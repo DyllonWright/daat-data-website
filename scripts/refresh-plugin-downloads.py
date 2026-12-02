@@ -14,6 +14,8 @@ and the intro's #tk-total figure plus its data-asof date and "as of" line.
 
     python scripts/refresh-plugin-downloads.py          # rewrite in place
     python scripts/refresh-plugin-downloads.py --check  # print, change nothing
+    python scripts/refresh-plugin-downloads.py --json downloads.json
+                                                       # write counts only (the daily job)
 """
 import datetime
 import json
@@ -84,11 +86,23 @@ def main() -> int:
 
     today = datetime.date.today()
     nice = f"{today.day} {today:%B %Y}"
-    html = re.sub(r'<b id="tk-total" data-asof="[\d-]+">[\d,]+</b> times so far, as of [^.]+\.',
-                  f'<b id="tk-total" data-asof="{today.isoformat()}">{total:,}</b> times so far, as of {nice}.', html)
+    html = re.sub(r'<b id="tk-total" data-asof="[\d-]+">[\d,]+</b>',
+                  f'<b id="tk-total" data-asof="{today.isoformat()}">{total:,}</b>', html)
+    html = re.sub(r'<span id="tk-asof">[^<]+</span>', f'<span id="tk-asof">{nice}</span>', html)
     print(f"{'total':32} {total:>17,}  (as of {nice})")
 
-    if not check:
+    if "--json" in sys.argv:
+        # The daily workflow's mode: the page stays untouched and a tiny file
+        # goes to the stats branch, which assets/techne.js reads on load.
+        out = Path(sys.argv[sys.argv.index("--json") + 1])
+        ids = re.findall(r'data-store="([^"]+)" data-downloads="(\d+)"', html)
+        out.write_text(json.dumps({
+            "asof": today.isoformat(),
+            "total": total,
+            "plugins": {pid: int(n) for pid, n in ids},
+        }, indent=1) + "\n", encoding="utf8")
+        print(f"wrote {out}")
+    elif not check:
         PAGE.write_text(html, encoding="utf8", newline="\n")
     return 0
 

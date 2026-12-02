@@ -702,6 +702,41 @@
     list.classList.remove('tk-shuffle'); void list.offsetWidth; list.classList.add('tk-shuffle');
   }
   document.getElementById('tk-sortwrap').hidden = false;
+
+  /* Live counts. A GitHub Action writes downloads.json to the `stats` branch
+     each day (.github/workflows/plugin-downloads.yml). The counts baked into
+     the HTML stay on screen whenever this fetch fails or arrives older. */
+  var STATS_URL = 'https://raw.githubusercontent.com/DyllonWright/daat-data-website/stats/downloads.json';
+  function shortCount(n) { return n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n); }
+  function applyCounts(data) {
+    var totalEl = document.getElementById('tk-total');
+    var asofEl = document.getElementById('tk-asof');
+    if (!data || !data.plugins || !data.asof || !totalEl) { return; }
+    if (data.asof <= (totalEl.getAttribute('data-asof') || '')) { return; }
+    items.forEach(function (it) {
+      var id = it.panel.getAttribute('data-store');
+      var n = id && data.plugins[id];
+      if (typeof n !== 'number') { return; }
+      it.panel.setAttribute('data-downloads', String(n));
+      var dl = it.panel.querySelector('.tk-dl');
+      if (dl) { dl.textContent = n.toLocaleString('en-US') + ' downloads'; }
+      var badge = it.row.querySelector('.tk-rowdl');
+      if (badge) { badge.textContent = '↓ ' + shortCount(n); }
+    });
+    totalEl.textContent = Number(data.total).toLocaleString('en-US');
+    totalEl.setAttribute('data-asof', data.asof);
+    if (asofEl) {
+      var d = new Date(data.asof + 'T12:00:00Z');
+      asofEl.textContent = d.getUTCDate() + ' ' + d.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }) + ' ' + d.getUTCFullYear();
+    }
+    if (sortSel.value === 'popular') { sortItems('popular'); list.classList.remove('tk-shuffle'); }
+  }
+  if (window.fetch) {
+    fetch(STATS_URL, { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(applyCounts)
+      .catch(function () { /* offline, or the branch has not run yet: keep the baked counts */ });
+  }
   sortSel.addEventListener('change', function () {
     sortItems(sortSel.value);
     say(sortLines[sortSel.value]);
