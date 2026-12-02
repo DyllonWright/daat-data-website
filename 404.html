@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapel Perilous — Da'at Data</title>
-<meta name="description" content="No page at that address. You have wandered into Chapel Perilous.">
+<title>404: Territory Not Found — Da'at Data</title>
+<meta name="description" content="No page answers at that address. Pick a pill.">
 <meta name="robots" content="noindex, follow">
 
 <!-- THE BASE. Pages serves this one file at whatever depth the stray URL
@@ -18,7 +18,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/lost.css?v=e536fb5a">
+<link rel="stylesheet" href="assets/lost.css?v=64453716">
 
 <!-- THE 404. Cloudflare Pages serves this file, with a 404 status, for any
      path that matches nothing. Without it Pages falls through to index.html
@@ -193,60 +193,75 @@
 <script src="assets/eleven/band.js"></script>
 <!-- MASTHEAD:END -->
 
-<header class="page-hero">
-  <div class="wrap">
-    <div class="lost-hero">
-      <div>
-        <p class="kicker">Error 404 &middot; an unmapped room</p>
-        <h1>You&rsquo;ve wandered into <em>Chapel Perilous.</em></h1>
-        <p class="standfirst">
-          Robert Anton Wilson gave this place its name: the chamber a seeker
-          reaches once the evidence stops sorting itself into accident or
-          design. Nobody finds it on purpose. People leave it by one of two
-          doors, paranoid or agnostic, and the agnostic one opens from right
-          here.
-        </p>
-      </div>
-      <div class="lost-stage" role="img" aria-label="A small ringed planet, shocked, drifting off its own axis">
-        <span class="lost-axis" aria-hidden="true"></span>
-        <div class="lost-orbit" aria-hidden="true">
-          <svg class="lost-sat"><use href="assets/planet-sprite.svg#sat-shock"/></svg>
+<main class="lost-room">
+  <canvas class="lost-rain" aria-hidden="true"></canvas>
+
+  <div class="wrap lost-wrap">
+
+    <div class="lost-term">
+      <div class="lost-bar" aria-hidden="true"><i></i><i></i><i></i><span>chapel-perilous &mdash; 404</span></div>
+      <div class="lost-screen">
+        <!-- Two skins, one Saturn: data-skin names the home skin, and the
+             other takes over for about a fifth of each cycle. A press swaps them. -->
+        <button type="button" class="lost-stage" data-skin="gold" aria-label="Saturn, shocked, off its own axis. Press to swap its skin.">
+          <span class="lost-axis" aria-hidden="true"></span>
+          <span class="lost-orbit" aria-hidden="true">
+            <svg class="lost-sat lost-sat--gold"><use href="assets/planet-sprite.svg#sat-shock"/></svg>
+            <svg class="lost-sat lost-sat--matrix" viewBox="0 0 64 64">
+              <defs><clipPath id="mx-body"><circle cx="32" cy="32" r="17"/></clipPath></defs>
+              <path d="M 4 36 A 28 7.5 0 0 1 60 36" transform="rotate(-14 32 36)" fill="none" stroke="#1fa847" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/>
+              <circle cx="32" cy="32" r="17" fill="#010a03"/>
+              <g clip-path="url(#mx-body)" fill="none" stroke="#1fa847" stroke-width="0.6" opacity="0.8">
+                <ellipse cx="32" cy="32" rx="6" ry="17"/><ellipse cx="32" cy="32" rx="12" ry="17"/>
+                <path d="M 15 24 H 49 M 15 32 H 49 M 15 40 H 49 M 32 15 V 49"/>
+              </g>
+              <circle cx="32" cy="32" r="17" fill="none" stroke="#39ff6a" stroke-width="1"/>
+              <circle cx="26" cy="29" r="3.6" fill="#39ff6a"/><circle cx="38" cy="29" r="3.6" fill="#39ff6a"/>
+              <circle cx="26" cy="29" r="1.5" fill="#010a03"/><circle cx="38" cy="29" r="1.5" fill="#010a03"/>
+              <ellipse cx="32" cy="38.5" rx="2.6" ry="3.2" fill="#010a03" stroke="#39ff6a" stroke-width="1.2"/>
+              <path d="M 60 36 A 28 7.5 0 0 1 4 36" transform="rotate(-14 32 36)" fill="none" stroke="#39ff6a" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+        <div class="lost-readout">
+          <p class="lost-cmd"><span class="lost-prompt" aria-hidden="true">&gt;</span> GET <span class="lost-path">/?</span><span class="lost-blink" aria-hidden="true"></span></p>
+          <p class="lost-err">404 &middot; not found</p>
+          <h1>&ldquo;I have gone astray like a lost sheep; seek thy server.&rdquo;</h1>
+          <p class="lost-verse">&mdash; Psalm 119:176, more or less</p>
         </div>
       </div>
     </div>
+
+    <nav class="lost-pills" aria-label="Ways out">
+      <a class="lost-pill lost-pill--red" href="/" data-random>
+        <span class="capsule" aria-hidden="true"></span>
+        <b>Go deeper</b>
+        <small>a random page</small>
+      </a>
+      <a class="lost-pill lost-pill--blue" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" rel="noopener noreferrer">
+        <span class="capsule" aria-hidden="true"></span>
+        <b>Wake up</b>
+        <small>believe whatever you want</small>
+      </a>
+    </nav>
+
+    <section class="lost-gold" hidden aria-label="An upside down thought of the day, drawn at random">
+      <span class="capsule" aria-hidden="true"></span>
+      <a class="lost-vid" href="thoughts" target="_blank" rel="noopener">
+        <img alt="" width="120" height="68" decoding="async">
+        <span>
+          <small>gold pill &middot; <span class="flip">thought of the day</span></small>
+          <b class="lost-flip"></b>
+          <q></q>
+        </span>
+      </a>
+      <button type="button" class="lost-again" aria-label="Draw another thought">&#8635;</button>
+    </section>
+
   </div>
-</header>
+</main>
 
 <div class="wrap">
-
-  <section class="first" aria-label="Where you tried to go">
-    <dl class="lost-ledger">
-      <div><dt>Requested</dt><dd><span class="lost-path">an address this page cannot read without JavaScript</span><span class="lost-blink" aria-hidden="true"></span></dd></div>
-      <div><dt>Found</dt><dd>nothing, or something dressed very convincingly as nothing</dd></div>
-      <div><dt>Verdict</dt><dd>maybe</dd></div>
-    </dl>
-  </section>
-
-  <section class="lost-idea" hidden aria-labelledby="lost-idea-h">
-    <h2 id="lost-idea-h">While the walls settle</h2>
-    <p class="lost-sub">One horrible idea, drawn at random from the pile.</p>
-    <blockquote></blockquote>
-    <p class="lost-cite">
-      <span>&mdash; Da&rsquo;at Data<span class="lost-src-sep"> &middot; </span><span class="lost-src"></span></span>
-      <button type="button" class="lost-small" data-again hidden>Draw another</button>
-      <a href="horrible-ideas">More where that came from</a>
-    </p>
-  </section>
-
-  <section aria-labelledby="lost-doors-h">
-    <h2 id="lost-doors-h" class="lost-sub-h">Ways out</h2>
-    <div class="cta-row lost-doors">
-      <a class="btn btn-primary" href="/">Back to the hub</a>
-      <button type="button" class="btn btn-secondary" data-random hidden>Take me somewhere random</button>
-    </div>
-    <p class="lost-fnord" aria-hidden="true">Hail Eris &middot; fnord &middot; 23</p>
-  </section>
-
   <footer>
     <div class="social-row">
       <a class="social-link" href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>YouTube</span></a>
@@ -260,7 +275,7 @@
 
 </div>
 
-<script src="assets/lost.js?v=f8645486"></script>
+<script src="assets/lost.js?v=d7aca50a"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

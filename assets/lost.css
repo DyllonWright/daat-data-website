@@ -1,39 +1,127 @@
-/* ─── CHAPEL PERILOUS (the 404) ─────────────────────────────────────────────
-   One room for every address the site does not keep. A Saturn that has
-   slipped its axis drifts beside the heading, a ledger reads the visitor's
-   own path back, one Horrible Idea turns up at random, and three doors lead
-   out. Page weight stays small on purpose: this file, lost.js, and assets
-   every other page already caches. */
+/* ─── THE 404 ───────────────────────────────────────────────────────────────
+   Green-on-black terminal below an untouched masthead. Digital rain behind,
+   a gold Saturn slipping its axis with a green glitch ghost, two pills out,
+   and a gold pill that draws a random video. Weight stays small: this file,
+   lost.js, and assets every other page already caches. */
 
-.lost header.page-hero { padding: 2.5rem 0 1.5rem; }
-.lost section.first { padding: 1.5rem 0 2.5rem; }
-.lost section { padding: 2.25rem 0; }
-
-.lost-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 13rem;
-  gap: 2rem;
-  align-items: center;
+.lost {
+  --mx: #39ff6a;
+  --mx-dim: #1fa847;
+  --mx-deep: #0b3a17;
+  --mx-glow: rgba(57, 255, 106, 0.45);
+  background: #000;
 }
 
-/* ── the Saturn that lost its axis ──
-   The dashed line marks where the axis ought to run; the planet drifts away
-   from it on one cycle and tumbles on another, so the two never line up the
-   same way twice in a short visit. */
+.lost-room {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  padding: 3rem 0 3.5rem;
+  min-height: 70vh;
+}
+.lost-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.lost-wrap { position: relative; }
+
+/* ── the terminal ── */
+.lost-term {
+  max-width: 46rem;
+  margin: 0 auto;
+  border: 1px solid var(--mx-deep);
+  border-radius: 8px;
+  background: rgba(0, 8, 2, 0.86);
+  box-shadow: 0 0 0 1px rgba(57, 255, 106, 0.08), 0 0 40px rgba(57, 255, 106, 0.08);
+  font-family: var(--mono);
+  color: var(--mx);
+  overflow: hidden;
+}
+.lost-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--mx-deep);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--mx-dim);
+}
+.lost-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--mx-dim);
+}
+.lost-bar span { margin-left: auto; }
+
+.lost-screen {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.75rem 1.75rem 2rem;
+}
+/* scanlines */
+.lost-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.28) 2px 3px);
+}
+
+.lost-readout p { margin: 0; font-size: 0.85rem; line-height: 1.7; }
+.lost-prompt { color: var(--mx-dim); }
+.lost-path { color: var(--gold-bright); overflow-wrap: anywhere; }
+.lost-err { color: var(--mx-dim); }
+.lost-blink {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.2em;
+  vertical-align: -0.15em;
+  background: var(--mx);
+  animation: lost-blink 1.1s steps(1) infinite;
+}
+@keyframes lost-blink { 50% { opacity: 0; } }
+
+.lost-readout h1 {
+  margin: 1rem 0 0.4rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+  line-height: 1.35;
+  color: var(--mx);
+  text-shadow: 0 0 12px var(--mx-glow);
+}
+
+.lost-readout .lost-verse { color: var(--mx-dim); font-size: 0.75rem; letter-spacing: 0.06em; }
+
+/* ── Saturn, off its axis, in two skins ── */
 .lost-stage {
   position: relative;
-  height: 13rem;
-  margin: 0 auto;
-  width: 13rem;
-  max-width: 100%;
+  display: block;
+  width: 11rem;
+  height: 11rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
+.lost-stage:focus-visible { outline: 1px dashed var(--mx); outline-offset: 4px; }
 .lost-axis {
   position: absolute;
   left: 50%;
-  top: 4%;
-  bottom: 4%;
-  border-left: 1px dashed var(--gold-deep);
-  opacity: 0.7;
+  top: 2%;
+  bottom: 2%;
+  border-left: 1px dashed var(--mx-dim);
+  opacity: 0.8;
 }
 .lost-axis::before,
 .lost-axis::after {
@@ -43,7 +131,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  border: 1px solid var(--gold-deep);
+  border: 1px solid var(--mx-dim);
 }
 .lost-axis::before { top: -4px; }
 .lost-axis::after { bottom: -4px; }
@@ -52,25 +140,57 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 7rem;
-  height: 7rem;
-  margin: -3.5rem 0 0 -3.5rem;
+  width: 6rem;
+  height: 6rem;
+  margin: -3rem 0 0 -3rem;
+  display: block;
   animation: lost-drift 23s ease-in-out infinite;
 }
 .lost-sat {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
   color: var(--gold-bright);
-  filter: drop-shadow(0 0 14px rgba(232, 200, 135, 0.22));
+  filter: drop-shadow(0 0 14px rgba(232, 200, 135, 0.25));
   animation: lost-tumble 17s linear infinite;
 }
-
+.lost-sat--matrix { filter: drop-shadow(0 0 10px var(--mx-glow)); }
+/* The home skin (data-skin) holds about 80% of each 9s cycle. Then the other
+   skin tears in a slice at a time, takes over for the rest, and the home skin
+   snaps back the same way. The two keyframe sets share one clock. */
+.lost-stage .lost-sat--gold,
+.lost-stage .lost-sat--matrix {
+  animation: lost-tumble 17s linear infinite, lost-home 9s steps(1) infinite;
+}
+[data-skin="matrix"] .lost-sat--gold,
+[data-skin="gold"] .lost-sat--matrix {
+  opacity: 0;
+  animation: lost-tumble 17s linear infinite, lost-visit 9s steps(1) infinite;
+}
+@keyframes lost-visit {
+  0%, 77%  { opacity: 0; translate: 0 0; clip-path: none; }
+  78%      { opacity: 0.9; translate: -5px 0; clip-path: inset(18% 0 58% 0); }
+  79%      { opacity: 0; }
+  80%      { opacity: 1; translate: 5px 0; clip-path: inset(52% 0 8% 0); }
+  81%      { opacity: 1; translate: 0 0; clip-path: none; }
+  97%      { opacity: 0.85; translate: 4px 0; clip-path: inset(30% 0 38% 0); }
+  98%      { opacity: 0.5; translate: -3px 0; clip-path: inset(64% 0 6% 0); }
+  99%, 100% { opacity: 0; translate: 0 0; clip-path: none; }
+}
+@keyframes lost-home {
+  0%, 79%  { opacity: 1; translate: 0 0; clip-path: none; }
+  80%      { opacity: 1; translate: -4px 0; clip-path: inset(0 0 52% 0); }
+  81%      { opacity: 0; }
+  97%      { opacity: 0.6; translate: -5px 0; clip-path: inset(8% 0 62% 0); }
+  98%      { opacity: 1; translate: 3px 0; clip-path: inset(0 0 64% 0); }
+  99%, 100% { opacity: 1; translate: 0 0; clip-path: none; }
+}
 @keyframes lost-drift {
   0%   { transform: translate(0, 0); }
-  25%  { transform: translate(2.2rem, -1.6rem); }
-  50%  { transform: translate(0.6rem, 2rem); }
-  75%  { transform: translate(-2.4rem, 0.4rem); }
+  25%  { transform: translate(1.8rem, -1.4rem); }
+  50%  { transform: translate(0.5rem, 1.7rem); }
+  75%  { transform: translate(-2rem, 0.3rem); }
   100% { transform: translate(0, 0); }
 }
 @keyframes lost-tumble {
@@ -80,120 +200,162 @@
   100% { transform: rotate(346deg) scale(1); }
 }
 
-/* ── the ledger: the path the visitor tried, read back ── */
-.lost-ledger {
-  max-width: 40rem;
-  margin: 0;
-  padding: 1rem 1.25rem;
-  border: 1px dashed var(--border-soft);
-  background: rgba(13, 11, 8, 0.72);
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--ink-dim);
-}
-.lost-ledger div {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: 0.75rem;
-}
-.lost-ledger dt {
-  color: var(--ink-faint);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-  padding-top: 0.12rem;
-}
-.lost-ledger dd { margin: 0; overflow-wrap: anywhere; }
-.lost-ledger .lost-path { color: var(--gold-bright); }
-.lost-ledger .lost-blink {
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 0.15em;
-  vertical-align: -0.15em;
-  background: var(--gold);
-  animation: lost-blink 1.1s steps(1) infinite;
-}
-@keyframes lost-blink { 50% { opacity: 0; } }
-
-/* ── one horrible idea, at random ── */
-.lost-idea { max-width: 40rem; }
-.lost-idea h2,
-.lost-sub-h {
-  font-family: var(--serif);
-  font-size: clamp(1.35rem, 3vw, 1.7rem);
-  margin: 0 0 0.35rem;
-}
-.lost-idea .lost-sub { color: var(--ink-faint); margin: 0 0 1.1rem; font-size: 0.92rem; }
-.lost-idea blockquote {
-  margin: 0;
-  padding: 0.25rem 0 0.25rem 1.25rem;
-  border-left: 2px solid var(--gold);
-  font-family: var(--serif);
-  font-size: clamp(1.2rem, 2.6vw, 1.45rem);
-  line-height: 1.35;
-  color: var(--ink);
-}
-.lost-idea blockquote .back { display: block; color: var(--gold-bright); font-style: italic; }
-.lost-idea .lost-cite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 0.9rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-.lost-idea .lost-cite a,
-.lost-small {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--gold-bright);
-}
-.lost-small {
-  padding: 0 1rem;
-  border: 1px solid var(--border-soft);
+/* ── the pills ── */
+.capsule {
+  --a: #c9a24b;
+  --b: #f7ecd4;
+  display: block;
+  width: 64px;
+  height: 26px;
   border-radius: 999px;
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.35)),
+    linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.4), 0 0 18px var(--halo, transparent);
+  transform: rotate(-24deg);
+  transition: transform 0.25s ease;
+}
+
+.lost-pills {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 6vw, 4rem);
+  margin: 2.5rem auto 0;
+}
+.lost-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 9.5rem;
+  padding: 1.4rem 1rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-family: var(--mono);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.2s, background 0.2s;
+}
+.lost-pill .capsule { margin-bottom: 0.9rem; }
+.lost-pill b { font-size: 1rem; letter-spacing: 0.04em; }
+.lost-pill small { font-size: 0.7rem; letter-spacing: 0.08em; color: var(--mx-dim); }
+.lost-pill:hover,
+.lost-pill:focus-visible { background: rgba(0, 12, 3, 0.8); border-color: var(--mx-deep); }
+.lost-pill:hover .capsule,
+.lost-pill:focus-visible .capsule { transform: rotate(-24deg) scale(1.12); }
+
+.lost-pill--red .capsule  { --a: #8e0e16; --b: #e2333c; --halo: rgba(226, 51, 60, 0.45); }
+.lost-pill--blue .capsule { --a: #0d3e9e; --b: #3d7bff; --halo: rgba(61, 123, 255, 0.45); transform: rotate(24deg); }
+.lost-pill--blue:hover .capsule,
+.lost-pill--blue:focus-visible .capsule { transform: rotate(24deg) scale(1.12); }
+.lost-pill--red b  { color: #ff6b72; }
+.lost-pill--blue b { color: #8fb3ff; }
+
+/* ── the gold pill: one video, drawn at random ── */
+.lost-gold {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: 34rem;
+  margin: 2.5rem auto 0;
+  padding: 0.45rem 0.45rem 0.45rem 1.1rem;
+  border: 1px solid var(--gold-deep);
+  border-radius: 40px;
+  background: linear-gradient(90deg, rgba(201, 162, 75, 0.16), rgba(13, 11, 8, 0.9) 60%);
+  font-family: var(--mono);
+}
+.lost-gold[hidden] { display: none; }
+.lost-gold .capsule {
+  flex: none;
+  width: 44px;
+  height: 18px;
+  --a: #8a6a2a;
+  --b: #e8c887;
+  --halo: rgba(232, 200, 135, 0.4);
+}
+.lost-vid {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  flex: 1;
+  color: var(--ink);
+  text-decoration: none;
+}
+.lost-vid img {
+  flex: none;
+  width: 84px;
+  height: 47px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #111;
+}
+.lost-vid span { display: flex; flex-direction: column; min-width: 0; }
+.lost-vid small {
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.lost-vid b {
+  font-weight: 500;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.lost-vid q {
+  margin-top: 0.15rem;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ink-dim);
+  quotes: "“" "”";
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* upside down, like the nav's Thought of the Day; it rights itself on a hover */
+.lost-gold .flip,
+.lost-flip { display: inline-block; transform: rotate(180deg); transition: transform 0.4s ease; }
+.lost-flip { display: -webkit-box; align-self: flex-start; }
+.lost-vid:hover .lost-flip,
+.lost-vid:focus-visible .lost-flip { transform: none; color: var(--gold-bright); }
+.lost-again {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--gold-deep);
+  border-radius: 50%;
   background: transparent;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
+  color: var(--gold-bright);
+  font-size: 1.15rem;
   cursor: pointer;
 }
-.lost-small:hover { border-color: var(--gold); }
+.lost-again:hover { border-color: var(--gold-bright); }
 
-/* ── the doors out ── */
-.lost-sub-h { margin-bottom: 1rem; }
-.lost-doors { justify-content: flex-start; }
-.lost-doors .btn { min-height: 44px; font-family: inherit; cursor: pointer; }
-button.btn { line-height: inherit; }
+.lost footer { border-top-color: var(--mx-deep); }
 
-.lost-fnord {
-  margin: 1.75rem 0 0;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-
-@media (max-width: 720px) {
-  .lost-hero { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-  .lost-stage { height: 10rem; width: 11rem; order: -1; }
-  .lost-orbit { width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; }
-}
-@media (max-width: 480px) {
-  .lost-ledger div { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .lost-ledger div + div { margin-top: 0.5rem; }
+@media (max-width: 640px) {
+  .lost-room { padding: 1.5rem 0 2.5rem; }
+  .lost-screen { grid-template-columns: minmax(0, 1fr); padding: 1.25rem 1.1rem 1.5rem; gap: 0.75rem; }
+  .lost-stage { width: 9rem; height: 9rem; margin: 0 auto; }
+  .lost-orbit { width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; }
+  .lost-pill { min-width: 0; flex: 1; }
+  .lost-gold { border-radius: 18px; }
+  .lost-vid img { width: 64px; height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lost-orbit { animation: none; transform: translate(1.4rem, -0.6rem); }
+  .lost-orbit { animation: none; transform: translate(1.2rem, -0.5rem); }
   .lost-sat { animation: none; transform: rotate(-38deg); }
-  .lost-ledger .lost-blink { animation: none; }
+  .lost-stage .lost-sat--gold,
+  .lost-stage .lost-sat--matrix { animation: none; }
+  [data-skin="matrix"] .lost-sat--gold,
+  [data-skin="gold"] .lost-sat--matrix { animation: none; opacity: 0; }
+  .lost-flip { transition: none; }
+  .lost-blink { animation: none; }
+  .capsule { transition: none; }
 }
