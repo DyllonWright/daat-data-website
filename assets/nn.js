@@ -313,8 +313,34 @@
     var HINT = {
       saturn: "Something keeps time beside the few.",
       daat: "Between one name and none, an emptiness waits for a still hand.",
-      eye: "Climb the whole of it, from the many to the none."
+      eye: "Start among the many and keep climbing until no name remains."
     };
+    // The last secret: the line that claims none remain answers back.
+    var DENIALS = [
+      "The pyramid keeps no more secrets.",
+      "Did you seriously think there were no more secrets? 😮‍💨",
+      "Anyone who says no more secrets exist is hiding something",
+      "Anyone who says no more secrets exist is hiding something.",
+      "Anyone who says no more secrets exist is hiding something..",
+      "Anyone who says no more secrets exist is hiding something...",
+      "With persistence like that no secrets can remain hidden long. Congratulations on completing your (first?) lesson. 🥳🎉"
+    ];
+    var denial = 0;
+    function pressOn() {
+      if (denial >= DENIALS.length - 1) return;
+      denial++;
+      var h = $("nn-hunt-hint");
+      h.textContent = DENIALS[denial];
+      if (denial === DENIALS.length - 1) {
+        h.classList.add("nn-lesson");
+        h.removeAttribute("role");
+        h.removeAttribute("tabindex");
+      }
+    }
+    $("nn-hunt-hint").addEventListener("click", function () { if (this.classList.contains("nn-denial")) pressOn(); });
+    $("nn-hunt-hint").addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && this.classList.contains("nn-denial")) { e.preventDefault(); pressOn(); }
+    });
     var have = {};
     try { (localStorage.getItem("nn-found") || "").split(",").forEach(function (n) { if (HINT[n]) have[n] = true; }); } catch (e) { /* private mode */ }
     function tally() {
@@ -325,7 +351,16 @@
         else if (!next) next = k;
       });
       $("nn-hunt-count").textContent = "Hidden things found: " + n + " of 3";
-      $("nn-hunt-hint").textContent = next ? HINT[next] : "The pyramid keeps no more secrets.";
+      var hint = $("nn-hunt-hint");
+      if (next) {
+        hint.textContent = HINT[next];
+      } else if (!hint.classList.contains("nn-denial")) {
+        hint.textContent = DENIALS[0];
+        hint.classList.add("nn-denial");
+        hint.setAttribute("role", "button");
+        hint.setAttribute("tabindex", "0");
+        hint.setAttribute("aria-live", "polite");
+      }
       hunt.hidden = false;
     }
     ORDER.forEach(function (k) { if (have[k]) fig.classList.add("nn-" + k + "-found"); });

@@ -593,6 +593,9 @@ section.nn-climb { padding-top: 1.5rem; border-top: 0; }
 .nn-hunt-slots .nn-got { color: var(--gold-bright); text-shadow: 0 0 8px rgba(232, 200, 135, 0.5); }
 .nn-hunt-count { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-deep); }
 .nn-hunt-hint { flex-basis: 100%; font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink-faint); }
+.nn-hunt-hint.nn-denial { cursor: pointer; outline: none; transition: color 0.2s; }
+.nn-hunt-hint.nn-denial:hover, .nn-hunt-hint.nn-denial:focus-visible { color: var(--ink-dim); text-decoration: underline dotted rgba(201, 162, 75, 0.45); text-underline-offset: 4px; }
+.nn-hunt-hint.nn-lesson { cursor: default; color: var(--gold-bright); text-decoration: none; }
 
 /* ─── THE ARGUMENT ──────────────────────────────────────────────────────── */
 section.nn-thesis { padding-top: 3rem; }
