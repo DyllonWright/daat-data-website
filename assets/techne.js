@@ -332,7 +332,8 @@
     'The little logo in the title bar likes to be clicked. A lot.',
     'Rumour says View hides one more plugin than the list admits.',
     'Shift + Space on a plugin flips its toggle.',
-    'Install in Obsidian opens the plugin in Obsidian’s own community store.'
+    'Install in Obsidian opens the plugin in Obsidian’s own community store.',
+    'Five of these run on your phone too. Agnostic, like all the good gnostics.'
   ];
   var tipAt = Math.floor(Math.random() * tips.length);
 

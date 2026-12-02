@@ -718,3 +718,13 @@ button.tk-pick:hover { background: var(--tk-hover); }
 .tk-sort select:focus-visible { outline: 1px dotted var(--tk-gold); outline-offset: -4px; }
 .tk-born { white-space: nowrap; }
 .tk-list.tk-shuffle .tk-row { animation: tk-in 0.25s ease-out; }
+
+/* where each tool runs */
+.tk-plat {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--tk-violet);
+  letter-spacing: 0.02em;
+}
+.tk-plat::before { content: "\25A3  "; }
+.tk-plat-desk { color: var(--tk-ink-dim); }
