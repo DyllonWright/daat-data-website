@@ -1,5 +1,6 @@
-/* EXIT INTERVIEW — three small things the paperwork does.
+/* EXIT INTERVIEW — four small things the paperwork does.
    ──────────────────────────────────────────────────────────────────────────
+   0. The folder tabs pull one folder to the front and file the others.
    1. The rubber stamps land when their paper scrolls into view.
    2. The interviewer's pencil answers when a visitor ticks more than one of
       the "check one" boxes.
@@ -9,10 +10,58 @@
    vanish on reload; no request leaves the browser. Every string reaches the
    page through textContent.
 
-   Without this file the stamps sit already pressed, the boxes still tick,
+   Without this file every folder's sheet shows in a column and each tab
+   jumps to its own; the stamps sit already pressed, the boxes still tick,
    and the bars still lift under a mouse, because CSS handles hover alone. */
 (function () {
   "use strict";
+
+  /* 0. the tabs. Links become a tablist; arrow keys move along it. */
+  var tabbar = document.querySelector("[data-ei-tabs]");
+  if (tabbar) {
+    var tabs = tabbar.querySelectorAll(".ei-ftab");
+    var panels = [];
+    tabbar.setAttribute("role", "tablist");
+    tabbar.setAttribute("aria-label", "Files");
+    for (var t = 0; t < tabs.length; t++) {
+      var id = tabs[t].getAttribute("href").slice(1);
+      panels[t] = document.getElementById(id);
+      tabs[t].setAttribute("role", "tab");
+      tabs[t].setAttribute("aria-controls", id);
+      panels[t].setAttribute("role", "tabpanel");
+      panels[t].setAttribute("aria-labelledby", tabs[t].id);
+    }
+    var pick = function (n, focus) {
+      for (var k = 0; k < tabs.length; k++) {
+        var on = k === n;
+        tabs[k].setAttribute("aria-selected", on ? "true" : "false");
+        tabs[k].setAttribute("tabindex", on ? "0" : "-1");
+        panels[k].hidden = !on;
+      }
+      if (focus) { tabs[n].focus(); }
+    };
+    var start = 0;
+    for (var h = 0; h < tabs.length; h++) {
+      if (location.hash === tabs[h].getAttribute("href")) { start = h; }
+    }
+    document.documentElement.classList.add("ei-tabbed");
+    pick(start, false);
+    tabbar.addEventListener("click", function (e) {
+      var tab = e.target.closest(".ei-ftab");
+      if (!tab) { return; }
+      e.preventDefault();
+      pick(Array.prototype.indexOf.call(tabs, tab), false);
+    });
+    tabbar.addEventListener("keydown", function (e) {
+      var at = Array.prototype.indexOf.call(tabs, document.activeElement);
+      if (at < 0) { return; }
+      var to = e.key === "ArrowRight" ? at + 1 : e.key === "ArrowLeft" ? at - 1
+        : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+      if (to === null) { return; }
+      e.preventDefault();
+      pick((to + tabs.length) % tabs.length, true);
+    });
+  }
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
   var still = reduce && reduce.matches;

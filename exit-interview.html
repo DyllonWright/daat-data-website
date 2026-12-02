@@ -8,7 +8,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/exit-interview.css?v=fc4a7100">
+<link rel="stylesheet" href="assets/exit-interview.css?v=ea040f97">
 <link rel="canonical" href="https://daatdata.net/exit-interview">
 <meta property="og:title" content="Exit Interview — a novel">
 <meta property="og:description" content="Ten years. Two weeks&rsquo; notice. One box left blank.">
@@ -210,161 +210,124 @@
 
 <header class="page-hero">
   <div class="wrap">
-    <p class="kicker">A novel</p>
+    <p class="kicker">Fiction &middot; files on record</p>
     <h1>Exit Interview</h1>
   </div>
 </header>
 
 <div class="wrap">
 
-  <!-- THE FORM. Mirrors the cover: most fields redacted, a few left
-       legible. Every legible value comes from the cover or the title. The
-       reason box stays empty. Nothing on this form submits, stores or sends
-       anything: the boxes tick and untick in the visitor's own browser and
-       forget on reload. -->
-  <section class="first ei-desk">
-    <p class="ei-label">Personnel Department &middot; one copy on file</p>
+  <!-- THE FOLDERS. Three manila folders filed one behind another, each with
+       its own tab: E-I, 2222, NULL. Without JavaScript the tabs jump to their
+       sheet and all three sheets show in a column. Most fields stay redacted;
+       every legible value comes from the cover or a title. Nothing here
+       submits, stores or sends anything. -->
+  <section class="first ei-cabinet" aria-label="Files on record">
+    <div class="ei-drawer">
+      <div class="ei-tabs" data-ei-tabs>
+        <a class="ei-ftab" href="#file-ei" id="tab-ei"><span>E-I</span></a>
+        <a class="ei-ftab" href="#file-2222" id="tab-2222"><span>2222</span></a>
+        <a class="ei-ftab" href="#file-null" id="tab-null"><span>NULL</span></a>
+      </div>
 
-    <article class="ei-form" aria-labelledby="ei-form-title">
-      <div class="ei-sheet">
-        <span class="ei-ring" aria-hidden="true"></span>
+      <div class="ei-jacket">
+        <span class="ei-stamp ei-stamp-ts" aria-hidden="true">Top Secret</span>
 
-        <header class="ei-head">
-          <p class="ei-formno"><span>Form EI-10</span><span>Separation of employment</span></p>
-          <h2 id="ei-form-title">Exit Interview</h2>
-          <p class="ei-instr">Type or print clearly. Complete every field.</p>
-        </header>
+        <!-- E-I -->
+        <article class="ei-panel ei-sheet" id="file-ei" aria-labelledby="ei-form-title">
+          <span class="ei-ring" aria-hidden="true"></span>
 
-        <div class="ei-top">
-          <figure class="ei-attach">
-            <span class="ei-clip" aria-hidden="true"></span>
-            <img src="assets/exit-interview-cover-560.jpg" width="560" height="840"
-                 alt="Cover of the novel Exit Interview: a top-down view of an off-white bureaucratic form on dark wood, most of its fields redacted, a passport photograph of a man in dark glasses paper-clipped to the corner, and one legible line reading Reason for Existing, the s struck through in green ballpoint, answered by hand in blue cursive: Why Not.">
-            <figcaption>Attachment A &middot; the cover</figcaption>
-          </figure>
+          <header class="ei-head">
+            <p class="ei-formno"><span>Form EI-10</span><span>Separation of employment</span></p>
+            <h2 id="ei-form-title">Exit Interview</h2>
+          </header>
 
-          <div class="ei-part ei-part-1">
-            <h3><span>Part 1</span> Employee</h3>
+          <div class="ei-top">
+            <figure class="ei-attach">
+              <img src="assets/exit-interview-cover-560.jpg" width="560" height="840"
+                   alt="Cover of the novel Exit Interview: a top-down view of an off-white bureaucratic form on dark wood, most of its fields redacted, a passport photograph of a man in dark glasses paper-clipped to the corner, and one legible line reading Reason for Existing, the s struck through in green ballpoint, answered by hand in blue cursive: Why Not.">
+              <figcaption>ATT. A</figcaption>
+            </figure>
+
+            <div class="ei-part">
+              <h3><span>Pt. 1</span> Employee</h3>
+              <dl class="ei-fields">
+                <div><dt>EE</dt><dd>MR. E</dd></div>
+                <div><dt>ER</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:9.5em"></i></span></dd></div>
+                <div><dt>SUPV</dt><dd>MR. Y</dd></div>
+                <div><dt>LOS</dt><dd>10 YRS</dd></div>
+                <div><dt>NTC</dt><dd>2 WKS</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="ei-part">
+            <h3><span>Pt. 2</span> Reason for leaving</h3>
+            <div class="ei-box" role="group" aria-label="State your reason for leaving">
+              <span class="ei-sr">Left blank.</span>
+              <span class="ei-stamp ei-stamp-incomplete" aria-hidden="true">Incomplete</span>
+            </div>
+
+            <fieldset class="ei-checks" data-ei-checks>
+              <legend>If unsure, check one (1)</legend>
+              <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:13em"></i></span></span></label>
+              <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:11em"></i></span></span></label>
+              <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span>OTH (SEE ATT. A)</span></label>
+              <p class="ei-pencil" data-ei-pencil aria-live="polite"></p>
+            </fieldset>
+          </div>
+
+          <div class="ei-part">
+            <h3><span>Pt. 3</span> Remarks</h3>
+            <p class="ei-typed ei-remarks"><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:7em"></i></span> PURPOSE SERVED: ? <span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:9em"></i></span></p>
+          </div>
+        </article>
+
+        <!-- 2222 -->
+        <article class="ei-panel ei-dossier" id="file-2222" aria-labelledby="ei-file-title">
+          <p class="ei-formno"><span>Personnel file</span><span>Form 2222-C</span></p>
+          <h2 class="ei-dtitle" id="ei-file-title">2222</h2>
+
+          <div class="ei-top">
+            <div class="ei-photo" role="img" aria-label="No cover yet">
+              <span>No photograph on file</span>
+              <span class="ei-stamp ei-stamp-classified" aria-hidden="true">Classified</span>
+            </div>
+
             <dl class="ei-fields">
-              <div><dt>EE</dt><dd>MR. E</dd></div>
-              <div><dt>ER</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:9.5em"></i></span></dd></div>
-              <div><dt>SUPV</dt><dd>MR. Y</dd></div>
-              <div><dt>LOS</dt><dd>10 YRS</dd></div>
-              <div><dt>NTC</dt><dd>2 WKS</dd></div>
-              <div><dt>EFF. DATE</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:8em"></i></span></dd></div>
-              <div><dt>DOB</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:5em"></i></span></dd></div>
+              <div><dt>CLASS</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:8em"></i></span></dd></div>
+              <div><dt>PERIOD</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:11em"></i></span></dd></div>
+              <div class="ei-row-bars">
+                <dt>SYNOPSIS</dt>
+                <dd><span class="ei-sr">Redacted.</span><span class="ei-bars" aria-hidden="true"><i style="--w:88%"></i><i style="--w:96%"></i><i style="--w:62%"></i></span></dd>
+              </div>
+              <div>
+                <dt>RMKS</dt>
+                <dd class="ei-remarks">
+                  <span class="ei-sr">Partly redacted.</span>
+                  <span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:4.5em"></i></span>
+                  <button type="button" class="ei-lift" aria-pressed="false" data-ei-lift>fnord</button>
+                  <span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:3.5em"></i></span>
+                  <button type="button" class="ei-lift" aria-pressed="false" data-ei-lift>NFA</button>
+                </dd>
+              </div>
             </dl>
           </div>
-        </div>
+        </article>
 
-        <div class="ei-part">
-          <h3><span>Part 2</span> Reason for leaving</h3>
-          <p class="ei-q" id="ei-reason-q">State your reason for leaving.</p>
-          <div class="ei-box" role="group" aria-labelledby="ei-reason-q">
-            <span class="ei-sr">Left blank.</span>
-            <span class="ei-stamp ei-stamp-incomplete" aria-hidden="true">Incomplete</span>
-          </div>
-
-          <fieldset class="ei-checks" data-ei-checks>
-            <legend>If unsure, check one (1)</legend>
-            <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:13em"></i></span></span></label>
-            <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:11em"></i></span></span></label>
-            <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:15em"></i></span></span></label>
-            <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span>OTH (SEE ATT. A)</span></label>
-            <p class="ei-pencil" data-ei-pencil aria-live="polite"></p>
-          </fieldset>
-        </div>
-
-        <div class="ei-part">
-          <h3><span>Part 3</span> Disclosure</h3>
-          <p class="ei-q">To whom have you given a reason?</p>
-          <dl class="ei-fields ei-fields-tight">
-            <div><dt>EE</dt><dd>One answer</dd></div>
-            <div><dt>MR. Y</dt><dd>Another</dd></div>
-            <div><dt>FORM EI-10</dt><dd>SEE PT. 2</dd></div>
-            <div><dt><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:6em"></i></span></dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:5em"></i></span></dd></div>
-          </dl>
-        </div>
-
-        <div class="ei-part">
-          <h3><span>Part 4</span> Referrals</h3>
-          <p class="ei-q">List any influences on your decision.</p>
-          <ol class="ei-refs">
-            <li><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:4em"></i></span></li>
-            <li><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:4.5em"></i></span></li>
-            <li><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:6.5em"></i></span></li>
-            <li><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:14em"></i></span></li>
-          </ol>
-        </div>
-
-        <div class="ei-part">
-          <h3><span>Part 5</span> Interviewer&rsquo;s remarks</h3>
-          <p class="ei-typed ei-remarks"><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:7em"></i></span> 10 YRS <span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:10em"></i></span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:5em"></i></span> PURPOSE SERVED: ? <span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:12em"></i></span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:8em"></i></span><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:4em"></i></span></p>
-        </div>
-
-        <div class="ei-sign">
-          <p><span class="ei-line" aria-hidden="true"></span><span class="ei-cap">Employee signature</span></p>
-          <p><span class="ei-line" aria-hidden="true"></span><span class="ei-cap">Interviewer</span></p>
-        </div>
-
-        <p class="ei-carbon"><span>White &middot; Personnel</span><span>Canary &middot; Employee</span><span>Pink &middot; File</span></p>
-      </div>
-    </article>
-  </section>
-
-  <!-- THE SEALED FILE. Only the title stays legible. The bars that lift
-       on hover or tap hide filler only, never a fact about the book. -->
-  <section class="ei-file-sec">
-    <p class="ei-label">A second novel &middot; file sealed</p>
-
-    <article class="ei-folder" aria-labelledby="ei-file-title">
-      <div class="ei-tab"><h2 id="ei-file-title">2222</h2></div>
-      <div class="ei-jacket"><div class="ei-dossier">
-        <p class="ei-formno"><span>Personnel file</span><span>Form 2222-C</span></p>
-        <span class="ei-stamp ei-stamp-no" aria-hidden="true">No. 2222</span>
-
-        <div class="ei-top">
-          <div class="ei-photo" role="img" aria-label="No cover yet">
-            <span>No photograph on file</span>
-            <span class="ei-stamp ei-stamp-classified" aria-hidden="true">Classified</span>
-          </div>
-
+        <!-- NULL -->
+        <article class="ei-panel ei-dossier ei-null" id="file-null" aria-labelledby="ei-null-title">
+          <p class="ei-formno"><span>Index card</span><span>Form 0-0</span></p>
+          <h2 class="ei-dtitle" id="ei-null-title">NULL</h2>
           <dl class="ei-fields">
-            <div><dt>File</dt><dd>2222</dd></div>
-            <div><dt>Classification</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:8em"></i></span></dd></div>
-            <div><dt>Period</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:11em"></i></span></dd></div>
-            <div><dt>Clergy</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:14em"></i></span></dd></div>
-            <div class="ei-row-bars">
-              <dt>Synopsis</dt>
-              <dd><span class="ei-sr">Redacted.</span><span class="ei-bars" aria-hidden="true"><i style="--w:88%"></i><i style="--w:96%"></i><i style="--w:62%"></i></span></dd>
-            </div>
-            <div>
-              <dt>Remarks</dt>
-              <dd class="ei-remarks">
-                <span class="ei-sr">Partly redacted.</span>
-                <span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:5.5em"></i></span>
-                <button type="button" class="ei-lift" aria-pressed="false" data-ei-lift>SEE ABOVE</button>
-                <span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:3.5em"></i><i style="--w:7em"></i></span>
-                <button type="button" class="ei-lift" aria-pressed="false" data-ei-lift>fnord</button>
-                <span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:4.5em"></i></span>
-                <button type="button" class="ei-lift" aria-pressed="false" data-ei-lift>NFA</button>
-              </dd>
-            </div>
+            <div><dt>CONTENTS</dt><dd>OTHER WORKS</dd></div>
+            <div><dt>STATUS</dt><dd>NOT YET ASSIGNED</dd></div>
+            <div><dt>ON RECORD</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:6em"></i><i style="--w:9em"></i><i style="--w:4em"></i></span></dd></div>
           </dl>
-        </div>
-
-        <div class="ei-part">
-          <h3><span>Known</span> associates</h3>
-          <ol class="ei-refs">
-            <li><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:5em"></i></span></li>
-            <li><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:13em"></i></span></li>
-            <li><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:16em"></i></span></li>
-          </ol>
-        </div>
-
-        <p class="ei-carbon"><span>Access</span><span>Need to know</span></p>
-      </div></div>
-    </article>
+          <span class="ei-stamp ei-stamp-norec" aria-hidden="true">No record</span>
+        </article>
+      </div>
+    </div>
   </section>
 
   <footer>
@@ -380,6 +343,6 @@
 
 </div>
 
-<script src="assets/exit-interview.js?v=6a0aa119"></script>
+<script src="assets/exit-interview.js?v=e361bd71"></script>
 </body>
 </html>
