@@ -660,3 +660,29 @@ button.tk-pick:hover { background: var(--tk-hover); }
 @media (prefers-reduced-motion: reduce) {
   .tk-win, .tk-win *, .tk-chip { animation: none !important; transition: none !important; }
 }
+
+/* ── downloads and the store ───────────────────────────────────────────── */
+.tk-start-total { display: block; margin-top: 4px; color: var(--gold-bright); font-size: 0.92em; }
+.tk-start-total b { font-weight: 700; }
+
+.tk-dl { color: var(--tk-gold); white-space: nowrap; }
+.tk-dl::before { content: "\2193 "; }
+.tk-dl-app { color: var(--tk-ink-dim); }
+.tk-dl-app::before { content: ""; }
+
+.tk-get { gap: 8px; }
+.tk-get img { width: 16px; height: 16px; display: block; }
+
+/* the count on each list row */
+.tk-rowdl {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-right: 6px;
+  padding: 1px 5px;
+  font-size: 10.5px;
+  color: var(--tk-ink-faint);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.tk-row.tk-sel .tk-rowdl { color: var(--tk-gold); }
+.tk-row.tk-off .tk-rowdl { opacity: 0.5; }

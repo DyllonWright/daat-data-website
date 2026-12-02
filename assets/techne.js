@@ -72,6 +72,13 @@
     row.textContent = '';
     row.appendChild(lab);
     row.appendChild(tab);
+    var dl = panel.getAttribute('data-downloads');
+    if (dl) {
+      var n = +dl;
+      var badge = el('span', 'tk-rowdl', '↓ ' + (n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : n));
+      badge.setAttribute('aria-hidden', 'true');
+      row.appendChild(badge);
+    }
 
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', tab.id);
@@ -321,10 +328,11 @@
     'Type in the filter box to find a plugin by what it does, not just its name.',
     'Every toggle here changes only this page. Your vault stays perfectly safe.',
     'Click a picture to see it bigger.',
-    'Every plugin here costs nothing. Sharing one costs nothing too.',
+    'Every tool here costs nothing. Sharing one costs nothing too.',
     'The little logo in the title bar likes to be clicked. A lot.',
     'Rumour says View hides one more plugin than the list admits.',
-    'Shift + Space on a plugin flips its toggle.'
+    'Shift + Space on a plugin flips its toggle.',
+    'Install in Obsidian opens the plugin in Obsidian’s own community store.'
   ];
   var tipAt = Math.floor(Math.random() * tips.length);
 
@@ -689,5 +697,5 @@
   var hash = (location.hash || '').replace(/^#tk-/, '');
   items.forEach(function (it) { if (it.id === hash) { start = it; } });
   select(start, false);
-  say(pick(['Ready.', 'Ready. Seven plugins, zero dollars.', 'Ready. Try the menus.']));
+  say(pick(['Ready.', 'Ready. Seven tools, zero dollars.', 'Ready. Try the menus.']));
 })();
