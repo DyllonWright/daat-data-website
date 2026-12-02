@@ -686,3 +686,35 @@ button.tk-pick:hover { background: var(--tk-hover); }
 }
 .tk-row.tk-sel .tk-rowdl { color: var(--tk-gold); }
 .tk-row.tk-off .tk-rowdl { opacity: 0.5; }
+
+/* ── sort by ───────────────────────────────────────────────────────────── */
+.tk-sort { display: block; margin-bottom: 8px; }
+.tk-sort[hidden] { display: none; }
+.tk-sort select {
+  width: 100%;
+  min-height: 32px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--tk-ink);
+  background:
+    linear-gradient(var(--tk-face), var(--tk-face)) right 2px top 2px / 20px calc(100% - 4px) no-repeat,
+    var(--tk-field);
+  border: 0;
+  border-radius: 0;
+  padding: 4px 28px 4px 6px;
+  box-shadow: var(--tk-sunken);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--tk-ink) 50%),
+    linear-gradient(135deg, var(--tk-ink) 50%, transparent 50%),
+    linear-gradient(var(--tk-face), var(--tk-face));
+  background-position: right 11px center, right 7px center, right 2px top 2px;
+  background-size: 4px 4px, 4px 4px, 20px calc(100% - 4px);
+  background-repeat: no-repeat;
+}
+.tk-sort select option { background: var(--tk-field); color: var(--tk-ink); }
+.tk-sort select:focus-visible { outline: 1px dotted var(--tk-gold); outline-offset: -4px; }
+.tk-born { white-space: nowrap; }
+.tk-list.tk-shuffle .tk-row { animation: tk-in 0.25s ease-out; }

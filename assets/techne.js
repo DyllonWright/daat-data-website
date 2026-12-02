@@ -674,6 +674,39 @@
   rows.forEach(wire);
   win.classList.add('tk-live');
 
+  /* Sort by: the HTML already arrives most-popular first; this re-deals the
+     rows (and the arrow-key order) without touching the open panel. */
+  var sortSel = document.getElementById('tk-sort');
+  var sortLines = {
+    popular: 'Sorted by downloads. The crowd has spoken.',
+    newest: 'Newest first. Fresh out of the oven.',
+    oldest: 'Oldest first. The classics.',
+    name: 'Alphabetical. Very tidy.'
+  };
+  function num(it, attr) { return +(it.panel.getAttribute(attr) || 0); }
+  function born(it) { return it.panel.getAttribute('data-born') || ''; }
+  function sortItems(mode) {
+    var cmp = {
+      popular: function (a, b) { return num(b, 'data-downloads') - num(a, 'data-downloads'); },
+      newest: function (a, b) { return born(b) < born(a) ? -1 : born(b) > born(a) ? 1 : 0; },
+      oldest: function (a, b) {
+        if (!born(a) || !born(b)) { return born(a) ? -1 : born(b) ? 1 : 0; }
+        return born(a) < born(b) ? -1 : born(a) > born(b) ? 1 : 0;
+      },
+      name: function (a, b) { return a.name.localeCompare(b.name); }
+    }[mode];
+    var order = items.map(function (it, i) { return [it, i]; });
+    order.sort(function (x, y) { return cmp(x[0], y[0]) || x[1] - y[1]; });
+    items = order.map(function (p) { return p[0]; });
+    items.forEach(function (it) { list.appendChild(it.row); });
+    list.classList.remove('tk-shuffle'); void list.offsetWidth; list.classList.add('tk-shuffle');
+  }
+  document.getElementById('tk-sortwrap').hidden = false;
+  sortSel.addEventListener('change', function () {
+    sortItems(sortSel.value);
+    say(sortLines[sortSel.value]);
+  });
+
   q.addEventListener('input', function () {
     var term = q.value.trim().toLowerCase();
     var shown = 0;

@@ -6,7 +6,8 @@ obsidianmd/obsidian-releases → community-plugin-stats.json (about 3 MB, so
 the page bakes the numbers in rather than fetching that file per visit).
 
 Each plugin panel carries data-store="<plugin id>" and data-downloads="<n>".
-This script rewrites, for every such panel:
+This script rewrites, for every such panel, then sorts the list rows and
+panels most-downloaded first:
   - data-downloads
   - the "<n> downloads" text inside its .tk-dl span
 and the intro's #tk-total figure plus its data-asof date and "as of" line.
@@ -23,6 +24,33 @@ from pathlib import Path
 
 STATS = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/community-plugin-stats.json"
 PAGE = Path(__file__).resolve().parent.parent / "techne.html"
+
+
+def sort_by_downloads(html: str) -> str:
+    """Order the list rows and the panels most-downloaded first.
+
+    A panel without data-downloads (a tool outside the store) sorts last,
+    and ties keep their current order. The first row opens by default."""
+    counts = {pid: int(n) for pid, n in re.findall(
+        r'<article class="tk-plug" id="tk-([^"]+)"[^>]*?data-downloads="(\d+)"', html)}
+
+    def key(pid: str) -> int:
+        return -counts.get(pid, -1)
+
+    rows = re.findall(r'[ \t]*<li class="tk-row" data-id="([^"]+)">.*?</li>\n', html)
+    row_text = {m.group(1): m.group(0) for m in re.finditer(
+        r'[ \t]*<li class="tk-row" data-id="([^"]+)">.*?</li>\n', html)}
+    block = re.search(r'((?:[ \t]*<li class="tk-row" data-id="[^"]+">.*?</li>\n)+)', html)
+    html = html.replace(block.group(1), "".join(row_text[p] for p in sorted(rows, key=key)))
+
+    arts = {m.group(1): m.group(0) for m in re.finditer(
+        r'[ \t]*<article class="tk-plug" id="tk-([^"]+)".*?</article>\n\n?', html, flags=re.S)}
+    first = min(html.index(a) for a in arts.values())
+    last = max(html.index(a) + len(a) for a in arts.values())
+    ordered = [arts[p].rstrip("\n") + "\n\n" for p in sorted(arts, key=key)]
+    html = html[:first] + "".join(ordered) + html[last:]
+    print("order: " + ", ".join(sorted(arts, key=key)))
+    return html
 
 
 def main() -> int:
@@ -51,6 +79,8 @@ def main() -> int:
                       f'<span class="tk-dl">{n:,} downloads</span>', m.group(0), count=1)
 
     html = re.sub(r'data-downloads="(\d+)">.*?</p>', visible, html, flags=re.S)
+
+    html = sort_by_downloads(html)
 
     today = datetime.date.today()
     nice = f"{today.day} {today:%B %Y}"
