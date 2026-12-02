@@ -64,29 +64,125 @@
       name: text(li, ".orr-name"), tag: text(li, ".orr-kind").replace(/\.$/, ""), line: text(li, ".orr-line-i"),
       more: li.getAttribute("data-more") || "Go there",
       c: li.getAttribute("data-c"), s: parseFloat(li.getAttribute("data-s")) || 10,
-      ringed: li.hasAttribute("data-ring"),
+      look: li.getAttribute("data-look") || "",
       r: r, phase: i * GOLDEN + 0.4,
       period: BASE_PERIOD * Math.pow(r / R0, 1.5),
-      x: 0, y: 0, k: 1
+      x: 0, y: 0, k: 1, moons: []
     };
   });
 
-  /* ── build the sky ─────────────────────────────────────────────────── */
+  /* ── build the sky ─────────────────────────────────────────────────────
+     Every body gets a temperament from its data-look: a silhouette, a
+     surface, or a companion, each a nod to the work it stands for. */
+  var defs = sky.querySelector("defs");
+
+  function circleD(r) {
+    return "M" + (-r) + " 0a" + r + " " + r + " 0 1 0 " + (2 * r) + " 0a" + r + " " + r + " 0 1 0 " + (-2 * r) + " 0z";
+  }
+
+  // A closed outline from a radius function of the angle.
+  function polarD(fn) {
+    var d = "";
+    for (var k = 0; k <= 96; k++) {
+      var a = k / 96 * 2 * Math.PI, r = fn(a);
+      d += (k ? "L" : "M") + (Math.cos(a) * r).toFixed(2) + " " + (Math.sin(a) * r).toFixed(2);
+    }
+    return d + "z";
+  }
+
+  function outline(b) {
+    var s = b.s;
+    if (b.look === "lumpy") return polarD(function (a) { return s * (1 + 0.16 * Math.sin(3 * a + 1) + 0.09 * Math.sin(5 * a + 2.3)); });
+    if (b.look === "gear") return polarD(function (a) { return s * (Math.sin(10 * a) > 0 ? 1.1 : 0.94); });
+    return circleD(s);
+  }
+
+  // A moon: a small body that circles its planet on the virtual clock.
+  function moon(b, g, dist, r, fill, period, phase) {
+    var m = el("circle", { r: r, fill: fill, "class": "orr-moon" });
+    g.appendChild(m);
+    b.moons.push({ node: m, dist: dist, period: period, phase: phase || 0 });
+  }
+
+  var LOOKS = {
+    reel: function (b, surf, g) {         // banded giant, a red light always recording
+      [-0.45, 0, 0.42].forEach(function (y, j) {
+        surf.appendChild(el("rect", { x: -b.s, y: (y - 0.09) * b.s, width: 2 * b.s, height: (0.12 + j * 0.03) * b.s, fill: "#000", opacity: 0.22 }));
+      });
+      moon(b, g, b.s * 1.75, 2.6, "#ff3b30", 6, 0);
+    },
+    pulse: function (b, surf, g, under) { // binaural: ripples leave it in pairs
+      under.appendChild(el("circle", { r: b.s, "class": "orr-ripple", stroke: b.c }));
+      under.appendChild(el("circle", { r: b.s, "class": "orr-ripple orr-ripple--late", stroke: b.c }));
+      g.appendChild(el("ellipse", { rx: b.s * 1.9, ry: b.s * 0.5, fill: "none", stroke: b.c, "stroke-width": 1.6, opacity: 0.85, transform: "rotate(-18)" }));
+    },
+    strata: function (b, surf) {           // the dig: earth laid down in layers
+      ["#5c4512", "#8a6a2a", "#3d2c10", "#a8843a", "#2a1e0b"].forEach(function (c, j) {
+        surf.appendChild(el("rect", { x: -b.s, y: b.s * (-0.1 + j * 0.24), width: 2 * b.s, height: b.s * 0.24, fill: c, opacity: 0.85 }));
+      });
+    },
+    redacted: function (b, surf) {         // a black bar across what it says
+      surf.appendChild(el("rect", { x: -b.s, y: -b.s * 0.22, width: 2 * b.s, height: b.s * 0.42, fill: "#0b0906", transform: "rotate(-9)" }));
+    },
+    crescent: function (b, surf) {         // a poem written in the dark half
+      surf.appendChild(el("circle", { cx: b.s * 0.62, cy: -b.s * 0.1, r: b.s, fill: "#050403", opacity: 0.88 }));
+    },
+    spiral: function (b, surf) {           // a loop a year, wound inward
+      var d = "";
+      for (var k = 0; k <= 80; k++) {
+        var a = k / 80 * 6 * Math.PI, r = b.s * 0.95 * (1 - k / 80);
+        d += (k ? "L" : "M") + (Math.cos(a) * r).toFixed(2) + " " + (Math.sin(a) * r).toFixed(2);
+      }
+      surf.appendChild(el("path", { d: d, fill: "none", stroke: "#000", "stroke-width": 1.4, opacity: 0.35 }));
+    },
+    lumpy: function (b, surf) {            // a horrible idea: lopsided, cratered
+      [[-0.35, -0.2, 0.22], [0.3, 0.35, 0.16], [0.2, -0.45, 0.1]].forEach(function (c) {
+        surf.appendChild(el("circle", { cx: c[0] * b.s, cy: c[1] * b.s, r: c[2] * b.s, fill: "#000", opacity: 0.28 }));
+      });
+    },
+    flipped: function (b, surf, g) {       // upside down, and its moon runs backwards
+      surf.appendChild(el("rect", { x: -b.s, y: b.s * 0.15, width: 2 * b.s, height: b.s, fill: "#000", opacity: 0.25 }));
+      g.appendChild(el("ellipse", { rx: b.s * 1.8, ry: b.s * 0.45, fill: "none", stroke: b.c, "stroke-width": 1.3, opacity: 0.8, transform: "rotate(162)" }));
+      moon(b, g, b.s * 2.3, 1.8, "#f2ead9", -4, 1);
+    },
+    gear: function (b, surf, g) {          // a tool: teeth on the rim, a ring for the belt
+      surf.appendChild(el("circle", { r: b.s * 0.32, fill: "#000", opacity: 0.35 }));
+      g.appendChild(el("ellipse", { rx: b.s * 2, ry: b.s * 0.5, fill: "none", stroke: b.c, "stroke-width": 1.4, opacity: 0.75, transform: "rotate(-24)" }));
+    },
+    eleven: function (b, surf, g) {        // eleven moons, one per calendar
+      for (var k = 0; k < 11; k++) moon(b, g, b.s * 1.7, 1.25, k % 2 ? b.c : "#f2ead9", 14, k / 11 * 2 * Math.PI);
+    },
+    ice: function (b, surf, g) {           // cold, careful, peer-reviewed
+      surf.appendChild(el("ellipse", { cy: -b.s * 0.92, rx: b.s * 0.75, ry: b.s * 0.35, fill: "#fff", opacity: 0.8 }));
+      surf.appendChild(el("ellipse", { cy: b.s * 0.95, rx: b.s * 0.6, ry: b.s * 0.28, fill: "#fff", opacity: 0.6 }));
+      moon(b, g, b.s * 2, 1.5, "#9aa7b8", 9, 2);
+    }
+  };
+
   bodies.forEach(function (b, i) {
     b.orbit = el("ellipse", { "class": "orr-orbit", cx: CX, rx: b.r });
     b.orbit.style.setProperty("--orr-c", b.c);
     gOrbits.appendChild(b.orbit);
 
-    var g = el("g", { "class": "orr-body", "data-i": i });
+    var g = el("g", { "class": "orr-body orr-look-" + (b.look || "plain"), "data-i": i });
     b.hit = el("circle", { "class": "orr-hit", r: b.s + 8 });
     g.appendChild(b.hit);
     g.appendChild(el("circle", { "class": "orr-glow", r: b.s * 2, fill: b.c }));
-    if (b.ringed) {
-      g.appendChild(el("ellipse", { rx: b.s * 1.9, ry: b.s * 0.5, fill: "none", stroke: b.c,
-        "stroke-width": 1.6, opacity: 0.85, transform: "rotate(-18)" }));
-    }
-    g.appendChild(el("circle", { r: b.s, fill: b.c }));
-    g.appendChild(el("circle", { r: b.s, fill: "url(#orr-shine)" }));
+    var under = el("g");
+    g.appendChild(under);
+
+    var shape = outline(b);
+    var clip = el("clipPath", { id: "orr-clip-" + i });
+    clip.appendChild(el("path", { d: shape }));
+    defs.appendChild(clip);
+
+    var face = el("g", { "class": "orr-face" });
+    face.appendChild(el("path", { d: shape, fill: b.c }));
+    var surf = el("g", { "clip-path": "url(#orr-clip-" + i + ")" });
+    face.appendChild(surf);
+    g.appendChild(face);
+    if (LOOKS[b.look]) LOOKS[b.look](b, surf, g, under);
+    face.appendChild(el("circle", { r: b.s * 1.15, fill: "url(#orr-shine)", "clip-path": "url(#orr-clip-" + i + ")" }));
     g.appendChild(el("circle", { "class": "orr-mark", r: b.s + 7 }));
     b.g = g;
     gBodies.appendChild(g);
@@ -143,6 +239,11 @@
       b.k = tilt < 1 ? 0.86 + 0.14 * (sn + 1) / 2 : 1;
       b.g.setAttribute("transform", "translate(" + b.x.toFixed(1) + " " + b.y.toFixed(1) +
         ") scale(" + b.k.toFixed(3) + ")");
+      for (var m = 0; m < b.moons.length; m++) {
+        var mo = b.moons[m], ma = mo.phase + sec * 2 * Math.PI / mo.period;
+        mo.node.setAttribute("cx", (Math.cos(ma) * mo.dist).toFixed(2));
+        mo.node.setAttribute("cy", (Math.sin(ma) * mo.dist * 0.42).toFixed(2));
+      }
     }
     placeLabel();
   }
@@ -268,7 +369,7 @@
   var btn = stage.querySelector(".orr-pause");
   function syncButton() {
     btn.setAttribute("aria-pressed", paused ? "true" : "false");
-    btn.textContent = paused ? "Wind it up" : "Stop the clockwork";
+    btn.setAttribute("aria-label", paused ? "Wind it up" : "Stop the clockwork");
   }
   btn.addEventListener("click", function () { paused = !paused; syncButton(); wake(); });
 

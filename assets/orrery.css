@@ -199,7 +199,8 @@
 }
 
 .orr-go:hover { border-color: var(--gold); color: #f2ead9; }
-.orr-go[hidden] { display: none; }
+/* Hidden keeps its room, so the plate never changes height under the pointer. */
+.orr-go[hidden] { display: inline-flex; visibility: hidden; }
 
 /* ── the index: the real links ─────────────────────────────────────────────
    No-JS view first: a plain numbered index, one body per row. */
@@ -325,4 +326,49 @@
 @media (prefers-reduced-motion: reduce) {
   .orr-pause { display: none; }
   .orr-orbit, .orr-body .orr-glow, .orr-body .orr-mark { transition: none; }
+  .orr-glass .orr-stream { animation: none; }
 }
+
+/* ── the hub hero: the thesis, then the orrery, nothing else ─────────────── */
+header.hero--orrery { padding: 3rem 0 2.5rem; }
+header.hero--orrery h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom: 1.6rem; }
+.hero--orrery .orr { text-align: left; }
+.hero--orrery .orr-stage { background: radial-gradient(ellipse 46% 52% at 50% 50%, rgba(232, 200, 135, 0.07), transparent 70%), rgba(5, 4, 3, 0.72); }
+.orr-plate { height: 6.75rem; min-height: 0; overflow: hidden; }
+.orr-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.orr-pause { display: grid; place-items: center; padding: 0; }
+.orr-glass { width: 18px; height: 24px; overflow: visible; }
+.orr-glass .orr-frame { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.orr-glass .orr-sand { fill: var(--gold); }
+.orr-glass .orr-shard { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.orr-glass .orr-stream { stroke: var(--gold-bright); stroke-width: 1.2; stroke-dasharray: 1.5 2.5; animation: orr-fall 0.7s linear infinite; }
+@keyframes orr-fall { to { stroke-dashoffset: -4; } }
+/* Running: sand falls. Stopped: the glass lies broken. */
+.orr-pause[aria-pressed="true"] .orr-glass--run,
+.orr-pause[aria-pressed="false"] .orr-glass--broke { display: none; }
+.orr-pause[aria-pressed="false"]:hover .orr-glass--run { transform: rotate(-8deg); transition: transform 0.2s ease; }
+
+@media (max-width: 640px) {
+  header.hero--orrery { padding: 2rem 0 1.5rem; }
+  .orr-plate { height: 8.75rem; align-content: center; }
+  .orr-stage { display: block; }
+  .orr-pause { position: absolute; top: 0.25rem; right: 0.25rem; margin: 0; }
+}
+
+/* ── planet temperaments (see LOOKS in orrery.js) ──────────────────────── */
+.orr-ripple { fill: none; stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center;
+  animation: orr-ripple 3.2s ease-out infinite; }
+.orr-ripple--late { animation-delay: 1.6s; }
+@keyframes orr-ripple { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.4); opacity: 0; } }
+.orr-face { transition: transform 0.6s ease; transform-box: fill-box; transform-origin: center; }
+.orr-look-flipped .orr-face { transform: rotate(180deg); }
+.orr-look-flipped.is-lit .orr-face { transform: rotate(0deg); }
+.orr-look-gear.is-lit .orr-face { transform: rotate(36deg); }
+.orr-look-lumpy.is-lit .orr-face { transform: scale(1.12, 0.9); }
+@media (prefers-reduced-motion: reduce) {
+  .orr-ripple { animation: none; }
+  .orr-face { transition: none; }
+}
+
+/* The thesis rides above the orbits as an epigraph, not a headline. */
+header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height: 1.45; max-width: 46rem; margin-bottom: 1.25rem; }
