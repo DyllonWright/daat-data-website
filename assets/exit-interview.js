@@ -120,16 +120,24 @@
     for (var n = 0; n < nodes.length; n++) {
       var text = nodes[n].nodeValue;
       if (!text.trim()) { continue; }
+      /* letters gather into a no-wrap word, so a line breaks only between
+         words, never inside one */
       var frag = document.createDocumentFragment();
+      var word = null;
       for (var c = 0; c < text.length; c++) {
         var ch = text.charAt(c);
-        if (ch === " ") { frag.appendChild(document.createTextNode(" ")); continue; }
+        if (ch === " ") { frag.appendChild(document.createTextNode(" ")); word = null; continue; }
+        if (!word) {
+          word = document.createElement("span");
+          word.className = "ei-w";
+          frag.appendChild(word);
+        }
         var k = document.createElement("span");
         k.className = "ei-k";
         k.textContent = ch;
         k.style.setProperty("--o", (0.7 + rand() * 0.3).toFixed(2));
         k.style.setProperty("--y", ((rand() - 0.5) * 0.07).toFixed(3) + "em");
-        frag.appendChild(k);
+        word.appendChild(k);
       }
       nodes[n].parentNode.replaceChild(frag, nodes[n]);
     }
