@@ -8,7 +8,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/nn.css?v=d4e6df01">
+<link rel="stylesheet" href="assets/nn.css?v=e3a9c4b7">
 <link rel="canonical" href="https://daatdata.net/non-nominalism">
 <meta property="og:title" content="Non-Nominalism — Da'at Data">
 <meta property="og:description" content="Denominationalism has fractured past repair. Non-Nominalism goes past the names, ad fontes, to reconcile the words that Aristotelian dialectic and Hegel trampled.">
@@ -202,52 +202,7 @@
 
 <div class="wrap">
 
-  <section class="first nn-dig" aria-labelledby="nn-dig-h">
-    <h2 id="nn-dig-h" class="nn-h">The dig</h2>
-    <div id="nn-waiting" class="note">
-      <h3>The site stays closed</h3>
-      <p>The strata load from <code>data/nn.json</code>. Serve the page over http to dig.</p>
-    </div>
-
-    <div id="nn-stage" class="nn-stage" hidden>
-      <div class="nn-rack" id="nn-words" role="tablist" aria-label="Core samples"></div>
-
-      <div class="nn-plate" id="nn-plate" role="tabpanel" tabindex="-1">
-        <p class="nn-platehead"><span id="nn-platenum">Plate I</span> &middot; section through <i id="nn-platename">nominal</i></p>
-        <div class="nn-tools">
-          <button type="button" class="nn-btn nn-btn-main" id="nn-dig">Dig a layer</button>
-          <button type="button" class="nn-btn" id="nn-all">Dig to the root</button>
-          <button type="button" class="nn-btn" id="nn-fill">Backfill</button>
-          <span class="nn-count" id="nn-count"></span>
-        </div>
-        <div class="nn-pit">
-          <div class="nn-gauge" aria-hidden="true">
-            <span class="nn-gauge-top">surface</span>
-            <span class="nn-gauge-rail"><span class="nn-gauge-fill" id="nn-gauge-fill"></span></span>
-            <span class="nn-gauge-bot">root</span>
-          </div>
-          <ol class="nn-shaft" id="nn-shaft"></ol>
-        </div>
-        <div class="nn-kin" id="nn-kin" hidden>
-          <h3>Same root, other branches</h3>
-          <ul id="nn-kinlist"></ul>
-          <p class="nn-kinnote" id="nn-kinnote"></p>
-        </div>
-        <p class="nn-src"><span>Sources</span> <span id="nn-srclist"></span></p>
-      </div>
-      <p class="nn-live" id="nn-live" aria-live="polite"></p>
-    </div>
-
-    <noscript>
-      <div class="note">
-        <h3>This page needs JavaScript</h3>
-        <p>The strata render from <code>data/nn.json</code>, which you can read as it stands.</p>
-      </div>
-    </noscript>
-
-  </section>
-
-  <section class="nn-climb" aria-labelledby="nn-climb-h">
+  <section class="first nn-climb" aria-labelledby="nn-climb-h">
     <h2 id="nn-climb-h" class="nn-h">The climb</h2>
     <figure class="nn-pyr" id="nn-pyr">
 <svg class="nn-pyr-svg" viewBox="0 0 1060 620" role="group" aria-label="A pyramid of names: ten thousand at the base, none at the top">
@@ -314,7 +269,57 @@
 </svg>
 
       <figcaption class="nn-pyr-cap" id="nn-pyr-cap" aria-live="polite"></figcaption>
+      <p class="nn-hunt" id="nn-hunt" hidden>
+        <span class="nn-hunt-slots" aria-hidden="true"><span data-slot="saturn">&middot;</span><span data-slot="daat">&middot;</span><span data-slot="eye">&middot;</span></span>
+        <span class="nn-hunt-count" id="nn-hunt-count"></span>
+        <span class="nn-hunt-hint" id="nn-hunt-hint"></span>
+      </p>
     </figure>
+  </section>
+
+  <section class="nn-dig" aria-labelledby="nn-dig-h">
+    <h2 id="nn-dig-h" class="nn-h">The dig</h2>
+    <div id="nn-waiting" class="note">
+      <h3>The site stays closed</h3>
+      <p>The strata load from <code>data/nn.json</code>. Serve the page over http to dig.</p>
+    </div>
+
+    <div id="nn-stage" class="nn-stage" hidden>
+      <div class="nn-rack" id="nn-words" role="tablist" aria-label="Core samples"></div>
+
+      <div class="nn-plate" id="nn-plate" role="tabpanel" tabindex="-1">
+        <p class="nn-platehead"><span id="nn-platenum">Plate I</span> &middot; section through <i id="nn-platename">nominal</i></p>
+        <div class="nn-tools">
+          <button type="button" class="nn-btn nn-btn-main" id="nn-dig">Dig a layer</button>
+          <button type="button" class="nn-btn" id="nn-all">Dig to the root</button>
+          <button type="button" class="nn-btn" id="nn-fill">Backfill</button>
+          <span class="nn-count" id="nn-count"></span>
+        </div>
+        <div class="nn-pit">
+          <div class="nn-gauge" aria-hidden="true">
+            <span class="nn-gauge-top">surface</span>
+            <span class="nn-gauge-rail"><span class="nn-gauge-fill" id="nn-gauge-fill"></span></span>
+            <span class="nn-gauge-bot">root</span>
+          </div>
+          <ol class="nn-shaft" id="nn-shaft"></ol>
+        </div>
+        <div class="nn-kin" id="nn-kin" hidden>
+          <h3>Same root, other branches</h3>
+          <ul id="nn-kinlist"></ul>
+          <p class="nn-kinnote" id="nn-kinnote"></p>
+        </div>
+        <p class="nn-src"><span>Sources</span> <span id="nn-srclist"></span></p>
+      </div>
+      <p class="nn-live" id="nn-live" aria-live="polite"></p>
+    </div>
+
+    <noscript>
+      <div class="note">
+        <h3>This page needs JavaScript</h3>
+        <p>The strata render from <code>data/nn.json</code>, which you can read as it stands.</p>
+      </div>
+    </noscript>
+
   </section>
 
   <section class="nn-thesis" aria-labelledby="nn-thesis-h">
@@ -345,6 +350,6 @@
 
 </div>
 
-<script src="assets/nn.js?v=d4e6df01"></script>
+<script src="assets/nn.js?v=e3a9c4b7"></script>
 </body>
 </html>

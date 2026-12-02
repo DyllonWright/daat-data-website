@@ -239,6 +239,7 @@
       b.id = "nn-tab-" + w.id;
       b.setAttribute("role", "tab");
       b.setAttribute("aria-controls", "nn-plate");
+      b.style.setProperty("--n", w.layers.length);
       var tube = el("span", "nn-core-tube");
       tube.setAttribute("aria-hidden", "true");
       w.layers.forEach(function (L, k) {
@@ -307,7 +308,35 @@
       saturn: "Saturn keeps the boundary. Time and limit govern the hundred names and every name below them.",
       eye: "Ten thousand, a hundred, five, one, none."
     };
+    var ORDER = ["saturn", "daat", "eye"];
+    var GLYPH = { saturn: "\u2644", daat: "\u25CB", eye: "\u25EC" };
+    var HINT = {
+      saturn: "Something keeps time beside the few.",
+      daat: "Between one name and none, an emptiness waits for a still hand.",
+      eye: "Climb the whole of it, from the many to the none."
+    };
+    var have = {};
+    try { (localStorage.getItem("nn-found") || "").split(",").forEach(function (n) { if (HINT[n]) have[n] = true; }); } catch (e) { /* private mode */ }
+    function tally() {
+      var hunt = $("nn-hunt"), n = 0, next = null;
+      ORDER.forEach(function (k) {
+        var s = hunt.querySelector('[data-slot="' + k + '"]');
+        if (have[k]) { n++; s.textContent = GLYPH[k]; s.className = "nn-got"; }
+        else if (!next) next = k;
+      });
+      $("nn-hunt-count").textContent = "Hidden things found: " + n + " of 3";
+      $("nn-hunt-hint").textContent = next ? HINT[next] : "The pyramid keeps no more secrets.";
+      hunt.hidden = false;
+    }
+    ORDER.forEach(function (k) { if (have[k]) fig.classList.add("nn-" + k + "-found"); });
+    tally();
+
     function found(name) {
+      if (!have[name]) {
+        have[name] = true;
+        try { localStorage.setItem("nn-found", Object.keys(have).join(",")); } catch (e) { /* private mode */ }
+        tally();
+      }
       fig.classList.add("nn-" + name + "-found");
       for (var t = 0; t < tiers.length; t++) tiers[t].setAttribute("aria-pressed", "false");
       fig.classList.remove("nn-picked");

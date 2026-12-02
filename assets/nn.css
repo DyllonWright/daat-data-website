@@ -11,7 +11,7 @@
 .nn-hero .standfirst p:last-child { margin-bottom: 0; }
 .nn-hero .standfirst em { font-style: italic; color: var(--gold-bright); }
 
-section.nn-dig { padding-top: 1.5rem; border-top: 0; }
+section.nn-dig { padding-top: 3rem; }
 .nn-hero { padding-bottom: 0.5rem; }
 
 /* Section labels: small engraved caps, so the instruments lead, not the headings. */
@@ -68,7 +68,7 @@ section.nn-dig { padding-top: 1.5rem; border-top: 0; }
   position: relative;
   flex: 0 0 auto;
   width: 38px;
-  height: 138px;
+  height: calc(44px + var(--n, 5) * 15px);
   padding: 0;
   background: none;
   border: 0;
@@ -191,6 +191,7 @@ section.nn-dig { padding-top: 1.5rem; border-top: 0; }
 
 /* ─── THE SHAFT ─────────────────────────────────────────────────────────── */
 .nn-shaft {
+  isolation: isolate;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -331,7 +332,7 @@ section.nn-dig { padding-top: 1.5rem; border-top: 0; }
 .nn-tools {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -455,7 +456,7 @@ section.nn-dig { padding-top: 1.5rem; border-top: 0; }
 .nn-spade:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
 
 /* ─── THE CLIMB ─────────────────────────────────────────────────────────── */
-section.nn-climb { padding-top: 3rem; }
+section.nn-climb { padding-top: 1.5rem; border-top: 0; }
 .nn-pyr { margin: 0; }
 .nn-pyr-svg { display: block; width: 100%; height: auto; overflow: visible; }
 
@@ -573,6 +574,26 @@ section.nn-climb { padding-top: 3rem; }
 .nn-eye-found .nn-eye-lid { opacity: 0.95; }
 .nn-eye-found .nn-eye-pupil { opacity: 1; }
 
+/* The hunt: a quiet tally under the pyramid. */
+.nn-hunt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
+  margin: 0.6rem auto 0;
+  padding-top: 0.75rem;
+  max-width: 34rem;
+  border-top: 1px solid rgba(201, 162, 75, 0.15);
+  text-align: center;
+}
+.nn-hunt[hidden] { display: none; }
+.nn-hunt-slots { display: inline-flex; gap: 0.45rem; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif; font-size: 1rem; color: var(--ink-faint); }
+.nn-hunt-slots span { min-width: 1em; text-align: center; }
+.nn-hunt-slots .nn-got { color: var(--gold-bright); text-shadow: 0 0 8px rgba(232, 200, 135, 0.5); }
+.nn-hunt-count { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-deep); }
+.nn-hunt-hint { flex-basis: 100%; font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink-faint); }
+
 /* ─── THE ARGUMENT ──────────────────────────────────────────────────────── */
 section.nn-thesis { padding-top: 3rem; }
 section.nn-thesis .pull { margin: 0 0 1.75rem; }
@@ -630,7 +651,7 @@ section.nn-thesis .pull cite { font-style: italic; }
   .nn-layer { padding: 0.75rem 0.75rem 0.85rem; }
   .nn-stage { padding: 0.75rem 0.6rem 0.9rem; }
   .nn-rack { justify-content: flex-start; gap: 4px; scroll-snap-type: x proximity; }
-  .nn-core { width: 32px; height: 124px; scroll-snap-align: center; }
+  .nn-core { width: 32px; height: calc(40px + var(--n, 5) * 13px); scroll-snap-align: center; }
   .nn-core-tube { inset: 0 3px 0; }
   .nn-core-word { font-size: 0.92rem; }
   .nn-count { margin-left: 0; width: 100%; }
