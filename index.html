@@ -11,8 +11,8 @@
      stay relative — no public domain serves yet, so absolute URLs would break.
      Every asset and its source: docs/fleet/PROJECTS.md → Asset provenance. -->
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/orrery.css?v=58779cfb">
+<link rel="stylesheet" href="assets/site.css?v=27d6a9eb">
+<link rel="stylesheet" href="assets/orrery.css?v=b86d6d27">
 <link rel="canonical" href="https://daatdata.net/">
 <meta property="og:title" content="Da'at Data — Where Consciousness Meets Complexity">
 <meta property="og:description" content="Most people choose between science and spirituality. Da'at Data studies the systems beneath both — tarot, astrology, dream analysis, and Western esotericism, treated as symbolic technologies worth serious inquiry.">
@@ -234,32 +234,59 @@
                 <stop offset="70%" stop-color="#000" stop-opacity="0.15"/>
                 <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
               </radialGradient>
+              <radialGradient id="orr-lens">
+                <stop offset="0%" stop-color="#000" stop-opacity="0.95"/>
+                <stop offset="38%" stop-color="#000" stop-opacity="0.85"/>
+                <stop offset="45%" stop-color="#ffb35c" stop-opacity="0.16"/>
+                <stop offset="62%" stop-color="#ffb35c" stop-opacity="0.04"/>
+                <stop offset="100%" stop-color="#ffb35c" stop-opacity="0"/>
+              </radialGradient>
             </defs>
             <path class="orr-ticks" d=""/>
             <g class="orr-orbits"></g>
             <g class="orr-core" transform="translate(500 280)">
-              <circle r="135" fill="url(#orr-halo)"/>
-              <g transform="rotate(-14)">
-                <path d="M -104 0 A 104 30 0 0 1 104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.35"/>
-                <path d="M -92 0 A 92 26.5 0 0 1 92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.2"/>
-                <path d="M -78 0 A 78 22.5 0 0 1 78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.3"/>
+              <g class="orr-hole">
+                <circle r="125" fill="url(#orr-lens)"/>
+                <g transform="rotate(-14)" fill="none">
+                  <path class="orr-disk" d="M -100 0 A 100 24 0 0 1 100 0" stroke="#ffb35c" stroke-width="7" opacity="0.32"/>
+                  <path d="M -82 0 A 82 19 0 0 1 82 0" stroke="#ffe3b3" stroke-width="1.6" opacity="0.45"/>
+                </g>
+                <path d="M -64 -6 A 64 64 0 0 1 64 -6" fill="none" stroke="#ffcf8a" stroke-width="2.2" opacity="0.4"/>
+                <circle r="54" fill="none" stroke="#ffb35c" stroke-width="7" opacity="0.18"/>
+                <circle r="50.5" fill="none" stroke="#ffe3b3" stroke-width="1.4" opacity="0.85"/>
+                <circle r="49.5" fill="#000"/>
+                <g transform="rotate(-14)" fill="none">
+                  <path class="orr-disk" d="M 100 0 A 100 24 0 0 1 -100 0" stroke="#ffb35c" stroke-width="7" opacity="0.6"/>
+                  <path d="M 82 0 A 82 19 0 0 1 -82 0" stroke="#ffe3b3" stroke-width="1.6" opacity="0.85"/>
+                </g>
               </g>
-              <circle r="52" fill="url(#orr-sat-body)"/>
-              <g transform="rotate(-14)" opacity="0.28" fill="none" stroke="#f2ead9" stroke-width="1.2">
-                <path d="M -50 -12 Q 0 0 50 -12"/>
-                <path d="M -46 14 Q 0 26 46 14"/>
-              </g>
-              <circle r="52" fill="url(#orr-sat-shade)"/>
-              <circle r="51.5" fill="none" stroke="#f2ead9" stroke-width="1" opacity="0.4"/>
-              <g transform="rotate(-14)">
-                <path d="M 104 0 A 104 30 0 0 1 -104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.8"/>
-                <path d="M 92 0 A 92 26.5 0 0 1 -92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.45"/>
-                <path d="M 78 0 A 78 22.5 0 0 1 -78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.65"/>
+              <g class="orr-wire" opacity="0"></g>
+              <g class="orr-saturn" opacity="0">
+                <circle r="135" fill="url(#orr-halo)"/>
+                <g transform="rotate(-14)">
+                  <path d="M -104 0 A 104 30 0 0 1 104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.35"/>
+                  <path d="M -92 0 A 92 26.5 0 0 1 92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.2"/>
+                  <path d="M -78 0 A 78 22.5 0 0 1 78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.3"/>
+                </g>
+                <circle r="52" fill="url(#orr-sat-body)"/>
+                <g transform="rotate(-14)" opacity="0.28" fill="none" stroke="#f2ead9" stroke-width="1.2">
+                  <path d="M -50 -12 Q 0 0 50 -12"/>
+                  <path d="M -46 14 Q 0 26 46 14"/>
+                </g>
+                <circle r="52" fill="url(#orr-sat-shade)"/>
+                <circle r="51.5" fill="none" stroke="#f2ead9" stroke-width="1" opacity="0.4"/>
+                <g transform="rotate(-14)">
+                  <path d="M 104 0 A 104 30 0 0 1 -104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.8"/>
+                  <path d="M 92 0 A 92 26.5 0 0 1 -92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.45"/>
+                  <path d="M 78 0 A 78 22.5 0 0 1 -78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.65"/>
+                </g>
+            
               </g>
             </g>
             <g class="orr-bodies"></g>
             <text class="orr-label" visibility="hidden"></text>
           </svg>
+          <button class="orr-void" type="button" aria-pressed="false" aria-label="Fill the void"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.6"/><ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-14 12 12)"/></svg></button>
           <button class="orr-pause" type="button" aria-pressed="false" aria-label="Stop the clockwork"><svg class="orr-glass orr-glass--run" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path class="orr-frame" d="M4 2h16M4 30h16M6 2c0 8 6 10 6 14s-6 6-6 14M18 2c0 8-6 10-6 14s6 6 6 14"/><path class="orr-sand" d="M8.2 7h7.6c-.8 3-3.8 5-3.8 7.5C12 12 9 10 8.2 7z"/><path class="orr-sand" d="M7.4 28.6c.6-3 2.6-4.6 4.6-5 2 .4 4 2 4.6 5z"/><path class="orr-stream" d="M12 15v12"/></svg><svg class="orr-glass orr-glass--broke" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path class="orr-frame" d="M4 2h16M4 30h16M6 2c0 8 6 10 6 14M18 2c0 8-6 10-6 13.4M12 18.6c0 2.4 6 4.6 6 11.4M6 30c0-5 2.6-7.6 4.4-9.6"/><path class="orr-frame" d="M10 15.2l2.4 1.6-1.6 1.4 2.2 1.2"/><path class="orr-sand" d="M8.6 7.5h6.8c-.8 2.4-2.6 3.6-3.4 5.4-.8-1.8-2.6-3-3.4-5.4z"/><path class="orr-sand" d="M1 30.6c2.4-1.6 5-2 8-1.4 1.6.4 2.8 1 4 1.4z"/><circle class="orr-sand" cx="15.5" cy="29.4" r=".7"/><circle class="orr-sand" cx="18.6" cy="30.2" r=".6"/><path class="orr-shard" d="M19.5 24.5l2 1.2-1.4.8zM20.6 20.4l1.8-.6-.4 1.6z"/></svg></button>
         </figure>
         <div class="orr-plate" hidden aria-hidden="true">
@@ -316,9 +343,10 @@
        Native <details>, so the folders open and close with no script. -->
   <section id="map" class="fx" aria-label="How the work sorts">
     <div class="fx-window">
-      <div class="fx-bar"><span class="fx-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fx-path">Da&rsquo;at Data Dot Net</span></div>
+      <div class="fx-bar"><button class="fx-dots" type="button" aria-pressed="false" aria-label="Show hidden files"><i></i><i></i><i></i></button><span class="fx-path">Da&rsquo;at Data Dot Net /</span></div>
       <div class="fx-head" aria-hidden="true"><span>Name</span><span>Kind</span></div>
       <div class="fx-body">
+        <ul class="fx-files"><li class="fx-dotfile" hidden><a href="https://discord.gg/JY2Zbk7RyS" target="_blank" rel="noopener" style="--orr-c:#d8ab3f"><span class="fx-name">.kallisti</span><span class="fx-kind">Golden apple</span></a></li></ul>
         <details open><summary><span class="fx-ico" aria-hidden="true"></span>Serious</summary>
           <details open><summary><span class="fx-ico" aria-hidden="true"></span>Career</summary>
             <ul class="fx-files"><li><a href="academia" style="--orr-c:#d6e2f0"><span class="fx-name">Academia</span><span class="fx-kind">Papers</span></a></li><li><a href="techne" style="--orr-c:#5fb3a8"><span class="fx-name">Techne</span><span class="fx-kind">Plugins</span></a></li></ul>
@@ -336,13 +364,14 @@
           </details>
         </details>
       </div>
+      <div class="fx-status" aria-live="polite">11 items</div>
     </div>
   </section>
 
   <section id="follow">
     <div class="section-heading">
       <h2>Catch the next one</h2>
-      <p>Nothing here sells anything yet. Two ways to see what lands when it lands.</p>
+      <p>Nothing here sells anything other than your loosh. Two ways to see what lands when it lands.</p>
     </div>
     <div class="panel-grid">
       <div class="panel">
@@ -426,7 +455,7 @@
 
 </div>
 
-<script src="assets/orrery.js?v=de2e6b6d"></script>
+<script src="assets/orrery.js?v=2874b2f2"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

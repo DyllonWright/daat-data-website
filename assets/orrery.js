@@ -71,6 +71,22 @@
     };
   });
 
+  // Off the books: one body the list never names. It sails past the
+  // degree ring, out of frame for half its turn, the wrong way round.
+  (function () {
+    var li = document.createElement("li"), a = document.createElement("a");
+    a.setAttribute("href", "planet-x");
+    li.appendChild(a);
+    var r = R1 + 44;
+    bodies.push({
+      li: li, a: a, href: "planet-x", name: "Planet X", tag: "Uncharted",
+      line: "Every system keeps one body off the books.", more: "Go off the map",
+      c: "#2c2722", s: 6, look: "rogue", r: r, phase: 2.2,
+      period: -BASE_PERIOD * Math.pow(r / R0, 1.5) * 1.4, x: 0, y: 0, k: 1, moons: []
+    });
+    n = bodies.length;
+  })();
+
   /* ── build the sky ─────────────────────────────────────────────────────
      Every body gets a temperament from its data-look: a silhouette, a
      surface, or a companion, each a nod to the work it stands for. */
@@ -152,6 +168,9 @@
     eleven: function (b, surf, g) {        // eleven moons, one per calendar
       for (var k = 0; k < 11; k++) moon(b, g, b.s * 1.7, 1.25, k % 2 ? b.c : "#f2ead9", 14, k / 11 * 2 * Math.PI);
     },
+    rogue: function (b, surf, g) {         // dark, rimmed, nearly not there
+      g.appendChild(el("circle", { r: b.s + 0.6, fill: "none", stroke: "#f2ead9", "stroke-width": 0.8, opacity: 0.35 }));
+    },
     ice: function (b, surf, g) {           // cold, careful, peer-reviewed
       surf.appendChild(el("ellipse", { cy: -b.s * 0.92, rx: b.s * 0.75, ry: b.s * 0.35, fill: "#fff", opacity: 0.8 }));
       surf.appendChild(el("ellipse", { cy: b.s * 0.95, rx: b.s * 0.6, ry: b.s * 0.28, fill: "#fff", opacity: 0.6 }));
@@ -162,6 +181,7 @@
   bodies.forEach(function (b, i) {
     b.orbit = el("ellipse", { "class": "orr-orbit", cx: CX, rx: b.r });
     b.orbit.style.setProperty("--orr-c", b.c);
+    if (b.look === "rogue") b.orbit.classList.add("orr-orbit--rogue");
     gOrbits.appendChild(b.orbit);
 
     var g = el("g", { "class": "orr-body orr-look-" + (b.look || "plain"), "data-i": i });
@@ -260,6 +280,40 @@
   }
 
   /* ── selection ─────────────────────────────────────────────────────── */
+  function fillPlate(i) {
+    if (i < 0) {
+      plate.style.removeProperty("--orr-c");
+      plate.classList.add("is-centre");
+      pTag.textContent = centre.tag;
+      pTitle.textContent = centre.name;
+      pLine.textContent = centre.line;
+      pGo.hidden = true;
+    } else {
+      var b = bodies[i];
+      plate.classList.remove("is-centre");
+      plate.style.setProperty("--orr-c", b.c);
+      pTag.textContent = b.tag;
+      pTitle.textContent = b.name;
+      pLine.textContent = b.line;
+      pGo.textContent = b.more + " \u2192";
+      pGo.setAttribute("href", b.href);
+      pGo.hidden = false;
+    }
+  }
+
+  // The plate takes the height of its tallest entry, so nothing clips and
+  // nothing below it moves while a visitor points around the sky.
+  function sizePlate() {
+    plate.style.minHeight = "";
+    var tallest = 0;
+    for (var i = -1; i < bodies.length; i++) {
+      fillPlate(i);
+      tallest = Math.max(tallest, plate.offsetHeight);
+    }
+    fillPlate(active);
+    plate.style.minHeight = tallest + "px";
+  }
+
   function select(i) {
     if (i === active) return;
     if (active >= 0) {
@@ -267,25 +321,13 @@
       o.g.classList.remove("is-lit"); o.orbit.classList.remove("is-lit"); o.li.classList.remove("is-lit");
     }
     active = i;
-    if (i < 0) {
-      plate.style.removeProperty("--orr-c");
-      pTag.textContent = centre.tag;
-      pTitle.textContent = centre.name;
-      pLine.textContent = centre.line;
-      pGo.hidden = true;
-    } else {
+    if (i >= 0) {
       var b = bodies[i];
       b.g.classList.add("is-lit"); b.orbit.classList.add("is-lit"); b.li.classList.add("is-lit");
       gBodies.appendChild(b.g);    // lift the lit body above its neighbours
-      plate.style.setProperty("--orr-c", b.c);
-      pTag.textContent = b.tag;
-      pTitle.textContent = b.name;
-      pLine.textContent = b.line;
-      pGo.textContent = b.more + " →";
-      pGo.setAttribute("href", b.href);
-      pGo.hidden = false;
       label.textContent = b.name;
     }
+    fillPlate(i);
     placeLabel();
   }
 
@@ -392,15 +434,144 @@
   var resizeTimer = 0;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(measure, 120);
+    resizeTimer = setTimeout(function () { measure(); sizePlate(); }, 120);
   });
+
+  /* ── the centre: a black hole, until someone finds the switch ───────
+     The hidden button in the far corner fills the void with Saturn, by way
+     of the masthead's neon wireframe, and empties it again. */
+  var hole = core.querySelector(".orr-hole");
+  var sat = core.querySelector(".orr-saturn");
+  var wire = core.querySelector(".orr-wire");
+  var WIRE_C = "#4de3ff", WR = 52, mers = [];
+  (function () {
+    var t = el("g", { transform: "rotate(-14)", fill: "none", stroke: WIRE_C });
+    wire.appendChild(t);
+    [[104, 30], [92, 26.5], [78, 22.5]].forEach(function (r) {
+      t.appendChild(el("ellipse", { rx: r[0], ry: r[1], "stroke-width": 1, opacity: 0.75 }));
+    });
+    t.appendChild(el("circle", { r: WR, "stroke-width": 1.3 }));
+    [-60, -30, 0, 30, 60].forEach(function (deg) {
+      var a = deg * Math.PI / 180, c = Math.cos(a);
+      t.appendChild(el("ellipse", { cy: (WR * Math.sin(a)).toFixed(1), rx: (WR * c).toFixed(1),
+        ry: (WR * c * 0.16).toFixed(1), "stroke-width": 0.8, opacity: 0.6 }));
+    });
+    for (var m = 0; m < 6; m++) {
+      var e = el("ellipse", { rx: 0, ry: WR, "stroke-width": 0.8, opacity: 0.6 });
+      t.appendChild(e);
+      mers.push(e);
+    }
+  })();
+
+  var filled = false, morph = 0, morphRaf = 0, morphLast = 0, MORPH_MS = 1800;
+  function seg(t, a, b) { return t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a); }
+  function paintMorph() {
+    var t = morph;
+    hole.setAttribute("opacity", (1 - seg(t, 0, 0.3)).toFixed(3));
+    wire.setAttribute("opacity", (seg(t, 0.1, 0.35) * (1 - seg(t, 0.65, 0.9))).toFixed(3));
+    wire.setAttribute("transform", "scale(" + (0.9 + 0.1 * seg(t, 0.1, 0.6)).toFixed(3) + ")");
+    sat.setAttribute("opacity", seg(t, 0.6, 0.95).toFixed(3));
+    var spin = t * Math.PI * 3;
+    for (var m = 0; m < mers.length; m++) {
+      mers[m].setAttribute("rx", Math.abs(WR * Math.cos(m / mers.length * Math.PI + spin)).toFixed(1));
+    }
+  }
+  function stepMorph(now) {
+    var dt = (now - morphLast) / MORPH_MS;
+    morphLast = now;
+    morph = filled ? Math.min(1, morph + dt) : Math.max(0, morph - dt);
+    paintMorph();
+    morphRaf = morph !== (filled ? 1 : 0) ? window.requestAnimationFrame(stepMorph) : 0;
+  }
+  var voidBtn = stage.querySelector(".orr-void");
+  function setFilled(on) {
+    filled = on;
+    voidBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    voidBtn.setAttribute("aria-label", on ? "Empty the centre" : "Fill the void");
+    plate.classList.toggle("is-void", !on);
+    if (reduce.matches) { morph = on ? 1 : 0; paintMorph(); return; }
+    if (!morphRaf) { morphLast = performance.now(); morphRaf = window.requestAnimationFrame(stepMorph); }
+  }
+  voidBtn.addEventListener("click", function () { setFilled(!filled); });
+
+  /* ── the explorer under the orrery ─────────────────────────────────── */
+  (function () {
+    var fx = document.getElementById("map");
+    if (!fx) return;
+    var path = fx.querySelector(".fx-path"), status = fx.querySelector(".fx-status");
+    var dots = fx.querySelector(".fx-dots"), body = fx.querySelector(".fx-body");
+    var ROOT = "Da\u2019at Data Dot Net";
+    var ROWS = ".fx-body summary, .fx-body .fx-files a";
+
+    function trail(node) {
+      var parts = [];
+      for (var e = node; e && e !== fx; e = e.parentElement) {
+        if (e.tagName === "DETAILS") parts.unshift(e.querySelector("summary").textContent.trim());
+      }
+      if (node.tagName === "A") parts.push(node.querySelector(".fx-name").textContent);
+      return parts;
+    }
+    function show(node) {
+      var p = [ROOT].concat(node ? trail(node) : []);
+      path.textContent = p.join(" / ") + (!node || node.tagName === "SUMMARY" ? " /" : "");
+    }
+    function visible() {
+      return Array.prototype.filter.call(fx.querySelectorAll(ROWS), function (r) { return r.offsetParent !== null; });
+    }
+    function count() {
+      var files = Array.prototype.filter.call(fx.querySelectorAll(".fx-files a"), function (a) { return a.offsetParent !== null; });
+      var shown = dots.getAttribute("aria-pressed") === "true";
+      status.textContent = files.length + (files.length === 1 ? " item" : " items") + (shown ? ", hidden files shown" : "");
+    }
+
+    fx.addEventListener("mouseover", function (e) { var r = e.target.closest(ROWS); if (r) show(r); });
+    fx.addEventListener("focusin", function (e) { var r = e.target.closest(ROWS); if (r) show(r); });
+    fx.querySelector(".fx-window").addEventListener("mouseleave", function () {
+      show(fx.contains(document.activeElement) && document.activeElement.matches(ROWS) ? document.activeElement : null);
+    });
+    fx.addEventListener("toggle", count, true);
+
+    function toggleHidden() {
+      var on = dots.getAttribute("aria-pressed") !== "true";
+      dots.setAttribute("aria-pressed", on ? "true" : "false");
+      dots.setAttribute("aria-label", on ? "Hide hidden files" : "Show hidden files");
+      Array.prototype.forEach.call(fx.querySelectorAll(".fx-dotfile"), function (li) { li.hidden = !on; });
+      count();
+    }
+    dots.addEventListener("click", toggleHidden);
+
+    // Arrow keys walk the tree the way a desktop explorer does.
+    fx.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "h" || e.key === "H")) { e.preventDefault(); toggleHidden(); return; }
+      var t = e.target;
+      if (!t.matches || !t.matches(ROWS)) return;
+      var list = visible(), i = list.indexOf(t), up;
+      if (e.key === "ArrowDown") { e.preventDefault(); if (list[i + 1]) list[i + 1].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (list[i - 1]) list[i - 1].focus(); }
+      else if (e.key === "ArrowRight" && t.tagName === "SUMMARY") {
+        e.preventDefault();
+        if (!t.parentElement.open) t.parentElement.open = true;
+        else if (list[i + 1]) list[i + 1].focus();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (t.tagName === "SUMMARY" && t.parentElement.open) { t.parentElement.open = false; return; }
+        up = t.tagName === "SUMMARY" ? t.parentElement.parentElement.closest("details") : t.closest("details");
+        if (up) up.querySelector("summary").focus();
+      }
+    });
+    count();
+  })();
 
   /* ── go ────────────────────────────────────────────────────────────── */
   stage.hidden = false;
   plate.hidden = false;
   root.classList.add("orr-on");
   syncButton();
+  plate.classList.add("is-void");
+  paintMorph();
   layout();
+  sizePlate();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizePlate);
   draw();
   wake();
 })();
