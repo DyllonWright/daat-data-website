@@ -36,6 +36,11 @@ Re-measure 375px after adding a twelfth.
 Twelve as of 2026-11-14: Patronage, a small page of three addresses, sits at
 the very end so it never stands between a visitor and the work.
 
+The Exit Interview tab reads Between Great Works as of 2026-12-02, the
+owner's call: the page now files every novel in one drawer of folders, not
+the one book. The URL stays /exit-interview. The label runs five characters
+longer, so re-measure 375px whenever the row changes again.
+
 This script also writes the calendar rail that sits at the foot of every
 page — see THE CALENDAR RAIL further down.
 """
@@ -56,7 +61,7 @@ NAV = [
     ("videos.html", "Videos", False),
     ("exodus.html", "Project Exodus", False),
     ("non-nominalism.html", "Non-Nominalism", False),
-    ("exit-interview.html", "Exit Interview", False),
+    ("exit-interview.html", "Between Great Works", False),
     ("poetry.html", "Poetry", False),
     ("inspiration.html", "Inspiration", False),
     ("horrible-ideas.html", "Horrible Ideas", False),
