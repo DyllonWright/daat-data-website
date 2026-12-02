@@ -16,7 +16,7 @@
   align-items: center;
   gap: 14px 18px;
   flex-wrap: wrap;
-  max-width: 40rem;
+  max-width: 46rem;
   margin: 1.6rem 0 0;
   padding: 14px 18px;
   border: 1px solid rgba(139, 116, 240, 0.35);
@@ -728,3 +728,38 @@ button.tk-pick:hover { background: var(--tk-hover); }
 }
 .tk-plat::before { content: "\25A3  "; }
 .tk-plat-desk { color: var(--tk-ink-dim); }
+
+/* the invitation under "Why these exist" */
+.tk-ask p {
+  max-width: 40rem;
+  margin: 2rem auto 0;
+  padding: 16px 20px;
+  text-align: center;
+  color: var(--ink-dim);
+  line-height: 1.6;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: rgba(232, 200, 135, 0.04);
+}
+.tk-ask strong { color: var(--gold-bright); }
+
+.tk-why { max-width: 40rem; margin: 0 auto; text-align: left; }
+
+/* Phones: the window already fills the screen, so a dialog inside it cannot
+   enlarge anything. Dialogs cover the viewport instead, and a picture shows
+   at a readable size inside a pane the reader swipes across. */
+@media (max-width: 699px) {
+  .tk-veil { position: fixed; padding: 10px; }
+  .tk-dlg.tk-wide { width: 100%; max-height: calc(100vh - 20px); display: flex; flex-direction: column; }
+  .tk-dlg-pic { overflow: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
+  .tk-dlg-pic img { width: 640px; max-width: none; max-height: none; }
+  .tk-dlg-pic::after {
+    content: "Swipe to pan \2194";
+    position: sticky;
+    left: 0;
+    display: block;
+    padding-top: 6px;
+    font-size: 11px;
+    color: var(--tk-ink-faint);
+  }
+}

@@ -333,7 +333,7 @@
     'Rumour says View hides one more plugin than the list admits.',
     'Shift + Space on a plugin flips its toggle.',
     'Install in Obsidian opens the plugin in Obsidian’s own community store.',
-    'Five of these run on your phone too. Agnostic, like all the good gnostics.'
+    'Five of these run on your phone too. Agnostic, like all good gnostic tech.'
   ];
   var tipAt = Math.floor(Math.random() * tips.length);
 
