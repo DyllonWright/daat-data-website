@@ -27,6 +27,47 @@
   var BOOKS = [], SHELVES = [], POEMS = [];
   var shelf = null, sel = null, T0 = 0, T1 = 0;
 
+  /* Phones: no hover, and the arcs run a few pixels thick and a few apart. */
+  function mq(q) { return !!(window.matchMedia && window.matchMedia(q).matches); }
+  var NOHOVER = mq("(hover: none)");
+  var REACH = 22; /* px a finger may miss by */
+  function touchy(e) {
+    return e.pointerType === "touch" || e.pointerType === "pen" || mq("(pointer: coarse)");
+  }
+  function segDist(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    var t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  }
+  /* The book nearest a tap, measured to the painted edge of its arc or dot in
+     screen pixels; a dimmed book yields to a lit one, and ties go to the later
+     (topmost) one, as a click would. Mouse clicks never come here. */
+  function nearest(dial, x, y) {
+    var svg = dial.querySelector("svg"), m = svg && svg.getScreenCTM();
+    if (!m) { return null; }
+    var k = Math.hypot(m.a, m.b) || 1, inv = m.inverse();
+    var ux = inv.a * x + inv.c * y + inv.e, uy = inv.b * x + inv.d * y + inv.f;
+    var best = null, bd = REACH;
+    Array.prototype.forEach.call(svg.querySelectorAll(".in-arc"), function (el) {
+      var d = Infinity, half, p, i;
+      if (el.tagName.toLowerCase() === "circle") {
+        d = Math.hypot(ux - +el.getAttribute("cx"), uy - +el.getAttribute("cy")) -
+            +el.getAttribute("r");
+      } else {
+        half = (parseFloat(getComputedStyle(el).strokeWidth) || 5) / 2;
+        p = el.getAttribute("points").split(" ").map(function (q) { return q.split(",").map(Number); });
+        for (i = 1; i < p.length; i++) {
+          d = Math.min(d, segDist(ux, uy, p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]));
+        }
+        d -= half;
+      }
+      d = Math.max(0, d) * k;
+      if (el.classList.contains("dim")) { d += 8; }
+      if (d <= bd) { bd = d; best = el; }
+    });
+    return best;
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -131,7 +172,8 @@
     document.getElementById("in-readout").innerHTML = b
       ? '<p class="t">' + esc(b.title) + '</p><p class="m">' +
         (b.author ? esc(b.author) + " · " : "") + range(b) + "</p>"
-      : '<p class="e">Hover an arc, or pick one.</p>';
+      : '<p class="e">' + (NOHOVER ? "Tap an arc or a dot." : "Hover an arc, or pick one.") +
+        "</p>";
   }
 
   function buildShelf() {
@@ -210,7 +252,7 @@
 
     var dial = document.getElementById("in-dial");
     dial.addEventListener("click", function (e) {
-      var d = e.target.closest("[data-i]");
+      var d = (touchy(e) && nearest(dial, e.clientX, e.clientY)) || e.target.closest("[data-i]");
       if (d) { choose(+d.getAttribute("data-i"), true); }
     });
     dial.addEventListener("keydown", function (e) {
