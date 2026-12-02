@@ -27,10 +27,38 @@
 
   function depthOf(w) { return dug[w.id] || 1; }
 
+  /* Strata colours: loam at the surface, ironstone midway, shale at the
+     root. d runs 0 (surface) to 1 (root). */
+  var EARTH = [[74, 64, 52], [84, 52, 40], [37, 45, 54]];
+  function earth(d) {
+    var seg = d < 0.5 ? 0 : 1, f = d < 0.5 ? d * 2 : (d - 0.5) * 2;
+    var a = EARTH[seg], b = EARTH[seg + 1];
+    return "rgb(" + a.map(function (v, k) { return Math.round(v + (b[k] - v) * f); }).join(",") + ")";
+  }
+
+  // A seeded wobble, so each word keeps the same strata edges on every visit.
+  function seeded(s) {
+    var h = 2166136261;
+    for (var c = 0; c < s.length; c++) { h ^= s.charCodeAt(c); h = Math.imul(h, 16777619); }
+    return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  }
+  function wavyEdge(key) {
+    var r = seeded(key), pts = ["0 0", "100% 0"], n = 12, ph = r() * 6.28, amp = 4 + r() * 5;
+    for (var k = n; k >= 0; k--) {
+      var y = amp * (0.5 + 0.5 * Math.sin(ph + k * (0.9 + r() * 0.5))) + r() * 2;
+      pts.push((k / n * 100).toFixed(1) + "% calc(100% - " + y.toFixed(1) + "px)");
+    }
+    return "polygon(" + pts.join(",") + ")";
+  }
+
   /* ─── one stratum ────────────────────────────────────────────────────── */
   function stratum(layer, i, total, open, fresh, next) {
     var li = el("li", "nn-layer");
-    li.style.setProperty("--d", total > 1 ? (i / (total - 1)).toFixed(3) : "0");
+    var depth = total > 1 ? i / (total - 1) : 0;
+    li.style.setProperty("--d", depth.toFixed(3));
+    li.style.setProperty("--earth", earth(depth));
+    li.style.zIndex = String(total - i);
+    if (i < total - 1) li.style.clipPath = wavyEdge(words[current].id + i);
     if (layer.star) li.classList.add("nn-recon");
     if (i === 0) li.classList.add("nn-surface");
     if (i === total - 1) li.classList.add("nn-root");
@@ -97,6 +125,7 @@
       shaft.appendChild(stratum(layer, i, n, i < d, fresh && i === d - 1, i === d));
     });
 
+    paintCores();
     $("nn-gauge-fill").style.height = (n > 1 ? ((d - 1) / (n - 1)) * 100 : 100) + "%";
     $("nn-count").textContent = d >= n ? "At the root · " + n + " strata" : "Stratum " + d + " of " + n;
     $("nn-dig").disabled = d >= n;
@@ -134,6 +163,14 @@
           shown.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
         }
       }
+    }
+  }
+
+  function paintCores() {
+    var cores = $("nn-words").children;
+    for (var c = 0; c < cores.length; c++) {
+      var bands = cores[c].firstChild.children, deep = depthOf(words[c]);
+      for (var k = 0; k < bands.length; k++) bands[k].classList.toggle("nn-dug", k < deep);
     }
   }
 
@@ -184,6 +221,11 @@
       tabs[t].tabIndex = on ? 0 : -1;
     }
     if (focus) tabs[current].focus();
+    var rack = $("nn-words");
+    if (rack.scrollWidth > rack.clientWidth) {
+      var tb = tabs[current];
+      rack.scrollTo({ left: tb.offsetLeft - (rack.clientWidth - tb.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+    }
     $("nn-plate").setAttribute("aria-labelledby", tabs[current].id);
     draw(false);
     try { history.replaceState(null, "", "#dig-" + words[current].id); } catch (e) { /* file:// */ }
@@ -192,13 +234,20 @@
   function build() {
     var row = $("nn-words");
     words.forEach(function (w, i) {
-      var b = el("button", "nn-word");
+      var b = el("button", "nn-core");
       b.type = "button";
       b.id = "nn-tab-" + w.id;
       b.setAttribute("role", "tab");
       b.setAttribute("aria-controls", "nn-plate");
-      b.appendChild(el("span", "nn-word-n", ROMAN[i] || String(i + 1)));
-      b.appendChild(el("span", "nn-word-w", w.surface));
+      var tube = el("span", "nn-core-tube");
+      tube.setAttribute("aria-hidden", "true");
+      w.layers.forEach(function (L, k) {
+        var band = el("span", "nn-core-band");
+        band.style.setProperty("--earth", earth(w.layers.length > 1 ? k / (w.layers.length - 1) : 0));
+        tube.appendChild(band);
+      });
+      b.appendChild(tube);
+      b.appendChild(el("span", "nn-core-word", w.surface));
       b.addEventListener("click", function () { select(i, false); });
       row.appendChild(b);
     });
@@ -242,12 +291,57 @@
       fig.classList.add("nn-touched");
       cap.textContent = on ? TIERS[+g.getAttribute("data-tier")] : "";
       cap.classList.toggle("nn-nameless", on && g.getAttribute("data-tier") === "0");
+      if (on) climbStep(+g.getAttribute("data-tier"));
     }
     for (var i = 0; i < tiers.length; i++) {
       tiers[i].addEventListener("click", function () { pick(this); });
       tiers[i].addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(this); }
       });
+    }
+
+    /* Hidden things. Each answers a patient hand: hold still on the spot
+       and it surfaces. The keyboard reaches each one as a tab stop. */
+    var EGGS = {
+      daat: "Da’at: the sphere the Tree leaves empty. A zero, a small death, the gate to what has no name.",
+      saturn: "Saturn keeps the boundary. Time and limit govern the hundred names and every name below them.",
+      eye: "Ten thousand, a hundred, five, one, none."
+    };
+    function found(name) {
+      fig.classList.add("nn-" + name + "-found");
+      for (var t = 0; t < tiers.length; t++) tiers[t].setAttribute("aria-pressed", "false");
+      fig.classList.remove("nn-picked");
+      cap.classList.remove("nn-nameless");
+      cap.textContent = EGGS[name];
+    }
+    var eggs = fig.querySelectorAll(".nn-egg");
+    for (var k = 0; k < eggs.length; k++) (function (egg) {
+      var name = egg.getAttribute("data-egg");
+      var wait = +egg.getAttribute("data-hold") || 1000;
+      var timer = 0;
+      function start() {
+        clearTimeout(timer);
+        egg.classList.add("nn-holding");
+        timer = setTimeout(function () { egg.classList.remove("nn-holding"); found(name); }, wait);
+      }
+      function stop() { clearTimeout(timer); egg.classList.remove("nn-holding"); }
+      egg.addEventListener("pointerenter", start);
+      egg.addEventListener("pointerdown", start);
+      egg.addEventListener("pointerleave", stop);
+      egg.addEventListener("pointercancel", stop);
+      egg.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      egg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); found(name); }
+      });
+    })(eggs[k]);
+
+    // The eye opens for whoever climbs the whole pyramid, base to capstone.
+    var climbed = 0, climbTimer = 0;
+    function climbStep(tier) {
+      clearTimeout(climbTimer);
+      climbed = tier === 4 - climbed ? climbed + 1 : (tier === 4 ? 1 : 0);
+      if (climbed === 5) { climbed = 0; found("eye"); return; }
+      climbTimer = setTimeout(function () { climbed = 0; }, 12000);
     }
   })();
 
