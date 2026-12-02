@@ -12,7 +12,7 @@
      Every asset and its source: docs/fleet/PROJECTS.md → Asset provenance. -->
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/orrery.css?v=b87a404f">
+<link rel="stylesheet" href="assets/orrery.css?v=266a0d54">
 <link rel="canonical" href="https://daatdata.net/">
 <meta property="og:title" content="Da'at Data — Where Consciousness Meets Complexity">
 <meta property="og:description" content="Most people choose between science and spirituality. Da'at Data studies the systems beneath both — tarot, astrology, dream analysis, and Western esotericism, treated as symbolic technologies worth serious inquiry.">
@@ -206,7 +206,7 @@
   <div class="wrap">
     <!-- PROTECTED COPY — the hero thesis, reframed by the owner 2026-12-02.
          Raise any change with the owner first. -->
-    <h1>Nothing &ldquo;is&rdquo; what it seems. No word &ldquo;is&rdquo; what it means.<br><em>Reality &ldquo;is&rdquo; a seven-letter word, and on the seventh day He rested.</em></h1>
+    <h1>Nothing &ldquo;is&rdquo; what it seems. No word &ldquo;is&rdquo; ever what it means.<br><em>Reality &ldquo;is&rdquo; a seven-letter word, and on the seventh day He rested.</em></h1>
     <!-- THE ORRERY. The <ol> holds every link and all the copy; assets/orrery.js
          draws the stage from it, and without JavaScript it stands alone as an
          index. Consulting and Patronage stay off it: nothing on the hub sells. -->
@@ -267,7 +267,7 @@
           <div class="orr-copy">
             <p class="orr-tag">&nbsp;</p>
             <p class="orr-title">Da&rsquo;at</p>
-            <p class="orr-line">&nbsp;</p>
+            <p class="orr-line">(Intentionally left blank. Defining Da&rsquo;at makes a better exercise for the viewer than a job for impotent words.)</p>
           </div>
           <a class="orr-go" href="#work" tabindex="-1" hidden>Go there</a>
         </div>
@@ -312,41 +312,33 @@
 
 <div class="wrap">
 
-  <section id="premises">
-    <div class="section-heading">
-      <h2>Working premises</h2>
-    </div>
-    <!-- PROTECTED COPY — standalone aphorisms (copy principle 2). These carry
-         the section; they do not introduce one. Do not add supporting prose. -->
-    <div class="premise-list">
-      <p class="premise">Every civilization ships an operating system. <em>Almost nobody reads the source.</em></p>
-      <p class="premise">Astrology survived forty centuries not by predicting the future, but by <em>scheduling reflection</em>.</p>
-      <p class="premise">The map you inherit becomes the prison you defend — <em>unless you learn cartography</em>.</p>
-    </div>
-  </section>
-
-    <!-- Quiet punctuation between two long sections: the ring motif,
-         drifting. Report C ranks thematic spot art fifth among the patterns
-         worth taking, for exactly this job. -->
-    <div class="ring-divider" aria-hidden="true">
-      <svg class="sat" aria-hidden="true"><use href="assets/planet-sprite.svg#sat-ring"/></svg>
-    </div>
-
-  <!-- THE SHELF, FLOATED (overhaul workstream 2). It sits below the first
-       screen on purpose: Report D warns that anything eating the first screen
-       on a dark canvas destroys the starfield, and the brief rules the
-       carousel out as a hero. Twelve cards here; all 69 on videos.html. -->
-  <section id="shelf">
-    <div class="section-heading">
-      <h2>What people actually watched</h2>
-      <p>The twelve the counter picked.</p>
-    </div>
-    <div class="carousel"
-         data-source="data/channel.json"
-         data-limit="12"
-         data-label="The twelve most watched"></div>
-    <div class="cta-row" style="margin-top: 1.75rem;">
-      <a class="btn btn-secondary" href="videos">All sixty-nine</a>
+  <!-- THE MAP: how the work sorts, serious vs satire, then career vs hobby.
+       Plain nested lists; the connectors come from CSS alone. -->
+  <section id="map" class="dmap" aria-label="How the work sorts">
+    <div class="dmap-tree">
+      <span class="dmap-root">Da&rsquo;at Data Dot Net</span>
+      <ul class="dmap-branches">
+        <li><span class="dmap-node dmap-axis">Serious</span>
+          <ul>
+            <li><span class="dmap-node">Career</span>
+              <ul class="dmap-pages"><li><a href="academia" style="--orr-c:#d6e2f0">Academia</a></li><li><a href="techne" style="--orr-c:#5fb3a8">Techne</a></li></ul>
+            </li>
+            <li><span class="dmap-node">Hobby</span>
+              <ul class="dmap-pages"><li><a href="non-nominalism" style="--orr-c:#c9a24b">Non-Nominalism</a></li><li><a href="exodus" style="--orr-c:#6f9ac4">Project Exodus</a></li><li><a href="eleven-days" style="--orr-c:#d8ab3f">Eleven Days</a></li><li><a href="poetry" style="--orr-c:#7fae55">Poetry</a></li><li><a href="inspiration" style="--orr-c:#c9703f">Inspiration</a></li></ul>
+            </li>
+          </ul>
+        </li>
+        <li><span class="dmap-node dmap-axis">Satire</span>
+          <ul>
+            <li><span class="dmap-node">Career</span>
+              <ul class="dmap-pages"><li><a href="videos" style="--orr-c:#e8c887">Videos</a></li><li><a href="exit-interview" style="--orr-c:#b8402e">Between Great Works</a></li></ul>
+            </li>
+            <li><span class="dmap-node">Hobby</span>
+              <ul class="dmap-pages"><li><a href="horrible-ideas" style="--orr-c:#ff7060">Horrible Ideas</a></li><li><a href="thoughts" style="--orr-c:#a58bd6">Thought of the Day</a></li></ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -437,8 +429,7 @@
 
 </div>
 
-<script src="assets/orrery.js?v=8a2e1599"></script>
-<script src="assets/carousel.js"></script>
+<script src="assets/orrery.js?v=de2e6b6d"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

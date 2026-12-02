@@ -372,3 +372,59 @@ header.hero--orrery h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom:
 
 /* The thesis rides above the orbits as an epigraph, not a headline. */
 header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height: 1.45; max-width: 46rem; margin-bottom: 1.25rem; }
+
+/* ── the map: Da'at Data Dot Net, sorted ─────────────────────────────────
+   A sideways tree on wide screens, an indented one on phones. Every
+   connector comes from borders on the lists, so the markup stays plain. */
+.dmap { padding: 2.5rem 0 3rem; }
+.dmap-tree { display: flex; align-items: center; justify-content: center; --dm-line: rgba(201, 162, 75, 0.38); }
+.dmap ul { list-style: none; margin: 0; padding: 0 0 0 1.4rem; position: relative; display: flex; flex-direction: column; justify-content: center; }
+.dmap ul::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.4rem; border-top: 1px solid var(--dm-line); }
+.dmap li { position: relative; display: flex; align-items: center; padding: 0.3rem 0 0.3rem 1.4rem; }
+.dmap li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.4rem; border-top: 1px solid var(--dm-line); }
+.dmap li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--dm-line); }
+.dmap li:first-child::after { top: 50%; }
+.dmap li:last-child::after { bottom: 50%; }
+.dmap li:only-child::after { display: none; }
+.dmap ul.dmap-pages { padding-left: 1.4rem; }
+.dmap ul.dmap-pages li { padding: 0.12rem 0 0.12rem 1.4rem; }
+.dmap ul.dmap-pages::before, .dmap ul.dmap-pages li::before, .dmap ul.dmap-pages li::after { border-color: rgba(201, 162, 75, 0.2); }
+
+.dmap-root, .dmap-node {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  white-space: nowrap; padding: 0.4rem 0.7rem; border: 1px solid var(--dm-line); background: #0b0906;
+}
+.dmap-root { color: #f2ead9; border-color: var(--gold); }
+.dmap-node { color: var(--gold); }
+.dmap-axis { color: #f2ead9; }
+
+.dmap-pages a {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 32px;
+  font-family: var(--serif); font-size: 1.02rem; color: #f2ead9; text-decoration: none; white-space: nowrap;
+}
+.dmap-pages a::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%;
+  background: var(--orr-c); box-shadow: 0 0 6px var(--orr-c); }
+.dmap-pages a:hover, .dmap-pages a:focus-visible { color: var(--gold-bright); }
+.dmap-pages a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .dmap-tree { display: block; }
+  .dmap-root { display: inline-block; }
+  .dmap ul { display: block; padding-left: 0.9rem; margin-left: 0.6rem; }
+  .dmap ul::before { display: none; }
+  .dmap li { display: block; padding: 0.35rem 0 0.35rem 1.1rem; }
+  .dmap li::before { top: 1.05rem; width: 0.9rem; }
+  .dmap li:first-child::after { top: 0; }
+  .dmap li:last-child::after { bottom: auto; height: 1.05rem; }
+  .dmap li:only-child::after { display: block; }
+  .dmap ul.dmap-pages { display: flex; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; gap: 0 0.9rem; padding-left: 0.2rem; margin: 0.3rem 0 0 0.6rem; }
+  .dmap ul.dmap-pages li { padding: 0; }
+  .dmap ul.dmap-pages li::before, .dmap ul.dmap-pages li::after { display: none; }
+  .dmap-pages a { min-height: 40px; }
+}
+
+/* Phones: the plate grows to the longest line (Da'at's) instead of clipping it. */
+@media (max-width: 640px) {
+  .orr-plate { height: 11rem; }
+  .orr-line { -webkit-line-clamp: 4; }
+}
