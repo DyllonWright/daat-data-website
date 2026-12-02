@@ -4,7 +4,7 @@
    another, each with its own tab — E-I, 2222, NULL. The front folder holds
    the exit interview form, typed up, the cover laid on as Attachment A, a
    coffee ring where somebody set a mug down, a pile of older sheets under
-   it. A red seal sits on the folder's corner. Nearly everything sits under
+   it. A red seal sits pressed onto the form. Nearly everything sits under
    the marker, and some of the marker rubs off.
 
    Like the clipboards on academia.html, the paper breaks the dark theme on
@@ -168,19 +168,19 @@ section.ei-cabinet {
 .ei-back-1 { transform: translate(11px, -10px) rotate(0.5deg); }
 .ei-back-2 { transform: translate(21px, -19px) rotate(-0.4deg); background-color: #b39253; }
 
-/* ── the seal: red ink on the folder's corner ──────────────────────────── */
-.ei-seal {
+/* ── the seal: red ink pressed onto the form, top right ────────────────── */
+.ei-sheet > .ei-seal {
   position: absolute;
   z-index: 4;
-  top: -2.6rem;
-  right: 0.2rem;
-  width: clamp(6.25rem, 17vw, 8.5rem);
+  top: 2.3rem;
+  right: 1.8rem;
+  width: clamp(5.75rem, 16vw, 8rem);
   height: auto;
   overflow: visible;
   pointer-events: none;
   mix-blend-mode: multiply;
   opacity: 0.86;
-  --tilt: 12deg;
+  --tilt: 14deg;
   transform: rotate(var(--tilt));
 }
 
@@ -289,7 +289,7 @@ html.ei-tabbed .ei-panel { margin-top: 0; }
 }
 
 .ei-head h2 {
-  margin: 0;
+  margin: 0 0 1.4rem;
   font-family: var(--ei-printed);
   font-size: clamp(1.45rem, 4.6vw, 2rem);
   font-weight: 700;
@@ -301,17 +301,6 @@ html.ei-tabbed .ei-panel { margin-top: 0; }
 
 .ei-head h2::after,
 .ei-dtitle::after { display: none; }
-
-/* a pencil aside from whoever filed it */
-.ei-note {
-  margin: 0.15rem 0 1.4rem 0.4rem;
-  font-family: var(--ei-hand);
-  font-size: 1.3rem;
-  line-height: 1;
-  color: #55524e;
-  transform: rotate(-1.5deg);
-  transform-origin: left center;
-}
 
 /* ── parts and fields ───────────────────────────────────────────────── */
 .ei-part { margin-top: 1.75rem; }
@@ -782,7 +771,7 @@ html.ei-armed .ei-seal.landed {
   .ei-jacket { padding: 0.6rem 0.6rem 1.3rem; }
   .ei-back-1 { transform: translate(6px, -7px) rotate(0.5deg); }
   .ei-back-2 { transform: translate(12px, -14px) rotate(-0.4deg); }
-  .ei-seal { top: -2.1rem; right: -0.2rem; width: 5.6rem; }
+  .ei-sheet > .ei-seal { top: 1.9rem; right: 0.7rem; width: 5.2rem; }
   .ei-sheet { padding: 1.6rem 1rem 1.1rem; }
   .ei-dossier { padding: 1.4rem 0.95rem 1.2rem; }
   .ei-fields > div {

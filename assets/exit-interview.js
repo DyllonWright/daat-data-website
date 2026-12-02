@@ -159,6 +159,20 @@
       g.fillRect(0, rand() * hgt, w, 0.6 + rand() * 1.4);
     }
     g.globalCompositeOperation = "destination-out";
+    /* one bar arrives already rubbed at its end, so the trick shows itself */
+    if (el.hasAttribute("data-ei-worn")) {
+      g.lineCap = "round";
+      g.lineWidth = hgt * 0.7;
+      g.beginPath();
+      g.moveTo(w * 0.86, hgt * 0.55);
+      g.quadraticCurveTo(w * 0.93, hgt * 0.3, w * 1.02, hgt * 0.5);
+      g.stroke();
+      g.globalAlpha = 0.45;
+      g.beginPath();
+      g.arc(w * 0.8, hgt * 0.5, hgt * 0.3, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+    }
     cv.eiCtx = g;
   };
   function sizeScratches() {

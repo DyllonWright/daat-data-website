@@ -8,7 +8,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/exit-interview.css?v=b16344df">
+<link rel="stylesheet" href="assets/exit-interview.css?v=e0abb7b8">
 <link rel="canonical" href="https://daatdata.net/exit-interview">
 <meta property="og:title" content="Exit Interview — a novel">
 <meta property="og:description" content="Ten years. Two weeks&rsquo; notice. One box left blank.">
@@ -234,41 +234,40 @@
         <span class="ei-back ei-back-1" aria-hidden="true"></span>
         <span class="ei-back ei-back-2" aria-hidden="true"></span>
 
-        <svg class="ei-seal" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-          <defs>
-            <path id="ei-seal-ring" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/>
-            <filter id="ei-ink" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="9" result="n"/>
-              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="w"/>
-              <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4" result="g"/>
-              <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="holes"/>
-              <feComposite in="w" in2="holes" operator="in"/>
-            </filter>
-          </defs>
-          <g filter="url(#ei-ink)" fill="none" stroke="#a8281f">
-            <circle cx="100" cy="100" r="93" stroke-width="5"/>
-            <circle cx="100" cy="100" r="86" stroke-width="1.6"/>
-            <circle cx="100" cy="100" r="58" stroke-width="2"/>
-            <text fill="#a8281f" stroke="none" font-family="Arial Narrow, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="3.2">
-              <textPath href="#ei-seal-ring">PERSONNEL &#9733; DO NOT REMOVE &#9733; FILE ROOM 9 &#9733;</textPath>
-            </text>
-            <path d="M100 62 l5.6 17.3 h18.2 l-14.7 10.7 5.6 17.3 -14.7 -10.7 -14.7 10.7 5.6 -17.3 -14.7 -10.7 h18.2 z" fill="#a8281f" stroke="none" opacity=".85"/>
-            <rect x="12" y="104" width="176" height="40" fill="#d6b674" stroke-width="4"/>
-            <rect x="17" y="109" width="166" height="30" stroke-width="1.4"/>
-            <text x="100" y="133" text-anchor="middle" fill="#a8281f" stroke="none" font-family="Arial Narrow, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="2.4">TOP SECRET</text>
-          </g>
-        </svg>
 
         <!-- E-I -->
         <div class="ei-panel" id="file-ei">
           <div class="ei-pile" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <article class="ei-sheet" aria-labelledby="ei-form-title">
             <span class="ei-ring" aria-hidden="true"></span>
+            <svg class="ei-seal" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <defs>
+                <path id="ei-seal-ring" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/>
+                <filter id="ei-ink" x="-10%" y="-10%" width="120%" height="120%">
+                  <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="9" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="w"/>
+                  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4" result="g"/>
+                  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="holes"/>
+                  <feComposite in="w" in2="holes" operator="in"/>
+                </filter>
+              </defs>
+              <g filter="url(#ei-ink)" fill="none" stroke="#a8281f">
+                <circle cx="100" cy="100" r="93" stroke-width="5"/>
+                <circle cx="100" cy="100" r="86" stroke-width="1.6"/>
+                <circle cx="100" cy="100" r="58" stroke-width="2"/>
+                <text fill="#a8281f" stroke="none" font-family="Arial Narrow, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="3.2">
+                  <textPath href="#ei-seal-ring">PERSONNEL &#9733; DO NOT REMOVE &#9733; FILE ROOM 9 &#9733;</textPath>
+                </text>
+                <path d="M100 62 l5.6 17.3 h18.2 l-14.7 10.7 5.6 17.3 -14.7 -10.7 -14.7 10.7 5.6 -17.3 -14.7 -10.7 h18.2 z" fill="#a8281f" stroke="none" opacity=".85"/>
+                <rect x="12" y="104" width="176" height="40" fill="#fff" stroke-width="4"/>
+                <rect x="17" y="109" width="166" height="30" stroke-width="1.4"/>
+                <text x="100" y="133" text-anchor="middle" fill="#a8281f" stroke="none" font-family="Arial Narrow, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="2.4">TOP SECRET</text>
+              </g>
+            </svg>
 
             <header class="ei-head">
               <p class="ei-formno"><span>Form EI-10</span><span>Separation of employment</span></p>
               <h2 id="ei-form-title">Exit Interview</h2>
-              <p class="ei-note" aria-hidden="true">the ink never dried &mdash; rub it</p>
             </header>
 
             <div class="ei-top">
@@ -282,7 +281,7 @@
                 <h3><span>Pt. 1</span> Employee</h3>
                 <dl class="ei-fields">
                   <div><dt>EE</dt><dd data-ei-typed>MR. E</dd></div>
-                  <div><dt>ER</dt><dd><span class="ei-scratch" data-ei-scratch>AN INSURANCE CO.</span></dd></div>
+                  <div><dt>ER</dt><dd><span class="ei-scratch" data-ei-scratch data-ei-worn>WITHHELD BY REQUEST</span></dd></div>
                   <div><dt>SUPV</dt><dd data-ei-typed>MR. Y</dd></div>
                   <div><dt>LOS</dt><dd data-ei-typed>10 YRS</dd></div>
                   <div><dt>NTC</dt><dd data-ei-typed>2 WKS</dd></div>
@@ -371,6 +370,6 @@
 
 </div>
 
-<script src="assets/exit-interview.js?v=8159af2e"></script>
+<script src="assets/exit-interview.js?v=5aebe8ce"></script>
 </body>
 </html>
