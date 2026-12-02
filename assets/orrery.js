@@ -326,6 +326,7 @@
       b.g.classList.add("is-lit"); b.orbit.classList.add("is-lit"); b.li.classList.add("is-lit");
       gBodies.appendChild(b.g);    // lift the lit body above its neighbours
       label.textContent = b.name;
+      if (b.look === "rogue") foundHunt("rogue");
     }
     fillPlate(i);
     placeLabel();
@@ -437,6 +438,38 @@
     resizeTimer = setTimeout(function () { measure(); sizePlate(); }, 120);
   });
 
+  /* ── hidden things: a tally in the explorer's status bar ─────────────
+     Three things hide on the hub. Each find fills a slot; the line under
+     the window nudges toward the next. Nothing persists: every visit starts
+     the hunt over. */
+  var HUNT = ["saturn", "rogue", "kallisti"];
+  var HUNT_GLYPH = { saturn: "\u2644", rogue: "\u2715", kallisti: "\uD83C\uDF4E" };
+  var HUNT_HINT = {
+    saturn: "Every void keeps a switch somewhere near its edge.",
+    rogue: "Count the orbits. Then keep counting past the last tick.",
+    kallisti: "Even a window hides files from the one looking through it."
+  };
+  var HUNT_DONE = "Three of three. Thank you for the loosh.";
+  var haveHunt = {};
+  function tallyHunt() {
+    var box = document.querySelector(".fx-hunt"), hint = document.querySelector(".fx-hint");
+    if (!box || !hint) return;
+    var got = 0, next = null;
+    HUNT.forEach(function (k) {
+      var slot = box.querySelector('[data-slot="' + k + '"]');
+      if (haveHunt[k]) { got++; slot.textContent = HUNT_GLYPH[k]; slot.className = "fx-got"; }
+      else if (!next) next = k;
+    });
+    box.setAttribute("aria-label", "Hidden things found: " + got + " of 3");
+    hint.textContent = next ? HUNT_HINT[next] : HUNT_DONE;
+    hint.classList.toggle("fx-hint--done", !next);
+  }
+  function foundHunt(k) {
+    if (haveHunt[k]) return;
+    haveHunt[k] = true;
+    tallyHunt();
+  }
+
   /* ── the centre: a black hole, until someone finds the switch ───────
      The hidden button in the far corner fills the void with Saturn, by way
      of the masthead's neon wireframe, and empties it again. */
@@ -486,6 +519,7 @@
   var voidBtn = stage.querySelector(".orr-void");
   function setFilled(on) {
     filled = on;
+    if (on) foundHunt("saturn");
     voidBtn.setAttribute("aria-pressed", on ? "true" : "false");
     voidBtn.setAttribute("aria-label", on ? "Empty the centre" : "Fill the void");
     plate.classList.toggle("is-void", !on);
@@ -498,7 +532,7 @@
   (function () {
     var fx = document.getElementById("map");
     if (!fx) return;
-    var path = fx.querySelector(".fx-path"), status = fx.querySelector(".fx-status");
+    var path = fx.querySelector(".fx-path"), status = fx.querySelector(".fx-count");
     var dots = fx.querySelector(".fx-dots"), body = fx.querySelector(".fx-body");
     var ROOT = "Da\u2019at Data Dot Net";
     var ROWS = ".fx-body summary, .fx-body .fx-files a";
@@ -536,6 +570,7 @@
       dots.setAttribute("aria-pressed", on ? "true" : "false");
       dots.setAttribute("aria-label", on ? "Hide hidden files" : "Show hidden files");
       Array.prototype.forEach.call(fx.querySelectorAll(".fx-dotfile"), function (li) { li.hidden = !on; });
+      if (on) foundHunt("kallisti");
       count();
     }
     dots.addEventListener("click", toggleHidden);
@@ -560,6 +595,7 @@
       }
     });
     count();
+    tallyHunt();
   })();
 
   /* ── go ────────────────────────────────────────────────────────────── */

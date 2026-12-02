@@ -463,7 +463,7 @@ header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height:
 
 
 .fx-status {
-  display: flex; padding: 0.35rem 0.85rem; border-top: 1px solid rgba(201, 162, 75, 0.22); background: #14100a;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.35rem 0.85rem; border-top: 1px solid rgba(201, 162, 75, 0.22); background: #14100a;
   font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; color: rgba(242, 234, 217, 0.55);
 }
 
@@ -495,3 +495,13 @@ header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height:
 @media (prefers-reduced-motion: reduce) {
   .orr-disk { animation: none; }
 }
+
+/* the hunt: three slots in the status bar, a nudge under the window */
+.fx-hunt { display: flex; gap: 0.45rem; }
+.fx-hunt i { font-style: normal; min-width: 0.9rem; text-align: center; color: rgba(242, 234, 217, 0.35); }
+.fx-hunt i.fx-got { color: var(--gold-bright); text-shadow: 0 0 8px rgba(232, 200, 135, 0.5); }
+.fx-hint {
+  max-width: 38rem; margin: 0.7rem auto 0; padding: 0 0.2rem; text-align: right;
+  font-family: var(--serif); font-style: italic; font-size: 0.95rem; color: rgba(242, 234, 217, 0.5);
+}
+.fx-hint--done { color: var(--gold-bright); }
