@@ -234,25 +234,19 @@
     layout();
   }
 
-  /* ── the catalogue's rails: season outside, sign within ────────────────
-     Tropical signs, cusps fixed to the usual civil dates. Each season opens
-     on an equinox or solstice, so it holds three whole signs. */
-  var SEASONS = {
-    spring: { name: 'Spring', c: 'rgba(127,174,106,.55)' },
-    summer: { name: 'Summer', c: 'rgba(216,171,63,.55)' },
-    autumn: { name: 'Autumn', c: 'rgba(192,112,58,.55)' },
-    winter: { name: 'Winter', c: 'rgba(122,156,192,.55)' }
-  };
+  /* ── the catalogue's rail: the zodiac sign of each day ─────────────────
+     Tropical signs, cusps fixed to the usual civil dates; the rail takes the
+     colour of the sign's element. */
   var ELEMENT = { fire: 'rgba(208,100,60,.8)', earth: 'rgba(150,160,80,.8)',
     air: 'rgba(214,202,150,.8)', water: 'rgba(80,134,176,.85)' };
-  // [name, glyph, start month, start day, element, season]
+  // [name, glyph, start month, start day, element]
   var SIGNS = [
-    ['Capricorn', '♑', 12, 22, 'earth', 'winter'], ['Aquarius', '♒', 1, 20, 'air', 'winter'],
-    ['Pisces', '♓', 2, 19, 'water', 'winter'], ['Aries', '♈', 3, 21, 'fire', 'spring'],
-    ['Taurus', '♉', 4, 20, 'earth', 'spring'], ['Gemini', '♊', 5, 21, 'air', 'spring'],
-    ['Cancer', '♋', 6, 21, 'water', 'summer'], ['Leo', '♌', 7, 23, 'fire', 'summer'],
-    ['Virgo', '♍', 8, 23, 'earth', 'summer'], ['Libra', '♎', 9, 23, 'air', 'autumn'],
-    ['Scorpio', '♏', 10, 23, 'water', 'autumn'], ['Sagittarius', '♐', 11, 22, 'fire', 'autumn']
+    ['Capricorn', '♑', 12, 22, 'earth'], ['Aquarius', '♒', 1, 20, 'air'],
+    ['Pisces', '♓', 2, 19, 'water'], ['Aries', '♈', 3, 21, 'fire'],
+    ['Taurus', '♉', 4, 20, 'earth'], ['Gemini', '♊', 5, 21, 'air'],
+    ['Cancer', '♋', 6, 21, 'water'], ['Leo', '♌', 7, 23, 'fire'],
+    ['Virgo', '♍', 8, 23, 'earth'], ['Libra', '♎', 9, 23, 'air'],
+    ['Scorpio', '♏', 10, 23, 'water'], ['Sagittarius', '♐', 11, 22, 'fire']
   ];
   function zodiac(iso) {
     var y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10), md = m * 100 + d;
@@ -262,7 +256,7 @@
     // a Capricorn that began in December belongs to that December's run
     var runYear = pick[0] === 'Capricorn' && m === 1 ? y - 1 : y;
     return { key: pick[0] + runYear, name: pick[0], glyph: pick[1] + '︎',
-      c: ELEMENT[pick[4]], sea: SEASONS[pick[5]] };
+      c: ELEMENT[pick[4]] };
   }
 
   /* ── hidden things ──────────────────────────────────────────────────
@@ -446,6 +440,22 @@
     select(next._i, 'tree');
   }
 
+  /* the card's two marks: a play inside an orbit, and a small lightning flash */
+  function icon(kind) {
+    var g = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false', class: 'tt-act-ico' });
+    if (kind === 'watch') {
+      sv('circle', { cx: 12, cy: 12, r: 9.5, class: 'tt-ico-orbit' }, g);
+      sv('circle', { cx: 12, cy: 2.5, r: 1.6, class: 'tt-ico-moon' }, g);
+      sv('path', { d: 'M10 8.2v7.6l6-3.8z', class: 'tt-ico-fill' }, g);
+    } else {
+      sv('path', { d: 'M7 3l10 6-10 6 10 6', class: 'tt-ico-line' }, g);
+      [[7, 3], [17, 9], [7, 15], [17, 21]].forEach(function (p, i) {
+        sv('circle', { cx: p[0], cy: p[1], r: i === 3 ? 2.2 : 1.5, class: i === 3 ? 'tt-ico-fill' : 'tt-ico-dot' }, g);
+      });
+    }
+    return g;
+  }
+
   /* ── the reading card ──────────────────────────────────────────────── */
   function select(i, from) {
     if (i < 0 || i >= list.length) { return; }
@@ -483,10 +493,14 @@
     card.appendChild(meta);
 
     var row = el('div', 'tt-actions');
-    var watch = el('a', 'btn btn-primary', 'Watch the short');
+    var watch = el('a', 'tt-act tt-act-watch');
+    watch.appendChild(icon('watch'));
+    watch.appendChild(el('span', null, 'Watch the short'));
     watch.href = watchUrl(t); watch.target = '_blank'; watch.rel = 'noopener';
     row.appendChild(watch);
-    var again = el('button', 'btn btn-secondary', 'Draw another');
+    var again = el('button', 'tt-act tt-act-draw');
+    again.appendChild(icon('draw'));
+    again.appendChild(el('span', null, 'Draw another'));
     again.type = 'button';
     again.addEventListener('click', draw);
     row.appendChild(again);
@@ -746,18 +760,16 @@
       var z = zodiac(t.date);
       if (byDate && z.key !== lastSign) {
         var head = el('li', 'tt-signhead');
-        head.style.setProperty('--sea', z.sea.c); head.style.setProperty('--sig', z.c);
+        head.style.setProperty('--sig', z.c);
         head.appendChild(el('span', 'tt-signglyph', z.glyph));
         head.appendChild(el('span', null, z.name));
-        head.appendChild(el('span', 'tt-seaname', z.sea.name));
         ol.appendChild(head);
       }
       lastSign = z.key;
       var li = el('li', 'tt-item');
       li.style.setProperty('--c', SEF[t.sefirah].c);
-      li.style.setProperty('--sea', z.sea.c);
       li.style.setProperty('--sig', z.c);
-      li.title = z.name + ' · ' + z.sea.name;
+      li.title = z.name;
       var btn = el('button', 'tt-itembtn');
       btn.type = 'button';
       btn.setAttribute('aria-expanded', 'false');
