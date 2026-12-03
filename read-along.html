@@ -9,7 +9,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/read-along.css?v=bac79fe3">
+<link rel="stylesheet" href="assets/read-along.css?v=16734977">
 <link rel="canonical" href="https://daatdata.net/read-along">
 <meta property="og:title" content="Transcripture — Da'at Data">
 <meta property="og:description" content="The Next Testament: every video and short, word for word, chapter and verse.">
@@ -195,7 +195,6 @@
 <!-- MASTHEAD:END -->
 
 <p class="sr" id="ra-wait" aria-live="polite">Binding the book&hellip;</p>
-<button type="button" class="plainbtn" id="plainBtn" aria-pressed="false" title="Plain reading: no frills, easy on the eyes"><span aria-hidden="true">🔍</span><span class="sr">Plain reading</span></button>
 
 <!-- ══ SHELF ══ -->
 <h1 class="sr">Transcripture: The Next Testament</h1>
@@ -215,15 +214,30 @@
       <span class="ribbon-mark"></span>
     </button>
     <div class="floor"></div>
-    <p class="tome-hint">move to turn it · click to open it · <button type="button" class="skip" id="skip">or skip to the contents ›</button></p>
+    <p class="tome-hint"><button type="button" class="skip" id="skip">Contents ›</button></p>
     <button type="button" class="resume" id="resume" hidden></button></div>
     <div class="openbook" id="openbook" hidden>
-      <div class="book-ctrl"><button type="button" id="bPrev">‹ turn back</button><span id="bFolio"></span><button type="button" id="bNext">turn ›</button><button type="button" id="bClose">close the book</button><button type="button" id="bPlates">every plate at once</button><span class="srch"><input type="search" id="bq" placeholder="search the text…" aria-label="Search every chapter's text" autocomplete="off"></span></div>
-      <div class="case leather"><div class="stack l" id="stackL"></div><div class="spread3d" id="spread">
-        <button type="button" class="edge-hit l" id="hitL" aria-label="Previous page"></button><div class="pg l papyrus" id="pgL"></div><div class="pg r papyrus" id="pgR"></div>
-        <button type="button" class="edge-hit r" id="hitR" aria-label="Next page"></button>
-      </div><div class="stack r" id="stackR"></div><div class="tabs" id="tabs"></div></div>
-      <div class="lectern" aria-hidden="true"></div>
+      <div class="book-ctrl">
+        <button type="button" class="bc-close" id="bClose">Close book</button>
+        <span class="bc-turn"><button type="button" class="bc-arrow" id="bPrev" aria-label="Previous pages">‹</button><span id="bFolio" aria-live="polite"></span><button type="button" class="bc-arrow" id="bNext" aria-label="Next pages">›</button></span>
+        <span class="bc-end"><button type="button" id="bPlates">All chapters</button><button type="button" class="plainbtn" id="plainBtnBook" aria-pressed="false">Plain text</button><span class="srch"><input type="search" id="bq" placeholder="Search the text" aria-label="Search every chapter's text" autocomplete="off"></span></span>
+      </div>
+      <div class="desk" id="desk">
+        <span class="glow" aria-hidden="true"></span>
+        <div class="case leather" id="case"><div class="stack l" id="stackL"></div><div class="spread3d" id="spread">
+          <button type="button" class="edge-hit l" id="hitL" aria-label="Previous page"></button><div class="pg l papyrus" id="pgL"></div><div class="pg r papyrus" id="pgR"></div>
+          <button type="button" class="edge-hit r" id="hitR" aria-label="Next page"></button>
+        </div><div class="stack r" id="stackR"></div><div class="tabs" id="tabs"></div>
+          <svg class="laces" id="laces" aria-hidden="true" focusable="false"></svg>
+          <div class="tassels" id="tassels" role="group" aria-label="Ribbons"></div></div>
+        <div class="ledge" aria-hidden="true"></div>
+        <button type="button" class="candle" id="candle" aria-pressed="true" aria-label="Candle"><span class="flame" aria-hidden="true"></span><span class="wick" aria-hidden="true"></span><span class="wax" aria-hidden="true"></span><span class="dish" aria-hidden="true"></span></button>
+      </div>
+      <div class="scrub" id="scrub">
+        <div class="scrub-track"><div class="scrub-ticks" id="scrubTicks" aria-hidden="true"></div><div class="scrub-marks" id="scrubMarks"></div>
+          <input type="range" id="scrubIn" min="0" max="1" step="1" value="0" aria-label="Page"></div>
+        <div class="scrub-ribbons" id="scrubRibbons" role="group" aria-label="Ribbons"></div>
+      </div>
     </div>
     <p class="cover-note">Transcripts of every video and short, word for word.<span class="motto" id="motto"></span></p>
     <div class="stats" id="stats"></div>
@@ -242,6 +256,7 @@
       <button type="button" class="ghost" id="toggleStrip" title="Show the chapter strip" aria-label="Chapters">▤<span class="w"> Chapters</span></button>
       <div class="where" id="where"></div>
       <span class="srch"><input type="search" id="rq" placeholder="search…" aria-label="Search every chapter's text" autocomplete="off"></span>
+      <button type="button" class="ghost plainbtn" id="plainBtn" aria-pressed="false">Plain text</button>
       <button type="button" class="ghost" id="aaBtn" aria-expanded="false">Aa</button>
     </div>
     <div class="strip-wrap"><button class="pan l" data-d="-1" aria-label="Pan left">‹</button><nav class="strip" id="strip" aria-label="Chapters"></nav><button class="pan r" data-d="1" aria-label="Pan right">›</button></div>
@@ -268,8 +283,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 
-<script>window.READ_ALONG_V = '4a2fcde6';</script>
-<script src="assets/read-along-data.js?v=427638e3"></script>
+<script>window.READ_ALONG_V = '43a94079';</script>
+<script src="assets/read-along-data.js?v=637706f5"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

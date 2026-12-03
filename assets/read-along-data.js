@@ -47,9 +47,10 @@
   }
 
   Promise.all([get('data/channel.json'), get('data/channel-said.json'),
-               get('data/thoughts.json'), get('data/thoughts-said.json')])
+               get('data/thoughts.json'), get('data/thoughts-said.json'),
+               get('data/thoughts-frames.json').catch(function () { return null; })])
     .then(function (d) {
-      var channel = d[0], said = d[1], thoughts = d[2], tsaid = d[3];
+      var channel = d[0], said = d[1], thoughts = d[2], tsaid = d[3], frames = d[4];
       var byYt = {};
       (channel.videos || []).forEach(function (v) { byYt[v.id] = v; });
       var shelf = said.shelf || {};
@@ -75,7 +76,17 @@
           sections: p.length ? [{ h: null, p: p }] : [], quotes: [], sha: null
         };
       });
-      window.CANON = { videos: videos, shorts: shorts };
+      // a still of each short, from the sprite the thoughts page already ships
+      var stills = null;
+      if (frames && frames.sprite && Array.isArray(frames.ids)) {
+        var cols = frames.cols || 1, rows = Math.ceil(frames.ids.length / cols) || 1;
+        stills = { sprite: frames.sprite, size: (cols * 100) + '% ' + (rows * 100) + '%', at: {} };
+        frames.ids.forEach(function (id, i) {
+          stills.at[id] = (cols > 1 ? (i % cols) / (cols - 1) * 100 : 0).toFixed(4) + '% ' +
+                          (rows > 1 ? Math.floor(i / cols) / (rows - 1) * 100 : 0).toFixed(4) + '%';
+        });
+      }
+      window.CANON = { videos: videos, shorts: shorts, stills: stills };
       var s = document.createElement('script');
       s.src = 'assets/read-along.js?v=' + (window.READ_ALONG_V || '0');
       s.onload = function () { var n = document.getElementById('ra-wait'); if (n) { n.textContent = ''; } };

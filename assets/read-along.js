@@ -57,7 +57,9 @@ const romanOr=(n,z)=>n?roman(n):z;
 // Coptic numerals: a letter with a stroke over it (alpha 1, vida 2, gamma 3 ...)
 const COPNUM=["ⲁ̅","ⲃ̅","ⲅ̅","ⲇ̅","ⲉ̅","ⲋ̅","ⲍ̅","ⲏ̅","ⲑ̅"];
 // art: a thumbnail, or a sigil where there is none yet (every short; a video awaiting its YouTube id)
-const art=(v,q,num,eager)=>v.short?`<span class="sigil">${num?`<i>${roman(v.n)}</i>`:""}<b>${HEB[v.sephira]||"✶"}</b><small>${esc(v.sephira||"unfiled")}</small></span>`
+const ST=CAN.stills;
+const still=v=>ST&&ST.at[v.id]?`<i class="still" style="background-image:url(${ST.sprite});background-size:${ST.size};background-position:${ST.at[v.id]}"></i>`:"";
+const art=(v,q,num,eager)=>v.short?`<span class="sigil${still(v)?" has-still":""}">${still(v)}<span class="sg">${num?`<i>${roman(v.n)}</i>`:""}<b>${HEB[v.sephira]||"✶"}</b><small>${esc(v.sephira||"unfiled")}</small></span></span>`
   :v.yt?`<img${eager?"":' loading="lazy"'} src="${thumb(v.yt,q)}" width="320" height="180" alt="">`
   :`<span class="sigil">${num?`<i>${roman(v.n)}</i>`:""}<b>✶</b><small>no plate yet</small></span>`;
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -187,9 +189,12 @@ function entry(v){
   const hw=pos=>`<button type="button" class="hw" data-id="${esc(v.id)}" data-full="${esc(v.title)}" title="${esc(v.title)}"><span class="tt">${esc(v.title)}</span> <span class="pos">${pos}</span>${isNew(v.id)?" "+NEWMARK:""}</button>`;
   // the shorts all open on the same stock line, so the sense skips past it
   if(v.short){const p0=(v.sections[0]?.p[0]?.[1]||"").replace(/^upside[- ]down thought of the day[,.:;!]?\s*/i,""),first=(p0.match(/^.*?[.?!](?=\s|$)/)||[p0])[0];
+    const sense=`<div class="senses">${first?`“${esc(first)}”`:"<i>the text has not come down to us</i>"}</div>`,meta=`<span class="meta"><b>${roman(v.n)}</b> · ${esc(v.sephira||"unfiled")} · ${esc(v.date||"undated")} · ${mins(v)} min</span>`;
+    // a still of the short beside its entry, where the sprite holds one
+    if(still(v))return `<article class="ent sh shs">${bar}<div class="eh">${still(v)}<div class="tx">${hw("prov.")}${meta}${sense}</div></div></article>`;
     return `<article class="ent sh">${bar}<div class="eh">${hw("prov.")}
-      <span class="meta"><b>${roman(v.n)}</b> · ${esc(v.sephira||"unfiled")} · ${esc(v.date||"undated")} · ${mins(v)} min</span>
-      </div><div class="senses">${first?`“${esc(first)}”`:"<i>the text has not come down to us</i>"}</div></article>`}
+      ${meta}
+      </div>${sense}</article>`}
   const hs=heads(v);
   return `<article class="ent">${bar}
     <div class="eh">${art(v,"mqdefault",false,true)}<div>${hw("n.")}
@@ -202,8 +207,11 @@ function pageHTML(i){
     case"endpaper":return `<div class="leather tooled" style="position:absolute;inset:0;box-shadow:inset 0 0 0 9px #2a1509,inset 0 0 0 10px rgba(201,162,75,.4),inset 0 0 40px rgba(0,0,0,.6)"></div>`;
     case"blank":return `<div class="in">${folio}</div>`;
     case"title":return `<div class="in"><div class="ttl"><div class="k">DA'AT DATA'S UNABRIDGED</div><h2>The <em>N</em>ext<br>Testament</h2><div class="cop" lang="cop">ⲁⲡⲟⲕⲣⲩⲫⲟⲛ</div><hr><p>being the spoken word, set down<br>as it got said, chapter and verse</p><hr><div class="orn2">✶ ✶ ✶</div><hr><div class="k">${BOOKS.length} BOOKS · ${V.length} CHAPTERS · ${(Math.round(words/1000)*1000).toLocaleString("en")} WORDS</div><p style="margin-top:calc(var(--u)*6)">MMXXVI</p></div></div>`;
-    case"contents":
-      return `<div class="in"><div class="rh"><span>${pg.first?"Contents":"Contents, continued"}</span><small>${BOOKS.length} books · ${V.length} chapters</small></div><div class="cols" style="--nw:${NW}"><div class="col">${pg.cols[0].map(crow).join("")}</div><div class="col">${pg.cols[1].map(crow).join("")}</div></div>${folio}</div>`;
+    case"contents":{
+      // a later contents page heads itself with the books it lists, not the same line again
+      const bs=[...new Set(pg.cols.flat().map(r=>r.b||(r.v&&BK[r.v.series])||(r.seph&&BK.S)).filter(Boolean))];
+      const head=pg.first||!bs.length?"Contents":bs.length===1?`Book ${bs[0].rn} · ${esc(bs[0].name)}`:`Books ${bs[0].rn}–${bs[bs.length-1].rn}`;
+      return `<div class="in"><div class="rh"><span>${head}</span>${pg.first?`<small>${BOOKS.length} books · ${V.length} chapters</small>`:""}</div><div class="cols" style="--nw:${NW}"><div class="col">${pg.cols[0].map(crow).join("")}</div><div class="col">${pg.cols[1].map(crow).join("")}</div></div>${folio}</div>`}
     case"epigraph":{const q=star.length?star[Math.floor(Date.now()/864e5)%star.length]:null; // a new epigraph each day
       return `<div class="in">${pageDoodle(i,"br")}<div class="epi">${q?`“${esc(q.q)}”<small>— ${citeLong(q.v).toUpperCase()}, AT ${mmss(q.t)}</small>`:"“Every line got spoken first and transcribed second.”<small>— THE COLOPHON</small>"}</div>${folio}</div>`}
     case"half":{const b=pg.b,n=b.vs.length,w=b.vs.reduce((a,v)=>a+v.words,0),sp=new Set(b.vs.map(v=>v.filed).filter(s=>s&&s!==UNFILED)).size;
@@ -241,7 +249,7 @@ function paintBook(){
   const one=single();
   $("pgL").innerHTML=one?"":pageHTML(at);$("pgR").innerHTML=pageHTML(one?at:at+1);
   $("bPrev").disabled=$("hitL").disabled=at<=norm(0);$("bNext").disabled=$("hitR").disabled=norm(at+step())===at;
-  $("bFolio").textContent=one?`page ${at} of ${pages.length-1}`:`pages ${at}–${at+1} of ${pages.length-1}`;
+  $("bFolio").textContent=folioText(at);
   // the page block shifts from right to left as you read through it
   const f=at/(pages.length-1);$("stackL").style.setProperty("--sw",(8+46*f)+"px");$("stackR").style.setProperty("--sw",(8+46*(1-f))+"px");
   // thumb-index cuts, spaced by how many there are: a section you have passed shows on the left block
@@ -253,7 +261,9 @@ function paintBook(){
     (g<=at?$("stackL"):$("stackR")).append(b)});
   $("tabs").querySelectorAll("button").forEach((b,i)=>{const g=+b.dataset.go;b.setAttribute("aria-current",here>=g&&here<endOf(i))});
   wirePages($("pgL"));wirePages($("pgR"));fit($("pgL"));fit($("pgR"));
+  paintScrub();paintLaces();
 }
+const folioText=p=>{const n=pages.length-1;return single()?`Page ${p} of ${n}`:p===0?`Page 1 of ${n}`:`Pages ${p}–${Math.min(p+1,n)} of ${n}`};
 function wirePages(el){
   el.querySelectorAll(".hw[data-id],.crow[data-id],.more[data-id]").forEach(e=>e.onclick=()=>read(e.dataset.id));
   el.querySelectorAll(".sense[data-s]").forEach(e=>e.onclick=()=>read(e.dataset.id,{sec:e.dataset.s}));
@@ -285,6 +295,113 @@ function paintTabs(){
   $("fore").innerHTML=NOTCHES.map((n,i,a)=>`<i class="cut${n.k==="R"?" rib":""}" style="top:${7+i*(80/Math.max(1,a.length-1))}%">${n.lab}</i>`).join("");
 }
 paintTabs();
+
+/* ── ribbons: four silk strings sewn into the headband. Laid in the crease
+   they keep their page while the book turns on; the tail of each hangs out
+   below the block on the side its page lies. Saved by chapter where a page
+   holds one, so a growing book does not move them. ── */
+const LACES=[{c:"#9a2a1b",h:"#d4614a",name:"Crimson"},{c:"#a8822f",h:"#ecc76e",name:"Gold"},{c:"#2f5c96",h:"#6f9bd3",name:"Lapis"},{c:"#38704a",h:"#78b089",name:"Green"}];
+let laces=store.get("laces",null);if(!Array.isArray(laces)||laces.length!==LACES.length)laces=LACES.map(()=>null);
+const lacePage=l=>{if(!l||l.rest)return null;const p=l.id&&PAGE[l.id]!=null?PAGE[l.id]:l.page;return norm(Math.max(0,Math.min(pages.length-1,p|0)))};
+const idNear=p=>(pages[p]?.items||[])[0]?.id||(!single()&&(pages[p+1]?.items||[])[0]?.id)||null;
+const say=t=>{$("ra-wait").textContent=t};
+function layLace(i){laces[i]={page:at,id:idNear(at)};store.set("laces",laces);say(`${LACES[i].name} ribbon laid at ${folioText(at).toLowerCase()}`);paintLaces();paintScrub()}
+function liftLace(i){laces[i]=null;store.set("laces",laces);say(`${LACES[i].name} ribbon lifted`);paintLaces();paintScrub()}
+// one press: a loose ribbon lays itself here, a ribbon here lifts, a ribbon elsewhere turns to its page
+function pressLace(i){const p=lacePage(laces[i]);if(p==null)layLace(i);else if(p===at)liftLace(i);else turnTo(p)}
+let laceDrag=null;
+function laceGeo(){
+  const cs=$("case").getBoundingClientRect(),sp=$("spread").getBoundingClientRect();if(!cs.width)return null;
+  const one=single(),A={x:(one?sp.left+5:sp.left+sp.width/2)-cs.left,y:sp.top-cs.top+1};
+  return {cs,sp,one,A,bot:sp.bottom-cs.top,W:cs.width,L:one?38:56}}
+/* A ribbon's course: cubic segments [p0,p1,p2,p3]. A loose ribbon rises out of
+   the headband, folds over the top edge and falls behind the book; a laid one
+   runs down the crease and out below; one laid elsewhere shows only its tail. */
+const seg=(a,b,c,d)=>[a,b,c,d],line=(a,b)=>[a,a,b,b],pt=(x,y)=>({x,y});
+function lacePath(i,g){
+  const {A,one,bot,L}=g,p=lacePage(laces[i]),sway=[-3,2,-2,3][i];
+  // held, or set down anywhere off the crease: it hangs from the headband to that spot, sagging with its length
+  const held=laceDrag&&laceDrag.i===i&&laceDrag.on,rest=!held&&laces[i]&&laces[i].rest;
+  if(held||rest){const P=held?laceDrag.p:pt(rest[0]*g.W,rest[1]*g.cs.height),dx=P.x-A.x,dy=P.y-A.y,sag=Math.min(90,Math.hypot(dx,dy)*.28);
+    return {segs:[seg(A,pt(A.x+dx*.12,A.y-14),pt(A.x+dx*.7,A.y+dy*.7+sag),P)],grab:P,st:held?"drag":"set"}}
+  if(p==null){
+    const side=one?1:i<2?-1:1,k=one?i:i%2,off=(one?10:8)+k*(one?16:14),h=(one?26:36)+((i*5)%3)*7;
+    const top=pt(A.x+side*off,A.y-h),fall=pt(A.x+side*(off+12),A.y-5);
+    // a crease where the satin folds over: the far side leaves the fold heading down, narrower as it turns away
+    const under=seg(top,pt(top.x+side*2,top.y+10),pt(fall.x-side*2,top.y+h*.4),fall);under.under=true;
+    return {segs:[seg(A,pt(A.x+side*off*.1,A.y-h*.6),pt(top.x-side*4,top.y+1),top),under],grab:pt(top.x,top.y+h*.3),st:"loose",hidden:true}}
+  if(p===at){const here=laces.map((x,j)=>j).filter(j=>lacePage(laces[j])===at),n=here.indexOf(i),x=one?A.x+4+n*9:A.x+(n-(here.length-1)/2)*9;
+    const E=pt(x+sway,bot+L);return {segs:[seg(A,pt(A.x,A.y+6),pt(x,A.y+4),pt(x,A.y+14)),line(pt(x,A.y+14),pt(x,bot-6)),seg(pt(x,bot-6),pt(x,bot+L*.4),pt(E.x,E.y-L*.4),E)],grab:E,st:"here"}}
+  const fwd=p>at,same=laces.map((x,j)=>j).filter(j=>{const q=lacePage(laces[j]);return q!=null&&q!==at&&(q>at)===fwd}),n=same.indexOf(i);
+  const x=one?A.x+(fwd?34:6)+n*10:A.x+(fwd?1:-1)*(16+n*12),E=pt(x+sway+(fwd?4:-4),bot+L*.85);
+  return {segs:[seg(pt(x,bot-4),pt(x,bot+L*.35),pt(E.x,E.y-L*.35),E)],grab:E,st:fwd?"ahead":"behind"}}
+// flatten the course, then build the band: one quad per step, each lit by which
+// way it faces, so the satin catches the light where it bends; the end cut in a V
+function ribbonSVG(segs,w,c,cutEnd){
+  const P=[],U=[];segs.forEach((s,si)=>{const n=s[0]===s[1]&&s[2]===s[3]?2:14;for(let k=si?1:0;k<=n;k++){const t=k/n,u=1-t;U.push(!!s.under&&k>0);
+    P.push(pt(u*u*u*s[0].x+3*u*u*t*s[1].x+3*u*t*t*s[2].x+t*t*t*s[3].x,u*u*u*s[0].y+3*u*u*t*s[1].y+3*u*t*t*s[2].y+t*t*t*s[3].y))}});
+  const N=P.map((p,k)=>{const a=P[Math.max(0,k-1)],b=P[Math.min(P.length-1,k+1)],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return {tx:dx/l,ty:dy/l,nx:-dy/l,ny:dx/l}});
+  const hw=k=>w/2*(U[k]?.72:1),Lp=P.map((p,k)=>pt(p.x+N[k].nx*hw(k),p.y+N[k].ny*hw(k))),Rp=P.map((p,k)=>pt(p.x-N[k].nx*hw(k),p.y-N[k].ny*hw(k)));
+  const mix=(f)=>{const a=parseInt(c.c.slice(1),16),b=parseInt(c.h.slice(1),16),ch=s=>[(s>>16)&255,(s>>8)&255,s&255];const A=ch(a),B=ch(b);
+    return `rgb(${A.map((v,j)=>Math.round(f<0?v*(1+f*.55):v+(B[j]-v)*f)).join(",")})`};
+  const f2=n=>n.toFixed(1);let q="";
+  for(let k=0;k<P.length-1;k++){const n=N[k],lit=Math.max(-1,Math.min(1,-n.tx*.9-n.ty*.35+(Math.abs(n.ty)<.6?.3:0)));
+    const last=cutEnd&&k===P.length-2,tip=P[k+1],notch=pt(tip.x-N[k+1].tx*w*.85,tip.y-N[k+1].ty*w*.85);
+    const poly=last?[Lp[k],Lp[k+1],notch,Rp[k+1],Rp[k]]:[Lp[k],Lp[k+1],Rp[k+1],Rp[k]];
+    const col=mix(U[k+1]?-.35-Math.abs(lit)*.2:lit*.7);q+=`<polygon points="${poly.map(p=>f2(p.x)+","+f2(p.y)).join(" ")}" fill="${col}" stroke="${col}" stroke-width=".7"/>`}
+  // a woven edge on each side, a shade darker
+  const edge=a=>`<polyline points="${a.slice(0,cutEnd?-1:undefined).map(p=>f2(p.x)+","+f2(p.y)).join(" ")}" fill="none" stroke="${mix(-.6)}" stroke-width=".8" stroke-opacity=".8"/>`;
+  return `<g>${q}${edge(Lp)}${edge(Rp)}</g>`}
+function paintLaces(){
+  const g=laceGeo();if(!g)return;const svg=$("laces");svg.setAttribute("viewBox",`0 0 ${g.W} ${g.cs.height}`);svg.setAttribute("width",g.W);svg.setAttribute("height",g.cs.height);
+  let s="";const ts=[];
+  LACES.forEach((c,i)=>{const r=lacePath(i,g),w=g.one?7:10;
+    s+=ribbonSVG(r.segs,w,c,!r.hidden);
+    const p=lacePage(laces[i]),lab=r.st==="loose"||r.st==="set"?`${c.name} ribbon, loose`:r.st==="here"?`${c.name} ribbon, laid here`:`${c.name} ribbon, ${folioText(p).toLowerCase()}`;
+    ts.push(`<button type="button" class="tassel ${r.st}" data-i="${i}" style="left:${r.grab.x.toFixed(1)}px;top:${r.grab.y.toFixed(1)}px" aria-label="${lab}" aria-pressed="${r.st==="here"}"></button>`)});
+  svg.innerHTML=s;$("tassels").innerHTML=ts.join("");
+}
+$("tassels").addEventListener("mousedown",e=>{if(e.target.closest(".tassel"))e.preventDefault()});
+$("tassels").addEventListener("pointerdown",e=>{const t=e.target.closest(".tassel");if(!t)return;e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch{}
+  laceDrag={i:+t.dataset.i,x0:e.clientX,y0:e.clientY,on:false,p:null,el:t}});
+addEventListener("pointermove",e=>{const d=laceDrag;if(!d)return;
+  if(!d.on&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>6){d.on=true;document.body.classList.add("lacing")}
+  if(!d.on)return;const g=laceGeo();d.p={x:e.clientX-g.cs.left,y:e.clientY-g.cs.top};
+  const sp=g.sp,inC=e.clientY>sp.top&&e.clientY<sp.bottom&&(g.one?e.clientX>sp.left&&e.clientX<sp.right:Math.abs(e.clientX-(sp.left+sp.width/2))<sp.width*.16);
+  d.hot=inC;$("spread").classList.toggle("crease-hot",inC);paintLaces()});
+const endDrag=e=>{const d=laceDrag;if(!d)return;laceDrag=null;document.body.classList.remove("lacing");$("spread").classList.remove("crease-hot");
+  if(!d.on){if(e.type==="pointerup")pressLace(d.i);return}
+  if(d.hot)layLace(d.i);else if(e.type==="pointerup"&&d.p){const g=laceGeo();laces[d.i]={rest:[+(d.p.x/g.W).toFixed(4),+(d.p.y/g.cs.height).toFixed(4)]};store.set("laces",laces);paintLaces();paintScrub()}else paintLaces()};
+// the window, not the handle, follows the drag: repainting replaces the handle mid-drag
+addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
+$("tassels").addEventListener("keydown",e=>{const t=e.target.closest(".tassel");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pressLace(+t.dataset.i)}});
+$("tassels").addEventListener("click",e=>{if(e.detail===0){const t=e.target.closest(".tassel");if(t)pressLace(+t.dataset.i)}});
+
+/* ── the bar along the foot of the screen: a tick for every page, a tall one
+   where a section starts, and the ribbons where they lie ── */
+const pc=p=>(p/Math.max(1,pages.length-1)*100).toFixed(2)+"%";
+function paintScrub(){
+  const n=pages.length-1,inp=$("scrubIn");inp.max=n;inp.step=single()?1:2;inp.value=at;inp.setAttribute("aria-valuetext",folioText(at));
+  const big=new Map(NOTCHES.map(x=>[marksAt[x.k],x]));
+  let t="";for(let p=0;p<=n;p++){const s=big.get(p);t+=s?`<i class="big" style="left:${pc(p)}"><b>${s.k==="R"?"★":s.lab}</b></i>`:`<i style="left:${pc(p)}"></i>`}
+  $("scrubTicks").innerHTML=t;
+  $("scrubMarks").innerHTML=LACES.map((c,i)=>{const p=lacePage(laces[i]);return p==null?"":`<button type="button" tabindex="-1" aria-hidden="true" data-i="${i}" style="left:${pc(p)};--c:${c.c}" title="${c.name} · ${folioText(p)}"></button>`}).join("");
+  $("scrubRibbons").innerHTML=LACES.map((c,i)=>{const p=lacePage(laces[i]),here=p===at;
+    return `<button type="button" data-i="${i}" class="${p==null?"loose":here?"here":""}" style="--c:${c.c};--h:${c.h}" aria-pressed="${here}" aria-label="${c.name} ribbon${p==null?", loose":here?", laid here":", "+folioText(p).toLowerCase()}"><i></i><span>${p==null?"–":p||1}</span></button>`}).join("");
+}
+// the site's calendar band rides the foot of the screen; the bar sits on top of it
+const railH=()=>{const b=document.querySelector(".eleven-band--rail");$("scrub").style.bottom=(b&&getComputedStyle(b).position==="fixed"?b.offsetHeight:0)+"px"};
+railH();addEventListener("resize",railH);
+$("scrubIn").addEventListener("input",e=>{$("bFolio").textContent=folioText(norm(+e.target.value))});
+$("scrubIn").addEventListener("change",e=>turnTo(+e.target.value));
+$("scrubMarks").addEventListener("click",e=>{const b=e.target.closest("button");if(b)turnTo(lacePage(laces[+b.dataset.i]))});
+$("scrubRibbons").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pressLace(+b.dataset.i)});
+
+/* ── the candle on the ledge: lit, it warms the desk and the pages from behind ── */
+const setCandle=on=>{$("openbook").classList.toggle("lit",on);$("candle").setAttribute("aria-pressed",on);store.set("candle",on)};
+setCandle(store.get("candle",true)!==false);
+$("candle").onclick=()=>{const on=!$("openbook").classList.contains("lit");setCandle(on);if(!on){$("candle").classList.remove("smoke");void $("candle").offsetWidth;$("candle").classList.add("smoke")}};
+
 const step=()=>single()?1:2;
 $("hitR").onclick=$("bNext").onclick=()=>turnTo(at+step());
 $("hitL").onclick=$("bPrev").onclick=()=>turnTo(at-step());
@@ -343,9 +460,9 @@ addEventListener("pointerdown",e=>{if(!$("aa").hidden&&!e.target.closest("#aa,#a
 applyPrefs();
 /* plain reading: Georgia on clean paper, no scribbles, stains, holes or torn edge,
    for anyone who came to read rather than to look at the binding */
-const setPlain=on=>{document.body.classList.toggle("plain",on);$("plainBtn").setAttribute("aria-pressed",on);$("plainBtn").title=on?"Back to the codex: uncials, marginalia, the torn sheet":"Plain reading: no frills, easy on the eyes";store.set("plain",on)};
+const setPlain=on=>{document.body.classList.toggle("plain",on);document.querySelectorAll(".plainbtn").forEach(b=>b.setAttribute("aria-pressed",on));store.set("plain",on)};
 setPlain(!!store.get("plain",false));
-$("plainBtn").onclick=()=>{$("plainBtn").focus({preventScroll:true});setPlain(!document.body.classList.contains("plain"));tear();if(!$("openbook").hidden)paintBook();toast(document.body.classList.contains("plain")?"Plain reading: the text, and nothing else":"Back to the codex")};
+document.querySelectorAll(".plainbtn").forEach(b=>b.onclick=()=>{b.focus({preventScroll:true});setPlain(!document.body.classList.contains("plain"));tear();if(!$("openbook").hidden)paintBook()});
 
 
 
@@ -391,8 +508,8 @@ function tear(seed){
   const r=rng(tearSeed),W=sh.offsetWidth,H=sh.offsetHeight,pts=[],j=a=>r()*a;
   // one edge = a slow random walk (the fray) plus a few rounded bites (the losses).
   // The step grows with the edge so a long chapter's outline stays near 1,000 points.
-  const edge=L=>{const st=Math.max(7,L/240),bites=[];for(let c=0;c<L;c+=140+j(420))if(r()<.72)bites.push([c,20+j(110),8+j(40)]);
-    const out=[];let w=3;for(let x=0;x<=L;x+=st){w=Math.max(0,Math.min(9,w+(r()-.5)*3.2));let d=w+j(1.6);
+  const edge=L=>{const st=Math.max(6,L/240),bites=[];for(let c=0;c<L;c+=260+j(520))if(r()<.5)bites.push([c,30+j(70),3+j(7)]);
+    const out=[];let w=2;for(let x=0;x<=L;x+=st){w=Math.max(0,Math.min(4.5,w+(r()-.5)*1.6));let d=w+j(1.2);
       for(const [c,bw,bd] of bites)d+=bd*Math.exp(-3*((x-c)/bw)**2);out.push([x,d])}return out};
   edge(W).forEach(([x,d])=>pts.push([x,d]));
   edge(H).forEach(([y,d])=>pts.push([W-d,y]));
@@ -402,8 +519,8 @@ function tear(seed){
   scribble(sh,rng(tearSeed+"~"));
   // holes stay inside the margins: none on narrow sheets, where the margin shrinks to a sliver
   if(W<640)return;
-  const n=Math.max(5,Math.round(H/550));
-  for(let k=0;k<n;k++){const d=document.createElement("i");d.className="lac";const left=r()<.6,w=left?14+j(30):10+j(16),h=10+j(26);
+  const n=Math.max(2,Math.round(H/1600));
+  for(let k=0;k<n;k++){const d=document.createElement("i");d.className="lac";const left=r()<.6,w=left?8+j(12):6+j(8),h=6+j(10);
     d.style.cssText=`width:${w}px;height:${h}px;top:${80+j(H-160)}px;${left?`left:${8+j(26)}px`:`right:${5+j(10)}px`};border-radius:${40+j(60)}% ${30+j(70)}% ${40+j(60)}% ${30+j(70)}% / ${30+j(70)}% ${40+j(60)}% ${30+j(70)}% ${40+j(60)}%`;sh.append(d)}
 }
 addEventListener("resize",()=>{clearTimeout(window._tr);window._tr=setTimeout(()=>tear(),150)});
