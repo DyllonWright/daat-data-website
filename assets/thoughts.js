@@ -10,7 +10,7 @@
                     as advertised)
      the almanac  — the shorts walk the Tree one sefirah a day, so every
                     eleven days make one row
-     the catalogue — every thought, searchable through what got said
+     the catalogue — every thought, searchable through its transcript
 
    Every string reaches the DOM through textContent, never innerHTML.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -401,8 +401,9 @@
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
       .then(function (e) {
         if (!Array.isArray(e.rings)) { return; }
-        earth = { rings: e.rings, lon: 32,
-          grid: sv('path', { class: 'tt-grat' }, land), coast: sv('path', { class: 'tt-coast' }, land) };
+        earth = { rings: e.rings, lakes: e.lakes, lon: 32,
+          grid: sv('path', { class: 'tt-grat' }, land), coast: sv('path', { class: 'tt-coast' }, land),
+          lake: sv('path', { class: 'tt-lake' }, land), shore: sv('path', { class: 'tt-shore' }, land) };
         drawEarth();
         spinEarth();
       })
@@ -474,45 +475,128 @@
   /* ── the turning Earth: orthographic, viewed from 25S so only the
      northern half ever shows at the crest; a full turn takes four minutes */
   var earth = null;
+  var WIND = -1;   // Natural Earth winds its land rings this way, seen from the near side
   var E_LAT0 = -25 * Math.PI / 180, E_R = 430, E_CY = H + 404, E_YMAX = H + 76;
   function drawEarth() {
     var lon0 = earth.lon * Math.PI / 180;
     var s0 = Math.sin(E_LAT0), c0 = Math.cos(E_LAT0);
-    function proj(lon, lat) {
-      var p = lat * Math.PI / 180, l = lon * Math.PI / 180 - lon0;
-      var cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(l);
-      var x = E_R * cp * Math.sin(l), y = E_R * (c0 * sp - s0 * cp * cl);
-      var vis = s0 * sp + c0 * cp * cl > 0;
-      if (!vis) { var n = Math.hypot(x, y) || 1; x = x / n * E_R; y = y / n * E_R; }
-      return [CX + x, E_CY - y, vis];
+    // a point as a unit vector, turned so the view sits at longitude 0
+    function vec(lon, lat) {
+      var p = lat * Math.PI / 180, l = lon * Math.PI / 180 - lon0, cp = Math.cos(p);
+      return [cp * Math.cos(l), cp * Math.sin(l), Math.sin(p)];
     }
-    var d = [];
-    earth.rings.forEach(function (r) {
-      var pts = [], show = false;
-      for (var i = 0; i < r.length; i += 2) {
-        var q = proj(r[i], r[i + 1]);
-        if (q[2] && q[1] < E_YMAX) { show = true; }
-        pts.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1));
+    function facing(u) { return c0 * u[0] + s0 * u[2]; }       // > 0: on the near side
+    function scr(u) { return [CX + E_R * u[1], E_CY - E_R * (c0 * u[2] - s0 * u[0])]; }
+    function horizon(a, b, da, db) {                           // where a-b crosses the rim
+      var t = da / (da - db), m = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])];
+      var n = Math.hypot(m[0], m[1], m[2]) || 1;
+      return [m[0] / n, m[1] / n, m[2] / n];
+    }
+    function ang(u) { return Math.atan2(c0 * u[2] - s0 * u[0], u[1]); }
+    // along the limb from where a ring leaves the near side to where it comes
+    // back; which way round follows the ring's own winding (dir +1 or -1)
+    function rim(from, to, dir, out) {
+      var d = (to - from) * dir;
+      while (d < 0) { d += 2 * Math.PI; }
+      for (var k = 0.07; k < d; k += 0.07) {
+        var t = from + k * dir;
+        out.push((CX + E_R * Math.cos(t)).toFixed(1) + ' ' + (E_CY - E_R * Math.sin(t)).toFixed(1));
       }
-      if (show) { d.push('M' + pts.join(' L') + 'Z'); }
-    });
-    earth.coast.setAttribute('d', d.join(' '));
+    }
+    function pt(u) { var q = scr(u); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+    var fill = [], water = [], line = [], TAU = 2 * Math.PI;
+    earth.rings.forEach(function (r) { clipRing(r, WIND, fill); });
+    (earth.lakes || []).forEach(function (r) { clipRing(r, -WIND, water); });
+    function clipRing(r, wind, fill) {
+      var n = r.length / 2, U = [], D = [], i, anyIn = false, anyOut = false;
+      for (i = 0; i < n; i++) {
+        U.push(vec(r[2 * i], r[2 * i + 1])); D.push(facing(U[i]));
+        if (D[i] > 0) { anyIn = true; } else { anyOut = true; }
+      }
+      if (!anyIn) { return; }                                  // wholly behind the globe
+      // the shore: every visible stretch, minus the 180th-meridian cut
+      var seg = [];
+      for (i = 0; i < n; i++) {
+        var ia = i, ib = (i + 1) % n, a = U[ia], b = U[ib];
+        var seam = Math.abs(r[2 * ia]) > 179.9 && Math.abs(r[2 * ib]) > 179.9;
+        if (D[ia] > 0 && D[ib] > 0 && !seam) {
+          if (!seg.length) { seg.push(pt(a)); }
+          seg.push(pt(b));
+        } else if (D[ia] > 0 && D[ib] <= 0) {
+          if (!seg.length) { seg.push(pt(a)); }
+          seg.push(pt(horizon(a, b, D[ia], D[ib])));
+          line.push('M' + seg.join(' L')); seg = [];
+        } else if (D[ia] <= 0 && D[ib] > 0) {
+          seg = [pt(horizon(a, b, D[ia], D[ib])), pt(b)];
+        } else if (seg.length > 1) { line.push('M' + seg.join(' L')); seg = []; } else { seg = []; }
+      }
+      if (seg.length > 1) { line.push('M' + seg.join(' L')); }
+      // the land: whole if it never crosses the rim
+      if (!anyOut) {
+        var whole = [];
+        for (i = 0; i < n; i++) { whole.push(pt(U[i])); }
+        fill.push('M' + whole.join(' L') + 'Z');
+        return;
+      }
+      // otherwise cut it into visible stretches, entry to exit ...
+      var start = 0;
+      while (!(D[start] <= 0 && D[(start + 1) % n] > 0)) { start++; }
+      var segs = [], cur = null;
+      for (var k = 0; k < n; k++) {
+        var xa = (start + k) % n, xb = (xa + 1) % n, da = D[xa], db = D[xb];
+        if (da <= 0 && db > 0) {
+          var hin = horizon(U[xa], U[xb], da, db);
+          cur = { inA: ang(hin), pts: [pt(hin), pt(U[xb])] };
+        } else if (da > 0 && db > 0 && cur) {
+          cur.pts.push(pt(U[xb]));
+        } else if (da > 0 && db <= 0 && cur) {
+          var hout = horizon(U[xa], U[xb], da, db);
+          cur.pts.push(pt(hout)); cur.outA = ang(hout); segs.push(cur); cur = null;
+        }
+      }
+      // ... and close each piece by running round the rim to the nearest
+      // entry ahead, whichever stretch it belongs to
+      var used = segs.map(function () { return false; });
+      for (var s0 = 0; s0 < segs.length; s0++) {
+        if (used[s0]) { continue; }
+        var poly = [], sI = s0, guard = 0;
+        while (guard++ <= segs.length) {
+          used[sI] = true;
+          poly = poly.concat(segs[sI].pts);
+          var best = -1, bd = Infinity;
+          for (var t = 0; t < segs.length; t++) {
+            if (used[t] && t !== s0) { continue; }
+            var dd = ((segs[t].inA - segs[sI].outA) * wind) % TAU;
+            if (dd < 0) { dd += TAU; }
+            if (dd < bd) { bd = dd; best = t; }
+          }
+          if (best < 0) { break; }
+          rim(segs[sI].outA, segs[best].inA, wind, poly);
+          if (best === s0) { break; }
+          sI = best;
+        }
+        fill.push('M' + poly.join(' L') + 'Z');
+      }
+    }
+    earth.coast.setAttribute('d', fill.join(' '));
+    earth.lake.setAttribute('d', water.join(' '));
+    earth.shore.setAttribute('d', line.join(' '));
     var g = [];
-    function line(pts) {
+    function grat(pts) {
       var cur = [];
       pts.forEach(function (ll) {
-        var q = proj(ll[0], ll[1]);
-        if (q[2] && q[1] < E_YMAX) { cur.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); }
+        var u = vec(ll[0], ll[1]), q = scr(u);
+        if (facing(u) > 0 && q[1] < E_YMAX) { cur.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); }
         else { if (cur.length > 1) { g.push('M' + cur.join(' L')); } cur = []; }
       });
       if (cur.length > 1) { g.push('M' + cur.join(' L')); }
     }
     var lat, lon, pts;
     for (lat = 15; lat < 90; lat += 15) {
-      pts = []; for (lon = -180; lon <= 180; lon += 3) { pts.push([lon, lat]); } line(pts);
+      pts = []; for (lon = -180; lon <= 180; lon += 3) { pts.push([lon, lat]); } grat(pts);
     }
     for (lon = -180; lon < 180; lon += 15) {
-      pts = []; for (lat = 0; lat <= 90; lat += 3) { pts.push([lon, lat]); } line(pts);
+      pts = []; for (lat = 0; lat <= 90; lat += 3) { pts.push([lon, lat]); } grat(pts);
     }
     earth.grid.setAttribute('d', g.join(' '));
   }
@@ -818,7 +902,7 @@
     card.appendChild(walk);
 
     var said_ = el('details', 'tt-said');
-    var sum = el('summary', null, 'What got said');
+    var sum = el('summary', null, 'The Words (Transcript)');
     said_.appendChild(sum);
     var bodyBox = el('div', 'tt-said-body');
     said_.appendChild(bodyBox);
@@ -1044,7 +1128,7 @@
 
     if (!hits.length) {
       host.appendChild(el('p', 'tt-empty', searchTerm && !said
-        ? 'Searching what got said…'
+        ? 'Searching the transcripts…'
         : 'Nothing here says that.'));
       return;
     }

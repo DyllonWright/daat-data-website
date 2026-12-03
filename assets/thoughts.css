@@ -306,7 +306,9 @@ mark{background:rgba(232,200,135,.28);color:var(--ink);padding:0 .08em}
 .tt-veil-he{font-size:11px;letter-spacing:0;fill:#e8c887}
 .tt-cline{fill:none;stroke:#c9d6e8;stroke-width:.6;opacity:.14;stroke-linejoin:round}
 .tt-cstar{fill:#e6eefa;opacity:.45}
-.tt-coast{fill:#4f6b45;fill-opacity:.28;stroke:#9cc7de;stroke-width:.5;stroke-opacity:.35;stroke-linejoin:round}
+.tt-coast{fill:#4f6b45;fill-opacity:.28;stroke:none}
+.tt-lake{fill:#10262e;fill-opacity:.9;stroke:none}
+.tt-shore{fill:none;stroke:#9cc7de;stroke-width:.5;stroke-opacity:.35;stroke-linejoin:round}
 .tt-grat{fill:none;stroke:#9cc7de;stroke-width:.4;opacity:.12}
 .tt-earth-name .tt-veil-he{fill:#9cc7de}
 .tt-earth-name{opacity:.55}
