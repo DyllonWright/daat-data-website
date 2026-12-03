@@ -5,6 +5,7 @@
    crossed, so the "Codex" face and the Coptic lines fall back for now.
    ────────────────────────────────────────────────────────────────────────── */
 @font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Kalam";src:url(fonts/kalam-latin.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Caveat";src:url(fonts/caveat-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-latin-italic.woff2) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
 :root{--bg:#060504;--panel:#0d0b08;--line:rgba(201,162,75,.22);--gold:#c9a24b;--gold-b:#e8c887;--gold-d:#8a6a2a;--ink:#f2ead9;--dim:#b8ae9a;--faint:#8a8171;--red:#c0503a;
@@ -727,6 +728,20 @@ body.plain .tone-papyrus .sheet-wrap,body.plain.tone-papyrus .sheet-wrap{filter:
 .text{font-weight:500}
 .tone-papyrus .sheet{--r-ink:#150b03}
 .tone-papyrus .text .ts,.tone-papyrus .text .vn{color:#3a2210}
+
+/* the book's bar: a band of leather with gilt rules, lit from within so the eye finds it */
+.book-ctrl{position:relative;padding:.7rem 1.4rem;border:0;border-radius:4px;
+  background:radial-gradient(ellipse 60% 140% at 50% 50%,rgba(232,200,135,.16),transparent 70%),linear-gradient(180deg,#2e1a0c,#1c0f06);
+  box-shadow:inset 0 1px 0 rgba(232,200,135,.55),inset 0 -1px 0 rgba(232,200,135,.55),inset 0 0 0 1px rgba(0,0,0,.6),0 0 28px rgba(232,200,135,.18),0 0 70px rgba(255,170,80,.08),0 14px 30px -12px #000}
+.book-ctrl::before,.book-ctrl::after{content:"❦";position:absolute;top:50%;transform:translateY(-50%);color:var(--gold);font-size:.9rem;opacity:.7}
+.book-ctrl::before{left:.45rem}.book-ctrl::after{right:.45rem;transform:translateY(-50%) scaleX(-1)}
+.book-ctrl button{color:var(--gold-b)}
+.book-ctrl button:hover{color:#fff3cf;text-shadow:0 0 8px rgba(232,200,135,.6)}
+.bc-turn{color:#f6e7c4;text-shadow:0 0 10px rgba(232,200,135,.35)}
+.book-ctrl .bc-arrow{border-color:rgba(232,200,135,.5);box-shadow:0 0 10px rgba(232,200,135,.2)}
+.book-ctrl .srch input{color:#f6e7c4;border-bottom-color:rgba(232,200,135,.4)}
+.book-ctrl .srch input::placeholder{color:rgba(232,200,135,.55)}
+@media (max-width:960px){.book-ctrl{padding:.6rem .9rem}.book-ctrl::before,.book-ctrl::after{display:none}}
 
 /* the site's masthead and band keep the site's own type, whatever the book sets */
 .masthead,.eleven-band{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6}

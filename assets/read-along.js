@@ -449,7 +449,7 @@ function applyPrefs(){
   const r=document.documentElement.style,t=TONES[prefs.tone]||TONES.papyrus;
   r.setProperty("--r-face",prefs.face);r.setProperty("--r-size",prefs.size+"px");r.setProperty("--r-measure",prefs.measure);
   document.body.classList.toggle("tone-papyrus",prefs.tone==="papyrus");if(prefs.tone!=="papyrus")r.setProperty("--r-ink",t.ink);r.setProperty("--r-bg",t.bg);r.setProperty("--r-dim",t.dim);if(prefs.tone==="papyrus")r.setProperty("--r-ink","#d9d1bf");
-  r.setProperty("--r-lead",String(prefs.face).startsWith('"Cormorant')?1.65:String(prefs.face).startsWith('"Uncial')?1.8:1.75);
+  r.setProperty("--r-lead",String(prefs.face).startsWith("Kalam")?1.8:String(prefs.face).startsWith('"Cormorant')?1.65:String(prefs.face).startsWith('"Uncial')?1.8:1.75);
   document.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===prefs[seg.dataset.k])));
   $("size").value=prefs.size;$("sizeOut").textContent="· "+prefs.size+"px";store.set("prefs",prefs);
 }
