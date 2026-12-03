@@ -9,7 +9,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/read-along.css?v=16734977">
+<link rel="stylesheet" href="assets/read-along.css?v=98a35374">
 <link rel="canonical" href="https://daatdata.net/read-along">
 <meta property="og:title" content="Transcripture — Da'at Data">
 <meta property="og:description" content="The Next Testament: every video and short, word for word, chapter and verse.">
@@ -256,6 +256,7 @@
       <button type="button" class="ghost" id="toggleStrip" title="Show the chapter strip" aria-label="Chapters">▤<span class="w"> Chapters</span></button>
       <div class="where" id="where"></div>
       <span class="srch"><input type="search" id="rq" placeholder="search…" aria-label="Search every chapter's text" autocomplete="off"></span>
+      <span class="ribbar" id="ribbar" role="group" aria-label="Ribbons"></span>
       <button type="button" class="ghost plainbtn" id="plainBtn" aria-pressed="false">Plain text</button>
       <button type="button" class="ghost" id="aaBtn" aria-expanded="false">Aa</button>
     </div>
@@ -276,14 +277,16 @@
         <button data-v="lamp"><span class="swatch" style="background:#221b12"></span>Lamp</button></div></div>
     </div>
   </div>
+  <button type="button" class="tobook" id="toBookIcon" aria-label="Back to the book"><svg viewBox="0 0 40 48" aria-hidden="true" focusable="false"><path d="M7 4h25a3 3 0 0 1 3 3v34a3 3 0 0 1-3 3H7z" fill="#4a2611"/><path d="M7 4h4v40H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#2a1509"/><path d="M11 4v40" stroke="#1a0c04" stroke-width="1"/><rect x="14" y="8" width="17" height="32" rx="1" fill="none" stroke="#c9a24b" stroke-width="1"/><circle cx="22.5" cy="22" r="4.2" fill="none" stroke="#e8c887" stroke-width="1.1"/><ellipse cx="22.5" cy="23" rx="8" ry="2" fill="none" stroke="#c9a24b" stroke-width=".8"/><path d="M27 44v4l2-1.6 2 1.6v-4" fill="#b8402e"/></svg></button>
   <main class="room" id="room"></main>
   <div class="player" id="player" hidden><div class="pbar"><span id="pWhat"></span><button type="button" id="pBack" hidden>↧ back to the voice</button><button type="button" id="pClose" aria-label="Stop following">✕</button></div><div class="pv" id="pv"></div></div>
 </div>
+<div class="ribpick" id="ribpick" role="group" aria-label="Ribbons" hidden></div>
 <div class="conc" id="conc" role="region" aria-label="Concordance" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 
-<script>window.READ_ALONG_V = '43a94079';</script>
+<script>window.READ_ALONG_V = '140eb5e4';</script>
 <script src="assets/read-along-data.js?v=637706f5"></script>
 <script src="assets/chime.js"></script>
 </body>

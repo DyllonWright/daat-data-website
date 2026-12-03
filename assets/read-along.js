@@ -308,7 +308,8 @@ const say=t=>{$("ra-wait").textContent=t};
 function layLace(i){laces[i]={page:at,id:idNear(at)};store.set("laces",laces);say(`${LACES[i].name} ribbon laid at ${folioText(at).toLowerCase()}`);paintLaces();paintScrub()}
 function liftLace(i){laces[i]=null;store.set("laces",laces);say(`${LACES[i].name} ribbon lifted`);paintLaces();paintScrub()}
 // one press: a loose ribbon lays itself here, a ribbon here lifts, a ribbon elsewhere turns to its page
-function pressLace(i){const p=lacePage(laces[i]);if(p==null)layLace(i);else if(p===at)liftLace(i);else turnTo(p)}
+const lhash=l=>`#${l.id}:${l.vn}@${l.t}${l.sha?"."+l.sha:""}`;
+function pressLace(i){const l=laces[i],p=lacePage(l);if(p==null)layLace(i);else if(l.vn&&VID[l.id])openHash(lhash(l));else if(p===at)liftLace(i);else turnTo(p)}
 let laceDrag=null;
 function laceGeo(){
   const cs=$("case").getBoundingClientRect(),sp=$("spread").getBoundingClientRect();if(!cs.width)return null;
@@ -489,7 +490,7 @@ function scribble(sh,r){
   if(sh.offsetWidth<640)return;            // a phone's margin holds no room for them
   const top=sh.getBoundingClientRect().top,hs=[...sh.querySelectorAll(".text h2")].filter(()=>r()<.5).slice(0,4);
   const spots=hs.map(h=>h.getBoundingClientRect().top-top+h.offsetHeight/2);
-  const t=$("text");if(t&&t.offsetHeight>600)spots.push(t.getBoundingClientRect().bottom-top-20);  // and one where the chapter ends
+  if(sh.offsetHeight>600)spots.push(sh.offsetHeight-60);  // and one where the leaf ends
   for(const y of spots){const k=DKEYS[Math.floor(r()*DKEYS.length)],sz=50+r()*18;
     if(r()<.34){sh.insertAdjacentHTML("beforeend",note(NOTES[Math.floor(r()*NOTES.length)],`top:${(y-18).toFixed(0)}px;left:${(8+r()*8).toFixed(0)}px;transform:rotate(${(r()*16-10).toFixed(1)}deg)`));continue}
     sh.insertAdjacentHTML("beforeend",doodle(k,"dood",`top:${(y-sz/2).toFixed(0)}px;left:${(14+r()*10).toFixed(0)}px;width:${sz.toFixed(0)}px;transform:rotate(${(r()*28-14).toFixed(1)}deg)`))}
@@ -500,7 +501,8 @@ function scribble(sh,r){
 let tearSeed="M11";
 function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>((h=Math.imul(h^(h>>>15),2246822507),h=Math.imul(h^(h>>>13),3266489909),(h^=h>>>16)>>>0)/4294967296)}
 function tear(seed){
-  if(seed)tearSeed=seed;const sh=$("sheet");if(!sh)return;
+  if(seed)tearSeed=seed;document.querySelectorAll("#room .sheet").forEach((sh,k)=>tearOne(sh,tearSeed+(k?"/"+k:"")))}
+function tearOne(sh,tearSeed){
   sh.querySelectorAll(".lac").forEach(x=>x.remove());
   if(document.body.classList.contains("plain")){sh.classList.toggle("papyrus",document.body.classList.contains("tone-papyrus"));sh.style.clipPath="";sh.querySelectorAll(".dood").forEach(x=>x.remove());return}
   if(!document.body.classList.contains("tone-papyrus")){sh.classList.remove("papyrus");sh.style.clipPath="";scribble(sh,rng(tearSeed+"~"));return}
@@ -561,21 +563,24 @@ function read(id,o={}){
   const hs=heads(v),shown=new Set(hs.map(h=>h.si)),tag=shaTag(v);
   const rset=new Set(ribbons.filter(r=>r.id===id).map(r=>resolve(v,r)?.vn));
   let n=0;
-  const body=v.sections.map((s,si)=>`${shown.has(si)?`<h2 id="s${si}">${esc(s.h)}</h2>`:""}${s.p.map(([t,txt])=>{n++;const on=rset.has(n);
-      return `<p id="v${n}" data-v="${n}" data-t="${t}"${on?' class="marked"':""}><span class="mg"><a class="vn" href="#${esc(id)}:${n}@${t}${tag}" title="Verse ${n}: copy its citation">${n}</a>${v.yt?`<a class="ts" href="https://youtu.be/${v.yt}?t=${t}" target="_blank" rel="noopener" title="hear this line">${mmss(t)}</a>`:`<span class="ts">${mmss(t)}</span>`}</span>${marked(txt,v.quotes)}<button type="button" class="rb" aria-pressed="${on}" aria-label="Mark verse ${n} with the ribbon" title="Mark with the ribbon"></button></p>`}).join("")}`).join("")
-    ||`<p class="lost"><i>The text of this ${v.short?"proverb":"chapter"} has not come down to us.</i></p>`;
+  const secs=v.sections.map((s,si)=>`${shown.has(si)?`<h2 id="s${si}">${esc(s.h)}</h2>`:""}${s.p.map(([t,txt])=>{n++;const on=rset.has(n);
+      return `<p id="v${n}" data-v="${n}" data-t="${t}"${on?' class="marked"':""}><span class="mg"><a class="vn" href="#${esc(id)}:${n}@${t}${tag}" title="Verse ${n}: copy its citation">${n}</a>${v.yt?`<a class="ts" href="https://youtu.be/${v.yt}?t=${t}" target="_blank" rel="noopener" title="hear this line">${mmss(t)}</a>`:`<span class="ts">${mmss(t)}</span>`}</span>${marked(txt,v.quotes)}<button type="button" class="rb" aria-haspopup="true" aria-label="Ribbons for verse ${n}"></button></p>`}).join("")}`);
+  // a heading starts a new leaf: each thread of the talk gets its own sheet of papyrus
+  const leaves=[];secs.forEach((h,si)=>{if(!leaves.length||shown.has(si)&&leaves[leaves.length-1].length)leaves.push([]);leaves[leaves.length-1].push(h)});
+  const body=leaves.map(l=>l.join(""))
+  if(!body.length)body.push(`<p class="lost"><i>The text of this ${v.short?"proverb":"chapter"} has not come down to us.</i></p>`);
   const prev=V[i-1],next=V[i+1],m=marks[id]||0,pl=place[id];
   const nav=(w,dir)=>`<button type="button" ${dir>0?'class="fwd"':""} data-id="${esc(w.id)}">${dir<0?`<span class="art">${art(w)}</span>`:""}<span><span class="k">${dir<0?"← ":""}${citeLong(w)}${dir>0?" →":""}</span><b class="nt">${esc(w.title)}</b></span>${dir>0?`<span class="art">${art(w)}</span>`:""}</button>`;
   const resumeBtn=(m>.02&&m<.95||pl)&&!o.resume&&!o.verse?`<button type="button" id="jump">Resume ${pl?"at "+mmss(pl.t):"at "+Math.round(m*100)+"%"}</button>`:"";
   $("room").innerHTML=`
-    <div class="sheet-wrap"><div class="sheet" id="sheet"><header class="chap-head"><div class="frame-g">${art(v,"hqdefault")}</div>
+    <div class="sheet-wrap" id="text"><div class="sheet" id="sheet"><header class="chap-head"><div class="frame-g">${art(v,"hqdefault")}</div>
       <div><div class="k">${citeLong(v)} · ${esc(BK[v.series].name.replace(/^The /,""))}${v.short?" · "+esc(v.sephira||"unfiled"):""} · ${mins(v)} min read</div><h1 tabindex="-1">${esc(v.title)}</h1>
       <p class="print-cite">The Next Testament, ${citeLong(v)} · ${esc(location.origin+location.pathname)}#${esc(id)}</p>
       <div class="acts">${v.yt?`<a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Watch on YouTube${v.duration?" · "+esc(v.duration):""} ↗</a>`:`<span class="said">${v.short?"spoken "+esc(v.date||""):"not on the channel yet"}</span>`}${v.yt&&n?`<button type="button" id="followBtn" aria-pressed="false">▶ Follow along</button>`:""}${resumeBtn}</div></div></header>
-    <article class="text" id="text">${body}</article>
-    <nav class="next" aria-label="Neighbouring chapters">${prev?nav(prev,-1):"<span></span>"}${next?nav(next,1):""}</nav></div></div>
+    <div class="text">${body[0]}</div></div>${body.slice(1).map(b=>`<div class="sheet"><div class="text">${b}</div></div>`).join("")}
+    <nav class="next" aria-label="Neighbouring chapters">${prev?nav(prev,-1):"<span></span>"}${next?nav(next,1):""}</nav></div>
     ${hs.length>1?`<aside class="rail"><span class="label">In this chapter</span><ol>${hs.map(h=>`<li><a href="#s${h.si}" data-s="${h.si}">${esc(h.h)}<small>${mmss(h.t)}</small></a></li>`).join("")}</ol></aside>`:""}`;
-  tear(id);
+  tear(id);verseLaces();unfurl();
   $("room").querySelectorAll(".next button").forEach(b=>b.onclick=()=>read(b.dataset.id));
   $("room").querySelectorAll(".rail a").forEach(a=>a.onclick=e=>{e.preventDefault();const h=$("s"+a.dataset.s);if(h)scrollTo({top:docTop(h)-90,behavior:calm()?"auto":"smooth"})});
   const toY=f=>{const t=$("text");return docTop(t)-90+(t.offsetHeight-innerHeight*.5)*f};
@@ -614,12 +619,12 @@ function toggleRibbon(n){
   if(on)ribbons.push({id:v.id,vn:n,t:p.t,sha:v.sha?v.sha.slice(0,6):null,q:snip(p.txt,140),at:Date.now()});else ribbons.splice(k,1);
   store.set("ribbons",ribbons);ribbonsDirty=true;
   el.classList.toggle("marked",on);el.querySelector(".rb").setAttribute("aria-pressed",on);
-  toast(on?`Marked ${cite(v)}:${n} with the ribbon · find it under Marked passages, at the back of the book`:`Ribbon lifted from ${cite(v)}:${n}`)}
+  toast(on?`${cite(v)}:${n} kept among the marked passages`:`${cite(v)}:${n} no longer kept`)}
 $("room").addEventListener("click",e=>{
   // Safari never focuses a clicked link or button; focus it, so a keyboard picks up where the click left off
   const vn=e.target.closest(".vn");if(vn){e.preventDefault();vn.focus({preventScroll:true});citeVerse(+vn.closest("p").dataset.v);return}
   const ts=e.target.closest("a.ts");if(ts&&player){e.preventDefault();seek(+ts.closest("p").dataset.t);return}
-  const rb=e.target.closest(".rb");if(rb){rb.focus({preventScroll:true});toggleRibbon(+rb.closest("p").dataset.v);return}
+  const rb=e.target.closest(".rb");if(rb){rb.focus({preventScroll:true});openPick(+rb.closest("p").dataset.v,rb);return}
   if(e.target.closest("#followBtn")){if($("player").hidden)follow();else stopFollow(true)}
 });
 const barH=()=>$("readroom").style.setProperty("--barh",$("topbar").querySelector(".bar-row").offsetHeight+"px");
@@ -648,9 +653,9 @@ addEventListener("scroll",()=>{
   marks[cur.id]=Math.max(marks[cur.id]||0,f);clearTimeout(window._ms);window._ms=setTimeout(savePlace,300);
 },{passive:true});
 $("toggleStrip").onclick=()=>{$("topbar").classList.toggle("tucked")};
-function toBook(fromHistory){const back=cur&&cur.id;stopFollow();closeConc();cur=null;$("readroom").hidden=true;$("shelf").hidden=false;$("contents").hidden=true;document.body.classList.remove("reading");aa(false);shelf();
+function toBook(fromHistory){const back=cur&&cur.id;stopFollow();closeConc();closePick();cur=null;$("readroom").hidden=true;$("shelf").hidden=false;$("contents").hidden=true;document.body.classList.remove("reading");aa(false);shelf();
   if(!fromHistory&&location.hash)history.pushState(null,"",location.pathname);openBook(true,back?pageOf(back):marksAt.C,back);jump(0)}
-$("toShelf").onclick=()=>toBook();
+$("toShelf").onclick=$("toBookIcon").onclick=()=>toBook();
 addEventListener("keydown",e=>{if(!cur||e.target.matches("input")||e.target.closest("#conc"))return;
   if(e.key==="Escape"){if(!$("conc").hidden){closeConc(true)}else if(!$("aa").hidden){aa(false);$("aaBtn").focus()}else toBook();return}
   const i=V.indexOf(cur);if(e.key==="ArrowRight"&&V[i+1])read(V[i+1].id);if(e.key==="ArrowLeft"&&V[i-1])read(V[i-1].id)});
@@ -700,6 +705,56 @@ $("conc").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.stopPropagation();closeConc(true)}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){const hs=[...$("conc").querySelectorAll(".hit")],i=hs.indexOf(document.activeElement);if(i>=0){e.preventDefault();(hs[i+(e.key==="ArrowDown"?1:-1)]||(e.key==="ArrowUp"?concFrom:null))?.focus()}}});
 addEventListener("pointerdown",e=>{if(!$("conc").hidden&&!e.target.closest("#conc,.srch"))closeConc()});
+
+/* ── ribbons in the chapter: tails hang in the margin of the verse they mark;
+   the picker lays a ribbon at a verse, or moves it there from wherever it lay ── */
+function verseLaces(){
+  document.querySelectorAll("#text .lt").forEach(x=>x.remove());
+  if(cur){const by={};LACES.forEach((c,i)=>{const l=laces[i];if(!l||!l.vn||l.id!==cur.id)return;const p=resolve(cur,l);if(p)(by[p.vn]=by[p.vn]||[]).push(i)});
+    for(const vn in by){const el=$("v"+vn);if(el)el.insertAdjacentHTML("beforeend",by[vn].map((i,k)=>`<i class="lt" style="--c:${LACES[i].c};--h:${LACES[i].h};--k:${k}" aria-hidden="true"></i>`).join(""))}}
+  paintRibbar()}
+const whereLace=l=>!l||l.rest?"loose":l.vn&&VID[l.id]?`${cite(VID[l.id])}:${resolve(VID[l.id],l)?.vn||l.vn}`:`page ${lacePage(l)}`;
+let pickFor=null;
+function openPick(n,anchor){
+  const v=cur,box=$("ribpick");if(!v)return;
+  if(pickFor===n&&!box.hidden)return closePick(true);pickFor=n;
+  const kept=ribbons.some(r=>r.id===v.id&&resolve(v,r)?.vn===n);
+  box.innerHTML=`<div class="rp-h">${cite(v)}:${n}</div>`+LACES.map((c,i)=>{const l=laces[i],here=!!(l&&l.vn&&l.id===v.id&&resolve(v,l)?.vn===n);
+    return `<button type="button" data-i="${i}" aria-pressed="${here}" style="--c:${c.c};--h:${c.h}"><i></i><span>${c.name}</span><small>${here?"here":whereLace(l)}</small></button>`}).join("")
+    +`<button type="button" class="keep" aria-pressed="${kept}"><b>❦</b><span>Keep</span><small>${kept?"kept":"marked passages"}</small></button>`;
+  box.hidden=false;const r=anchor.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;
+  box.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.right+10))+"px";box.style.top=Math.max(8,Math.min(innerHeight-bh-8,r.top-10))+"px";
+  box.querySelector("button").focus({preventScroll:true})}
+function closePick(refocus){const box=$("ribpick");if(box.hidden)return;box.hidden=true;const n=pickFor;pickFor=null;if(refocus&&n)$("v"+n)?.querySelector(".rb")?.focus({preventScroll:true})}
+$("ribpick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!cur)return;const n=pickFor,v=cur,p=paras(v)[n-1];
+  if(b.classList.contains("keep")){closePick(true);toggleRibbon(n);return}
+  const i=+b.dataset.i,here=b.getAttribute("aria-pressed")==="true";
+  laces[i]=here?null:{id:v.id,vn:n,t:p.t,sha:v.sha?v.sha.slice(0,6):null};store.set("laces",laces);
+  say(here?`${LACES[i].name} ribbon lifted`:`${LACES[i].name} ribbon laid at ${cite(v)}:${n}`);closePick(true);verseLaces()});
+$("ribpick").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closePick(true)}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){const bs=[...$("ribpick").querySelectorAll("button")],k=bs.indexOf(document.activeElement);if(k>=0){e.preventDefault();bs[(k+(e.key==="ArrowDown"?1:bs.length-1))%bs.length].focus()}}});
+addEventListener("pointerdown",e=>{if(!$("ribpick").hidden&&!e.target.closest("#ribpick,.rb"))closePick()});
+addEventListener("scroll",()=>{if(!$("ribpick").hidden)closePick()},{passive:true});
+// the same four ribbons hang from the top bar: a laid one takes you to its place, a loose one lays itself at the verse you are reading
+function verseAtLine(){const t=$("text");if(!t)return null;const r=t.getBoundingClientRect();let el=null;
+  for(const dy of [0,24,-24,60])if(!el)el=document.elementFromPoint(r.left+Math.min(r.width/2,200),innerHeight*.4+dy)?.closest?.("p[data-v]");return el?+el.dataset.v:null}
+function paintRibbar(){
+  $("ribbar").innerHTML=LACES.map((c,i)=>{const l=laces[i],loose=!l||!!l.rest;
+    return `<button type="button" data-i="${i}" class="${loose?"loose":""}" style="--c:${c.c};--h:${c.h}" aria-label="${c.name} ribbon, ${whereLace(l)}" title="${c.name} · ${whereLace(l)}"><i></i></button>`}).join("")}
+$("ribbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,l=laces[i];
+  if(l&&l.vn&&VID[l.id]){openHash(lhash(l));return}
+  if(l&&!l.rest&&lacePage(l)!=null){const p=lacePage(l);toBook();turnTo(p);return}
+  const n=cur&&verseAtLine();if(!n)return;const p=paras(cur)[n-1];
+  laces[i]={id:cur.id,vn:n,t:p.t,sha:cur.sha?cur.sha.slice(0,6):null};store.set("laces",laces);say(`${LACES[i].name} ribbon laid at ${cite(cur)}:${n}`);verseLaces()});
+
+/* ── leaves unfurl as they come into view, top edge first ── */
+let furlObs=null;
+function unfurl(){
+  furlObs&&furlObs.disconnect();if(calm()||!("IntersectionObserver" in window))return;
+  furlObs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const sh=e.target;furlObs.unobserve(sh);
+    sh.classList.replace("furl","unfurl");sh.addEventListener("animationend",()=>sh.classList.remove("unfurl"),{once:true});
+    setTimeout(()=>sh.classList.remove("unfurl"),1400)}),{rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll("#room .sheet").forEach(sh=>{sh.classList.add("furl");furlObs.observe(sh)})}
 
 /* ── follow along: the video plays in a corner and the verse being spoken
    lights up. The player loads only after a click (a site rule: no iframe
