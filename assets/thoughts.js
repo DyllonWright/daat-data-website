@@ -283,7 +283,7 @@
     daat: "Da'at, the hollow dashed sphere, waits empty. Press and hold it.",
     pillar: 'Climb the middle column, Malkuth up to Keter, one sphere at a time.'
   };
-  var HUNT_DONE = 'Three of three. The rose opens at the heart of the Tree.';
+  var HUNT_DONE = 'Three of three. The rose opens on the cross.';
   var haveHunt = {}, climbed = 0, climbTimer = 0;
   function tallyHunt() {
     var box = $('tt-hunt'), hint = $('tt-hunt-hint');
@@ -432,8 +432,8 @@
   }
 
   /* ── the Rosy Cross: hidden until all three hidden things turn up. A plain
-     wooden cross down the middle pillar, planted in the Earth, its bar
-     through Tiferet, and a rose blooming around Tiferet, the heart. */
+     wooden cross down the middle pillar, planted in the Earth, its bar just
+     above Tiferet, the rose at the crossing. */
   function rosyCross(defs) {
     var wood = sv('linearGradient', { id: 'tt-wood', x1: '0', y1: '0', x2: '1', y2: '0' }, defs);
     sv('stop', { offset: '0%', 'stop-color': '#4a301a' }, wood);
@@ -447,7 +447,9 @@
     sv('stop', { offset: '60%', 'stop-color': '#a3202f' }, petal);
     sv('stop', { offset: '100%', 'stop-color': '#d9566a' }, petal);
 
-    var t = SEF.Tiferet, BW = 22, top = 104, foot = H + 30, half = 150;
+    // the bar and the rose sit just above Tiferet, the heart, near enough to
+    // touch it, clear enough not to hide behind it
+    var t = { y: SEF.Tiferet.y - 50 }, BW = 22, top = 104, foot = H + 30, half = 150;
     var g = sv('g', { class: 'tt-rosecross', 'aria-hidden': 'true' }, cosmos);
     sv('rect', { class: 'tt-beam', x: CX - BW / 2, y: top, width: BW, height: foot - top, fill: 'url(#tt-wood)' }, g);
     sv('rect', { class: 'tt-beam', x: CX - half, y: t.y - BW / 2, width: half * 2, height: BW, fill: 'url(#tt-wood-h)' }, g);
@@ -460,13 +462,13 @@
     });
     // the rose: three rings of five petals, outermost darkest
     var rose = sv('g', { class: 'tt-rose' }, sv('g', { transform: 'translate(' + CX + ' ' + t.y + ')' }, g));
-    [[48, 0, 1], [36, 36, 0.92], [25, 0, 0.85], [15, 36, 0.8]].forEach(function (ring) {
+    [[33, 0, 1], [25, 36, 0.92], [17, 0, 0.85], [10, 36, 0.8]].forEach(function (ring) {
       for (var k = 0; k < 5; k++) {
         sv('ellipse', { cx: 0, cy: -ring[0] * 0.55, rx: ring[0] * 0.44, ry: ring[0] * 0.58, fill: 'url(#tt-petal)',
           'fill-opacity': ring[2], transform: 'rotate(' + (k * 72 + ring[1]) + ')' }, rose);
       }
     });
-    sv('circle', { r: 4, fill: '#e8c887' }, rose);
+    sv('circle', { r: 3, fill: '#e8c887' }, rose);
   }
 
   /* ── the turning Earth: orthographic, viewed from 25S so only the
