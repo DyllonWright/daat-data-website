@@ -59,6 +59,7 @@ END = "<!-- MASTHEAD:END -->"
 
 NAV = [
     ("videos.html", "Videos", False),
+    ("read-along.html", "Transcripture", False),
     ("exodus.html", "Project Exodus", False),
     ("non-nominalism.html", "Non-Nominalism", False),
     ("exit-interview.html", "Between Great Works", False),
