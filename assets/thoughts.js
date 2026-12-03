@@ -136,7 +136,7 @@
 
   function buildTree() {
     var host = $('tt-tree');
-    var svg = sv('svg', { viewBox: '-74 0 ' + (W + 148) + ' ' + H, role: 'group', 'aria-label': 'The Tree of Life, eleven sefirot' });
+    var svg = sv('svg', { viewBox: '-74 -66 ' + (W + 148) + ' ' + (H + 132), role: 'group', 'aria-label': 'The Tree of Life, eleven sefirot' });
     var defs = sv('defs', {}, svg);
     var glow = sv('radialGradient', { id: 'tt-glow' }, defs);
     sv('stop', { offset: '0%', 'stop-color': '#e8c887', 'stop-opacity': '.30' }, glow);
@@ -147,6 +147,7 @@
     sv('stop', { offset: '100%', 'stop-color': '#e8c887', 'stop-opacity': '0' }, spark);
 
     sv('circle', { cx: CX, cy: CY, r: 300, fill: 'url(#tt-glow)', class: 'tt-aura' }, svg);
+    buildCosmos(svg, defs);
 
     abyss = sv('line', { class: 'tt-abyss' }, svg);
     var pathG = sv('g', { class: 'tt-paths' }, svg);
@@ -156,6 +157,7 @@
     flash = sv('polyline', { class: 'tt-flash' }, svg);
     pillar = sv('polyline', { class: 'tt-pillar' }, svg);
     sparkLayer = sv('g', { class: 'tt-sparks' }, svg);
+    boltLayer = sv('g', { class: 'tt-bolts' }, svg);
 
     var nodeG = sv('g', { class: 'tt-nodes' }, svg);
     tree.forEach(function (name) {
@@ -334,6 +336,49 @@
     });
   }
 
+  /* ── the backdrop: space, the three veils above the crown, Earth below
+     the kingdom. Everything here turns with the Tree. Above Keter sit the
+     veils of negative existence, innermost first: Ein Sof Aur (limitless
+     light), Ein Sof (the limitless), Ein (nothing). */
+  var cosmos = null;
+  function buildCosmos(svg, defs) {
+    var earth = sv('radialGradient', { id: 'tt-earth', cx: '50%', cy: '0%', r: '75%' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#2f6f8f', 'stop-opacity': '.55' }, earth);
+    sv('stop', { offset: '18%', 'stop-color': '#1d4a3a', 'stop-opacity': '.45' }, earth);
+    sv('stop', { offset: '60%', 'stop-color': '#0d1a1c', 'stop-opacity': '.5' }, earth);
+    sv('stop', { offset: '100%', 'stop-color': '#0b0a08', 'stop-opacity': '0' }, earth);
+    var light = sv('radialGradient', { id: 'tt-aur' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#fff4d6', 'stop-opacity': '.16' }, light);
+    sv('stop', { offset: '100%', 'stop-color': '#fff4d6', 'stop-opacity': '0' }, light);
+
+    cosmos = sv('g', { class: 'tt-cosmos', 'aria-hidden': 'true' }, svg);
+    // space: a fixed scatter, the same every visit
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < 70; i++) {
+      sv('circle', { class: 'tt-star', cx: (-70 + rnd() * (W + 140)).toFixed(1), cy: (-52 + rnd() * (H + 104)).toFixed(1),
+        r: (0.4 + rnd() * 0.9).toFixed(2), style: 'opacity:' + (0.15 + rnd() * 0.4).toFixed(2) }, cosmos);
+    }
+    // Earth, its limb just under Malkuth
+    sv('circle', { class: 'tt-earth', cx: CX, cy: H + 404, r: 430, fill: 'url(#tt-earth)' }, cosmos);
+    sv('path', { class: 'tt-limb', d: 'M' + (CX - 300) + ' ' + (H + 86) + ' Q ' + CX + ' ' + (H - 54) + ' ' + (CX + 300) + ' ' + (H + 86) }, cosmos);
+    // the veils, arcs over the crown
+    var k = SEF.Keter, veils = [['Ein Sof Aur', 'אין סוף אור', 44],
+      ['Ein Sof', 'אין סוף', 72], ['Ein', 'אין', 100]];
+    sv('circle', { cx: k.x, cy: k.y, r: 60, fill: 'url(#tt-aur)' }, cosmos);
+    veils.forEach(function (v, n) {
+      var r = v[2];
+      sv('path', { class: 'tt-veil tt-veil-' + n,
+        d: 'M' + (k.x - r) + ' ' + k.y + ' A ' + r + ' ' + r + ' 0 0 1 ' + (k.x + r) + ' ' + k.y }, cosmos);
+      var t = sv('text', { class: 'tt-veil-name', x: k.x, y: k.y - r - 3, 'text-anchor': 'middle' }, cosmos);
+      var he = sv('tspan', { class: 'tt-veil-he' }, t);
+      he.textContent = v[1];
+      he.setAttribute('direction', 'rtl');
+      var en = sv('tspan', { dx: 4 }, t);
+      en.textContent = v[0].toUpperCase();
+    });
+  }
+
   /* place everything for the current flip */
   function layout() {
     var pos = {};
@@ -343,6 +388,7 @@
       l.n.setAttribute('x1', a[0].toFixed(1)); l.n.setAttribute('y1', a[1].toFixed(1));
       l.n.setAttribute('x2', b[0].toFixed(1)); l.n.setAttribute('y2', b[1].toFixed(1));
     });
+    if (cosmos) { cosmos.setAttribute('transform', 'rotate(' + (180 * flip).toFixed(1) + ' ' + CX + ' ' + CY + ')'); }
     var ab1 = turned(46, SEF["Da'at"].y), ab2 = turned(354, SEF["Da'at"].y);
     abyss.setAttribute('x1', ab1[0].toFixed(1)); abyss.setAttribute('y1', ab1[1].toFixed(1));
     abyss.setAttribute('x2', ab2[0].toFixed(1)); abyss.setAttribute('y2', ab2[1].toFixed(1));
@@ -422,6 +468,102 @@
       sparkLayer.classList.add('is-done');
       setTimeout(function () { sparkLayer.textContent = ''; sparkLayer.classList.remove('is-done'); }, 700);
       then();
+    }
+  }
+
+  /* ── the Flaming Sword ─────────────────────────────────────────────────
+     Every press throws its own bolt into its own group, so presses stack
+     rather than restart. A bolt lives about three seconds, give or take:
+     a jagged white strike tears through all eleven spheres almost at once,
+     dies fast, and leaves a gold residue that flows from Keter down the
+     zigzag, ringing each sphere it touches. The jag differs every time. */
+  var boltLayer = null, bolts = 0;
+  function bolt() {
+    if (!boltLayer) { return; }
+    var pts = tree.map(function (n) { return turned(SEF[n].x, SEF[n].y); });
+    var cum = [0], total = 0;
+    for (var j = 1; j < pts.length; j++) {
+      total += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+      cum.push(total);
+    }
+    function str(list) { return list.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+    // the strike's jag: each leg broken into a few kinks thrown off the line
+    var jag = [pts[0]];
+    for (var a = 1; a < pts.length; a++) {
+      var p0 = pts[a - 1], p1 = pts[a], dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+      var len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, kinks = 2 + Math.floor(Math.random() * 3);
+      for (var k = 1; k <= kinks; k++) {
+        var f = k / (kinks + 1), off = (Math.random() - 0.5) * Math.min(26, len * 0.28);
+        jag.push([p0[0] + dx * f + nx * off, p0[1] + dy * f + ny * off]);
+      }
+      jag.push(p1);
+    }
+    var g = sv('g', { class: 'tt-bolt' }, boltLayer);
+    var glow = sv('polyline', { class: 'tt-bolt-glow', points: str(jag) }, g);
+    var fork = sv('polyline', { class: 'tt-bolt-core', points: str(jag) }, g);
+    var resid = sv('polyline', { class: 'tt-bolt-resid', points: str(pts) }, g);
+    var head = sv('circle', { class: 'tt-bolt-head', r: 7, cx: pts[0][0], cy: pts[0][1], fill: 'url(#tt-spark)' }, g);
+    var jagLen = fork.getTotalLength ? fork.getTotalLength() : total * 1.3;
+    [glow, fork].forEach(function (n) { n.style.strokeDasharray = jagLen + ' ' + jagLen; n.style.strokeDashoffset = jagLen; });
+    var TAIL = total * 0.22;
+    resid.style.strokeDasharray = TAIL + ' ' + (total + TAIL);
+    resid.style.strokeDashoffset = TAIL;
+
+    var T = 3000 * (0.8 + Math.random() * 0.4);           // the whole bolt
+    var HIT = 110 + Math.random() * 90;                    // the strike
+    var FADE = 280 + Math.random() * 140;                  // its death
+    var FLOW0 = HIT * 0.6;                                 // the residue sets off
+    var rung = pts.map(function () { return 0; });
+    var t0 = null;
+    bolts++;
+    $('tt-sword').classList.add('is-striking');
+
+    function ring(i, cls) {
+      var r = sv('circle', { class: 'tt-bolt-ring ' + cls, cx: pts[i][0].toFixed(1), cy: pts[i][1].toFixed(1), r: R + 4 }, g);
+      setTimeout(function () { if (r.parentNode) { r.parentNode.removeChild(r); } }, 900);
+    }
+
+    if (reduceMotion) {
+      glow.style.strokeDashoffset = 0; fork.style.strokeDashoffset = 0;
+      g.style.transition = 'opacity .6s ease'; g.style.opacity = '1';
+      setTimeout(function () { g.style.opacity = '0'; }, 250);
+      setTimeout(done, 900);
+      return;
+    }
+
+    requestAnimationFrame(function frame(ts) {
+      if (t0 === null) { t0 = ts; }
+      var t = ts - t0;
+      // the strike: near-instant, trickling sphere to sphere
+      var h = Math.min(1, t / HIT), he = 1 - Math.pow(1 - h, 3);
+      glow.style.strokeDashoffset = fork.style.strokeDashoffset = (jagLen * (1 - he)).toFixed(1);
+      for (var i = 0; i < pts.length; i++) {
+        if (!(rung[i] & 1) && he * total >= cum[i] - 0.5) { rung[i] |= 1; ring(i, 'is-hit'); }
+      }
+      var fo = t <= HIT ? 1 : Math.max(0, 1 - (t - HIT) / FADE);
+      fork.style.opacity = fo.toFixed(3);
+      glow.style.opacity = (fo * 0.9).toFixed(3);
+      // the residue: a gold comet down the zigzag, sphere by sphere
+      var q = Math.max(0, Math.min(1, (t - FLOW0) / (T - FLOW0)));
+      var qe = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+      var at = qe * (total + TAIL);
+      resid.style.strokeDashoffset = (TAIL - at).toFixed(1);
+      var hd = Math.min(total, at), s = 0;
+      while (s < cum.length - 2 && hd > cum[s + 1]) { s++; }
+      var segL = cum[s + 1] - cum[s] || 1, fr = Math.min(1, (hd - cum[s]) / segL);
+      head.setAttribute('cx', (pts[s][0] + (pts[s + 1][0] - pts[s][0]) * fr).toFixed(1));
+      head.setAttribute('cy', (pts[s][1] + (pts[s + 1][1] - pts[s][1]) * fr).toFixed(1));
+      head.style.opacity = (q <= 0 ? 0 : at > total ? Math.max(0, 1 - (at - total) / TAIL) : 0.9).toFixed(3);
+      for (var m = 0; m < pts.length; m++) {
+        if (!(rung[m] & 2) && q > 0 && hd >= cum[m] - 0.5) { rung[m] |= 2; ring(m, 'is-touch'); }
+      }
+      if (t < T) { requestAnimationFrame(frame); } else { done(); }
+    });
+
+    function done() {
+      g.style.transition = 'opacity .25s ease'; g.style.opacity = '0';
+      setTimeout(function () { if (g.parentNode) { g.parentNode.removeChild(g); } }, 300);
+      if (--bolts <= 0) { bolts = 0; $('tt-sword').classList.remove('is-striking'); }
     }
   }
 
@@ -882,11 +1024,7 @@
 
     wireSaturn();
     // the Flaming Sword: the spark runs the whole flash, crown to kingdom
-    $('tt-sword').addEventListener('click', function () {
-      var b = this;
-      b.classList.add('is-striking');
-      strike({ sefirah: tree[tree.length - 1] }, function () { b.classList.remove('is-striking'); });
-    });
+    $('tt-sword').addEventListener('click', bolt);
     tallyHunt();
     $('tt-waiting').hidden = true;
     $('tt-stage').hidden = false;
