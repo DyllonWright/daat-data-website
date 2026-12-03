@@ -283,7 +283,7 @@
     daat: "Da'at, the hollow dashed sphere, waits empty. Press and hold it.",
     pillar: 'Climb the middle column, Malkuth up to Keter, one sphere at a time.'
   };
-  var HUNT_DONE = 'Three of three. Now you see it my way.';
+  var HUNT_DONE = 'Three of three. The rose opens at the heart of the Tree.';
   var haveHunt = {}, climbed = 0, climbTimer = 0;
   function tallyHunt() {
     var box = $('tt-hunt'), hint = $('tt-hunt-hint');
@@ -304,6 +304,8 @@
     haveHunt[k] = true;
     document.body.classList.add('tt-found-' + k);
     tallyHunt();
+    // all three: the Rosy Cross rises behind the Tree
+    if (HUNT.every(function (h) { return haveHunt[h]; })) { document.body.classList.add('tt-found-all'); }
   }
   // Malkuth to Keter up the middle pillar, one sefirah at a time
   function climb(name) {
@@ -410,6 +412,7 @@
     eHe.textContent = 'ארץ';
     eHe.setAttribute('direction', 'rtl');
     sv('tspan', { dx: 4 }, eName).textContent = 'ERETZ';
+    rosyCross(defs);
     sv('path', { class: 'tt-limb', d: 'M' + (CX - 300) + ' ' + (H + 86) + ' Q ' + CX + ' ' + (H - 54) + ' ' + (CX + 300) + ' ' + (H + 86) }, cosmos);
     // the veils, arcs over the crown
     var k = SEF.Keter, veils = [['Ein Sof Aur', 'אין סוף אור', 44],
@@ -426,6 +429,44 @@
       var en = sv('tspan', { dx: 4 }, t);
       en.textContent = v[0].toUpperCase();
     });
+  }
+
+  /* ── the Rosy Cross: hidden until all three hidden things turn up. A plain
+     wooden cross down the middle pillar, planted in the Earth, its bar
+     through Tiferet, and a rose blooming around Tiferet, the heart. */
+  function rosyCross(defs) {
+    var wood = sv('linearGradient', { id: 'tt-wood', x1: '0', y1: '0', x2: '1', y2: '0' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#4a301a' }, wood);
+    sv('stop', { offset: '45%', 'stop-color': '#6b4a2b' }, wood);
+    sv('stop', { offset: '100%', 'stop-color': '#3a2412' }, wood);
+    var woodH = sv('linearGradient', { id: 'tt-wood-h', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#6b4a2b' }, woodH);
+    sv('stop', { offset: '100%', 'stop-color': '#3a2412' }, woodH);
+    var petal = sv('radialGradient', { id: 'tt-petal', cx: '50%', cy: '85%', r: '90%' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#5e0f1c' }, petal);
+    sv('stop', { offset: '60%', 'stop-color': '#a3202f' }, petal);
+    sv('stop', { offset: '100%', 'stop-color': '#d9566a' }, petal);
+
+    var t = SEF.Tiferet, BW = 22, top = 104, foot = H + 30, half = 150;
+    var g = sv('g', { class: 'tt-rosecross', 'aria-hidden': 'true' }, cosmos);
+    sv('rect', { class: 'tt-beam', x: CX - BW / 2, y: top, width: BW, height: foot - top, fill: 'url(#tt-wood)' }, g);
+    sv('rect', { class: 'tt-beam', x: CX - half, y: t.y - BW / 2, width: half * 2, height: BW, fill: 'url(#tt-wood-h)' }, g);
+    // a little grain, nothing carved
+    [[-4, top + 12, foot - 30], [3, top + 40, t.y - 30], [5, t.y + 30, foot - 10]].forEach(function (l) {
+      sv('path', { class: 'tt-grain', d: 'M' + (CX + l[0]) + ' ' + l[1] + ' Q ' + (CX + l[0] + 2) + ' ' + ((l[1] + l[2]) / 2) + ' ' + (CX + l[0]) + ' ' + l[2] }, g);
+    });
+    [[-3, CX - half + 14, CX - 30], [4, CX + 30, CX + half - 12]].forEach(function (l) {
+      sv('path', { class: 'tt-grain', d: 'M' + l[1] + ' ' + (t.y + l[0]) + ' Q ' + ((l[1] + l[2]) / 2) + ' ' + (t.y + l[0] + 1.5) + ' ' + l[2] + ' ' + (t.y + l[0]) }, g);
+    });
+    // the rose: three rings of five petals, outermost darkest
+    var rose = sv('g', { class: 'tt-rose' }, sv('g', { transform: 'translate(' + CX + ' ' + t.y + ')' }, g));
+    [[48, 0, 1], [36, 36, 0.92], [25, 0, 0.85], [15, 36, 0.8]].forEach(function (ring) {
+      for (var k = 0; k < 5; k++) {
+        sv('ellipse', { cx: 0, cy: -ring[0] * 0.55, rx: ring[0] * 0.44, ry: ring[0] * 0.58, fill: 'url(#tt-petal)',
+          'fill-opacity': ring[2], transform: 'rotate(' + (k * 72 + ring[1]) + ')' }, rose);
+      }
+    });
+    sv('circle', { r: 4, fill: '#e8c887' }, rose);
   }
 
   /* ── the turning Earth: orthographic, viewed from 25S so only the

@@ -326,3 +326,15 @@ mark{background:rgba(232,200,135,.28);color:var(--ink);padding:0 .08em}
   radial-gradient(ellipse 70% 55% at 50% 70%,rgba(232,200,135,.06),transparent 70%),
   radial-gradient(ellipse 75% 70% at 50% 66%,transparent 30%,rgba(0,0,0,.72) 100%),
   var(--tt-bay)}
+
+/* the Rosy Cross: the reward for all three hidden things */
+.tt-rosecross{opacity:0;transition:opacity 2.6s ease;pointer-events:none}
+.tt-found-all .tt-rosecross{opacity:.55}
+.tt-beam{stroke:#24160b;stroke-width:1}
+.tt-grain{fill:none;stroke:#2a1a0d;stroke-width:.7;opacity:.6}
+.tt-rose ellipse{stroke:#3d0810;stroke-width:.6}
+@media (prefers-reduced-motion:no-preference){
+  .tt-rose{transform-box:fill-box;transform-origin:center}
+  .tt-found-all .tt-rose{animation:tt-bloom 3s ease-out}
+}
+@keyframes tt-bloom{from{transform:scale(.3) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
