@@ -3,20 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Exit Interview — Da'at Data</title>
-<meta name="description" content="A novel. A man gives two weeks' notice at an insurance company after ten years, and spends his last days looking for the reason he will put on the exit interview form.">
+<title>Between Great Works — Da'at Data</title>
+<meta name="description" content="A novel. Ten years. Two weeks&rsquo; notice. One box left blank.">
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/exit-interview.css?v=b64372f4">
 <link rel="canonical" href="https://daatdata.net/exit-interview">
 <meta property="og:title" content="Exit Interview — a novel">
-<meta property="og:description" content="A man gives two weeks' notice at an insurance company after ten years, and spends his last days looking for the reason he will put on the exit interview form.">
+<meta property="og:description" content="Ten years. Two weeks&rsquo; notice. One box left blank.">
 <meta property="og:image" content="https://daatdata.net/assets/exit-interview-card.jpg">
 <meta property="og:type" content="book">
 <meta property="og:url" content="https://daatdata.net/exit-interview">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Exit Interview — a novel">
-<meta name="twitter:description" content="A man gives two weeks' notice at an insurance company after ten years, and spends his last days looking for the reason he will put on the exit interview form.">
+<meta name="twitter:description" content="Ten years. Two weeks&rsquo; notice. One box left blank.">
 <meta name="twitter:image" content="https://daatdata.net/assets/exit-interview-card.jpg">
 
 <!-- THE SOURCE REPOSITORY STAYS PRIVATE. See
@@ -30,8 +31,8 @@
      over.
 
      The page renders assets/exit-interview-cover-560.jpg, a 560x840 copy
-     that scripts/shrink-assets.py derives from it. .cover-layout caps the
-     art at 280px, so 560 covers a 2x screen; the original at 401 KB carried
+     that scripts/shrink-assets.py derives from it. The form clips it on as
+     Attachment A at 220px or less, so 560 covers a 2x screen; the original at 401 KB carried
      this page 63% past the 250 KB ceiling on its own. The original stays
      beside it as the source for any future derivation, exactly as
      hero-bg.jpg and logo-mark-224.png did.
@@ -182,7 +183,7 @@
     <a href="videos">Videos</a>
     <a href="exodus">Project Exodus</a>
     <a href="non-nominalism">Non-Nominalism</a>
-    <a href="exit-interview" aria-current="page">Exit Interview</a>
+    <a href="exit-interview" aria-current="page">Between Great Works</a>
     <a href="poetry">Poetry</a>
     <a href="inspiration">Inspiration</a>
     <a href="horrible-ideas">Horrible Ideas</a>
@@ -209,60 +210,149 @@
 
 <header class="page-hero">
   <div class="wrap">
-    <p class="kicker">A novel</p>
-    <h1>Exit Interview</h1>
+    <p class="kicker">Fiction</p>
+    <h1>Between Great Works</h1>
   </div>
 </header>
 
 <div class="wrap">
 
-  <section class="first">
-    <div class="cover-layout">
-      <div class="cover-art">
-        <img src="assets/exit-interview-cover-560.jpg"
-             alt="Cover of the novel Exit Interview: a top-down view of an off-white bureaucratic form on dark wood, most of its fields redacted, a passport photograph of a man in dark glasses paper-clipped to the corner, and one legible line reading Reason for Existing, the s struck through in green ballpoint, answered by hand in blue cursive: Why Not.">
+  <!-- THE FOLDERS. Three manila folders filed one behind another, each with
+       its own tab: E-I, 2222, NULL. Without JavaScript the tabs jump to their
+       sheet and all three sheets show in a column. Most fields stay redacted;
+       the scratch-off bars hide short hints only, never a synopsis. Nothing
+       here submits, stores or sends anything. -->
+  <section class="first ei-cabinet" aria-label="Files on record">
+    <div class="ei-drawer">
+      <div class="ei-tabs" data-ei-tabs>
+        <a class="ei-ftab" href="#file-ei" id="tab-ei"><span>E-I</span></a>
+        <a class="ei-ftab" href="#file-2222" id="tab-2222"><span>2222</span></a>
+        <a class="ei-ftab" href="#file-null" id="tab-null"><span>NULL</span></a>
       </div>
-      <div class="prose">
-        <p>
-          The illusion of what success means in the corporate world dawns on Mr. E as he
-          counts the ten years of his prime he gave to an insurance company. What purpose did it
-          serve? He turned in his two weeks' notice without a reason, and the book follows his
-          last days there while he looks for one.
-        </p>
-        <p>
-          Maybe a subconscious desire pushed him out. Maybe he grasps for something more
-          meaningful. Maybe he simply faces a third life crisis as his thirty-third birthday
-          approaches. He cannot settle it, and the answers multiply: what he tells himself,
-          what he tells his boss, Mr. Yalda, and what he will put on the exit interview
-          paperwork. His notice coincides with his tenth anniversary, and he still has to
-          decide what to tell his coworkers.
-        </p>
-        <p>
-          Influences: Kafka, Faust, <em>Siddhartha</em>, and Robert Anton Wilson's
-          <em>Prometheus Rising</em>.
-        </p>
-      </div>
-    </div>
-  </section>
 
-  <section>
-    <div class="section-heading left">
-      <h2>2222</h2>
-    </div>
-    <div class="cover-layout">
-      <div class="cover-art">
-        <div role="img" aria-label="No cover yet"
-             style="display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;box-sizing:border-box;border:1px solid var(--border-soft);border-radius:6px;background:rgba(0,0,0,0.35);box-shadow:0 18px 50px rgba(0,0,0,0.6);color:var(--gold);font-family:Georgia,serif;font-size:7rem;line-height:1">?</div>
-      </div>
-      <div class="prose">
-        <p>
-          Science fiction, set after a new AGI takes over, where machine-whispering
-          technomancers form the new priest class.
-        </p>
-        <p>
-          Influences: Ayn Rand, <em>I Have No Mouth and I Must Scream</em>, and the essays on
-          AI by Anthropic's CEO Dario Amodei.
-        </p>
+      <div class="ei-jacket">
+        <span class="ei-back ei-back-1" aria-hidden="true"></span>
+        <span class="ei-back ei-back-2" aria-hidden="true"></span>
+
+
+        <!-- E-I -->
+        <div class="ei-panel" id="file-ei">
+          <div class="ei-pile" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <article class="ei-sheet" aria-labelledby="ei-form-title">
+            <span class="ei-ring" aria-hidden="true"></span>
+            <svg class="ei-seal" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <defs>
+                <path id="ei-seal-ring" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/>
+                <filter id="ei-ink" x="-10%" y="-10%" width="120%" height="120%">
+                  <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="9" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="w"/>
+                  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4" result="g"/>
+                  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="holes"/>
+                  <feComposite in="w" in2="holes" operator="in"/>
+                </filter>
+              </defs>
+              <g filter="url(#ei-ink)" fill="none" stroke="#a8281f">
+                <circle cx="100" cy="100" r="93" stroke-width="5"/>
+                <circle cx="100" cy="100" r="86" stroke-width="1.6"/>
+                <circle cx="100" cy="100" r="58" stroke-width="2"/>
+                <text fill="#a8281f" stroke="none" font-family="Arial Narrow, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="3.2">
+                  <textPath href="#ei-seal-ring">PERSONNEL &#9733; DO NOT REMOVE &#9733; FILE ROOM 9 &#9733;</textPath>
+                </text>
+                <path d="M100 62 l5.6 17.3 h18.2 l-14.7 10.7 5.6 17.3 -14.7 -10.7 -14.7 10.7 5.6 -17.3 -14.7 -10.7 h18.2 z" fill="#a8281f" stroke="none" opacity=".85"/>
+                <rect x="12" y="104" width="176" height="40" fill="#fff" stroke-width="4"/>
+                <rect x="17" y="109" width="166" height="30" stroke-width="1.4"/>
+                <text x="100" y="133" text-anchor="middle" fill="#a8281f" stroke="none" font-family="Arial Narrow, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="2.4">TOP SECRET</text>
+              </g>
+            </svg>
+
+            <header class="ei-head">
+              <p class="ei-formno"><span>Form EI-10</span><span>Separation of employment</span></p>
+              <h2 id="ei-form-title">Exit Interview</h2>
+            </header>
+
+            <div class="ei-top">
+              <figure class="ei-attach">
+                <img src="assets/exit-interview-cover-560.jpg" width="560" height="840"
+                     alt="Cover of the novel Exit Interview: a top-down view of an off-white bureaucratic form on dark wood, most of its fields redacted, a passport photograph of a man in dark glasses paper-clipped to the corner, and one legible line reading Reason for Existing, the s struck through in green ballpoint, answered by hand in blue cursive: Why Not.">
+                <figcaption>ATT. A</figcaption>
+              </figure>
+
+              <div class="ei-part">
+                <h3><span>Pt. 1</span> Employee</h3>
+                <dl class="ei-fields">
+                  <div><dt>EE</dt><dd data-ei-typed>MR. E</dd></div>
+                  <div><dt>ER</dt><dd><span class="ei-scratch" data-ei-scratch data-ei-worn>WITHHELD BY REQUEST</span></dd></div>
+                  <div><dt>SUPV</dt><dd data-ei-typed>MR. Y</dd></div>
+                  <div><dt>LOS</dt><dd data-ei-typed>10 YRS</dd></div>
+                  <div><dt>NTC</dt><dd data-ei-typed>2 WKS</dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="ei-part">
+              <h3><span>Pt. 2</span> Reason for leaving</h3>
+              <button type="button" class="ei-box" data-ei-answer aria-label="State your reason for leaving. Left blank. Press to write an answer.">
+                <span class="ei-pen" data-ei-pen aria-hidden="true">why not</span>
+                <span class="ei-stamp ei-stamp-incomplete" aria-hidden="true">Incomplete</span>
+              </button>
+
+              <fieldset class="ei-checks" data-ei-checks>
+                <legend>If unsure, check one (1)</legend>
+                <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span class="ei-scratch" data-ei-scratch>NOT APPLICABLE</span></label>
+                <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span class="ei-scratch" data-ei-scratch>REDACTED</span></label>
+                <label><input type="checkbox" name="ei-maybe"><span class="ei-mark" aria-hidden="true"></span><span>OTH (SEE ATT. A)</span></label>
+                <p class="ei-pencil" data-ei-pencil aria-live="polite"></p>
+              </fieldset>
+            </div>
+
+            <div class="ei-part">
+              <h3><span>Pt. 3</span> Remarks</h3>
+              <p class="ei-typed ei-remarks"><span class="ei-scratch" data-ei-scratch>ON FILE ELSEWHERE</span> PURPOSE SERVED: ? <span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:6em"></i></span></p>
+            </div>
+
+            <p class="ei-foot"><span>Rec&rsquo;d <span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:4.5em"></i></span></span><span>Rev. 10/73</span></p>
+          </article>
+        </div>
+
+        <!-- 2222 -->
+        <div class="ei-panel" id="file-2222">
+          <div class="ei-pile ei-pile-thin" aria-hidden="true"><i></i><i></i></div>
+          <article class="ei-dossier" aria-labelledby="ei-file-title">
+            <p class="ei-formno"><span>Personnel file</span><span>Form 2222-C</span></p>
+            <h2 class="ei-dtitle" id="ei-file-title">2222</h2>
+
+            <div class="ei-top">
+              <div class="ei-photo" role="img" aria-label="No cover yet">
+                <span>No photograph on file</span>
+                <span class="ei-stamp ei-stamp-classified" aria-hidden="true">Classified</span>
+              </div>
+
+              <dl class="ei-fields">
+                <div><dt>CLASS</dt><dd><span class="ei-scratch" data-ei-scratch>ABOVE YOUR CLEARANCE</span></dd></div>
+                <div><dt>PERIOD</dt><dd><span class="ei-scratch" data-ei-scratch>NOT YET</span></dd></div>
+                <div class="ei-row-bars">
+                  <dt>SYNOPSIS</dt>
+                  <dd><span class="ei-sr">Redacted.</span><span class="ei-bars" aria-hidden="true"><i style="--w:88%"></i><i style="--w:96%"></i><i style="--w:62%"></i></span></dd>
+                </div>
+                <div><dt>RMKS</dt><dd><span class="ei-sr">Redacted.</span><span class="ei-bars ei-bars-inline" aria-hidden="true"><i style="--w:4em"></i></span> <span class="ei-scratch" data-ei-scratch>FNORD</span></dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+
+        <!-- NULL -->
+        <div class="ei-panel" id="file-null">
+          <article class="ei-dossier ei-null" aria-labelledby="ei-null-title">
+            <p class="ei-formno"><span>Index card</span><span>Form 0-0</span></p>
+            <h2 class="ei-dtitle" id="ei-null-title">NULL</h2>
+            <dl class="ei-fields">
+              <div><dt>CONTENTS</dt><dd data-ei-typed>OTHER WORKS</dd></div>
+              <div><dt>STATUS</dt><dd data-ei-typed>NOT YET ASSIGNED</dd></div>
+              <div><dt>ON RECORD</dt><dd><span class="ei-scratch" data-ei-scratch>PENDING</span></dd></div>
+            </dl>
+            <span class="ei-stamp ei-stamp-norec" aria-hidden="true">No record</span>
+          </article>
+        </div>
       </div>
     </div>
   </section>
@@ -280,5 +370,6 @@
 
 </div>
 
+<script src="assets/exit-interview.js?v=5fb06bef"></script>
 </body>
 </html>

@@ -36,6 +36,35 @@
   var POEMS = [], CHAPTERS = [], PAIRS = [], MOODS = {}, SILENCES = [], ERA = null;
   var season = null, sel = null, lastPick = {};
 
+  /* Phones: no hover, and a fingertip covers several dots at once. */
+  function mq(q) { return !!(window.matchMedia && window.matchMedia(q).matches); }
+  var NOHOVER = mq("(hover: none)");
+  var REACH = 22; /* px a finger may miss by */
+  function touchy(e) {
+    return e.pointerType === "touch" || e.pointerType === "pen" || mq("(pointer: coarse)");
+  }
+  /* Nearest dot or season label to a tap, by distance to its edge; a dimmed
+     dot yields to a lit one. Inside a dot counts as zero and ties go to the
+     later (topmost) one, so a tap on a dot picks what a click would. Mouse
+     clicks never come here. */
+  function nearest(dial, x, y) {
+    var best = null, bd = REACH;
+    Array.prototype.forEach.call(dial.querySelectorAll(".front .pp-dot, .front .pp-slab"),
+      function (el) {
+        var r = el.getBoundingClientRect(), d;
+        if (el.classList.contains("pp-dot")) {
+          d = Math.max(0, Math.hypot(x - (r.left + r.width / 2),
+                                     y - (r.top + r.height / 2)) - r.width / 2);
+          if (el.classList.contains("dim")) { d += 8; }
+        } else {
+          d = Math.hypot(Math.max(r.left - x, 0, x - r.right),
+                         Math.max(r.top - y, 0, y - r.bottom));
+        }
+        if (d <= bd) { bd = d; best = el; }
+      });
+    return best;
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -258,7 +287,8 @@
       ? '<p class="t">' + esc(p.title) + '</p><p class="m">' + pretty(p.date) +
         (p.age ? " · age " + p.age : "") + " · " + p.lines +
         (+p.lines === 1 ? " line" : " lines") + " · " + p.season + "</p>"
-      : '<p class="e">Hover the spiral, or pick a dot.</p>';
+      : '<p class="e">' + (NOHOVER ? "Tap a dot on the spiral." :
+        "Hover the spiral, or pick a dot.") + "</p>";
   }
   function choose(slug) {
     sel = (sel === slug ? null : slug);
@@ -461,9 +491,10 @@
 
     var dial = document.getElementById("poem-dial");
     dial.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-season]");
+      var hit = touchy(e) ? nearest(dial, e.clientX, e.clientY) : null;
+      var t = (hit || e.target).closest("[data-season]");
       if (t) { pickSeason(t.getAttribute("data-season")); return; }
-      var d = e.target.closest("[data-s]");
+      var d = (hit || e.target).closest("[data-s]");
       if (d) { choose(d.getAttribute("data-s")); }
     });
     dial.addEventListener("keydown", function (e) {

@@ -1,0 +1,507 @@
+/* ── THE ORRERY (hub page) ──────────────────────────────────────────────────
+   Loaded only by index.html, after site.css. Everything here carries the
+   .orr- prefix or sits under #orrery, so nothing leaks onto another page.
+
+   The shape: every body of work as a planet on its own orbit round a
+   central Saturn, the brand's own planet standing in for Da'at. The list
+   under it holds the real links. Without JavaScript the list stands alone
+   as a plain index, and the stage never shows; with it, the list folds into
+   a row of chips that also steer the orrery from the keyboard. The plate
+   between them reads out whichever body a visitor last pointed at.
+
+   One dark world, so no light-mode block: every colour stated.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+#orrery {
+  --orr-rule: rgba(201, 162, 75, 0.24);
+  --orr-faint: rgba(242, 234, 217, 0.6);
+  --orr-panel: #0b0906;
+}
+
+/* ── the stage ─────────────────────────────────────────────────────────── */
+.orr-stage {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--orr-rule);
+  outline: 1px solid rgba(201, 162, 75, 0.1);
+  outline-offset: 4px;
+  background:
+    radial-gradient(ellipse 46% 52% at 50% 50%, rgba(232, 200, 135, 0.07), transparent 70%),
+    #050403;
+}
+
+.orr-stage[hidden] { display: none; }
+
+.orr-sky {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.orr-orbit {
+  fill: none;
+  stroke: rgba(201, 162, 75, 0.2);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.2s ease;
+}
+
+.orr-orbit.is-lit {
+  stroke: var(--orr-c, #e8c887);
+  stroke-opacity: 0.75;
+  stroke-dasharray: none;
+}
+
+.orr-ticks {
+  fill: none;
+  stroke: rgba(201, 162, 75, 0.32);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.orr-body { cursor: pointer; }
+.orr-body .orr-hit { fill: transparent; }
+.orr-body .orr-glow { opacity: 0.16; transition: opacity 0.2s ease; }
+.orr-body.is-lit .orr-glow { opacity: 0.5; }
+.orr-body .orr-mark {
+  fill: none;
+  stroke: #f2ead9;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.orr-body.is-lit .orr-mark { opacity: 0.85; }
+
+.orr-core { cursor: help; }
+
+.orr-label {
+  font-family: var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: #e8c887;
+  stroke: #050403;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+/* The stop switch. WCAG 2.2.2: motion that runs past five seconds beside
+   other content needs a way to halt it. */
+.orr-pause {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.8rem;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--orr-faint);
+  background: rgba(5, 4, 3, 0.7);
+  border: 1px solid var(--orr-rule);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.orr-pause:hover,
+.orr-pause:focus-visible { color: #f2ead9; border-color: var(--gold); }
+.orr-pause:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+.orr-fig {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.5rem;
+  right: 0.75rem;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;   /* 11px, the floor */
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(201, 162, 75, 0.62);
+  pointer-events: none;
+}
+
+/* ── the plate: the readout under the stage ────────────────────────────── */
+.orr-plate {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  margin: 0.9rem 0 0;
+  padding: 1rem 1.25rem;
+  background: var(--orr-panel);
+  border: 1px solid var(--orr-rule);
+  border-left: 3px solid var(--orr-c, var(--gold));
+}
+
+.orr-plate[hidden] { display: none; }
+
+.orr-swatch {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.55), transparent 48%),
+    radial-gradient(circle at 70% 76%, rgba(0, 0, 0, 0.55), transparent 62%),
+    var(--orr-c, var(--gold));
+  box-shadow: 0 0 18px var(--orr-c, var(--gold));
+}
+
+.orr-copy { min-width: 0; }
+
+.orr-tag {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.orr-title {
+  margin: 0.15rem 0 0.2rem;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: #f2ead9;
+}
+
+.orr-line {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.orr-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  text-decoration: none;
+  border: 1px solid var(--orr-rule);
+  white-space: nowrap;
+}
+
+.orr-go:hover { border-color: var(--gold); color: #f2ead9; }
+/* Hidden keeps its room, so the plate never changes height under the pointer. */
+.orr-go[hidden] { display: inline-flex; visibility: hidden; }
+
+/* ── the index: the real links ─────────────────────────────────────────────
+   No-JS view first: a plain numbered index, one body per row. */
+.orr-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--orr-rule);
+}
+
+.orr-index li { border-bottom: 1px solid var(--orr-rule); }
+
+.orr-index a {
+  display: grid;
+  grid-template-columns: 0.9rem minmax(0, 11rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  min-height: 44px;
+  padding: 0.85rem 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.orr-index a::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  align-self: center;
+  background: var(--orr-c, var(--gold));
+  box-shadow: 0 0 8px var(--orr-c, var(--gold));
+}
+
+.orr-name {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: #f2ead9;
+}
+
+.orr-index .orr-sub {
+  grid-column: 3;
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+}
+
+.orr-index .orr-kind {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.15rem;
+}
+
+.orr-index a:hover .orr-name,
+.orr-index a:focus-visible .orr-name { color: var(--gold-bright); }
+.orr-index a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .orr-index a { grid-template-columns: 0.9rem minmax(0, 1fr); }
+  .orr-index .orr-sub { grid-column: 2; }
+  .orr-plate { grid-template-columns: auto minmax(0, 1fr); padding: 0.9rem 1rem; }
+  .orr-go { grid-column: 1 / -1; justify-self: start; }
+  .orr-swatch { width: 1.8rem; height: 1.8rem; }
+  .orr-title { font-size: 1.3rem; }
+}
+
+/* JS view: the index folds into chips. The kind and the line stay in the
+   DOM, visually hidden, so each link's accessible name still carries them. */
+.orr-on .orr-index {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  border-top: 0;
+}
+
+.orr-on .orr-index li { border-bottom: 0; }
+
+.orr-on .orr-index a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem 0.35rem 0.7rem;
+  border: 1px solid var(--orr-rule);
+  background: rgba(13, 11, 8, 0.8);
+  transition: border-color 0.15s ease;
+}
+
+.orr-on .orr-index a::before { width: 0.6rem; height: 0.6rem; }
+.orr-on .orr-name { font-size: 1.02rem; }
+
+.orr-on .orr-index .orr-sub {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.orr-on .orr-index li.is-lit a { border-color: var(--orr-c, var(--gold)); }
+.orr-on .orr-index li.is-lit .orr-name { color: #f2ead9; }
+
+@media (max-width: 640px) {
+  .orr-on .orr-index { justify-content: flex-start; gap: 0.4rem; }
+  .orr-on .orr-index a { padding: 0.3rem 0.7rem 0.3rem 0.6rem; }
+  .orr-on .orr-name { font-size: 0.98rem; }
+  /* On a phone the stage runs too short to carry the switch and the
+     caption over the orbits; both drop into a strip under the sky. */
+  .orr-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; }
+  .orr-sky { flex: 0 0 100%; }
+  .orr-fig { position: static; order: 1; flex: 1 1 10rem; padding: 0.4rem 0 0.4rem 0.6rem; }
+  .orr-pause { order: 2; }
+  .orr-pause { position: static; margin: 0.3rem 0.3rem 0.3rem auto;
+    font-size: 0.6875rem; padding: 0 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orr-pause { display: none; }
+  .orr-orbit, .orr-body .orr-glow, .orr-body .orr-mark { transition: none; }
+  .orr-glass .orr-stream { animation: none; }
+}
+
+/* ── the hub hero: the thesis, then the orrery, nothing else ─────────────── */
+header.hero--orrery { padding: 3rem 0 2.5rem; }
+header.hero--orrery h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom: 1.6rem; }
+.hero--orrery .orr { text-align: left; }
+.hero--orrery .orr-stage { background: radial-gradient(ellipse 46% 52% at 50% 50%, rgba(232, 200, 135, 0.07), transparent 70%), rgba(5, 4, 3, 0.72); }
+.orr-pause { display: grid; place-items: center; padding: 0; }
+.orr-glass { width: 18px; height: 24px; overflow: visible; }
+.orr-glass .orr-frame { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.orr-glass .orr-sand { fill: var(--gold); }
+.orr-glass .orr-shard { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.orr-glass .orr-stream { stroke: var(--gold-bright); stroke-width: 1.2; stroke-dasharray: 1.5 2.5; animation: orr-fall 0.7s linear infinite; }
+@keyframes orr-fall { to { stroke-dashoffset: -4; } }
+/* Running: sand falls. Stopped: the glass lies broken. */
+.orr-pause[aria-pressed="true"] .orr-glass--run,
+.orr-pause[aria-pressed="false"] .orr-glass--broke { display: none; }
+.orr-pause[aria-pressed="false"]:hover .orr-glass--run { transform: rotate(-8deg); transition: transform 0.2s ease; }
+
+@media (max-width: 640px) {
+  header.hero--orrery { padding: 2rem 0 1.5rem; }
+  .orr-plate { align-content: center; }
+  .orr-stage { display: block; }
+  .orr-pause { position: absolute; top: 0.25rem; right: 0.25rem; margin: 0; }
+}
+
+/* ── planet temperaments (see LOOKS in orrery.js) ──────────────────────── */
+.orr-ripple { fill: none; stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center;
+  animation: orr-ripple 3.2s ease-out infinite; }
+.orr-ripple--late { animation-delay: 1.6s; }
+@keyframes orr-ripple { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.4); opacity: 0; } }
+.orr-face { transition: transform 0.6s ease; transform-box: fill-box; transform-origin: center; }
+.orr-look-flipped .orr-face { transform: rotate(180deg); }
+.orr-look-flipped.is-lit .orr-face { transform: rotate(0deg); }
+.orr-look-gear.is-lit .orr-face { transform: rotate(36deg); }
+.orr-look-lumpy.is-lit .orr-face { transform: scale(1.12, 0.9); }
+@media (prefers-reduced-motion: reduce) {
+  .orr-ripple { animation: none; }
+  .orr-face { transition: none; }
+}
+
+/* The thesis rides above the orbits as an epigraph, not a headline. */
+header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height: 1.45; max-width: 46rem; margin-bottom: 1.25rem; }
+
+/* ── the map: a file explorer for Da'at Data Dot Net ─────────────────────
+   The orrery above already plays; this stays a plain, quiet index. */
+.fx { padding: 2.5rem 0 3rem; }
+.fx-window {
+  --fx-rule: rgba(201, 162, 75, 0.22); --fx-guide: rgba(201, 162, 75, 0.2); --fx-step: 1.35rem; cursor: default;
+  max-width: 38rem; margin: 0 auto; background: #0b0906; border: 1px solid var(--fx-rule);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.fx-bar {
+  display: flex; align-items: center; gap: 0.9rem; padding: 0.55rem 0.85rem;
+  background: #14100a; border-bottom: 1px solid var(--fx-rule);
+}
+.fx-dots { display: flex; gap: 0.35rem; padding: 0.45rem; margin: -0.45rem; background: none; border: 0; cursor: default; }
+.fx-dots:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 0; }
+.fx-dots[aria-pressed="true"] i:nth-child(1) { background: #b8402e; border-color: #b8402e; }
+.fx-dots[aria-pressed="true"] i:nth-child(2) { background: #d8ab3f; border-color: #d8ab3f; }
+.fx-dots[aria-pressed="true"] i:nth-child(3) { background: #7fae55; border-color: #7fae55; }
+.fx-dots i { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1px solid rgba(201, 162, 75, 0.5); }
+.fx-path {
+  flex: 1; padding: 0.2rem 0.6rem; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em;
+  color: #f2ead9; background: #050403; border: 1px solid var(--fx-rule);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fx-head {
+  display: flex; justify-content: space-between; padding: 0.35rem 0.85rem;
+  font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(201, 162, 75, 0.7); border-bottom: 1px solid var(--fx-rule);
+}
+.fx-body { padding: 0.35rem 0 0.5rem; }
+
+.fx .fx-files { list-style: none; margin: 0; padding: 0; }
+
+.fx summary {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 34px; padding: 0 0.85rem 0 0.6rem;
+  font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.06em; color: var(--gold);
+  list-style: none; cursor: default; user-select: none;
+}
+.fx summary::-webkit-details-marker { display: none; }
+.fx summary::before {
+  content: ""; width: 0.4rem; height: 0.4rem; margin-right: 0.1rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s ease;
+}
+.fx details[open] > summary::before { transform: rotate(45deg) translate(-2px, -1px); }
+
+/* Depth lives in padding, so every row's highlight spans the window; the
+   guide lines ride in as background images. */
+.fx details details > summary {
+  padding-left: calc(0.6rem + var(--fx-step));
+  background-image: linear-gradient(var(--fx-guide), var(--fx-guide));
+  background-repeat: no-repeat;
+  background-size: 1px 100%;
+  background-position: 0.8rem 0;
+}
+.fx details details .fx-files a {
+  padding-left: calc(0.6rem + 2 * var(--fx-step) + 0.3rem);
+  background-image: linear-gradient(var(--fx-guide), var(--fx-guide)), linear-gradient(var(--fx-guide), var(--fx-guide));
+  background-repeat: no-repeat;
+  background-size: 1px 100%, 1px 100%;
+  background-position: 0.8rem 0, calc(0.8rem + var(--fx-step)) 0;
+}
+.fx-body > .fx-files a { padding-left: 1.55rem; }
+
+/* Folder: a tab and a body; open, it hollows out. */
+.fx-ico { position: relative; width: 1rem; height: 0.72rem; margin-top: 0.12rem; background: currentColor; border-radius: 1px; }
+.fx-ico::before { content: ""; position: absolute; left: 0; top: -0.2rem; width: 0.45rem; height: 0.22rem; background: currentColor; border-radius: 1px 1px 0 0; }
+.fx details[open] > summary .fx-ico { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+.fx summary:hover, .fx-files a:hover { background-color: rgba(201, 162, 75, 0.08); }
+.fx summary:focus, .fx-files a:focus { background-color: rgba(201, 162, 75, 0.15); }
+.fx summary:focus-visible, .fx-files a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
+
+.fx-files a {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 34px; padding: 0 0.85rem 0 1.4rem; cursor: default;
+  color: #f2ead9; text-decoration: none;
+}
+/* File: a page with its corner folded, in the body's orrery colour. */
+.fx-files a::before {
+  content: ""; flex: none; width: 0.68rem; height: 0.86rem; background: var(--orr-c);
+  clip-path: polygon(0 0, 62% 0, 100% 32%, 100% 100%, 0 100%); opacity: 0.9;
+}
+.fx-name { flex: 1; font-family: var(--serif); font-size: 1.02rem; }
+.fx-kind { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; color: var(--ink-dim); white-space: nowrap; }
+.fx-files a:hover .fx-name { color: var(--gold-bright); }
+
+@media (max-width: 480px) {
+  .fx-window { --fx-step: 1rem; }
+  .fx-files a { padding-left: 1rem; min-height: 40px; }
+  .fx summary { min-height: 40px; }
+}
+
+
+.fx-status {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.35rem 0.85rem; border-top: 1px solid rgba(201, 162, 75, 0.22); background: #14100a;
+  font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; color: rgba(242, 234, 217, 0.55);
+}
+
+/* ── the centre: a black hole, Saturn behind a hidden switch ───────────── */
+.orr-disk { stroke-dasharray: 4 10; animation: orr-swirl 7s linear infinite; }
+@keyframes orr-swirl { to { stroke-dashoffset: -140; } }
+
+.orr-void {
+  position: absolute; top: 0.5rem; left: 0.5rem; min-width: 44px; min-height: 44px; padding: 0;
+  display: grid; place-items: center; background: transparent; border: 1px solid transparent;
+  color: #f2ead9; opacity: 0.13; cursor: default; transition: opacity 0.4s ease, border-color 0.4s ease;
+}
+.orr-void svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.orr-void:hover, .orr-void:focus-visible { opacity: 0.9; border-color: rgba(201, 162, 75, 0.24); }
+.orr-void:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.orr-void[aria-pressed="true"] { color: var(--gold-bright); }
+
+.orr-orbit--rogue { stroke-opacity: 0; }
+.orr-orbit--rogue.is-lit { stroke-opacity: 0.45; stroke-dasharray: 2 6; }
+
+.orr-plate.is-centre.is-void .orr-swatch {
+  background: radial-gradient(circle, #000 52%, #ffe3b3 57%, #ffb35c 63%, transparent 74%);
+  box-shadow: 0 0 16px rgba(255, 179, 92, 0.35);
+}
+
+@media (max-width: 640px) {
+  .orr-void { top: 0.25rem; left: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orr-disk { animation: none; }
+}
+
+/* the hunt: three slots in the status bar, a nudge under the window */
+.fx-hunt { display: flex; gap: 0.45rem; }
+.fx-hunt i { font-style: normal; min-width: 0.9rem; text-align: center; color: rgba(242, 234, 217, 0.35); }
+.fx-hunt i.fx-got { color: var(--gold-bright); text-shadow: 0 0 8px rgba(232, 200, 135, 0.5); }
+.fx-hint {
+  max-width: 38rem; margin: 0.7rem auto 0; padding: 0 0.2rem; text-align: right;
+  font-family: var(--serif); font-style: italic; font-size: 0.95rem; color: rgba(242, 234, 217, 0.5);
+}
+.fx-hint--done { color: var(--gold-bright); }
