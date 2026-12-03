@@ -8,6 +8,8 @@
     "beats: [seconds, heading] where the thread of the talk changes; only",
     "       videos with a beat map carry one, and a thread may return.",
     "words: each transcript's word count, for a reading-time line.",
+    "shelf: the clip pipeline's label for each video (L01, M44, OO05) and",
+    "       its running order; the letters name the series.",
     "",
     "The page fetches this file only once a reader asks."
   ],
@@ -8087,5 +8089,279 @@
     "1ySP41bkGLQ": 2289,
     "6_lZy4y2j_8": 2168,
     "tkirMmP7UUg": 1846
+  },
+  "shelf": {
+    "rpO0VhOaPt4": {
+      "id": "OO01",
+      "order": 17
+    },
+    "IDyo2CSlsGk": {
+      "id": "M30",
+      "order": 47
+    },
+    "_5X4d-jQ7x4": {
+      "id": "M39",
+      "order": 55
+    },
+    "7zfDKQXHrtg": {
+      "id": "M42",
+      "order": 59
+    },
+    "O4of_HWnoH4": {
+      "id": "M31",
+      "order": 41
+    },
+    "TDA8rgsGwXU": {
+      "id": "L04",
+      "order": 9
+    },
+    "8t8QTcscsyQ": {
+      "id": "M28",
+      "order": 45
+    },
+    "wfcSJOVMKiQ": {
+      "id": "L06",
+      "order": 11
+    },
+    "ZtpyzMCyvHM": {
+      "id": "L09",
+      "order": 50
+    },
+    "PZ70qahQnB8": {
+      "id": "M26",
+      "order": 42
+    },
+    "XlLtUvxhgI4": {
+      "id": "M37",
+      "order": 53
+    },
+    "nh_lo3xz6rQ": {
+      "id": "M29",
+      "order": 46
+    },
+    "MSgkAUlshks": {
+      "id": "L02",
+      "order": 7
+    },
+    "Ys1mEf2tdgw": {
+      "id": "OO03",
+      "order": 25
+    },
+    "3OEF2hzKCyo": {
+      "id": "L05",
+      "order": 10
+    },
+    "GPNOAp7_K0g": {
+      "id": "M18",
+      "order": 33
+    },
+    "h14Ib8-5dzc": {
+      "id": "M11",
+      "order": 24
+    },
+    "Y1sfQPAyIU8": {
+      "id": "M34",
+      "order": 49
+    },
+    "kvIqOMRhIKA": {
+      "id": "L08",
+      "order": 14
+    },
+    "8ZE2--AFJH0": {
+      "id": "L01",
+      "order": 6
+    },
+    "LlUAdHDdp7w": {
+      "id": "M14",
+      "order": 29
+    },
+    "c_EaLboiiIw": {
+      "id": "M27",
+      "order": 44
+    },
+    "I3yIUm72U_E": {
+      "id": "M21",
+      "order": 36
+    },
+    "POHVXXc4tE0": {
+      "id": "M32",
+      "order": 43
+    },
+    "rCVBspw5sww": {
+      "id": "L03",
+      "order": 8
+    },
+    "QxOrLbU1cf4": {
+      "id": "M35",
+      "order": 51
+    },
+    "uofmIe2S1Gc": {
+      "id": "M46",
+      "order": 56
+    },
+    "EJ-UiT1IEtw": {
+      "id": "M38",
+      "order": 54
+    },
+    "CxgocSiBLvo": {
+      "id": "OO04",
+      "order": 26
+    },
+    "F3xSg9q4Eg8": {
+      "id": "L07",
+      "order": 12
+    },
+    "ZCEekFNFkoc": {
+      "id": "M25",
+      "order": 40
+    },
+    "JAllg4A7ER4": {
+      "id": "M36",
+      "order": 52
+    },
+    "i6V9CwGyFpM": {
+      "id": "M08",
+      "order": 20
+    },
+    "_e7U_e5Db-k": {
+      "id": "M57",
+      "order": 74
+    },
+    "PwAHcSGG8l8": {
+      "id": "M07",
+      "order": 19
+    },
+    "w_AfitPU3Fk": {
+      "id": "M19",
+      "order": 34
+    },
+    "YjbOe88c06g": {
+      "id": "M15",
+      "order": 30
+    },
+    "lJ9Bk0aaC_k": {
+      "id": "M24",
+      "order": 39
+    },
+    "_-Y_0O5h3PI": {
+      "id": "M13",
+      "order": 28
+    },
+    "3ZHlfeyIPsE": {
+      "id": "M06",
+      "order": 18
+    },
+    "LrRRL5K3HmM": {
+      "id": "M33",
+      "order": 48
+    },
+    "WTCZpsHb1uw": {
+      "id": "M22",
+      "order": 37
+    },
+    "y3CUyaKwhzE": {
+      "id": "M16",
+      "order": 31
+    },
+    "JYkFz9YJC9U": {
+      "id": "OO02",
+      "order": 21
+    },
+    "D-cukvcSK30": {
+      "id": "M41",
+      "order": 58
+    },
+    "pJkwALu5BIw": {
+      "id": "M55",
+      "order": 72
+    },
+    "7GQzHu0w1sg": {
+      "id": "M40",
+      "order": 57
+    },
+    "3dIwY_3HuU0": {
+      "id": "M43",
+      "order": 60
+    },
+    "mt5mmbrDaZc": {
+      "id": "M09",
+      "order": 22
+    },
+    "N1Prl0gtu3c": {
+      "id": "M53",
+      "order": 70
+    },
+    "u0XlO9xeBjc": {
+      "id": "OO05",
+      "order": 68
+    },
+    "eCSU8QD-lpA": {
+      "id": "M45",
+      "order": 62
+    },
+    "litjA-GjvaM": {
+      "id": "M54",
+      "order": 71
+    },
+    "63qNwLpq35w": {
+      "id": "M20",
+      "order": 35
+    },
+    "71MTLBA3BJg": {
+      "id": "M50",
+      "order": 66
+    },
+    "qgqcT_7qKWU": {
+      "id": "M12",
+      "order": 27
+    },
+    "Blvf82zzcD0": {
+      "id": "M51",
+      "order": 67
+    },
+    "awUhoyL_7mo": {
+      "id": "M47",
+      "order": 63
+    },
+    "t5n5UOje6xU": {
+      "id": "M48",
+      "order": 64
+    },
+    "4b31wwAD12g": {
+      "id": "M52",
+      "order": 69
+    },
+    "vIgISzj8wN0": {
+      "id": "M49",
+      "order": 65
+    },
+    "1TT_75jepBs": {
+      "id": "M44",
+      "order": 61
+    },
+    "eh131hq0q9A": {
+      "id": "M58",
+      "order": 75
+    },
+    "YKxXUjQFzxY": {
+      "id": "M23",
+      "order": 38
+    },
+    "UxaiV8fzhB4": {
+      "id": "M17",
+      "order": 32
+    },
+    "1ySP41bkGLQ": {
+      "id": "M59",
+      "order": 76
+    },
+    "6_lZy4y2j_8": {
+      "id": "M56",
+      "order": 73
+    },
+    "tkirMmP7UUg": {
+      "id": "M61",
+      "order": 77
+    }
   }
 }

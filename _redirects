@@ -9,3 +9,8 @@
 # already carried all sixty-nine published videos.
 /shelf /videos 301
 /shelf.html /videos 301
+
+# Transcripture opened at /read-along on 2026-12-03 and took its own name
+# before merge; the old path follows it.
+/read-along /transcripture 301
+/read-along.html /transcripture 301
