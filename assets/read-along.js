@@ -248,7 +248,7 @@ function paintBook(){
   if(ribbonsDirty){build();paintTabs()}
   const one=single();
   $("pgL").innerHTML=one?"":pageHTML(at);$("pgR").innerHTML=pageHTML(one?at:at+1);
-  $("bPrev").disabled=$("hitL").disabled=at<=norm(0);$("bNext").disabled=$("hitR").disabled=norm(at+step())===at;
+  $("bPrev").disabled=$("hitL").disabled=$("cornL").disabled=at<=norm(0);$("bNext").disabled=$("hitR").disabled=$("cornR").disabled=norm(at+step())===at;
   $("bFolio").textContent=folioText(at);
   // the page block shifts from right to left as you read through it
   const f=at/(pages.length-1);$("stackL").style.setProperty("--sw",(8+46*f)+"px");$("stackR").style.setProperty("--sw",(8+46*(1-f))+"px");
@@ -322,7 +322,8 @@ const seg=(a,b,c,d)=>[a,b,c,d],line=(a,b)=>[a,a,b,b],pt=(x,y)=>({x,y});
 function lacePath(i,g){
   const {A,one,bot,L}=g,p=lacePage(laces[i]),sway=[-3,2,-2,3][i];
   // held, or set down anywhere off the crease: it hangs from the headband to that spot, sagging with its length
-  const held=laceDrag&&laceDrag.i===i&&laceDrag.on,rest=!held&&laces[i]&&laces[i].rest;
+  // a spot set down in the two-page spread means nothing on a phone's single page, and back: there it folds loose
+  const held=laceDrag&&laceDrag.i===i&&laceDrag.on,rest=!held&&laces[i]&&laces[i].rest&&!!laces[i].one===one&&laces[i].rest;
   if(held||rest){const P=held?laceDrag.p:pt(rest[0]*g.W,rest[1]*g.cs.height),dx=P.x-A.x,dy=P.y-A.y,sag=Math.min(90,Math.hypot(dx,dy)*.28);
     return {segs:[seg(A,pt(A.x+dx*.12,A.y-14),pt(A.x+dx*.7,A.y+dy*.7+sag),P)],grab:P,st:held?"drag":"set"}}
   if(p==null){
@@ -372,7 +373,7 @@ addEventListener("pointermove",e=>{const d=laceDrag;if(!d)return;
   d.hot=inC;$("spread").classList.toggle("crease-hot",inC);paintLaces()});
 const endDrag=e=>{const d=laceDrag;if(!d)return;laceDrag=null;document.body.classList.remove("lacing");$("spread").classList.remove("crease-hot");
   if(!d.on){if(e.type==="pointerup")pressLace(d.i);return}
-  if(d.hot)layLace(d.i);else if(e.type==="pointerup"&&d.p){const g=laceGeo();laces[d.i]={rest:[+(d.p.x/g.W).toFixed(4),+(d.p.y/g.cs.height).toFixed(4)]};store.set("laces",laces);paintLaces();paintScrub()}else paintLaces()};
+  if(d.hot)layLace(d.i);else if(e.type==="pointerup"&&d.p){const g=laceGeo();laces[d.i]={rest:[+(d.p.x/g.W).toFixed(4),+(d.p.y/g.cs.height).toFixed(4)],one:g.one};store.set("laces",laces);paintLaces();paintScrub()}else paintLaces()};
 // the window, not the handle, follows the drag: repainting replaces the handle mid-drag
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
 $("tassels").addEventListener("keydown",e=>{const t=e.target.closest(".tassel");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pressLace(+t.dataset.i)}});
@@ -404,8 +405,8 @@ setCandle(store.get("candle",true)!==false);
 $("candle").onclick=()=>{const on=!$("openbook").classList.contains("lit");setCandle(on);if(!on){$("candle").classList.remove("smoke");void $("candle").offsetWidth;$("candle").classList.add("smoke")}};
 
 const step=()=>single()?1:2;
-$("hitR").onclick=$("bNext").onclick=()=>turnTo(at+step());
-$("hitL").onclick=$("bPrev").onclick=()=>turnTo(at-step());
+$("hitR").onclick=$("bNext").onclick=$("cornR").onclick=()=>turnTo(at+step());
+$("hitL").onclick=$("bPrev").onclick=$("cornL").onclick=()=>turnTo(at-step());
 (()=>{let x0=null;$("spread").addEventListener("pointerdown",e=>x0=e.clientX);$("spread").addEventListener("pointerup",e=>{if(x0!==null&&Math.abs(e.clientX-x0)>50)turnTo(at+(e.clientX<x0?step():-step()));x0=null})})();
 let openTimers=[];
 function openBook(instant,page,focusId){

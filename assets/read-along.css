@@ -743,5 +743,23 @@ body.plain .tone-papyrus .sheet-wrap,body.plain.tone-papyrus .sheet-wrap{filter:
 .book-ctrl .srch input::placeholder{color:rgba(232,200,135,.55)}
 @media (max-width:960px){.book-ctrl{padding:.6rem .9rem}.book-ctrl::before,.book-ctrl::after{display:none}}
 
+/* dog-ears: the bottom corners turned in, barely; the right turns forward, the left back.
+   The button keeps a thumb-sized target; only the fold inside it shows. */
+.corner{position:absolute;bottom:0;z-index:6;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer;--ear:20px}
+.corner.r{right:0}.corner.l{left:0}
+.corner::before,.corner::after{content:"";position:absolute;bottom:0;width:var(--ear);height:var(--ear);transition:width .25s ease,height .25s ease}
+.corner.r::before,.corner.r::after{right:0}.corner.l::before,.corner.l::after{left:0}
+/* the corner itself, gone: the leather shows through */
+.corner.r::before{background:rgba(42,21,9,.85);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.corner.l::before{background:rgba(42,21,9,.85);clip-path:polygon(0 0,100% 100%,0 100%)}
+/* the flap, folded back over the page: the paper's own tone, a touch paler at the crease */
+.corner.r::after{clip-path:polygon(0 0,100% 0,0 100%);background:linear-gradient(135deg,rgba(150,98,45,.55),rgba(232,196,140,.75));filter:drop-shadow(-1px -1px 1px rgba(40,20,0,.2))}
+.corner.l::after{clip-path:polygon(0 0,100% 0,100% 100%);background:linear-gradient(225deg,rgba(150,98,45,.55),rgba(232,196,140,.75));filter:drop-shadow(1px -1px 1px rgba(40,20,0,.2))}
+.corner:hover,.corner:focus-visible{--ear:30px}
+.corner:disabled{visibility:hidden}
+.corner:focus-visible{outline-offset:-3px}
+@media (max-width:960px){.corner{width:46px;height:46px;--ear:24px}.candle{right:-18px;transform:scale(.6)}}
+body.plain .corner.r::after,body.plain .corner.l::after{background:linear-gradient(135deg,rgba(190,178,150,.6),rgba(245,238,222,.85))}
+
 /* the site's masthead and band keep the site's own type, whatever the book sets */
 .masthead,.eleven-band{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6}
