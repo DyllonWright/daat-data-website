@@ -154,6 +154,7 @@
       lines.push({ a: p[0], b: p[1], n: sv('line', { class: 'tt-path' }, pathG) });
     });
     flash = sv('polyline', { class: 'tt-flash' }, svg);
+    pillar = sv('polyline', { class: 'tt-pillar' }, svg);
     sparkLayer = sv('g', { class: 'tt-sparks' }, svg);
 
     var nodeG = sv('g', { class: 'tt-nodes' }, svg);
@@ -210,12 +211,19 @@
         t._moon = m;
       });
 
+      if (name === "Da'at") { holdToFind(g); }
       g.addEventListener('click', function (e) {
+        if (g._held) { g._held = false; return; }
+        climb(name);
         var m = touchy() && nearestMoon(g, mlist, e.clientX, e.clientY);
         if (m) { select(m._t._i, 'tree'); } else { stepSef(name); }
       });
       g.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stepSef(name); }
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (e.repeat) { return; }   // a held key belongs to holdToFind
+          climb(name); stepSef(name);
+        }
       });
       nodes[name] = { g: g, label: label, t1: t1, t2: t2 };
     });
@@ -224,6 +232,112 @@
     host.textContent = '';
     host.appendChild(svg);
     layout();
+  }
+
+  /* ── the catalogue's rails: season outside, sign within ────────────────
+     Tropical signs, cusps fixed to the usual civil dates. Each season opens
+     on an equinox or solstice, so it holds three whole signs. */
+  var SEASONS = {
+    spring: { name: 'Spring', c: 'rgba(127,174,106,.55)' },
+    summer: { name: 'Summer', c: 'rgba(216,171,63,.55)' },
+    autumn: { name: 'Autumn', c: 'rgba(192,112,58,.55)' },
+    winter: { name: 'Winter', c: 'rgba(122,156,192,.55)' }
+  };
+  var ELEMENT = { fire: 'rgba(208,100,60,.8)', earth: 'rgba(150,160,80,.8)',
+    air: 'rgba(214,202,150,.8)', water: 'rgba(80,134,176,.85)' };
+  // [name, glyph, start month, start day, element, season]
+  var SIGNS = [
+    ['Capricorn', '♑', 12, 22, 'earth', 'winter'], ['Aquarius', '♒', 1, 20, 'air', 'winter'],
+    ['Pisces', '♓', 2, 19, 'water', 'winter'], ['Aries', '♈', 3, 21, 'fire', 'spring'],
+    ['Taurus', '♉', 4, 20, 'earth', 'spring'], ['Gemini', '♊', 5, 21, 'air', 'spring'],
+    ['Cancer', '♋', 6, 21, 'water', 'summer'], ['Leo', '♌', 7, 23, 'fire', 'summer'],
+    ['Virgo', '♍', 8, 23, 'earth', 'summer'], ['Libra', '♎', 9, 23, 'air', 'autumn'],
+    ['Scorpio', '♏', 10, 23, 'water', 'autumn'], ['Sagittarius', '♐', 11, 22, 'fire', 'autumn']
+  ];
+  function zodiac(iso) {
+    var y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10), md = m * 100 + d;
+    var pick = SIGNS[0];   // Capricorn wraps the new year
+    SIGNS.forEach(function (s) { if (s[2] !== 12 && md >= s[2] * 100 + s[3]) { pick = s; } });
+    if (md >= 1222) { pick = SIGNS[0]; }
+    // a Capricorn that began in December belongs to that December's run
+    var runYear = pick[0] === 'Capricorn' && m === 1 ? y - 1 : y;
+    return { key: pick[0] + runYear, name: pick[0], glyph: pick[1] + '︎',
+      c: ELEMENT[pick[4]], sea: SEASONS[pick[5]] };
+  }
+
+  /* ── hidden things ──────────────────────────────────────────────────
+     Three things hide on this page. Each find fills a slot; the line in the
+     tree bar nudges toward the next. Nothing persists: every visit starts
+     the hunt over. */
+  var pillar = null;
+  var CLIMB = ['Malkuth', 'Yesod', 'Tiferet', "Da'at", 'Keter'];
+  var HUNT = ['saturn', 'daat', 'pillar'];
+  var HUNT_GLYPH = { saturn: '\u2644', daat: '\u25C9', pillar: '\u269A' };
+  var HUNT_HINT = {
+    saturn: 'Someone in the title has hung upside down since before you arrived.',
+    daat: 'The Tree leaves one sphere empty. A patient hand fills it.',
+    pillar: 'The lightning zigzags down. The middle way climbs straight back up.'
+  };
+  var HUNT_DONE = 'Three of three. Now you see it my way.';
+  var haveHunt = {}, climbed = 0, climbTimer = 0;
+  function tallyHunt() {
+    var box = $('tt-hunt'), hint = $('tt-hunt-hint');
+    if (!box || !hint) { return; }
+    var got = 0, next = null;
+    HUNT.forEach(function (k) {
+      var slot = box.querySelector('[data-slot="' + k + '"]');
+      if (haveHunt[k]) { got++; slot.textContent = HUNT_GLYPH[k]; slot.className = 'tt-got'; }
+      else if (!next) { next = k; }
+    });
+    box.setAttribute('aria-label', 'Hidden things found: ' + got + ' of 3');
+    var lead = got === 0 ? 'Three things hide on this page. ' : got + ' of 3 found. ';
+    hint.textContent = next ? lead + HUNT_HINT[next] : HUNT_DONE;
+    box.classList.toggle('is-done', !next);
+  }
+  function foundHunt(k) {
+    if (haveHunt[k]) { return; }
+    haveHunt[k] = true;
+    document.body.classList.add('tt-found-' + k);
+    tallyHunt();
+  }
+  // Malkuth to Keter up the middle pillar, one sefirah at a time
+  function climb(name) {
+    clearTimeout(climbTimer);
+    climbed = name === CLIMB[climbed] ? climbed + 1 : (name === CLIMB[0] ? 1 : 0);
+    if (climbed === CLIMB.length) { climbed = 0; foundHunt('pillar'); return; }
+    climbTimer = setTimeout(function () { climbed = 0; }, 15000);
+  }
+  // Da'at fills for a hand (or a key) that stays put
+  function holdToFind(g) {
+    var timer = 0, reps = 0;
+    function start() {
+      clearTimeout(timer);
+      g.classList.add('is-holding');
+      timer = setTimeout(function () {
+        g.classList.remove('is-holding');
+        g._held = true;
+        foundHunt('daat');
+      }, 1400);
+    }
+    function stop() { clearTimeout(timer); g.classList.remove('is-holding'); }
+    g.addEventListener('pointerdown', start);
+    g.addEventListener('pointerup', stop);
+    g.addEventListener('pointerleave', stop);
+    g.addEventListener('pointercancel', stop);
+    g.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    g.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.repeat && ++reps > 12) { reps = 0; foundHunt('daat'); }
+    });
+    g.addEventListener('keyup', function () { reps = 0; });
+  }
+  function wireSaturn() {
+    var sat = $('tt-sat');
+    if (!sat) { return; }
+    function right() { foundHunt('saturn'); sat.setAttribute('aria-label', 'A small ringed planet, right way up'); }
+    sat.addEventListener('click', right);
+    sat.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); right(); }
+    });
   }
 
   /* place everything for the current flip */
@@ -239,6 +353,8 @@
     abyss.setAttribute('x1', ab1[0].toFixed(1)); abyss.setAttribute('y1', ab1[1].toFixed(1));
     abyss.setAttribute('x2', ab2[0].toFixed(1)); abyss.setAttribute('y2', ab2[1].toFixed(1));
     flash.setAttribute('points', tree.map(function (n) { return pos[n][0].toFixed(1) + ',' + pos[n][1].toFixed(1); }).join(' '));
+    pillar.setAttribute('points', CLIMB.filter(function (n) { return pos[n]; })
+      .map(function (n) { return pos[n][0].toFixed(1) + ',' + pos[n][1].toFixed(1); }).join(' '));
 
     tree.forEach(function (name) {
       var p = pos[name], n = nodes[name];
@@ -257,7 +373,8 @@
     flipTarget = flipTarget ? 0 : 1;
     var btn = $('tt-turn');
     btn.setAttribute('aria-pressed', flipTarget ? 'true' : 'false');
-    btn.textContent = flipTarget ? 'Turn it back' : 'Turn it over';
+    var word = flipTarget ? 'Turn it back' : 'Turn it over';
+    btn.setAttribute('aria-label', word); btn.title = word;
     $('tt-tree').classList.toggle('is-over', !!flipTarget);
     sparkLayer.textContent = '';
     if (reduceMotion) { flip = flipTarget; layout(); return; }
@@ -515,6 +632,10 @@
         var rows = Math.ceil(ids.length / cols) || 1;
         var size = (cols * 100) + '% ' + (rows * 100) + '%';
         host.classList.add('has-frames');
+        if (!host.querySelector('.tt-laundry')) {
+          host.appendChild(el('p', 'tt-laundry',
+            'Yes, the same gym shirts, week after week. Laundry happens Sundays.'));
+        }
         ids.forEach(function (id, i) {
           var t = byId[id];
           if (!t || !t._cell) { return; }
@@ -619,10 +740,24 @@
     }
 
     var ol = el('ol', 'tt-rows');
+    var byDate = sortBy === 'new' || sortBy === 'old', lastSign = null;
     hits.forEach(function (x) {
       var t = x.t;
+      var z = zodiac(t.date);
+      if (byDate && z.key !== lastSign) {
+        var head = el('li', 'tt-signhead');
+        head.style.setProperty('--sea', z.sea.c); head.style.setProperty('--sig', z.c);
+        head.appendChild(el('span', 'tt-signglyph', z.glyph));
+        head.appendChild(el('span', null, z.name));
+        head.appendChild(el('span', 'tt-seaname', z.sea.name));
+        ol.appendChild(head);
+      }
+      lastSign = z.key;
       var li = el('li', 'tt-item');
       li.style.setProperty('--c', SEF[t.sefirah].c);
+      li.style.setProperty('--sea', z.sea.c);
+      li.style.setProperty('--sig', z.c);
+      li.title = z.name + ' · ' + z.sea.name;
       var btn = el('button', 'tt-itembtn');
       btn.type = 'button';
       btn.setAttribute('aria-expanded', 'false');
@@ -733,6 +868,8 @@
       (bySef[t.sefirah] = bySef[t.sefirah] || []).push(t);
     });
 
+    wireSaturn();
+    tallyHunt();
     $('tt-waiting').hidden = true;
     $('tt-stage').hidden = false;
     buildTree();

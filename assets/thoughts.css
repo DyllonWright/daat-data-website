@@ -41,7 +41,7 @@
 .tt-treebox{position:relative;overflow:hidden;background:var(--tt-bay);border:1px solid var(--tt-rule);
   padding:.4rem .4rem 0}
 .tt-tree svg{display:block;width:100%;max-width:30rem;margin:0 auto;height:auto}
-.tt-treebar{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;
+.tt-treebar{display:flex;justify-content:space-between;align-items:center;gap:.6rem;
   padding:.5rem .4rem .6rem;border-top:1px solid var(--tt-rule);margin-top:.2rem}
 .tt-turn{flex:0 0 auto;cursor:pointer;font:inherit;font-size:.7rem;letter-spacing:.12em;
   text-transform:uppercase;color:var(--gold-bright);background:transparent;
@@ -208,3 +208,43 @@ mark{background:rgba(232,200,135,.28);color:var(--ink);padding:0 .08em}
   .tt-colhead b{font-size:.56rem;height:3.9rem}
   .tt-cell{height:1.85rem}
 }
+
+/* ── the flip: a headstand and an arrow ─────────────────────────────────── */
+.tt-turn{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:.3rem .55rem}
+.tt-turn svg{width:2.1rem;height:1.7rem;overflow:visible}
+.tt-turn svg *{fill:none;stroke:var(--gold-bright);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tt-turn .tt-turn-ground{stroke:var(--gold-deep)}
+.tt-turn-body{transform-box:view-box;transform-origin:14px 16px;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.tt-turn[aria-pressed="true"] .tt-turn-body{transform:rotate(180deg)}
+.tt-turn:hover .tt-turn-arrow{stroke:#fffaf0}
+
+/* ── hidden things ──────────────────────────────────────────────────────── */
+.tt-hunt{display:flex;align-items:center;gap:.6rem;margin:0;min-width:0}
+.tt-hunt-slots{display:inline-flex;gap:.35rem;flex:0 0 auto;
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:.9rem}
+.tt-hunt-slots i{font-style:normal;min-width:.9rem;text-align:center;color:rgba(242,234,217,.35)}
+.tt-hunt-slots i.tt-got{color:var(--gold-bright);text-shadow:0 0 8px rgba(232,200,135,.5)}
+.tt-hunt-hint{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--ink-faint);line-height:1.3}
+.tt-hunt.is-done .tt-hunt-hint{color:var(--gold-bright)}
+.tt-egg-sat{cursor:default;outline:none;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.tt-egg-sat:focus-visible{outline:1px dashed var(--gold);outline-offset:3px}
+.tt-found-saturn .tt-egg-sat{transform:rotate(0deg)}
+.tt-pillar{fill:none;stroke:#fffaf0;stroke-width:2.6;stroke-linecap:round;opacity:0;
+  transition:opacity 1.2s ease;pointer-events:none}
+.tt-found-pillar .tt-pillar{opacity:.55;filter:drop-shadow(0 0 4px #e8c887)}
+.tt-node.is-holding .tt-hidden{fill:rgba(232,200,135,.35);transition:fill 1.4s linear}
+.tt-found-daat .tt-hidden{fill:#e8c887;stroke-dasharray:none;stroke:#fffaf0;
+  filter:drop-shadow(0 0 6px #e8c887);transition:fill .6s ease}
+.tt-laundry{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--ink-faint);
+  margin:.7rem 0 0;text-align:right}
+@media (max-width:560px){.tt-treebar{align-items:flex-start}.tt-hunt{align-items:flex-start}}
+
+/* ── the catalogue's rails: season outside, sign within ─────────────────── */
+.tt-item,.tt-signhead{padding-left:1rem;
+  background:linear-gradient(to right,var(--sea) 0 3px,transparent 3px 6px,var(--sig) 6px 8px,transparent 8px) no-repeat}
+.tt-signhead{display:flex;align-items:baseline;gap:.45rem;padding-top:1rem;padding-bottom:.3rem;
+  font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tt-soft);
+  border-bottom:1px solid var(--tt-rule)}
+.tt-signglyph{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:.95rem;
+  letter-spacing:0;color:var(--sig)}
+.tt-seaname{margin-left:auto;color:var(--ink-faint);letter-spacing:.12em}

@@ -8,7 +8,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/thoughts.css?v=b54a8e8f">
+<link rel="stylesheet" href="assets/thoughts.css?v=656ec0c8">
 <link rel="canonical" href="https://daatdata.net/thoughts">
 <meta property="og:title" content="Upside Down Thought of the Day — Da'at Data">
 <meta property="og:description" content="A thought a day, each one turned over and set on the next sefirah down the Tree of Life.">
@@ -203,11 +203,7 @@
 
 <header class="page-hero">
   <div class="wrap tt-hero">
-    <p class="kicker">One a day &middot; crown to kingdom</p>
-    <h1>Upside Down <em>Thought of the Day.</em> <svg class="sat sat-lg sat-flip" role="img" aria-label="A small ringed planet, upside down"><use href="assets/planet-sprite.svg#sat-smile"/></svg></h1>
-    <p class="standfirst">
-      A thought, turned over, handed back.
-    </p>
+    <h1>Upside Down <em>Thought of the Day.</em> <svg class="sat sat-lg sat-flip tt-egg-sat" id="tt-sat" role="img" tabindex="0" aria-label="A small ringed planet, upside down"><use href="assets/planet-sprite.svg#sat-smile"/></svg></h1>
     <details class="tt-nerd"><summary>Stats for nerds</summary>
       <div class="tt-nerdgrid" id="tt-nerd"></div>
     </details>
@@ -226,7 +222,21 @@
         <div class="tt-treebox">
           <div class="tt-tree" id="tt-tree"></div>
           <div class="tt-treebar">
-            <button class="tt-turn" id="tt-turn" type="button" aria-pressed="false">Turn it over</button>
+            <p class="tt-hunt" id="tt-hunt">
+              <span class="tt-hunt-slots" aria-hidden="true"><i data-slot="saturn">&middot;</i><i data-slot="daat">&middot;</i><i data-slot="pillar">&middot;</i></span>
+              <span class="tt-hunt-hint" id="tt-hunt-hint" aria-live="polite"></span>
+            </p>
+            <button class="tt-turn" id="tt-turn" type="button" aria-pressed="false" aria-label="Turn it over" title="Turn it over">
+              <svg viewBox="0 0 40 32" aria-hidden="true" focusable="false">
+                <g class="tt-turn-body">
+                  <path class="tt-turn-ground" d="M3 29h22"/>
+                  <circle cx="14" cy="24.2" r="2.9"/>
+                  <path d="M14 21.3V12.6M14 12.6l-2.6-9.2M14 12.6l2.6-9.2M14 19l-4.6 9.4M14 19l4.6 9.4"/>
+                </g>
+                <path class="tt-turn-arrow" d="M30 24c5-3.6 5-12.4 0-16"/>
+                <path class="tt-turn-arrow" d="M27.4 6.6l2.8 1.2-.8 3"/>
+              </svg>
+            </button>
           </div>
         </div>
         <article class="tt-card" id="tt-card" aria-live="polite"></article>
@@ -287,7 +297,7 @@
 
 </div>
 
-<script src="assets/thoughts.js?v=b9e896ca"></script>
+<script src="assets/thoughts.js?v=7eaf8b8c"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>
