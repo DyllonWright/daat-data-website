@@ -112,6 +112,28 @@
   }
 
   /* ── the Tree ──────────────────────────────────────────────────────── */
+  /* Phones: a moon paints a few pixels wide. A tap on a node resolves to the
+     nearest moon within REACH px of its painted edge; a tap on the sefirah's
+     own body still walks it. Mouse clicks keep the target-based path. */
+  var REACH = 22, lastPointer = 'mouse';
+  function touchy() {
+    return lastPointer === 'touch' || lastPointer === 'pen' ||
+      (lastPointer !== 'mouse' && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches));
+  }
+  function nearestMoon(g, list, x, y) {
+    var body = g.querySelector('.tt-hit').getBoundingClientRect();
+    var bx = body.left + body.width / 2, by = body.top + body.height / 2;
+    var scale = body.width / (2 * (MOON_R + 6));
+    if (Math.hypot(x - bx, y - by) < R * scale) { return null; }
+    var best = null, bd = REACH;
+    list.forEach(function (m) {
+      var r = m.getBoundingClientRect();
+      var d = Math.max(0, Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) - r.width / 2);
+      if (d <= bd) { bd = d; best = m; }
+    });
+    return best;
+  }
+
   function buildTree() {
     var host = $('tt-tree');
     var svg = sv('svg', { viewBox: '-74 0 ' + (W + 148) + ' ' + H, role: 'group', 'aria-label': 'The Tree of Life, eleven sefirot' });
@@ -179,18 +201,26 @@
         m.style.opacity = (0.45 + Math.min(0.55, Math.log10((t.views || 0) + 1) / 5)).toFixed(2);
         var tip = sv('title', {}, m);
         tip.textContent = t.title + ' — ' + shortDay(t.date);
-        m.addEventListener('click', function (e) { e.stopPropagation(); select(t._i, 'tree'); });
+        m._t = t;
+        m.addEventListener('click', function (e) {
+          if (touchy()) { return; }   // a finger goes through the node's own reach test
+          e.stopPropagation(); select(t._i, 'tree');
+        });
         mlist.push(m);
         t._moon = m;
       });
 
-      g.addEventListener('click', function () { stepSef(name); });
+      g.addEventListener('click', function (e) {
+        var m = touchy() && nearestMoon(g, mlist, e.clientX, e.clientY);
+        if (m) { select(m._t._i, 'tree'); } else { stepSef(name); }
+      });
       g.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stepSef(name); }
       });
       nodes[name] = { g: g, label: label, t1: t1, t2: t2 };
     });
 
+    svg.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType || 'mouse'; }, true);
     host.textContent = '';
     host.appendChild(svg);
     layout();
@@ -396,7 +426,7 @@
       box.appendChild(el('p', 'tt-note', 'Machine-transcribed from the short’s audio, then corrected. Wording may slip.'));
     }, function () {
       box.textContent = '';
-      box.appendChild(el('p', 'tt-wait', 'The transcript did not load. Served over http it will.'));
+      box.appendChild(el('p', 'tt-wait', 'The transcript did not load.'));
     });
   }
 
@@ -558,7 +588,7 @@
     if (!hits.length) {
       host.appendChild(el('p', 'tt-empty', searchTerm && !said
         ? 'Searching what got said…'
-        : 'Nothing here says that. Try a shorter word.'));
+        : 'Nothing here says that.'));
       return;
     }
 
@@ -715,8 +745,6 @@
         if (!w) { return; }
         w.textContent = '';
         w.appendChild(el('h3', null, 'The Tree did not load'));
-        w.appendChild(el('p', null, 'This page reads data/thoughts.json at load time, and that read failed. '
-          + 'Opening the file straight off disk does that; served over http it works.'));
       });
   });
 })();
