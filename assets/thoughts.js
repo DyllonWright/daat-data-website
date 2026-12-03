@@ -359,8 +359,41 @@
       sv('circle', { class: 'tt-star', cx: (-70 + rnd() * (W + 140)).toFixed(1), cy: (-52 + rnd() * (H + 104)).toFixed(1),
         r: (0.4 + rnd() * 0.9).toFixed(2), style: 'opacity:' + (0.15 + rnd() * 0.4).toFixed(2) }, cosmos);
     }
-    // Earth, its limb just under Malkuth
-    sv('circle', { class: 'tt-earth', cx: CX, cy: H + 404, r: 430, fill: 'url(#tt-earth)' }, cosmos);
+    // constellations, loosely, in the margins: Cassiopeia, the Big Dipper,
+    // Orion, Scorpius' tail
+    [
+      [[-52, 8], [-32, 30], [-14, 12], [6, 34], [26, 6]],
+      [[350, -44], [370, -36], [390, -26], [408, -12], [440, -14], [448, 14], [416, 18], [408, -12]],
+      [[-30, 386], [-12, 426], [-3, 429], [6, 432], [22, 382], [-30, 386], null, [-12, 426], [-36, 472], null, [6, 432], [26, 470], null, [-4, 366], [-30, 386]],
+      [[372, 430], [386, 446], [394, 464], [398, 484], [406, 504], [422, 520], [442, 522], [454, 510], [450, 494]]
+    ].forEach(function (c) {
+      var d = '', pen = 'M';
+      c.forEach(function (p) {
+        if (!p) { pen = 'M'; return; }
+        d += pen + p[0] + ' ' + p[1] + ' '; pen = 'L';
+        sv('circle', { class: 'tt-cstar', cx: p[0], cy: p[1], r: 1.2 }, cosmos);
+      });
+      sv('path', { class: 'tt-cline', d: d }, cosmos);
+    });
+    // Earth, its limb just under Malkuth: oceans, a few faint lands, a name
+    var ecx = CX, ecy = H + 404, er = 430;
+    var clip = sv('clipPath', { id: 'tt-earth-clip' }, defs);
+    sv('circle', { cx: ecx, cy: ecy, r: er }, clip);
+    sv('circle', { class: 'tt-earth', cx: ecx, cy: ecy, r: er, fill: 'url(#tt-earth)' }, cosmos);
+    // real coastlines (Natural Earth, public domain), fetched once the Tree stands
+    var land = sv('g', { class: 'tt-land', 'clip-path': 'url(#tt-earth-clip)' }, cosmos);
+    fetch('data/thoughts-earth.json')
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+      .then(function (e) {
+        if (e.grid) { sv('path', { class: 'tt-grat', d: e.grid }, land); }
+        if (e.land) { sv('path', { class: 'tt-coast', d: e.land }, land); }
+      })
+      .catch(function () { /* the bare globe stands */ });
+    var eName = sv('text', { class: 'tt-veil-name tt-earth-name', x: ecx, y: H + 58, 'text-anchor': 'middle' }, cosmos);
+    var eHe = sv('tspan', { class: 'tt-veil-he', lang: 'he' }, eName);
+    eHe.textContent = 'ארץ';
+    eHe.setAttribute('direction', 'rtl');
+    sv('tspan', { dx: 4 }, eName).textContent = 'ERETZ';
     sv('path', { class: 'tt-limb', d: 'M' + (CX - 300) + ' ' + (H + 86) + ' Q ' + CX + ' ' + (H - 54) + ' ' + (CX + 300) + ' ' + (H + 86) }, cosmos);
     // the veils, arcs over the crown
     var k = SEF.Keter, veils = [['Ein Sof Aur', 'אין סוף אור', 44],
@@ -371,7 +404,7 @@
       sv('path', { class: 'tt-veil tt-veil-' + n,
         d: 'M' + (k.x - r) + ' ' + k.y + ' A ' + r + ' ' + r + ' 0 0 1 ' + (k.x + r) + ' ' + k.y }, cosmos);
       var t = sv('text', { class: 'tt-veil-name', x: k.x, y: k.y - r - 3, 'text-anchor': 'middle' }, cosmos);
-      var he = sv('tspan', { class: 'tt-veil-he' }, t);
+      var he = sv('tspan', { class: 'tt-veil-he', lang: 'he' }, t);
       he.textContent = v[1];
       he.setAttribute('direction', 'rtl');
       var en = sv('tspan', { dx: 4 }, t);
