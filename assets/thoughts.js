@@ -881,6 +881,12 @@
     });
 
     wireSaturn();
+    // the Flaming Sword: the spark runs the whole flash, crown to kingdom
+    $('tt-sword').addEventListener('click', function () {
+      var b = this;
+      b.classList.add('is-striking');
+      strike({ sefirah: tree[tree.length - 1] }, function () { b.classList.remove('is-striking'); });
+    });
     tallyHunt();
     $('tt-waiting').hidden = true;
     $('tt-stage').hidden = false;

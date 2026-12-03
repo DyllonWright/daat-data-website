@@ -268,3 +268,14 @@ mark{background:rgba(232,200,135,.28);color:var(--ink);padding:0 .08em}
   border-bottom:1px solid var(--tt-rule)}
 .tt-signglyph{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:.95rem;
   letter-spacing:0;color:var(--sig)}
+
+/* ── the Flaming Sword: replays the lightning flash ─────────────────────── */
+.tt-treebtns{display:inline-flex;gap:.45rem;flex:0 0 auto}
+.tt-sword .tt-sword-pommel{fill:var(--gold-bright);stroke:none}
+.tt-sword .tt-sword-blade{stroke:#fff4d6;stroke-width:1.9}
+.tt-sword .tt-sword-flame{stroke:#e08a3c;stroke-width:1.4;opacity:.85}
+@media (prefers-reduced-motion:no-preference){
+  .tt-sword:hover .tt-sword-flame,.tt-sword.is-striking .tt-sword-flame{animation:tt-flicker .35s steps(2) infinite}
+  .tt-sword.is-striking .tt-sword-blade{filter:drop-shadow(0 0 3px #e8c887)}
+}
+@keyframes tt-flicker{50%{opacity:.35;transform:translateY(-.6px)}}
