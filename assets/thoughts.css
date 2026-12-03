@@ -310,3 +310,19 @@ mark{background:rgba(232,200,135,.28);color:var(--ink);padding:0 .08em}
 .tt-grat{fill:none;stroke:#9cc7de;stroke-width:.4;opacity:.12}
 .tt-earth-name .tt-veil-he{fill:#9cc7de}
 .tt-earth-name{opacity:.55}
+
+/* ── the spheres: lit from the upper left ───────────────────────────────── */
+.tt-halo{fill:var(--c);opacity:.2;filter:blur(5px);pointer-events:none}
+.tt-shade{pointer-events:none}
+.tt-rimlight{fill:none;stroke:#fffaf0;stroke-width:1;stroke-linecap:round;opacity:.28;pointer-events:none}
+.tt-node.is-on .tt-halo{opacity:.4}
+
+/* the box itself darkens away from the Tree's light, and follows the turn */
+.tt-treebox{background:
+  radial-gradient(ellipse 70% 55% at 50% 30%,rgba(232,200,135,.06),transparent 70%),
+  radial-gradient(ellipse 75% 70% at 50% 34%,transparent 30%,rgba(0,0,0,.72) 100%),
+  var(--tt-bay)}
+.tt-treebox:has(.tt-tree.is-over){background:
+  radial-gradient(ellipse 70% 55% at 50% 70%,rgba(232,200,135,.06),transparent 70%),
+  radial-gradient(ellipse 75% 70% at 50% 66%,transparent 30%,rgba(0,0,0,.72) 100%),
+  var(--tt-bay)}

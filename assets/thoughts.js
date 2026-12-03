@@ -141,12 +141,16 @@
     var glow = sv('radialGradient', { id: 'tt-glow' }, defs);
     sv('stop', { offset: '0%', 'stop-color': '#e8c887', 'stop-opacity': '.30' }, glow);
     sv('stop', { offset: '100%', 'stop-color': '#e8c887', 'stop-opacity': '0' }, glow);
+    var shade = sv('radialGradient', { id: 'tt-shade', cx: '36%', cy: '30%', r: '78%' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '.5' }, shade);
+    sv('stop', { offset: '28%', 'stop-color': '#ffffff', 'stop-opacity': '.08' }, shade);
+    sv('stop', { offset: '62%', 'stop-color': '#000000', 'stop-opacity': '0' }, shade);
+    sv('stop', { offset: '100%', 'stop-color': '#000000', 'stop-opacity': '.55' }, shade);
     var spark = sv('radialGradient', { id: 'tt-spark' }, defs);
     sv('stop', { offset: '0%', 'stop-color': '#fffaf0', 'stop-opacity': '1' }, spark);
     sv('stop', { offset: '45%', 'stop-color': '#e8c887', 'stop-opacity': '.8' }, spark);
     sv('stop', { offset: '100%', 'stop-color': '#e8c887', 'stop-opacity': '0' }, spark);
 
-    sv('circle', { cx: CX, cy: CY, r: 300, fill: 'url(#tt-glow)', class: 'tt-aura' }, svg);
     buildCosmos(svg, defs);
 
     abyss = sv('line', { class: 'tt-abyss' }, svg);
@@ -169,6 +173,7 @@
       g.setAttribute('aria-label', name + ', ' + s.en + ', ' + plural(count, 'thought', 'thoughts'));
 
       sv('circle', { class: 'tt-orbit', r: MOON_R, cx: 0, cy: 0 }, g);
+      sv('circle', { class: 'tt-halo', r: R + 4, cx: 0, cy: 0 }, g);
       if (s.ring) {
         // Da'at: a dark body inside the house ring, tilted like the masthead's
         sv('circle', { class: 'tt-body tt-hidden', r: R, cx: 0, cy: 0 }, g);
@@ -186,6 +191,10 @@
       } else {
         sv('circle', { class: 'tt-body' + (s.dark ? ' tt-dark' : ''), r: R, cx: 0, cy: 0 }, g);
       }
+      // light from the upper left, the same on every sphere, whichever way the Tree turns
+      sv('circle', { class: 'tt-shade', r: R, cx: 0, cy: 0, fill: 'url(#tt-shade)' }, g);
+      sv('path', { class: 'tt-rimlight', d: 'M' + (-R * 0.82).toFixed(1) + ' ' + (-R * 0.36).toFixed(1) +
+        ' A ' + (R - 1.2) + ' ' + (R - 1.2) + ' 0 0 1 ' + (R * 0.36).toFixed(1) + ' ' + (-R * 0.82).toFixed(1) }, g);
       sv('circle', { class: 'tt-hit', r: MOON_R + 6, cx: 0, cy: 0 }, g);
 
       var moons = sv('g', { class: 'tt-moons' }, g);
@@ -342,16 +351,19 @@
      light), Ein Sof (the limitless), Ein (nothing). */
   var cosmos = null;
   function buildCosmos(svg, defs) {
-    var earth = sv('radialGradient', { id: 'tt-earth', cx: '50%', cy: '0%', r: '75%' }, defs);
-    sv('stop', { offset: '0%', 'stop-color': '#2f6f8f', 'stop-opacity': '.55' }, earth);
-    sv('stop', { offset: '18%', 'stop-color': '#1d4a3a', 'stop-opacity': '.45' }, earth);
-    sv('stop', { offset: '60%', 'stop-color': '#0d1a1c', 'stop-opacity': '.5' }, earth);
-    sv('stop', { offset: '100%', 'stop-color': '#0b0a08', 'stop-opacity': '0' }, earth);
+    var sea = sv('radialGradient', { id: 'tt-earth', cx: '50%', cy: '0%', r: '75%' }, defs);
+    sv('stop', { offset: '0%', 'stop-color': '#2f6f8f', 'stop-opacity': '.55' }, sea);
+    sv('stop', { offset: '18%', 'stop-color': '#1d4a3a', 'stop-opacity': '.45' }, sea);
+    sv('stop', { offset: '60%', 'stop-color': '#0d1a1c', 'stop-opacity': '.5' }, sea);
+    sv('stop', { offset: '100%', 'stop-color': '#0b0a08', 'stop-opacity': '0' }, sea);
     var light = sv('radialGradient', { id: 'tt-aur' }, defs);
     sv('stop', { offset: '0%', 'stop-color': '#fff4d6', 'stop-opacity': '.16' }, light);
     sv('stop', { offset: '100%', 'stop-color': '#fff4d6', 'stop-opacity': '0' }, light);
 
     cosmos = sv('g', { class: 'tt-cosmos', 'aria-hidden': 'true' }, svg);
+    // the light sits between Keter and Tiferet and falls away toward the edges
+    var mid = (SEF.Keter.y + SEF.Tiferet.y) / 2;
+    sv('ellipse', { class: 'tt-aura', cx: CX, cy: mid, rx: 250, ry: 310, fill: 'url(#tt-glow)' }, cosmos);
     // space: a fixed scatter, the same every visit
     var seed = 7;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -380,13 +392,17 @@
     var clip = sv('clipPath', { id: 'tt-earth-clip' }, defs);
     sv('circle', { cx: ecx, cy: ecy, r: er }, clip);
     sv('circle', { class: 'tt-earth', cx: ecx, cy: ecy, r: er, fill: 'url(#tt-earth)' }, cosmos);
-    // real coastlines (Natural Earth, public domain), fetched once the Tree stands
+    // real coastlines (Natural Earth, public domain), fetched once the Tree
+    // stands, projected here so the globe can turn
     var land = sv('g', { class: 'tt-land', 'clip-path': 'url(#tt-earth-clip)' }, cosmos);
-    fetch('data/thoughts-earth.json')
+    fetch('data/thoughts-earth.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
       .then(function (e) {
-        if (e.grid) { sv('path', { class: 'tt-grat', d: e.grid }, land); }
-        if (e.land) { sv('path', { class: 'tt-coast', d: e.land }, land); }
+        if (!Array.isArray(e.rings)) { return; }
+        earth = { rings: e.rings, lon: 32,
+          grid: sv('path', { class: 'tt-grat' }, land), coast: sv('path', { class: 'tt-coast' }, land) };
+        drawEarth();
+        spinEarth();
       })
       .catch(function () { /* the bare globe stands */ });
     var eName = sv('text', { class: 'tt-veil-name tt-earth-name', x: ecx, y: H + 58, 'text-anchor': 'middle' }, cosmos);
@@ -409,6 +425,68 @@
       he.setAttribute('direction', 'rtl');
       var en = sv('tspan', { dx: 4 }, t);
       en.textContent = v[0].toUpperCase();
+    });
+  }
+
+  /* ── the turning Earth: orthographic, viewed from 25S so only the
+     northern half ever shows at the crest; a full turn takes four minutes */
+  var earth = null;
+  var E_LAT0 = -25 * Math.PI / 180, E_R = 430, E_CY = H + 404, E_YMAX = H + 76;
+  function drawEarth() {
+    var lon0 = earth.lon * Math.PI / 180;
+    var s0 = Math.sin(E_LAT0), c0 = Math.cos(E_LAT0);
+    function proj(lon, lat) {
+      var p = lat * Math.PI / 180, l = lon * Math.PI / 180 - lon0;
+      var cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(l);
+      var x = E_R * cp * Math.sin(l), y = E_R * (c0 * sp - s0 * cp * cl);
+      var vis = s0 * sp + c0 * cp * cl > 0;
+      if (!vis) { var n = Math.hypot(x, y) || 1; x = x / n * E_R; y = y / n * E_R; }
+      return [CX + x, E_CY - y, vis];
+    }
+    var d = [];
+    earth.rings.forEach(function (r) {
+      var pts = [], show = false;
+      for (var i = 0; i < r.length; i += 2) {
+        var q = proj(r[i], r[i + 1]);
+        if (q[2] && q[1] < E_YMAX) { show = true; }
+        pts.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1));
+      }
+      if (show) { d.push('M' + pts.join(' L') + 'Z'); }
+    });
+    earth.coast.setAttribute('d', d.join(' '));
+    var g = [];
+    function line(pts) {
+      var cur = [];
+      pts.forEach(function (ll) {
+        var q = proj(ll[0], ll[1]);
+        if (q[2] && q[1] < E_YMAX) { cur.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); }
+        else { if (cur.length > 1) { g.push('M' + cur.join(' L')); } cur = []; }
+      });
+      if (cur.length > 1) { g.push('M' + cur.join(' L')); }
+    }
+    var lat, lon, pts;
+    for (lat = 15; lat < 90; lat += 15) {
+      pts = []; for (lon = -180; lon <= 180; lon += 3) { pts.push([lon, lat]); } line(pts);
+    }
+    for (lon = -180; lon < 180; lon += 15) {
+      pts = []; for (lat = 0; lat <= 90; lat += 3) { pts.push([lon, lat]); } line(pts);
+    }
+    earth.grid.setAttribute('d', g.join(' '));
+  }
+  function spinEarth() {
+    if (reduceMotion || !earth) { return; }
+    var seen = true, last = null;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe($('tt-tree'));
+    }
+    requestAnimationFrame(function frame(ts) {
+      if (last === null) { last = ts; }
+      if (seen && !document.hidden && ts - last > 40) {
+        earth.lon -= (ts - last) * 360 / 240000;   // the surface runs west to east
+        last = ts;
+        drawEarth();
+      } else if (!seen || document.hidden) { last = ts; }
+      requestAnimationFrame(frame);
     });
   }
 
