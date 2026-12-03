@@ -226,7 +226,7 @@ function pageHTML(i){
     case"marked":{const its=pg.items;
       const li=r=>{const v=VID[r.id];if(!v)return `<li class="gone"><i>a passage from a chapter no longer in the book: “${esc(snip(r.q||"",80))}”</i></li>`;
         const p=resolve(v,r);return `<li><button type="button" class="mk" data-hash="${esc(p?vhash(v,p):"#"+v.id)}"><span class="ref">${cite(v)}:${p?p.vn:"?"}</span>“${esc(snip(p?p.txt:r.q||"",96))}”</button></li>`};
-      return `<div class="in"><div class="rh"><span>${pg.first?"Marked passages":"Marked passages, continued"}</span><small>kept with the red ribbon</small></div>${its.length?`<ol class="marked">${its.map(li).join("")}</ol>`:`<div class="void"><p>No passage marked yet.<br>Mark one with the red ribbon<br>in the margin of any chapter.</p></div>`}${folio}</div>`}
+      return `<div class="in"><div class="rh"><span>${pg.first?"Marked passages":"Marked passages, continued"}</span><small>kept with the ❦</small></div>${its.length?`<ol class="marked">${its.map(li).join("")}</ol>`:`<div class="void"><p>No passage kept yet.</p></div>`}${folio}</div>`}
   }
 }
 /* A page fits its entries after it renders: a title too long for three lines
@@ -577,7 +577,7 @@ function read(id,o={}){
     <div class="sheet-wrap" id="text"><div class="sheet" id="sheet"><header class="chap-head"><div class="frame-g">${art(v,"hqdefault")}</div>
       <div><div class="k">${citeLong(v)} · ${esc(BK[v.series].name.replace(/^The /,""))}${v.short?" · "+esc(v.sephira||"unfiled"):""} · ${mins(v)} min read</div><h1 tabindex="-1">${esc(v.title)}</h1>
       <p class="print-cite">The Next Testament, ${citeLong(v)} · ${esc(location.origin+location.pathname)}#${esc(id)}</p>
-      <div class="acts">${v.yt?`<a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Watch on YouTube${v.duration?" · "+esc(v.duration):""} ↗</a>`:`<span class="said">${v.short?"spoken "+esc(v.date||""):"not on the channel yet"}</span>`}${v.yt&&n?`<button type="button" id="followBtn" aria-pressed="false">▶ Follow along</button>`:""}${resumeBtn}</div></div></header>
+      <div class="acts">${v.yt?`<a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Watch on YouTube${v.duration?" · "+esc(v.duration):""} ↗</a>`:`<span class="said">${v.short?"spoken "+esc(v.date||""):"not on the channel yet"}</span>`}${v.yt&&n?`<button type="button" id="followBtn" aria-pressed="false">Follow along</button>`:""}${resumeBtn}</div></div></header>
     <div class="text">${body[0]}</div></div>${body.slice(1).map(b=>`<div class="sheet"><div class="text">${b}</div></div>`).join("")}
     <nav class="next" aria-label="Neighbouring chapters">${prev?nav(prev,-1):"<span></span>"}${next?nav(next,1):""}</nav></div>
     ${hs.length>1?`<aside class="rail"><span class="label">In this chapter</span><ol>${hs.map(h=>`<li><a href="#s${h.si}" data-s="${h.si}">${esc(h.h)}<small>${mmss(h.t)}</small></a></li>`).join("")}</ol></aside>`:""}`;
@@ -589,7 +589,7 @@ function read(id,o={}){
   const toPlace=()=>{const p=pl&&resolve(v,{vn:pl.v,t:pl.t,sha:pl.sha});return p?docTop($("v"+p.vn))-innerHeight*.4:toY(m)};
   $("jump")&&($("jump").onclick=()=>scrollTo({top:toPlace(),behavior:calm()?"auto":"smooth"}));
   const sh=o.sec!=null&&$("s"+o.sec);let landed=null;
-  if(o.verse)landed=goVerse(o.verse,true);else jump(sh?docTop(sh)-90:o.resume?toPlace():0);
+  if(o.verse)landed=goVerse(o.verse,true);else jump(sh?docTop(sh)-90:o.resume?toPlace():docTop($("readroom")));barY();
   // the strip starts tucked on phones, where it would take a fifth of the screen
   $("topbar").classList.toggle("tucked",matchMedia("(max-width:760px)").matches);barH();
   const h=landed?vhash(v,landed):"#"+id;
@@ -646,8 +646,11 @@ function savePlace(){
   for(const dy of [0,24,-24,60])if(!el)el=document.elementFromPoint(r.left+Math.min(r.width/2,200),innerHeight*.4+dy)?.closest?.("p[data-v]");
   if(el)place[cur.id]={v:+el.dataset.v,t:+el.dataset.t,sha:cur.sha?cur.sha.slice(0,6):null};
   store.set("place",place);store.set("marks",marks)}
+// the bar sits at the top of the reading room and pins once that scrolls away: never over the masthead
+const barY=()=>{if(!cur)return;$("readroom").style.setProperty("--bar-y",Math.max(0,$("readroom").getBoundingClientRect().top)+"px")};
+addEventListener("resize",barY);
 let lastY=0;
-addEventListener("scroll",()=>{
+addEventListener("scroll",()=>{barY();
   if(!cur)return;const y=scrollY,f=progress();
   if(y>220&&y>lastY+4)$("topbar").classList.add("tucked");else if(!matchMedia("(max-width:760px)").matches&&(y<lastY-12||y<120))$("topbar").classList.remove("tucked");
   lastY=y; railSync();

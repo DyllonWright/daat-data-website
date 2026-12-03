@@ -761,5 +761,9 @@ body.plain .tone-papyrus .sheet-wrap,body.plain.tone-papyrus .sheet-wrap{filter:
 @media (max-width:960px){.corner{width:46px;height:46px;--ear:24px}.candle{right:-18px;transform:scale(.6)}}
 body.plain .corner.r::after,body.plain .corner.l::after{background:linear-gradient(135deg,rgba(190,178,150,.6),rgba(245,238,222,.85))}
 
+/* the chapter's bar and the book in the corner ride the top of the reading room until it pins */
+#readroom .topbar{transform:translateY(var(--bar-y,0px))}
+#readroom .tobook{margin-top:var(--bar-y,0px)}
+
 /* the site's masthead and band keep the site's own type, whatever the book sets */
 .masthead,.eleven-band{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6}
