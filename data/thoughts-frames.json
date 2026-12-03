@@ -5,7 +5,7 @@
     "published short, cropped to the camera window, packed in posting order.",
     "Tile i sits at column i % cols, row i // cols."
   ],
-  "sprite": "assets/thoughts-frames.webp",
+  "sprite": "assets/thoughts-frames.webp?v=8fb03dfc",
   "cols": 16,
   "w": 90,
   "h": 140,
