@@ -5,7 +5,7 @@
     "published short, cropped to the camera window, packed in posting order.",
     "Tile i sits at column i % cols, row i // cols."
   ],
-  "sprite": "assets/thoughts-frames.webp?v=8fb03dfc",
+  "sprite": "assets/thoughts-frames.webp?v=af8975c0",
   "cols": 16,
   "w": 90,
   "h": 140,
@@ -121,6 +121,12 @@
     "2026-11-11-meditation-is-a-time-machine",
     "2026-11-12-never-fear-the-reaper",
     "2026-11-13-comfort-kills-creation",
-    "2026-11-14-i-bend-the-steel-that-i-forge"
+    "2026-11-14-i-bend-the-steel-that-i-forge",
+    "2026-11-16-those-who-need-it-the-most-get-it",
+    "2026-11-17-prevail-or-pay-the-devil",
+    "2026-11-18-know-thy-limits",
+    "2026-11-19-brace-or-break",
+    "2026-11-20-dont-be-a-loser",
+    "2026-11-21-health-wealth-and-relationships-for-what"
   ]
 }
