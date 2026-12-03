@@ -502,6 +502,32 @@
       grid.appendChild(r);
     });
     host.appendChild(grid);
+    paintFrames(host);
+  }
+
+  /* The collage: a still from the middle of each short, one sprite for all.
+     A thought the sprite does not hold yet keeps its sefirah's colour. */
+  function paintFrames(host) {
+    fetch('data/thoughts-frames.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+      .then(function (f) {
+        var ids = Array.isArray(f.ids) ? f.ids : [], cols = f.cols || 1;
+        var rows = Math.ceil(ids.length / cols) || 1;
+        var size = (cols * 100) + '% ' + (rows * 100) + '%';
+        host.classList.add('has-frames');
+        ids.forEach(function (id, i) {
+          var t = byId[id];
+          if (!t || !t._cell) { return; }
+          var x = cols > 1 ? (i % cols) / (cols - 1) * 100 : 0;
+          var y = rows > 1 ? Math.floor(i / cols) / (rows - 1) * 100 : 0;
+          var b = t._cell;
+          b.classList.add('tt-framed');
+          b.style.backgroundImage = 'url(' + f.sprite + ')';
+          b.style.backgroundSize = size;
+          b.style.backgroundPosition = x.toFixed(4) + '% ' + y.toFixed(4) + '%';
+        });
+      })
+      .catch(function () { /* the colours stand */ });
   }
 
   function scrollToCard() {

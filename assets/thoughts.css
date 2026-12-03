@@ -146,6 +146,9 @@ mark{background:rgba(232,200,135,.28);color:var(--ink);padding:0 .08em}
   background:var(--c);opacity:var(--o);transition:transform .15s ease,opacity .15s ease}
 .tt-cell:hover{opacity:1;transform:scale(1.08)}
 .tt-cell.is-on{opacity:1;outline:2px solid #fffaf0;outline-offset:1px}
+.tt-almanac.has-frames .tt-cell{height:auto;aspect-ratio:9/14}
+.tt-framed{background-color:var(--c);background-repeat:no-repeat;
+  box-shadow:inset 0 -3px 0 var(--c);opacity:calc(.35 + var(--o) * .65)}
 .tt-gap{background:none;border:1px dashed var(--tt-rule);opacity:1;cursor:default}
 .tt-gap:hover{transform:none}
 
