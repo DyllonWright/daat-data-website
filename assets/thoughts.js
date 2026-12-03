@@ -268,9 +268,9 @@
   var HUNT = ['saturn', 'daat', 'pillar'];
   var HUNT_GLYPH = { saturn: '\u2644', daat: '\u25C9', pillar: '\u269A' };
   var HUNT_HINT = {
-    saturn: 'Someone in the title has hung upside down since before you arrived.',
-    daat: 'The Tree leaves one sphere empty. A patient hand fills it.',
-    pillar: 'The lightning zigzags down. The middle way climbs straight back up.'
+    saturn: 'The little planet beside the title hangs upside down. Set it right.',
+    daat: "Da'at, the hollow dashed sphere, waits empty. Press and hold it.",
+    pillar: 'Climb the middle column, Malkuth up to Keter, one sphere at a time.'
   };
   var HUNT_DONE = 'Three of three. Now you see it my way.';
   var haveHunt = {}, climbed = 0, climbTimer = 0;
