@@ -76,3 +76,204 @@
 @media (max-width: 599px) {
   .ex-currents { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ─── MY EXPERIENCE: stats and two heart-rate charts ────────────────────────
+   assets/exodus-hr.js draws both charts into .ex-plot; the readouts sit
+   below each one as plain text, so a phone never fights a floating tooltip. */
+.ex-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-soft);
+  border: 1px solid var(--border-soft);
+  margin: 0 0 1.75rem;
+}
+
+.ex-stats > div {
+  background: var(--bg-panel);
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.ex-stats dt {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--gold-bright);
+  margin-bottom: 0.35rem;
+}
+
+.ex-stats dt.lo, .ex-readout b.lo { color: #8fb8e0; }
+.ex-stats dt.hi, .ex-readout b.hi { color: #ff8a7a; }
+
+.ex-stats dd {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.ex-figure {
+  margin: 0 0 2rem;
+  padding: 1.1rem 1.1rem 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+}
+
+.ex-figtitle {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold-bright);
+  margin: 0 0 0.6rem;
+}
+
+.ex-plot svg.ex-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.ex-plot svg.ex-chart:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+.ex-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.ex-filters button {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.75rem;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--border-soft);
+  cursor: pointer;
+}
+
+.ex-filters button[aria-pressed="true"] {
+  color: var(--bg-deep);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.ex-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0.6rem 0 0.4rem;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  min-height: 1.6em;
+}
+
+.ex-readout .ex-when { color: var(--ink); }
+.ex-readout b { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
+
+.ex-figure figcaption {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 719px) {
+  .ex-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ex-stats dt { font-size: 2rem; }
+  .ex-figure { padding: 0.8rem 0.6rem 0.8rem; }
+}
+
+/* ─── THE CALENDAR ──────────────────────────────────────────────────────────
+   Year tabs, then one small month per block; a day with a session becomes a
+   button shaded by that session's floor. The opened day draws below. */
+.ex-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.1rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.ex-month-name {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 0.35rem;
+}
+
+.ex-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.ex-d {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  color: rgba(138, 129, 113, 0.45);
+  background: rgba(201, 162, 75, 0.04);
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  position: relative;
+}
+
+.ex-d-blank { background: none; }
+
+button.ex-d-on {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button.ex-d-on:hover,
+button.ex-d-on:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 0; z-index: 1; }
+
+button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 0; z-index: 2; }
+
+.ex-d-peak::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff7060;
+}
+
+.ex-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  margin: 0 0 0.6rem;
+}
+
+.ex-swatch { display: inline-block; width: 12px; height: 12px; }
+.ex-ramp { display: inline-block; width: 70px; height: 8px; }
+.ex-peakdot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff7060;
+  margin-left: 0.9rem;
+}
+
+.ex-day {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 0.3rem;
+}
+
+@media (max-width: 719px) {
+  .ex-cal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+}
