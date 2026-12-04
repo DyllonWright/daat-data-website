@@ -167,7 +167,10 @@ img, svg { max-width: 100%; height: auto; }
      width against a 375px viewport, which is the horizontal-scroll fault the
      phone audit already closed once. */
   overflow: hidden;
-  padding: 1.6rem 1rem 1.1rem;
+  /* Tightened 2026-12-04, the owner's call: the band had grown to 302px on
+     a desktop and 356px on a phone, close to half the screen. The space feel
+     comes from the sky, not from empty padding. */
+  padding: 1.75rem 1rem 0.5rem;
   text-align: center;
   border-bottom: 1px solid var(--border-soft);
   background: rgba(6, 5, 4, 0.55);
@@ -213,7 +216,11 @@ img, svg { max-width: 100%; height: auto; }
   width: 3.2em;
   height: 3.2em;
   flex: 0 0 auto;
-  margin-bottom: 0.06em;
+  /* The box runs square, but the ring only spans a thin band of it, so the
+     planet claims less than half its height in layout and lets the rest
+     overhang. Without this the empty corners of the box set the height of
+     the whole masthead. */
+  margin: -0.85em 0 calc(-0.85em + 0.06em);
   filter: drop-shadow(0 0 14px rgba(232, 200, 135, 0.2));
 }
 
@@ -232,31 +239,28 @@ img, svg { max-width: 100%; height: auto; }
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0 1.6rem;
-  margin: 1.15rem auto 0;
+  gap: 0 1.4rem;
+  margin: 0.3rem auto 0;
   /* Wide enough that nine items hold one row on a desktop, and narrow enough
      that they break into tidy centered rows below it. The audit measured the
      inspiration at 766px for eleven items; ours run longer per word. */
   max-width: 880px;
 }
 
-/* A 44px tall hit area, which the audit measured at 25px. A thumb at phone
-   width was catching the row above or below.
+/* The hit area comes from min-height on an inline-flex box rather than from
+   padding, with the row gap at zero: target height equals row pitch, so
+   neighbouring rows touch and never overlap. 36px on a desktop, 32px on a
+   phone (see the 560px block) — both past the 24px WCAG 2.2 AA minimum. The
+   44px rows of 2026-11 doubled the masthead's height on a phone.
 
-   The height comes from min-height on an inline-flex box rather than from
-   padding, and the row gap drops to zero to pay for it: 44px of target with
-   44px of pitch, so neighbouring rows touch and never overlap. Growing the
-   targets while leaving the old 34px pitch would have overlapped them by
-   10px and moved the mis-taps rather than fixing them.
-
-   The current-page underline moves to ::after for the same reason. A
-   border-bottom now sits at the foot of a 44px box, nowhere near the word. */
+   The current-page underline sits on ::after, so it stays under the word
+   rather than at the foot of the box. */
 .sitenav a {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 36px;
   color: var(--ink-dim);
   text-decoration: none;
   font-size: 0.8125rem;
@@ -294,12 +298,16 @@ img, svg { max-width: 100%; height: auto; }
 }
 
 @media (max-width: 560px) {
-  .masthead { padding: 1.15rem 0.75rem 0.9rem; }
+  .masthead { padding: 1.1rem 0.5rem 0.3rem; }
   .sitenav {
-    gap: 0 1.1rem;
-    max-width: 22rem;
+    gap: 0 0.8rem;
+    max-width: none;
+    margin-top: 0.15rem;
   }
-  .sitenav a { font-size: 0.78rem; }
+  /* 32px rows: still past the 24px WCAG 2.2 AA target, with the row gap at
+     zero so neighbouring targets touch rather than overlap. 44px rows took
+     220px of a 375px phone for the nav alone. */
+  .sitenav a { font-size: 0.78rem; min-height: 32px; }
 }
 
 /* ─── HERO BACKGROUND SYSTEM ────────────────────────────────────────────────
@@ -1893,7 +1901,8 @@ ul.gloss li::before {
    in a private repo; these are silhouettes redrawn in this file. Porting
    the real renders to the site would be a deliberate hand-copy into
    website/assets/ with a provenance line, per the publish boundary. */
-.craft { position:absolute; left:50%; top:50%; width:72px; margin:-20px 0 0 -36px;
+.craft { position:absolute; left:50%; top:0; width:60px; margin:-17px 0 0 -30px;
+         --hold:20px;
          opacity:0; pointer-events:none; will-change:transform,opacity;
          animation:flyby 198s linear var(--at) infinite; }
 @keyframes flyby {
@@ -2118,20 +2127,17 @@ ul.gloss li::before {
    came for. Two clouds, a lighter blur, and the mask pulls in. */
 @media (max-width: 640px) {
   .neb { filter: blur(56px); }
-  /* The masthead stands about 165px tall on a phone, so a craft holding
-     104px above the lockup's centre parks outside it and gets clipped by
-     the overflow rule. It hovers closer in, and smaller. */
-  /* The lanes and the exits come in as inline custom properties from the
-     generator, spread across 118px of height for a desktop masthead. That
-     spread does not fit a phone's, so it collapses here — !important
-     because an inline property otherwise wins. Each craft still arrives on
-     its own clock and leaves with its own tumble. */
+  /* On a phone the planet sits only a few dozen pixels below the band's top
+     edge, so the craft hold tighter and fly smaller. The generator spreads
+     the lanes over 86px for a desktop; they collapse to one here, with
+     !important because an inline property otherwise wins. Each craft still
+     arrives on its own clock and leaves with its own tumble. */
   .craft {
-    --hold: -100px;
-    --lane: -40px !important;
-    --exit: -54px !important;
-    width: 54px;
-    margin: -15px 0 0 -27px;
+    --hold: 12px;
+    --lane: 18px !important;
+    --exit: -40px !important;
+    width: 46px;
+    margin: -13px 0 0 -23px;
   }
 
   /* Half the sky, and no glow to composite, on a phone. */
@@ -2638,3 +2644,9 @@ body {
   .eleven-band--inflow .eleven-cell { min-width: 7.5rem; padding: 0 0.8rem; }
   .eleven-joint--chain { width: 20px; }
 }
+
+/* ─── CONTACT CHIPS ───────────────────────────────────────────────────────── */
+.chips .chip { display: flex; flex-direction: column; align-items: center; }
+.chips .chip .btn { margin-top: auto; }
+.chip-ico { width: 68px; height: 68px; margin-bottom: 0.6rem; }
+.panel.write { max-width: 640px; margin: 0 auto; }

@@ -143,6 +143,8 @@ header.page-hero.patron-hero .standfirst { font-size: 1rem; }
 
 .blessing:hover { color: var(--ink); }
 
+}
+
 .blessing:focus-visible {
   outline: 1px solid var(--gold);
   outline-offset: 4px;
@@ -197,4 +199,83 @@ header.page-hero.patron-hero .standfirst { font-size: 1rem; }
     font-size: 1.4rem;
     margin-top: 1.6rem;
   }
+}
+
+/* ─── THE STRIP AND THE TICKER ────────────────────────────────────────────── */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1.6rem 0 0.4rem;
+}
+.strip-panel { width: 100%; height: auto; display: block; }
+@media (max-width: 520px) {
+  .strip { grid-template-columns: 1fr; max-width: 300px; margin-inline: auto; }
+}
+
+.ticker {
+  margin: 0.4rem 0 1.2rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  justify-content: center;
+}
+.ticker-label { color: var(--ink-faint); font-style: italic; font-family: var(--serif); font-size: 0.85rem; }
+.ticker .up { color: #6cc46a; }
+.ticker .down { color: #e0523e; }
+
+/* ─── ANOTHER FORTUNE ────────────────────────────────────────────────────────
+   A turn sign beside the fortune says the line deals again, without a word
+   of instruction: it nudges twice after arrival, turns on hover, and spins
+   a full turn on a press. */
+.fortune {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 1.25rem auto 0;
+  padding: 0 2.25rem;
+}
+.fortune .blessing {
+  margin: 0;
+  width: auto;
+  flex: 0 1 30rem;
+  min-height: 0;
+  text-align: left;
+}
+/* Small, grey and faded at the column's left edge: a hint, not a control
+   that competes with the line. */
+.deal {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-faint);
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+.deal svg { width: 100%; height: 100%; display: block;
+            transition: transform 0.5s ease;
+            animation: deal-nudge 1s ease-in-out 2.4s 2; }
+.deal:hover, .deal:focus-visible { opacity: 0.9; }
+.deal:hover svg { transform: rotate(90deg); }
+.deal.turning svg { animation: deal-spin 0.6s ease; }
+@keyframes deal-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.deal:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+@keyframes deal-nudge {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-35deg); }
+  70% { transform: rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deal svg { animation: none; transition: none; }
+  .deal:hover svg, .deal.turning svg { transform: none; }
 }
