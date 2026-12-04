@@ -299,6 +299,20 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 
 .ex-portrait img { display: block; width: 100%; height: auto; }
 
+.ex-snap { position: relative; }
+
+.ex-paint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #e3241b;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .ex-portrait figcaption {
   font-family: var(--serif);
   font-style: italic;
