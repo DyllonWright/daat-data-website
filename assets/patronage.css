@@ -143,6 +143,8 @@ header.page-hero.patron-hero .standfirst { font-size: 1rem; }
 
 .blessing:hover { color: var(--ink); }
 
+}
+
 .blessing:focus-visible {
   outline: 1px solid var(--gold);
   outline-offset: 4px;
@@ -224,3 +226,42 @@ header.page-hero.patron-hero .standfirst { font-size: 1rem; }
 .ticker-label { color: var(--ink-faint); font-style: italic; font-family: var(--serif); font-size: 0.85rem; }
 .ticker .up { color: #6cc46a; }
 .ticker .down { color: #e0523e; }
+
+/* ─── THE SATURN FORTUNE COOKIE ───────────────────────────────────────────
+   A cookie wearing a ring sits over the fortune. It rocks twice after
+   arrival and on hover; a press cracks it, the slip drops, the fortune
+   changes, and the halves close again. */
+.cookie {
+  display: block;
+  margin: 1.4rem auto -0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  width: 72px;
+  height: 50px;
+}
+.cookie svg { width: 100%; height: 100%; overflow: visible; display: block;
+              animation: cookie-rock 0.9s ease-in-out 2.4s 2; transform-origin: 50% 80%; }
+.cookie:hover svg, .cookie:focus-visible svg { animation: cookie-rock 0.9s ease-in-out infinite; }
+.cookie:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+.cookie .half, .cookie .slip, .cookie .ring-f, .cookie .ring-b {
+  transform-box: fill-box;
+  transition: transform 0.45s cubic-bezier(.2,.8,.2,1), opacity 0.45s ease;
+}
+.cookie .half-l { transform-origin: 100% 100%; }
+.cookie .half-r { transform-origin: 0% 100%; }
+.cookie.cracked svg { animation: none; }
+.cookie.cracked .half-l { transform: translate(-7px, 3px) rotate(-24deg); }
+.cookie.cracked .half-r { transform: translate(7px, 3px) rotate(24deg); }
+.cookie.cracked .slip { transform: translateY(9px); opacity: 0; }
+.cookie.cracked .ring-f, .cookie.cracked .ring-b { opacity: 0.25; }
+@keyframes cookie-rock {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-9deg); }
+  65% { transform: rotate(7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cookie svg, .cookie:hover svg { animation: none; }
+  .cookie .half, .cookie .slip { transition: none; }
+}

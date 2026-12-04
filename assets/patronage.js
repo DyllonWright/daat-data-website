@@ -237,3 +237,18 @@
   pull();
   window.setInterval(pull, 60000);
 })();
+
+/* The Saturn fortune cookie: a press cracks it and deals the next fortune
+   through the line's own handler, then the halves close again. */
+(function () {
+  var cookie = document.querySelector('[data-cookie]');
+  var line = document.querySelector('[data-blessing]');
+  if (!cookie || !line) return;
+  var timer = null;
+  cookie.addEventListener('click', function () {
+    cookie.classList.add('cracked');
+    line.click();
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { cookie.classList.remove('cracked'); }, 900);
+  });
+})();
