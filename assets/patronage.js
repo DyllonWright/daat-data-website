@@ -238,17 +238,21 @@
   window.setInterval(pull, 60000);
 })();
 
-/* The Saturn fortune cookie: a press cracks it and deals the next fortune
-   through the line's own handler, then the halves close again. */
+/* The turn sign beside the fortune: a press turns it once and deals the
+   next fortune through the line's own handler. */
 (function () {
-  var cookie = document.querySelector('[data-cookie]');
+  var deal = document.querySelector('[data-deal]');
   var line = document.querySelector('[data-blessing]');
-  if (!cookie || !line) return;
+  if (!deal || !line) return;
   var timer = null;
-  cookie.addEventListener('click', function () {
-    cookie.classList.add('cracked');
+  deal.addEventListener('click', function () {
+    deal.classList.remove('turning');
+    void deal.offsetWidth;
+    deal.classList.add('turning');
     line.click();
     window.clearTimeout(timer);
-    timer = window.setTimeout(function () { cookie.classList.remove('cracked'); }, 900);
+    timer = window.setTimeout(function () {
+      deal.classList.remove('turning');
+    }, 650);
   });
 })();

@@ -227,41 +227,51 @@ header.page-hero.patron-hero .standfirst { font-size: 1rem; }
 .ticker .up { color: #6cc46a; }
 .ticker .down { color: #e0523e; }
 
-/* ─── THE SATURN FORTUNE COOKIE ───────────────────────────────────────────
-   A cookie wearing a ring sits over the fortune. It rocks twice after
-   arrival and on hover; a press cracks it, the slip drops, the fortune
-   changes, and the halves close again. */
-.cookie {
-  display: block;
-  margin: 1.4rem auto -0.6rem;
+/* ─── ANOTHER FORTUNE ────────────────────────────────────────────────────────
+   A turn sign beside the fortune says the line deals again, without a word
+   of instruction: it nudges twice after arrival, turns on hover, and spins
+   a full turn on a press. */
+.fortune {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin: 1.25rem auto 0;
+}
+.fortune .blessing {
+  margin: 0;
+  width: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  text-align: left;
+}
+.deal {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
-  width: 72px;
-  height: 50px;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
 }
-.cookie svg { width: 100%; height: 100%; overflow: visible; display: block;
-              animation: cookie-rock 0.9s ease-in-out 2.4s 2; transform-origin: 50% 80%; }
-.cookie:hover svg, .cookie:focus-visible svg { animation: cookie-rock 0.9s ease-in-out infinite; }
-.cookie:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
-.cookie .half, .cookie .slip, .cookie .ring-f, .cookie .ring-b {
-  transform-box: fill-box;
-  transition: transform 0.45s cubic-bezier(.2,.8,.2,1), opacity 0.45s ease;
-}
-.cookie .half-l { transform-origin: 100% 100%; }
-.cookie .half-r { transform-origin: 0% 100%; }
-.cookie.cracked svg { animation: none; }
-.cookie.cracked .half-l { transform: translate(-7px, 3px) rotate(-24deg); }
-.cookie.cracked .half-r { transform: translate(7px, 3px) rotate(24deg); }
-.cookie.cracked .slip { transform: translateY(9px); opacity: 0; }
-.cookie.cracked .ring-f, .cookie.cracked .ring-b { opacity: 0.25; }
-@keyframes cookie-rock {
+.deal svg { width: 100%; height: 100%; display: block;
+            transition: transform 0.5s ease;
+            animation: deal-nudge 1s ease-in-out 2.4s 2; }
+.deal:hover, .deal:focus-visible { opacity: 1; }
+.deal:hover svg { transform: rotate(90deg); }
+.deal.turning svg { animation: deal-spin 0.6s ease; }
+@keyframes deal-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.deal:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+@keyframes deal-nudge {
   0%, 100% { transform: rotate(0deg); }
-  30% { transform: rotate(-9deg); }
-  65% { transform: rotate(7deg); }
+  40% { transform: rotate(-35deg); }
+  70% { transform: rotate(12deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cookie svg, .cookie:hover svg { animation: none; }
-  .cookie .half, .cookie .slip { transition: none; }
+  .deal svg { animation: none; transition: none; }
+  .deal:hover svg, .deal.turning svg { transform: none; }
 }
