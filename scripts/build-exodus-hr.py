@@ -16,6 +16,9 @@ Inputs (relative to this repo's parent folder):
       daily_resting_heart_rate.csv        resting HR per day
       daily_heart_rate_variability.csv    overnight HRV per day
   (a Google Health takeout, merged flat into those folders)
+The owner's live journal vault (~/My Drive*/Revelations/Grimoire, or set
+EXODUS_JOURNAL): for days past the repo's journal copy, only the start times
+under each note's "Daily Meditation" heading get read.
 The owner's training log, "Gym Stuff.xlsx" (found under ~/My Drive*/, or set
 EXODUS_GYM_SHEET): only its date and Bike columns get read. A Bike entry such
 as "16.59 mile, 1032 cal, 45 min, 13" marks a ride; the builder finds that
@@ -111,6 +114,50 @@ def rides():
     return out
 
 
+START = re.compile(r"start\s*time\**\s*[:\-–]?\**\s*(\d{1,2}):?(\d{2})\s*([ap]\.?m\.?)?", re.I)
+
+
+def _find_vault():
+    if os.environ.get("EXODUS_JOURNAL"):
+        return os.environ["EXODUS_JOURNAL"]
+    hits = glob.glob(os.path.join(os.path.expanduser("~"), "My Drive*", "Revelations", "Grimoire"))
+    return hits[0] if hits else None
+
+
+def stillness_from_journal(after):
+    """Stillness sessions the journal copy in the Fitbit repo has not reached
+    yet, read from the live vault: only the start times inside each note's
+    "Daily Meditation" section. No journal text leaves the vault. Each session
+    takes the same window the repo's own sync uses: start + 1 hour, in 12
+    slices."""
+    vault = _find_vault()
+    if not vault:
+        return []
+    rows = []
+    for path in sorted(glob.glob(os.path.join(vault, "**", "20??-??-??.md"), recursive=True)):
+        day = os.path.basename(path)[:10]
+        if day <= after:
+            continue
+        text = open(path, encoding="utf-8", errors="replace").read()
+        m = re.search(r"^#+\s*_?Daily Meditation_?\s*$", text, re.M | re.I)
+        if not m:
+            continue
+        nxt = re.search(r"^###\s", text[m.end():], re.M)
+        block = text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
+        mins = heart(day)
+        for hh, mm, ap in START.findall(block):
+            h = int(hh) % 12 + (12 if ap and ap.lower().startswith("p") else 0) if ap else int(hh)
+            if h > 23 or int(mm) > 59:
+                continue
+            start = dt.datetime.strptime("%s %02d:%s" % (day, h, mm), "%Y-%m-%d %H:%M")
+            keys = [(start + dt.timedelta(minutes=k)).strftime("%Y-%m-%dT%H:%M") for k in range(61)]
+            raw = [b for k in keys for b in mins.get(k, [])]
+            if len(raw) < 60:
+                continue
+            rows.append([day, start.strftime("%H:%M"), min(raw), round(sum(raw) / len(raw)), max(raw), slices(raw)])
+    return sorted(rows)
+
+
 def excitation():
     """One row per logged ride: the day's hardest stretch of the logged
     length, read from the raw intraday heart rate (minute means, a sliding
@@ -191,7 +238,9 @@ def ecg(path):
 
 
 def main():
-    data = {"wrist": stillness(), "bike": excitation(), "daily": daily(),
+    still = stillness()
+    still += stillness_from_journal(still[-1][0])
+    data = {"wrist": still, "bike": excitation(), "daily": daily(),
             "ecg": ecg(sys.argv[1] if len(sys.argv) > 1 else ECG_DEFAULT)}
     head = ("/* GENERATED %s by scripts/build-exodus-hr.py from the owner's private\n"
             "   fitbit-meditation-data-analysis and one Polar H10 session report.\n"

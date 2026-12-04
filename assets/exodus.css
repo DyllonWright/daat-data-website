@@ -46,7 +46,10 @@
   gap: 1px;
   background: var(--border-soft);
   border: 1px solid var(--border-soft);
-  max-width: 760px;
+}
+
+@media (min-width: 900px) {
+  .ex-currents { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .ex-currents li {
@@ -280,17 +283,22 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 
 /* ─── TWO PRACTICES: the intro photo and the split calendar day ─────────── */
 .ex-intro {
-  max-width: 900px;
-  margin: 0 0 1.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2.25rem;
+  align-items: start;
+  margin: 0 0 2rem;
   color: var(--ink-dim);
 }
 
-.ex-intro::after { content: ""; display: block; clear: both; }
+.ex-intro-text p { margin: 0 0 1rem; }
+.ex-intro-text .ex-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1.4rem 0 0; }
 
 .ex-portrait {
-  float: right;
-  width: 320px;
-  margin: 0.2rem 0 1rem 1.6rem;
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  margin: 0;
   transform: rotate(1.6deg);
   background: #e8dcc0;
   padding: 8px 8px 6px;
@@ -374,6 +382,24 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 .ex-dayhead { margin-bottom: 0; }
 
 @media (max-width: 719px) {
-  .ex-portrait { float: none; width: min(260px, 78vw); margin: 0.4rem auto 1.4rem; }
+  .ex-intro { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .ex-portrait { grid-column: 1; width: min(280px, 80vw); margin: 0.4rem auto 0; }
   .ex-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ─── THE CLOSE: research beside the sign-up, safety text under both ─────── */
+.ex-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0 2.5rem;
+  align-items: start;
+}
+
+.ex-close .evidence { margin: 0; max-width: none; }
+.ex-close .note { margin-top: 0.4rem; max-width: none; }
+.ex-close .safety { grid-column: 1 / -1; max-width: none; margin: 2rem 0 0; }
+
+@media (max-width: 719px) {
+  .ex-close { grid-template-columns: minmax(0, 1fr); }
+  .ex-close .note { margin-top: 1.5rem; }
 }

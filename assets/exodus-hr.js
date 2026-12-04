@@ -257,15 +257,18 @@
     });
     keys = keys.filter(function (k) { return months[k].length >= 20; }); // drop partial months
     var mean = keys.map(function (k) { return months[k].reduce(function (a, b) { return a + b; }, 0) / months[k].length; });
-    var W = 720, H = 250, L = 40, R = 12, T = 16, B = 26, Y0 = 60, Y1 = 130;
+    var W = 720, H = 250, L = 40, R = 12, T = 16, B = 26, Y0 = 40, Y1 = 130;
     function X(i) { return L + i / (keys.length - 1) * (W - L - R); }
     function Y(v) { return T + (Y1 - v) / (Y1 - Y0) * (H - T - B); }
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "ex-chart", role: "img", tabindex: "0",
       "aria-label": "Overnight heart-rate variability, monthly mean, " + keys[0] + " to " + keys[keys.length - 1] + ". Arrow keys step through months." }, host);
-    [60, 80, 100, 120].forEach(function (v) {
+    [40, 60, 80, 100, 120].forEach(function (v) {
       el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "rgba(201,162,75,0.10)" }, svg);
       txt(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end" });
     });
+    // reference: the median overnight HRV for men aged 20-29 (Ultrahuman, ~189,000 men, 2026)
+    el("line", { x1: L, x2: W - R, y1: Y(52), y2: Y(52), stroke: TEAL, "stroke-dasharray": "6 5", opacity: 0.9 }, svg);
+    txt(svg, W - R - 4, Y(52) - 6, "52 ms · median, men 20–29", { "text-anchor": "end", fill: TEAL });
     keys.forEach(function (k, i) {
       if (k.slice(5) === "01") {
         el("line", { x1: X(i), x2: X(i), y1: T, y2: H - B, stroke: "rgba(201,162,75,0.18)", "stroke-dasharray": "2 4" }, svg);
