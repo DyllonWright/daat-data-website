@@ -14,3 +14,12 @@
 # before merge; the old path follows it.
 /read-along /transcripture 301
 /read-along.html /transcripture 301
+
+# Videos left the nav on 2026-12-04: the channel's work lives in
+# Transcripture now, and the list of cuts belongs on YouTube itself.
+/videos https://www.youtube.com/@DaatData 301
+/videos.html https://www.youtube.com/@DaatData 301
+
+# Consulting became Contact the same day.
+/consulting /contact 301
+/consulting.html /contact 301

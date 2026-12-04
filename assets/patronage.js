@@ -202,3 +202,38 @@
     })
     .catch(function () { /* the line written into the page stays put */ });
 })();
+
+/* The ticker: one request to CoinGecko's free, keyless endpoint on arrival,
+   another each minute while the tab stays in view. Any failure leaves the
+   line hidden, and nothing else on the page waits on it. */
+(function () {
+  var line = document.querySelector('[data-ticker]');
+  if (!line || !window.fetch) return;
+  var ids = ['bitcoin', 'ethereum', 'solana'];
+  var url = 'https://api.coingecko.com/api/v3/simple/price?ids=' + ids.join(',') +
+            '&vs_currencies=usd&include_24hr_change=true';
+  var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
+                                               maximumFractionDigits: 2 });
+  function paint(data) {
+    ids.forEach(function (id) {
+      var el = line.querySelector('[data-tick="' + id + '"]');
+      var d = data[id];
+      if (!el || !d || typeof d.usd !== 'number') return;
+      var ch = d.usd_24h_change || 0;
+      var sym = el.textContent.split(' ')[0];
+      el.textContent = sym + ' ' + money.format(d.usd) + ' ';
+      var mv = document.createElement('span');
+      mv.className = ch >= 0 ? 'up' : 'down';
+      mv.textContent = (ch >= 0 ? '\u25B2' : '\u25BC') + Math.abs(ch).toFixed(1) + '%';
+      el.appendChild(mv);
+    });
+    line.hidden = false;
+  }
+  function pull() {
+    if (document.hidden) return;
+    fetch(url).then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(paint).catch(function () {});
+  }
+  pull();
+  window.setInterval(pull, 60000);
+})();

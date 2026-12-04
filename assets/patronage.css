@@ -198,3 +198,29 @@ header.page-hero.patron-hero .standfirst { font-size: 1rem; }
     margin-top: 1.6rem;
   }
 }
+
+/* ─── THE STRIP AND THE TICKER ────────────────────────────────────────────── */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1.6rem 0 0.4rem;
+}
+.strip-panel { width: 100%; height: auto; display: block; }
+@media (max-width: 520px) {
+  .strip { grid-template-columns: 1fr; max-width: 300px; margin-inline: auto; }
+}
+
+.ticker {
+  margin: 0.4rem 0 1.2rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  justify-content: center;
+}
+.ticker-label { color: var(--ink-faint); font-style: italic; font-family: var(--serif); font-size: 0.85rem; }
+.ticker .up { color: #6cc46a; }
+.ticker .down { color: #e0523e; }
