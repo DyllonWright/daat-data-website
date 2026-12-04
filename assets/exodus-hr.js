@@ -1,8 +1,9 @@
 /* Project Exodus — three heart charts, vanilla SVG, no library.
    Reads window.EXODUS_HR from assets/exodus-hr-data.js.
      #ex-ecg  : one chest-strap ECG session in 15-second bins, phases shaded.
-     #ex-cal  : a calendar of logged sessions; a day opens its own curve,
-                resting heart rate and overnight HRV.
+     #ex-cal  : a calendar of both practices, each day split in two (stillness
+                left, excitation right); a day opens both curves, resting
+                heart rate and overnight HRV.
      #ex-hrv  : overnight HRV across the whole record, month by month.
    Pointer, touch and arrow keys all move the readouts. */
 (function () {
@@ -96,39 +97,44 @@
     show(lowest);
   })();
 
-  /* ─── CALENDAR: every logged session, one day at a time ────────────── */
+  /* ─── CALENDAR: both practices, one day at a time ──────────────────── */
   (function () {
     var host = document.getElementById("ex-cal");
     if (!host) return;
-    var byDay = {};
-    D.wrist.forEach(function (r) { (byDay[r[0]] = byDay[r[0]] || []).push(r); });
-    var days = Object.keys(byDay).sort();
+    var still = {}, bike = {};
+    D.wrist.forEach(function (r) { (still[r[0]] = still[r[0]] || []).push(r); });
+    (D.bike || []).forEach(function (r) { (bike[r[0]] = bike[r[0]] || []).push(r); });
+    var days = Object.keys(still).concat(Object.keys(bike)).sort().filter(function (d, i, a) { return d !== a[i - 1]; });
     var first = days[0], last = days[days.length - 1];
     var years = [];
     for (var y = +first.slice(0, 4); y <= +last.slice(0, 4); y++) years.push(y);
-
-    // colour by the day's lowest floor: deep teal at 39, fading to dim gold by 62
-    function floorColour(v) {
-      var t = Math.max(0, Math.min(1, (v - 39) / 23));
-      var a = [79, 143, 192], b = [92, 74, 36];
+    function pad(n) { return ("0" + n).slice(-2); }
+    function mix(a, b, t) {
+      t = Math.max(0, Math.min(1, t));
       return "rgb(" + a.map(function (c, i) { return Math.round(c + (b[i] - c) * t); }).join(",") + ")";
     }
-    function pad(n) { return ("0" + n).slice(-2); }
+    // stillness: deep teal at a 39 floor, dim by 62; excitation: deep ember at a 195 ceiling, dim by 160
+    function stillColour(v) { return mix([79, 143, 192], [56, 64, 58], (v - 39) / 23); }
+    function bikeColour(v) { return mix([224, 86, 64], [92, 58, 36], (195 - v) / 35); }
+    var NONE = "rgba(201,162,75,0.05)";
+    function lowest(rs, k) { var r = rs[0]; rs.forEach(function (x) { if (x[k] < r[k]) r = x; }); return r; }
+    function highest(rs, k) { var r = rs[0]; rs.forEach(function (x) { if (x[k] > r[k]) r = x; }); return r; }
 
     var tabs = h("div", "ex-filters ex-years", host);
     tabs.setAttribute("role", "group");
     tabs.setAttribute("aria-label", "Year");
     var grid = h("div", "ex-cal-grid", host);
-    var legend = h("p", "ex-cal-legend", host,
-      "<span class=\"ex-swatch\" style=\"background:" + floorColour(39) + "\"></span>floor 39" +
-      "<span class=\"ex-ramp\"></span>62+ bpm" +
-      "<span class=\"ex-peakdot\"></span>a peak at 120 or above");
-    legend.querySelector(".ex-ramp").style.background =
-      "linear-gradient(90deg," + floorColour(39) + "," + floorColour(50) + "," + floorColour(62) + ")";
+    h("p", "ex-cal-legend", host,
+      "<span class=\"ex-half ex-half-l\"></span>left half: stillness, by its floor" +
+      "<span class=\"ex-ramp\" style=\"background:linear-gradient(90deg," + stillColour(39) + "," + stillColour(62) + ")\"></span>39 &rarr; 62+" +
+      "<span class=\"ex-sep\"></span>" +
+      "<span class=\"ex-half ex-half-r\"></span>right half: excitation, by its ceiling" +
+      "<span class=\"ex-ramp\" style=\"background:linear-gradient(90deg," + bikeColour(195) + "," + bikeColour(160) + ")\"></span>195 &rarr; 160");
     var detail = h("div", "ex-day", host);
-    var dayHead = h("p", "ex-readout", detail);
+    var dayHead = h("p", "ex-readout ex-dayhead", detail);
     dayHead.setAttribute("aria-live", "polite");
-    var dayPlot = h("div", "ex-plot", detail);
+    var pair = h("div", "ex-pair", detail);
+    var stillBox = h("div", "ex-side", pair), bikeBox = h("div", "ex-side", pair);
 
     var curYear, curDay, buttons = {};
 
@@ -147,15 +153,16 @@
         for (var i = 0; i < lead; i++) h("span", "ex-d ex-d-blank", cells);
         var n = new Date(Date.UTC(yr, m + 1, 0)).getUTCDate();
         for (var d = 1; d <= n; d++) {
-          var iso = key + "-" + pad(d), rs = byDay[iso];
-          if (!rs) { h("span", "ex-d", cells, d); continue; }
-          var lo = Math.min.apply(null, rs.map(function (r) { return r[2]; }));
-          var hi = Math.max.apply(null, rs.map(function (r) { return r[4]; }));
-          var btn = h("button", "ex-d ex-d-on" + (hi >= 120 ? " ex-d-peak" : ""), cells, d);
+          var iso = key + "-" + pad(d), s = still[iso], b = bike[iso];
+          if (!s && !b) { h("span", "ex-d", cells, d); continue; }
+          var btn = h("button", "ex-d ex-d-on", cells, d);
           btn.type = "button";
-          btn.style.background = floorColour(lo);
+          var l = s ? stillColour(lowest(s, 2)[2]) : NONE, r = b ? bikeColour(highest(b, 5)[5]) : NONE;
+          btn.style.background = "linear-gradient(90deg," + l + " 50%," + r + " 50%)";
           btn.dataset.iso = iso;
-          btn.setAttribute("aria-label", fmtDate(iso) + ": floor " + lo + ", peak " + hi + " bpm");
+          btn.setAttribute("aria-label", fmtDate(iso) + ": " +
+            (s ? "stillness floor " + lowest(s, 2)[2] : "no stillness session") + ", " +
+            (b ? "excitation ceiling " + highest(b, 5)[5] : "no excitation session"));
           btn.addEventListener("click", function () { showDay(this.dataset.iso); });
           buttons[iso] = btn;
         }
@@ -166,44 +173,48 @@
       curDay = iso;
       if (+iso.slice(0, 4) !== curYear) drawYear(+iso.slice(0, 4));
       Object.keys(buttons).forEach(function (k) { buttons[k].setAttribute("aria-pressed", k === iso ? "true" : "false"); });
-      var rs = byDay[iso], r = rs[0];
-      rs.forEach(function (x) { if (x[2] < r[2]) r = x; });
       var dd = D.daily[iso] || [null, null];
-      dayHead.innerHTML = "<span class=\"ex-when\">" + fmtDate(iso) + (r[1] ? " &middot; " + r[1] : "") + "</span>" +
-        stat("lo", r[2], "low") + stat("", r[3], "mean") + stat("hi", r[4], "high") +
+      dayHead.innerHTML = "<span class=\"ex-when\">" + fmtDate(iso) + "</span>" +
         (dd[0] ? stat("", dd[0], "resting, that day") : "") +
-        (dd[1] ? stat("", dd[1] + " ms", "HRV, the night before") : "") +
-        (rs.length > 1 ? "<span>" + rs.length + " sessions; the lowest shown</span>" : "");
-      drawCurve(r);
+        (dd[1] ? stat("", dd[1] + " ms", "HRV, the night before") : "");
+      var s = still[iso] && lowest(still[iso], 2), b = bike[iso] && highest(bike[iso], 5);
+      side(stillBox, "Stillness", s && { t: s[1], lo: s[2], mean: s[3], hi: s[4], c: s[5] }, TEAL, "lo");
+      side(bikeBox, "Excitation", b && { t: b[1] + " &middot; " + b[2] + " min", lo: b[3], mean: b[4], hi: b[5], c: b[6] }, EMBER, "hi");
     }
 
-    function drawCurve(r) {
-      dayPlot.innerHTML = "";
-      // drawn at the container's own width, so the labels stay legible on a phone
-      var c = r[5], W = Math.max(320, Math.min(720, dayPlot.clientWidth || 720)), H = W < 500 ? 210 : 190, L = 34, R = 12, T = 14, B = 24;
-      var lo = Math.min(r[2], Math.min.apply(null, c)), hi = Math.max(r[4], Math.max.apply(null, c));
+    function side(box, name, r, colour, mark) {
+      box.innerHTML = "";
+      box.className = "ex-side" + (r ? "" : " ex-side-off");
+      h("p", "ex-side-name", box, name + (r && r.t ? " <span>" + r.t + "</span>" : ""));
+      if (!r) { h("p", "ex-side-none", box, "nothing logged that day"); return; }
+      h("p", "ex-readout", box, stat("lo", r.lo, "low") + stat("", r.mean, "mean") + stat("hi", r.hi, "high"));
+      curve(h("div", "ex-plot", box), r, colour, mark);
+    }
+
+    function curve(plot, r, colour, mark) {
+      var c = r.c.filter(function (v) { return v != null; });
+      var W = Math.max(280, Math.min(560, plot.clientWidth || 360)), H = 170, L = 32, R = 10, T = 16, B = 20;
+      var lo = Math.min(r.lo, Math.min.apply(null, c)), hi = Math.max(r.hi, Math.max.apply(null, c));
       var Y0 = Math.floor((lo - 6) / 10) * 10, Y1 = Math.ceil((hi + 6) / 10) * 10;
       function X(k) { return L + k / (c.length - 1) * (W - L - R); }
       function Y(v) { return T + (Y1 - v) / (Y1 - Y0) * (H - T - B); }
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "ex-chart", role: "img",
-        "aria-label": "Heart rate across the session in twelve slices, " + c.join(", ") + " bpm" }, dayPlot);
+        "aria-label": "Heart rate across the session in twelve slices: " + c.join(", ") + " bpm" }, plot);
       var stepV = Y1 - Y0 > 80 ? 40 : 20;
       for (var v = Y0; v <= Y1; v += stepV) {
         el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "rgba(201,162,75,0.10)" }, svg);
-        txt(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end" });
+        txt(svg, L - 5, Y(v) + 4, v, { "text-anchor": "end" });
       }
-      el("line", { x1: L, x2: W - R, y1: Y(r[2]), y2: Y(r[2]), stroke: TEAL, "stroke-dasharray": "3 4", opacity: 0.8 }, svg);
-      el("line", { x1: L, x2: W - R, y1: Y(r[4]), y2: Y(r[4]), stroke: EMBER, "stroke-dasharray": "3 4", opacity: 0.6 }, svg);
-      txt(svg, L, H - 6, "start", {});
-      txt(svg, W - R, H - 6, "end", { "text-anchor": "end" });
-      if (W >= 500) txt(svg, (L + W - R) / 2, H - 6, "twelve slices of the session, each an average", { "text-anchor": "middle" });
+      var edge = mark === "lo" ? r.lo : r.hi;
+      el("line", { x1: L, x2: W - R, y1: Y(edge), y2: Y(edge), stroke: colour, "stroke-dasharray": "3 4", opacity: 0.8 }, svg);
+      txt(svg, L, H - 5, "start", {});
+      txt(svg, W - R, H - 5, "end", { "text-anchor": "end" });
       var pts = c.map(function (v, k) { return X(k).toFixed(1) + "," + Y(v).toFixed(1); });
-      el("polygon", { points: X(0) + "," + Y(Y0) + " " + pts.join(" ") + " " + X(c.length - 1) + "," + Y(Y0), fill: "rgba(232,200,135,0.10)" }, svg);
-      el("polyline", { points: pts.join(" "), fill: "none", stroke: BRIGHT, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+      el("polygon", { points: X(0) + "," + Y(Y0) + " " + pts.join(" ") + " " + X(c.length - 1) + "," + Y(Y0), fill: "rgba(232,200,135,0.08)" }, svg);
+      el("polyline", { points: pts.join(" "), fill: "none", stroke: colour, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
       c.forEach(function (v, k) {
-        var g = el("g", {}, svg);
-        el("circle", { cx: X(k), cy: Y(v), r: 3.2, fill: INK }, g);
-        txt(g, X(k), Y(v) - 8, v, { "text-anchor": "middle", fill: DIM, "font-size": 10 });
+        el("circle", { cx: X(k), cy: Y(v), r: 2.8, fill: INK }, svg);
+        if (k % 2 === 0 || c.length < 8) txt(svg, X(k), Y(v) - 7, v, { "text-anchor": "middle", fill: DIM, "font-size": 10 });
       });
     }
 
@@ -222,11 +233,11 @@
       buttons[days[i]].focus();
       e.preventDefault();
     });
-    // open on the lowest floor in the record
-    var start = D.wrist[0];
-    D.wrist.forEach(function (r) { if (r[2] < start[2]) start = r; });
-    drawYear(+start[0].slice(0, 4));
-    showDay(start[0]);
+    // open on the most recent day that holds both practices, else the latest day
+    var both = days.filter(function (d) { return still[d] && bike[d]; });
+    var start = both.length ? both[both.length - 1] : last;
+    drawYear(+start.slice(0, 4));
+    showDay(start);
   })();
 
   /* ─── HRV: the whole record, month by month ────────────────────────── */
