@@ -420,3 +420,11 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 
 .ex-proof:hover,
 .ex-proof:focus-visible { opacity: 1; color: var(--gold-bright); transform: translate(1px, -1px); }
+
+/* each arrow takes its record's colour: blue for the floor, red for the ceiling */
+.ex-stats dt.lo .ex-proof,
+.ex-stats dt.lo .ex-proof:hover,
+.ex-stats dt.lo .ex-proof:focus-visible { color: #8fb8e0; }
+.ex-stats dt.hi .ex-proof,
+.ex-stats dt.hi .ex-proof:hover,
+.ex-stats dt.hi .ex-proof:focus-visible { color: #ff8a7a; }
