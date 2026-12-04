@@ -403,3 +403,20 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
   .ex-close { grid-template-columns: minmax(0, 1fr); }
   .ex-close .note { margin-top: 1.5rem; }
 }
+
+/* "see proof" on the record tiles: opens that day in the calendar */
+.ex-proof {
+  margin-left: 0.3rem;
+  padding: 0 0.2rem;
+  font: 600 1.1rem/1 system-ui, sans-serif;
+  color: var(--gold);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  vertical-align: super;
+  opacity: 0.75;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.ex-proof:hover,
+.ex-proof:focus-visible { opacity: 1; color: var(--gold-bright); transform: translate(1px, -1px); }

@@ -244,6 +244,21 @@
     var start = both.length ? both[both.length - 1] : last;
     drawYear(+start.slice(0, 4));
     showDay(start);
+
+    // "see proof" on the stat tiles: open the record day in the calendar
+    var floorDay = D.wrist[0], ceilDay = null;
+    D.wrist.forEach(function (r) { if (r[2] < floorDay[2]) floorDay = r; });
+    (D.bike || []).forEach(function (r) { if (r[5] && (!ceilDay || r[5] > ceilDay[5])) ceilDay = r; });
+    document.querySelectorAll("[data-ex-proof]").forEach(function (btn) {
+      var r = btn.getAttribute("data-ex-proof") === "floor" ? floorDay : ceilDay;
+      if (!r) { btn.hidden = true; return; }
+      btn.setAttribute("aria-label", "Open " + fmtDate(r[0]) + " in the calendar");
+      btn.addEventListener("click", function () {
+        showDay(r[0]);
+        detail.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (buttons[r[0]]) buttons[r[0]].focus({ preventScroll: true });
+      });
+    });
   })();
 
   /* ─── HRV: the whole record, month by month ────────────────────────── */
