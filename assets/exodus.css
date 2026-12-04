@@ -280,7 +280,7 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 
 /* ─── TWO PRACTICES: the intro photo and the split calendar day ─────────── */
 .ex-intro {
-  max-width: 760px;
+  max-width: 900px;
   margin: 0 0 1.75rem;
   color: var(--ink-dim);
 }
@@ -289,7 +289,7 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 
 .ex-portrait {
   float: right;
-  width: 230px;
+  width: 320px;
   margin: 0.2rem 0 1rem 1.6rem;
   transform: rotate(1.6deg);
   background: #e8dcc0;
@@ -374,6 +374,6 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 .ex-dayhead { margin-bottom: 0; }
 
 @media (max-width: 719px) {
-  .ex-portrait { width: 150px; margin-left: 1rem; }
+  .ex-portrait { float: none; width: min(260px, 78vw); margin: 0.4rem auto 1.4rem; }
   .ex-pair { grid-template-columns: minmax(0, 1fr); }
 }
