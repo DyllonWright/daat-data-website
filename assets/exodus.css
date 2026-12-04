@@ -1,0 +1,430 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Project Exodus — the teaser (2026-12-04)
+   ───────────────────────────────────────────────────────────────────────────
+   exodus.html alone links this file. The page shrank from a measurement
+   write-up to a short preview: one cassette, four currents, one address.
+   The .evidence and .safety blocks keep their styles in site.css, because
+   their wording stays bound by ../project-exodus/docs/IP-AND-CLAIMS.md.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── THE CASSETTE ──────────────────────────────────────────────────────────
+   Decorative, aria-hidden. The two reels turn slowly, the take-up reel a
+   touch faster, the way a real deck winds. Reduced motion holds them still. */
+.ex-tape {
+  display: block;
+  width: min(360px, 82vw);
+  height: auto;
+  margin: 0.5rem auto 0;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+}
+
+.ex-tape .reel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ex-wind 9s linear infinite;
+}
+
+.ex-tape .reel-b { animation-duration: 7s; }
+
+@keyframes ex-wind {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-tape .reel { animation: none; }
+}
+
+/* ─── FOUR CURRENTS ─────────────────────────────────────────────────────────
+   Two columns on a wide screen, one on a phone. Each current: a gold label,
+   one line. No numerals, so nothing reads as a track list. */
+.ex-currents {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-soft);
+  border: 1px solid var(--border-soft);
+}
+
+@media (min-width: 900px) {
+  .ex-currents { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.ex-currents li {
+  background: var(--bg-panel);
+  padding: 1.25rem 1.4rem 1.35rem;
+  color: var(--ink-dim);
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+
+.ex-currents .ex-label {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--gold-bright);
+  margin-bottom: 0.3rem;
+}
+
+.ex-aside {
+  max-width: 660px;
+  font-size: 0.87rem;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+@media (max-width: 599px) {
+  .ex-currents { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ─── MY EXPERIENCE: stats and two heart-rate charts ────────────────────────
+   assets/exodus-hr.js draws both charts into .ex-plot; the readouts sit
+   below each one as plain text, so a phone never fights a floating tooltip. */
+.ex-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-soft);
+  border: 1px solid var(--border-soft);
+  margin: 0 0 1.75rem;
+}
+
+.ex-stats > div {
+  background: var(--bg-panel);
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.ex-stats dt {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--gold-bright);
+  margin-bottom: 0.35rem;
+}
+
+.ex-stats dt.lo, .ex-readout b.lo { color: #8fb8e0; }
+.ex-stats dt.hi, .ex-readout b.hi { color: #ff8a7a; }
+
+.ex-stats dd {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.ex-figure {
+  margin: 0 0 2rem;
+  padding: 1.1rem 1.1rem 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+}
+
+.ex-figtitle {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold-bright);
+  margin: 0 0 0.6rem;
+}
+
+.ex-plot svg.ex-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.ex-plot svg.ex-chart:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+.ex-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.ex-filters button {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.75rem;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--border-soft);
+  cursor: pointer;
+}
+
+.ex-filters button[aria-pressed="true"] {
+  color: var(--bg-deep);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.ex-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0.6rem 0 0.4rem;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  min-height: 1.6em;
+}
+
+.ex-readout .ex-when { color: var(--ink); }
+.ex-readout b { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
+
+.ex-figure figcaption {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 719px) {
+  .ex-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ex-stats dt { font-size: 2rem; }
+  .ex-figure { padding: 0.8rem 0.6rem 0.8rem; }
+}
+
+/* ─── THE CALENDAR ──────────────────────────────────────────────────────────
+   Year tabs, then one small month per block; a day with a session becomes a
+   button shaded by that session's floor. The opened day draws below. */
+.ex-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.1rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.ex-month-name {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 0.35rem;
+}
+
+.ex-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.ex-d {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  color: rgba(138, 129, 113, 0.45);
+  background: rgba(201, 162, 75, 0.04);
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  position: relative;
+}
+
+.ex-d-blank { background: none; }
+
+button.ex-d-on {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button.ex-d-on:hover,
+button.ex-d-on:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 0; z-index: 1; }
+
+button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 0; z-index: 2; }
+
+.ex-d-peak::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff7060;
+}
+
+.ex-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  margin: 0 0 0.6rem;
+}
+
+.ex-swatch { display: inline-block; width: 12px; height: 12px; }
+.ex-ramp { display: inline-block; width: 70px; height: 8px; }
+.ex-peakdot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff7060;
+  margin-left: 0.9rem;
+}
+
+.ex-day {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 0.3rem;
+}
+
+@media (max-width: 719px) {
+  .ex-cal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+}
+
+/* ─── TWO PRACTICES: the intro photo and the split calendar day ─────────── */
+.ex-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2.25rem;
+  align-items: start;
+  margin: 0 0 2rem;
+  color: var(--ink-dim);
+}
+
+.ex-intro-text p { margin: 0 0 1rem; }
+.ex-intro-text .ex-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1.4rem 0 0; }
+
+.ex-portrait {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  margin: 0;
+  transform: rotate(1.6deg);
+  background: #e8dcc0;
+  padding: 8px 8px 6px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+
+.ex-portrait img { display: block; width: 100%; height: auto; }
+
+.ex-snap { position: relative; }
+
+.ex-paint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #e3241b;
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ex-portrait figcaption {
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  line-height: 1.3;
+  color: #4a3a14;
+  margin-top: 0.4rem;
+  padding: 0 0.15rem;
+}
+
+.ex-figno { font-weight: 700; }
+
+.ex-sensors {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
+  font-style: italic;
+}
+
+.ex-sensors li::marker { font-style: normal; font-weight: 700; color: #b81d15; }
+
+.ex-paint .ex-badge circle { fill: #e3241b; stroke: #f7ecd4; stroke-width: 4; }
+
+.ex-paint .ex-badge text {
+  fill: #fff;
+  stroke: none;
+  font: 700 32px system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.ex-half, .ex-sep { display: inline-block; }
+.ex-half { width: 7px; height: 12px; }
+.ex-half-l { background: rgb(79, 143, 192); }
+.ex-half-r { background: rgb(224, 86, 64); }
+.ex-sep { width: 0.9rem; }
+
+.ex-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ex-side-name {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--gold-bright);
+  margin: 0.4rem 0 0;
+}
+
+.ex-side-name span {
+  font-family: system-ui, sans-serif;
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  margin-left: 0.4rem;
+}
+
+.ex-side-off { opacity: 0.45; }
+.ex-side-none { font-size: 0.85rem; color: var(--ink-faint); margin: 0.6rem 0 0; }
+.ex-dayhead { margin-bottom: 0; }
+
+@media (max-width: 719px) {
+  .ex-intro { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .ex-portrait { grid-column: 1; width: min(280px, 80vw); margin: 0.4rem auto 0; }
+  .ex-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ─── THE CLOSE: research beside the sign-up, safety text under both ─────── */
+.ex-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0 2.5rem;
+  align-items: start;
+}
+
+.ex-close .evidence { margin: 0; max-width: none; }
+.ex-close .note { margin-top: 0.4rem; max-width: none; }
+.ex-close .safety { grid-column: 1 / -1; max-width: none; margin: 2rem 0 0; }
+
+@media (max-width: 719px) {
+  .ex-close { grid-template-columns: minmax(0, 1fr); }
+  .ex-close .note { margin-top: 1.5rem; }
+}
+
+/* "see proof" on the record tiles: opens that day in the calendar */
+.ex-proof {
+  margin-left: 0.3rem;
+  padding: 0 0.2rem;
+  font: 600 1.1rem/1 system-ui, sans-serif;
+  color: var(--gold);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  vertical-align: super;
+  opacity: 0.75;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.ex-proof:hover,
+.ex-proof:focus-visible { opacity: 1; color: var(--gold-bright); transform: translate(1px, -1px); }
+
+/* each arrow takes its record's colour: blue for the floor, red for the ceiling */
+.ex-stats dt.lo .ex-proof,
+.ex-stats dt.lo .ex-proof:hover,
+.ex-stats dt.lo .ex-proof:focus-visible { color: #8fb8e0; }
+.ex-stats dt.hi .ex-proof,
+.ex-stats dt.hi .ex-proof:hover,
+.ex-stats dt.hi .ex-proof:focus-visible { color: #ff8a7a; }
