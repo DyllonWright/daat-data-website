@@ -61,6 +61,9 @@
       txt(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end" });
     });
     for (var m = 0; m * 60 <= S1; m += 5) txt(svg, X(m * 60), H - 8, m + " min", { "text-anchor": m ? "middle" : "start" });
+    // reference: mean resting pulse, US men aged 20-39 (CDC NHANES 1999-2008, NHSR No. 41)
+    el("line", { x1: L, x2: W - R, y1: Y(71), y2: Y(71), stroke: TEAL, "stroke-dasharray": "6 5", opacity: 0.9 }, svg);
+    txt(svg, X(ph[1][1]) - 8, Y(71) - 6, "71 · average resting heart rate, men 20–39", { fill: TEAL, "text-anchor": "end" });
     var up = bins.map(function (b) { return X(b[0] + 7.5).toFixed(1) + "," + Y(b[3]).toFixed(1); });
     var dn = bins.slice().reverse().map(function (b) { return X(b[0] + 7.5).toFixed(1) + "," + Y(b[2]).toFixed(1); });
     el("polygon", { points: up.concat(dn).join(" "), fill: "rgba(232,200,135,0.16)" }, svg);
