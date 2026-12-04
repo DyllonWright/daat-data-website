@@ -315,11 +315,30 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 
 .ex-portrait figcaption {
   font-family: var(--serif);
+  font-size: 0.86rem;
+  line-height: 1.3;
+  color: #4a3a14;
+  margin-top: 0.4rem;
+  padding: 0 0.15rem;
+}
+
+.ex-figno { font-weight: 700; }
+
+.ex-sensors {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
   font-style: italic;
-  font-size: 0.95rem;
-  color: #5c4512;
-  text-align: center;
-  margin-top: 0.3rem;
+}
+
+.ex-sensors li::marker { font-style: normal; font-weight: 700; color: #b81d15; }
+
+.ex-paint .ex-badge circle { fill: #e3241b; stroke: #f7ecd4; stroke-width: 4; }
+
+.ex-paint .ex-badge text {
+  fill: #fff;
+  stroke: none;
+  font: 700 32px system-ui, sans-serif;
+  text-anchor: middle;
 }
 
 .ex-half, .ex-sep { display: inline-block; }

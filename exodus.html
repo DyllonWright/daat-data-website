@@ -255,17 +255,28 @@
       <figure class="ex-portrait">
         <div class="ex-snap">
           <img src="assets/exodus-wired.jpg" width="640" height="635" loading="lazy"
-               alt="The author in a bathroom mirror, shirtless, wearing a chest-strap heart monitor, a headband sensor, headphones and a wrist tracker. Red marker circles and arrows point at the headband and the chest strap.">
-          <!-- MS-Paint red marker, in the image's own pixel space (640×635) -->
+               alt="The author in a bathroom mirror, shirtless, wearing three heart sensors, numbered in red: 1, an optical sensor under the headband at the temple; 2, a chest-strap ECG; 3, a wrist tracker.">
+          <!-- red marker and numbered labels, in the image's own pixel space (640×635) -->
           <svg class="ex-paint" viewBox="0 0 640 635" aria-hidden="true" focusable="false">
-            <path d="M235 124 C250 107 289 116 290 144 C291 172 254 184 232 170 C214 158 218 128 246 120"/>
-            <path d="M420 26 Q388 96 298 132"/>
-            <path d="M318 112 L297 133 L325 140"/>
-            <path d="M612 612 Q440 572 268 470"/>
-            <path d="M292 466 L267 469 L281 493"/>
+            <path d="M240 133 C248 124 272 127 273 146 C274 165 252 170 241 162 C230 154 232 138 248 130"/>
+            <path d="M398 64 Q350 112 280 140"/>
+            <path d="M296 124 L279 140 L300 149"/>
+            <path d="M584 582 Q440 560 270 470"/>
+            <path d="M293 466 L269 469 L282 492"/>
+            <path d="M86 496 L54 520"/>
+            <path d="M58 502 L52 521 L72 523"/>
+            <g class="ex-badge"><circle cx="416" cy="48" r="27"/><text x="416" y="59">1</text></g>
+            <g class="ex-badge"><circle cx="604" cy="598" r="27"/><text x="604" y="609">2</text></g>
+            <g class="ex-badge"><circle cx="102" cy="478" r="27"/><text x="102" y="489">3</text></g>
           </svg>
         </div>
-        <figcaption>Wired up, December 2026.</figcaption>
+        <figcaption><span class="ex-figno">Fig. 1.</span> Sensor placement, 2 December 2026.
+          <ol class="ex-sensors">
+            <li>Polar Verity Sense: optical PPG, at the temple.</li>
+            <li>Polar H10: single-lead ECG, at the chest.</li>
+            <li>Fitbit Inspire 3: optical heart rate, at the wrist.</li>
+          </ol>
+        </figcaption>
       </figure>
       <p>Two practices pull in opposite directions. Stillness, my blend of binaural tapes and
         <i>&#347;&#363;nyat&#257;</i>, drops my heart as low as it goes, often in the middle of
@@ -288,8 +299,8 @@
     <dl class="ex-stats">
       <div><dt>818</dt><dd>stillness sessions on the wrist, Sep&nbsp;2023 &ndash; Mar&nbsp;2026</dd></div>
       <div><dt class="lo">39</dt><dd>bpm: my lowest stillness floor, early afternoon</dd></div>
-      <div><dt>845</dt><dd>excitation sessions: 20+ minutes held above 140&nbsp;bpm on average</dd></div>
-      <div><dt class="hi">198</dt><dd>bpm: my highest excitation ceiling</dd></div>
+      <div><dt>938</dt><dd>excitation rides in my training log, nearly all 30 or 45 minutes, Aug&nbsp;2021 &ndash; Dec&nbsp;2026</dd></div>
+      <div><dt class="hi">202</dt><dd>bpm: my highest excitation ceiling, held for a minute, May&nbsp;2026</dd></div>
     </dl>
 
     <figure class="ex-figure">
@@ -298,8 +309,9 @@
       <figcaption>Each day splits in two: stillness on the left, shaded by how low it went;
         excitation on the right, shaded by how high. Grey means nothing logged on that side.
         Open a day for both curves, the resting heart rate that day, and the night&rsquo;s
-        HRV; arrow keys walk from one logged day to the next. Excitation sessions come straight from the raw
-        heart-rate stream, whatever the tracker logged them as. Wrist optical sensor (Fitbit),
+        HRV; arrow keys walk from one logged day to the next. Excitation days come from my training log;
+        each ride&rsquo;s curve, its hardest 30 or 45 minutes, comes from the raw heart-rate
+        stream. Wrist optical sensor (Fitbit),
         which can misread at the extremes.</figcaption>
     </figure>
 
@@ -309,7 +321,8 @@
       <p class="ex-readout" data-ex-readout="hrv" aria-live="polite"></p>
       <figcaption>Overnight HRV (RMSSD, Fitbit), monthly mean; each faint dot marks one night.
         It climbed from about 91&nbsp;ms in late 2021 to peaks near 111 in 2022 and 2023, slid
-        to about 80 through 2025, and came back toward 90 in early 2026.</figcaption>
+        to about 80 through 2025, rose back to 92 in early 2026, and has sat in the low 80s
+        since.</figcaption>
     </figure>
 
     <p class="ex-aside">My own record, from my own body. It says nothing about what a tape
