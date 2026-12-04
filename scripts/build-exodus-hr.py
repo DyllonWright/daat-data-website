@@ -11,8 +11,9 @@ Inputs (relative to this repo's parent folder):
   fitbit-meditation-data-analysis/meditation_fitbit_sync.json   stillness sessions
   fitbit-meditation-data-analysis/fitbit_daily_stats.json       resting HR, HRV
   fitbit-meditation-data-analysis/Fitbit/Global Export Data/
-      exercise-*.json      workouts: Bike / Spinning, 20+ min, 130+ bpm mean
-      heart_rate-*.json    intraday heart rate, local time, for the workout curves
+      heart_rate-*.json    intraday heart rate, local time. Excitation sessions come
+                           straight from it (20+ min held high), because the
+                           tracker's exercise labels proved unreliable
 The ECG report: a UbExP "Physiological Analysis Report" HTML (Plotly, RR in
 base64 float64). Its whole-session tachogram becomes 15-second bins.
 """
@@ -60,29 +61,47 @@ def stillness():
     return sorted(rows)
 
 
+SAMPLE = re.compile(r'"dateTime" : "(\d\d/\d\d/\d\d \d\d:\d\d):\d\d",\s*"value" : \{\s*"bpm" : (\d+)')
+
+
 def excitation():
-    P = lambda s: dt.datetime.strptime(s, "%m/%d/%y %H:%M:%S")
-    ex = []
-    for f in glob.glob(os.path.join(GED, "exercise-*.json")):
-        ex += json.load(open(f))
-    keep = [e for e in ex if e.get("activityName") in ("Bike", "Spinning")
-            and e.get("duration", 0) >= 20 * 60000 and e.get("averageHeartRate", 0) >= 130]
-    rows, cache = [], {}
-    for e in sorted(keep, key=lambda e: P(e["startTime"])):
-        s = P(e["startTime"])
-        end = s + dt.timedelta(milliseconds=e["duration"])
-        hr = []
-        for d in sorted({s.date(), end.date()}):
-            if d not in cache:
-                p = os.path.join(GED, "heart_rate-%s.json" % d)
-                cache.clear()  # one or two days at a time keeps memory flat
-                cache[d] = json.load(open(p)) if os.path.exists(p) else []
-            hr += cache[d]
-        w = [x["value"]["bpm"] for x in hr if s <= P(x["dateTime"]) < end]
-        if len(w) < 60:
+    """Find excitation sessions in the raw intraday heart rate, whatever the
+    tracker logged them as (Bike, Spinning, Treadmill, Walk, or nothing).
+
+    Per day: average each minute; a session opens on a minute at 130+, stays
+    open while minutes hold 120+ (gaps of up to two quiet minutes allowed),
+    and counts when it lasts 20+ minutes at a 140+ mean.
+    """
+    rows = []
+    for path in sorted(glob.glob(os.path.join(GED, "heart_rate-*.json"))):
+        mins = {}
+        for stamp, bpm in SAMPLE.findall(open(path).read()):
+            mins.setdefault(stamp, []).append(int(bpm))
+        if not mins:
             continue
-        rows.append([s.date().isoformat(), s.strftime("%H:%M"), round(e["duration"] / 60000),
-                     min(w), round(sum(w) / len(w)), max(w), slices(w)])
+        keys = sorted(mins, key=lambda k: dt.datetime.strptime(k, "%m/%d/%y %H:%M"))
+        t = [dt.datetime.strptime(k, "%m/%d/%y %H:%M") for k in keys]
+        m = [sum(mins[k]) / len(mins[k]) for k in keys]
+        i = 0
+        while i < len(m):
+            if m[i] < 130:
+                i += 1
+                continue
+            j, last, gap = i, i, 0
+            while j + 1 < len(m) and (t[j + 1] - t[last]).total_seconds() <= 180:
+                j += 1
+                if m[j] >= 120:
+                    last, gap = j, 0
+                else:
+                    gap += 1
+                    if gap > 2:
+                        break
+            span = (t[last] - t[i]).total_seconds() / 60 + 1
+            raw = [b for k in keys[i:last + 1] for b in mins[k]]
+            if span >= 20 and sum(m[i:last + 1]) / (last + 1 - i) >= 140:
+                rows.append([t[i].date().isoformat(), t[i].strftime("%H:%M"), round(span),
+                             min(raw), round(sum(raw) / len(raw)), max(raw), slices(raw)])
+            i = last + 1
     return rows
 
 

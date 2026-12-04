@@ -308,7 +308,7 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
   height: 100%;
   fill: none;
   stroke: #e3241b;
-  stroke-width: 8;
+  stroke-width: 15;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
