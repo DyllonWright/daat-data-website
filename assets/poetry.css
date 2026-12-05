@@ -101,6 +101,13 @@
   .pp-mote.m1{animation-duration:26s;animation-delay:-9s;stroke-width:1.8}
   .pp-mote.m2{animation-duration:33s;animation-delay:-19s;stroke-width:1.3}
 }
+/* A phone re-rasterises the blurred, masked back layer on every frame any
+   part of it moves, and seventy-odd rippling motes keep it moving. There the
+   back layer holds still, glints included, and the scroll stays smooth. */
+@media (hover:none),(max-width:760px){
+  .pp-wedges,.pp-wedges>g,.pp-debris,.pp-debris circle,.pp-mote{animation:none}
+  .pp-wedges{will-change:auto}
+}
 @keyframes pp-turn{to{transform:rotate(360deg)}}
 /* the quadrant bounds drift, so no two visits put a season in quite the same place */
 @keyframes pp-drift{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}

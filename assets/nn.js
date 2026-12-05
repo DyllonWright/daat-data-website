@@ -391,6 +391,9 @@
       egg.addEventListener("pointerleave", stop);
       egg.addEventListener("pointercancel", stop);
       egg.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      // iOS reads a resting finger as the start of a text selection, shows
+      // its loupe and cancels the pointer; refusing the touch keeps the hold.
+      egg.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
       egg.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); found(name); }
       });

@@ -2594,3 +2594,19 @@ body {
 .chips .chip .btn { margin-top: auto; }
 .chip-ico { width: 68px; height: 68px; margin-bottom: 0.6rem; }
 .panel.write { max-width: 640px; margin: 0 auto; }
+
+/* ── Touch: pressable ornaments ─────────────────────────────────────────────
+   The hidden things answer a tap or a held finger. On a phone a long press
+   otherwise starts a text selection and its loupe, which cancels the hold
+   and paints the grey tap box over the whole drawing. These hooks opt out
+   of selection, the callout and the tap highlight; the press-and-hold ones
+   also keep the finger from scrolling while it rests. */
+.egg-notso, .egg-hit, .egg-reader, .egg-blame, .egg-crayon, .egg-ufo,
+.egg-ringbtn, .xo-cups, .tt-egg-sat, .nn-egg, .nn-pyr-svg {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.nn-egg { touch-action: none; }
