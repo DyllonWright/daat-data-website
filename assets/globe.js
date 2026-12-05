@@ -889,7 +889,15 @@
   }
 
   var frame = null;
-  function tick(now) { drawAll(now); frame = window.requestAnimationFrame(tick); }
+  /* A phone draws every other frame at most: the globe turns slowly enough
+     that 30 a second reads the same, and the battery and the scroll keep
+     the rest. A ProMotion iPhone otherwise asks for 120. */
+  var touch = window.matchMedia && window.matchMedia("(hover: none)").matches;
+  var gap = touch ? 1000 / 30 - 2 : 0, last = -1e9;
+  function tick(now) {
+    if (now - last >= gap) { last = now; drawAll(now); }
+    frame = window.requestAnimationFrame(tick);
+  }
   function start() { if (frame === null) { frame = window.requestAnimationFrame(tick); } }
   function stop() { if (frame !== null) { window.cancelAnimationFrame(frame); frame = null; } }
 

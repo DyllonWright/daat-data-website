@@ -204,6 +204,16 @@ section.ei-cabinet {
 html.ei-tabbed .ei-panel { margin-top: 0; }
 .ei-panel[hidden] { display: none; }
 
+/* With the tabs live, the three files share one cell of a grid, so the
+   folder takes the tallest file's height and keeps it: a tab swaps the sheet
+   without the folder shrinking around a short one. The idle files stay laid
+   out but invisible, out of reach of the pointer, the keyboard and a reader. */
+html.ei-tabbed .ei-jacket { display: grid; }
+html.ei-tabbed .ei-panel { grid-area: 1 / 1; display: flex; flex-direction: column; }
+html.ei-tabbed .ei-panel > .ei-sheet,
+html.ei-tabbed .ei-panel > .ei-dossier { flex: 1 1 auto; }
+html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
+
 .ei-pile {
   position: absolute;
   inset: 0;
