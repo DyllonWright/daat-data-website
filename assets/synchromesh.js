@@ -16,6 +16,7 @@
   var TEXT = "︎";
   var KIND = { record: "attested", legend: "claimed" };
   var FAINT = { minor: 1, noted: 1, read: 1 };
+  var LITE = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 720;
   var KINDNAME = { myth: "Myth & legend", text: "Text", practice: "Practice", order: "Order", person: "Person", media: "Media" };
   var TIERNAME = { major: "Major", contributor: "Contributor", minor: "Minor", noted: "Noted", read: "Read" };
 
@@ -157,16 +158,21 @@
     });
     var spinT = 0;
     function radius(r) { return r < 4 ? ORBIT[r] : OUTER[r - 4]; }
-    function meshAt(id) {
+    function meshAt(id) { return meshAtT(id, spinT); }
+    function meshAtT(id, T) {
       if (id === "you") return { x: MC, y: MC };
-      var s = slot[id], a = s.a + SPIN[s.r] * spinT - Math.PI / 2;
+      var s = slot[id], a = s.a + SPIN[s.r] * T - Math.PI / 2;
       return { x: MC + Math.cos(a) * radius(s.r), y: MC + Math.sin(a) * radius(s.r) };
     }
 
     var layout = "mesh", pos = {};
     data.nodes.forEach(function (n) { pos[n.id] = meshAt(n.id); });
 
-    var svg = el("svg", { class: "chain-svg", viewBox: "0 0 " + MW + " " + MW, role: "group", "aria-label": "Synchromesh" });
+    var svg = el("svg", { class: "chain-svg scene", viewBox: "0 0 " + MW + " " + MW, role: "group", "aria-label": "Synchromesh" });
+    // sparks and pulses move every frame; they live on their own layer so the
+    // scene of chains and links repaints only when the geometry changes
+    var live = el("svg", { class: "chain-svg chain-live", viewBox: "0 0 " + MW + " " + MW, "aria-hidden": "true" });
+    function both(f) { f(svg); f(live); }
     var defs = el("defs", {}, svg);
     var grad = el("linearGradient", { id: "chain-gold", x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
     el("stop", { offset: 0, "stop-color": "#8a6a2a" }, grad);
@@ -214,8 +220,8 @@
 
     // edges
     var gEdge = el("g", { class: "edges" }, svg);
-    var gSpark = el("g", { class: "sparks" }, svg);
-    var gPulse = el("g", { class: "pulses" }, svg);
+    var gSpark = el("g", { class: "sparks" }, live);
+    var gPulse = el("g", { class: "pulses" }, live);
     var edges = data.edges.filter(function (e) { return byId[e[0]] && byId[e[1]]; }).map(function (e, i) {
       var a = byId[e[0]], b = byId[e[1]], kind = KIND[e[2]];
       var g = el("g", { class: "edge " + kind }, gEdge);
@@ -230,7 +236,7 @@
       var spark = el("circle", { class: "spark " + kind, r: kind === "attested" ? 3 : 2.2 }, gSpark);
       if (kind === "attested") {
         spark.setAttribute("fill", "var(--w-" + world + ")");
-        spark.style.filter = "drop-shadow(0 0 4px var(--w-" + world + "))";
+        if (!LITE) spark.style.filter = "drop-shadow(0 0 4px var(--w-" + world + "))";
       }
       var ed = { i: i, from: e[0], to: e[1], kind: kind, world: world, g: g, rail: rail, bore: bore,
         mark: mark, hit: hit, spark: spark, len: 1, phase: Math.random() };
@@ -272,21 +278,45 @@
       }
       return pts.join(" ");
     }
+    // A link into the centre, or between two links on one ring, keeps its exact
+    // shape as the rings turn: the curve construction commutes with rotation
+    // about the centre. Draw it once at rest and turn it; only links that
+    // cross between rings need their geometry rebuilt.
     function shape() {
+      var spinning = layout === "mesh" && !morph;
       edges.forEach(function (e) {
-        var p = bez(pos[e.from], pos[e.to]);
+        if (spinning && e.omega !== null) {
+          if (!e.based) { geom(e, meshAtT(e.from, 0), meshAtT(e.to, 0)); e.based = true; }
+          e.ang = e.omega * spinT; e.ca = Math.cos(e.ang); e.sa = Math.sin(e.ang);
+          e.g.setAttribute("transform", "rotate(" + (e.ang * 180 / Math.PI).toFixed(3) + " " + MC + " " + MC + ")");
+        } else {
+          if (e.based || e.ang) { e.based = false; e.ang = 0; e.g.removeAttribute("transform"); }
+          geom(e, pos[e.from], pos[e.to]);
+        }
+      });
+      data.nodes.forEach(function (n) { nodeEls[n.id].setAttribute("transform", "translate(" + pos[n.id].x.toFixed(1) + "," + pos[n.id].y.toFixed(1) + ")"); });
+      if (layout === "mesh") ringEls.forEach(function (g, r) {
+        g.setAttribute("transform", "rotate(" + (SPIN[r] * spinT * 180 / Math.PI).toFixed(2) + " " + MC + " " + MC + ")");
+      });
+    }
+    function geom(e, A, B) {
+      (function () {
+        var p = bez(A, B);
         if (layout === "mesh" && e.kind === "claimed") p = [p[0], { x: p[0].x + p[2].x - p[1].x, y: p[0].y + p[2].y - p[1].y }, p[2]];
         var d = e.kind === "claimed" ? waver(p, e.i) : dOf(p);
         e.rail.setAttribute("d", d); e.bore.setAttribute("d", d); e.hit.setAttribute("d", dOf(p));
         var m = at(p, 0.5);
         if (e.kind === "attested") e.mark.setAttribute("transform", "translate(" + m.x.toFixed(1) + "," + m.y.toFixed(1) + ") rotate(45)");
         else { e.mark.setAttribute("cx", m.x); e.mark.setAttribute("cy", m.y); }
-        e.len = e.rail.getTotalLength() || 1;
-      });
-      data.nodes.forEach(function (n) { nodeEls[n.id].setAttribute("transform", "translate(" + pos[n.id].x.toFixed(1) + "," + pos[n.id].y.toFixed(1) + ")"); });
-      if (layout === "mesh") ringEls.forEach(function (g, r) {
-        g.setAttribute("transform", "rotate(" + (SPIN[r] * spinT * 180 / Math.PI).toFixed(2) + " " + MC + " " + MC + ")");
-      });
+        // sample the curve once per reshape; sparks then walk the table, not the DOM
+        var S = 24, pts = [], cum = [0], prev = null;
+        for (var k = 0; k <= S; k++) {
+          var q = at(p, k / S); pts.push(q);
+          if (prev) cum.push(cum[k - 1] + Math.hypot(q.x - prev.x, q.y - prev.y));
+          prev = q;
+        }
+        e.pts = pts; e.cum = cum; e.len = cum[S] || 1;
+      })();
     }
 
     // nodes: the silhouette says what a link is; size says how much it carried
@@ -327,7 +357,15 @@
       nodeEls[n.id] = g;
     });
 
-    track.appendChild(svg);
+    edges.forEach(function (e) {
+      var a = slot[e.from], b = slot[e.to];
+      e.omega = e.from === "you" ? SPIN[b.r] : e.to === "you" ? SPIN[a.r] : a.r === b.r ? SPIN[a.r] : null;
+      e.ang = 0; e.ca = 1; e.sa = 0;
+    });
+    var stack = document.createElement("div");
+    stack.className = "chain-stack";
+    stack.appendChild(svg); stack.appendChild(live);
+    track.appendChild(stack);
     shape();
 
     // ── the timeline's present: fixed mid-view, the chain slides under it ──
@@ -383,7 +421,7 @@
       clearLit();
       ids.forEach(function (id) { nodeEls[id].classList.add("lit"); });
       edges.forEach(function (e) { if (test(e)) { e.g.classList.add("lit"); e.spark.classList.add("lit"); } });
-      svg.classList.add("tracing");
+      both(function (x) { x.classList.add("tracing"); });
     }
     function neighbours(id) {
       light([id].concat(up[id].concat(down[id]).map(function (h) { return h.id; })), function (e) { return e.from === id || e.to === id; });
@@ -399,6 +437,7 @@
     var pulses = [];
     function addPulse(e, start, reverse) {
       pulses.push({ e: e, start: start, reverse: reverse, c: el("circle", { class: "pulse", r: 4.5, opacity: 0 }, gPulse) });
+      kick();
     }
     function line(id, pulse) {
       var anc = walk(up, id), des = walk(down, id);
@@ -428,7 +467,7 @@
     }
 
     var selected = null;
-    function restore() { if (selected) line(selected, false); else { clearLit(); svg.classList.remove("tracing"); } }
+    function restore() { if (selected) line(selected, false); else { clearLit(); both(function (x) { x.classList.remove("tracing"); }); } }
 
     // the card
     function hops(list) {
@@ -511,7 +550,7 @@
       b.addEventListener("click", function () {
         var on = svg.getAttribute("data-world") !== w;
         root.querySelectorAll("[data-world]").forEach(function (o) { o.setAttribute("aria-pressed", on && o === b); });
-        if (on) svg.setAttribute("data-world", w); else svg.removeAttribute("data-world");
+        both(function (x) { if (on) x.setAttribute("data-world", w); else x.removeAttribute("data-world"); });
         data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("off", on && n.worlds.indexOf(w) < 0); });
         edges.forEach(function (e) { e.spark.classList.toggle("off", on && e.world !== w); });
       });
@@ -533,7 +572,7 @@
       b.addEventListener("click", function () {
         var on = svg.getAttribute("data-kind") !== kd[0];
         cabinet.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", on && o === b); });
-        if (on) svg.setAttribute("data-kind", kd[0]); else svg.removeAttribute("data-kind");
+        both(function (x) { if (on) x.setAttribute("data-kind", kd[0]); else x.removeAttribute("data-kind"); });
         data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("unkind", on && n.kind !== kd[0] && n.id !== "you"); });
       });
     });
@@ -544,11 +583,11 @@
     flatBtn.addEventListener("click", function () {
       var toChain = layout === "mesh";
       flatBtn.setAttribute("aria-pressed", toChain);
-      svg.classList.add("fading");
+      both(function (x) { x.classList.add("fading"); });
       setTimeout(function () {
         layout = toChain ? "chain" : "mesh";
         root.classList.toggle("mesh", !toChain);
-        svg.setAttribute("viewBox", toChain ? "0 0 " + CW + " " + CH : "0 0 " + MW + " " + MW);
+        both(function (x) { x.setAttribute("viewBox", toChain ? "0 0 " + CW + " " + CH : "0 0 " + MW + " " + MW); });
         nowBox.hidden = !toChain;
         var from = {};
         data.nodes.forEach(function (n) {
@@ -561,7 +600,8 @@
         sizeTrack();
         if (toChain) { scrollToX(selected ? chainPos[selected].x : CW - 20); readNow(); }
         morph = { t0: performance.now(), from: from, dur: still ? 0 : 1400 };
-        svg.classList.remove("fading");
+        kick();
+        both(function (x) { x.classList.remove("fading"); });
       }, 350);
     });
 
@@ -633,9 +673,28 @@
       calEls[i].g.focus();
     });
 
-    // one clock for the orbits, sparks, pulses and the unfurl
+    // one clock for the orbits, sparks, pulses and the unfurl. The rings turn
+    // under a pixel a second, so their geometry refreshes a few times a second,
+    // not every frame; phones refresh less and carry fewer sparks.
+    var lite = LITE, tick = 0;
+    var SHAPE_MS = lite ? 650 : 220, lastShape = 0, onscreen = true, running = false;
+    edges.forEach(function (e) { e.idle = lite && (e.g.classList.contains("to-core") || e.g.classList.contains("faint")); if (e.idle) e.spark.style.display = "none"; });
+    function pointAt(e, s) {
+      var c = e.cum, i = 1;
+      while (i < c.length - 1 && c[i] < s) i++;
+      var seg = c[i] - c[i - 1] || 1, f = Math.max(0, Math.min(1, (s - c[i - 1]) / seg));
+      var a = e.pts[i - 1], b = e.pts[i];
+      var x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
+      if (!e.ang) return { x: x, y: y };
+      var dx = x - MC, dy = y - MC;
+      return { x: MC + dx * e.ca - dy * e.sa, y: MC + dx * e.sa + dy * e.ca };
+    }
+    function kick() { if (!running && onscreen && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onscreen = es[0].isIntersecting; kick(); }).observe(scroller);
+    document.addEventListener("visibilitychange", kick);
     var last = performance.now();
     function frame(t) {
+      if (!onscreen || document.hidden) { running = false; return; }
       var dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
       var moving = false;
       if (layout === "mesh" && !still && !hovering && !ringOpen) { spinT += dt; moving = true; }
@@ -649,15 +708,18 @@
         });
         if (done) morph = null;
         shape();
-      } else if (moving) {
+      } else if (moving && t - lastShape > SHAPE_MS) {
+        lastShape = t;
         data.nodes.forEach(function (n) { pos[n.id] = meshAt(n.id); });
         shape();
       }
-      edges.forEach(function (e) {
+      var flat = layout === "chain";
+      if (!(lite && (tick++ & 1))) edges.forEach(function (e) {
+        if (e.idle || (flat && (e.g.classList.contains("to-core") || e.g.classList.contains("faint")))) return;
         var s;
         if (e.kind === "attested") s = ((t / 1000) * 72 + e.phase * e.len) % e.len;
         else { var ph = ((t / 1000) * 0.09 + e.phase) % 1; s = (0.5 - 0.5 * Math.cos(ph * Math.PI * 2)) * e.len; }
-        var p = e.rail.getPointAtLength(s);
+        var p = pointAt(e, s);
         e.spark.setAttribute("cx", p.x); e.spark.setAttribute("cy", p.y);
       });
       for (var i = pulses.length - 1; i >= 0; i--) {
@@ -666,15 +728,14 @@
         if (u >= 1) { pu.c.remove(); pulses.splice(i, 1); continue; }
         var q = pu.e.kind === "claimed" ? (u < .8 ? u / .8 : 1 - (u - .8) * 1.4) : u;
         if (pu.reverse) q = 1 - q;
-        var pp = pu.e.rail.getPointAtLength(q * pu.e.len);
+        var pp = pointAt(pu.e, q * pu.e.len);
         pu.c.setAttribute("cx", pp.x); pu.c.setAttribute("cy", pp.y);
         pu.c.setAttribute("opacity", Math.sin(u * Math.PI));
       }
-      if (!still || morph) requestAnimationFrame(frame);
+      if (!still || morph || pulses.length) requestAnimationFrame(frame); else running = false;
     }
     relabel();
-    requestAnimationFrame(frame);
-
+    kick();
     var start = location.hash.slice(1);
     if (byId[start]) select(start, "instant", true);
   }

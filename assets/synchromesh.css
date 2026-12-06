@@ -292,3 +292,15 @@
 .chain-page:not(.mesh) .edge.faint { opacity: .1; }
 .chain-page:not(.mesh) .spark.to-core { display: none; }
 .chain-page:not(.mesh) .chain-svg.tracing .edge.lit { opacity: 1; }
+
+/* two layers: the still scene, and the live sparks above it on their own
+   compositing layer, so a moving spark never repaints the chains */
+.chain-stack { position: relative; }
+.chain-page .chain-svg.chain-live {
+  position: absolute; left: 0; top: 0; width: 100% !important; height: 100% !important;
+  max-width: none !important; margin: 0 !important; aspect-ratio: auto !important;
+  pointer-events: none; will-change: transform; contain: strict;
+}
+.chain-page.mesh .chain-stack { max-width: 980px; margin: 0 auto; }
+.chain-page.mesh .chain-svg.scene { max-width: none; margin: 0; }
+.chain-svg.scene { contain: layout paint; }
