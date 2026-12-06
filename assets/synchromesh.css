@@ -304,3 +304,106 @@
 .chain-page.mesh .chain-stack { max-width: 980px; margin: 0 auto; }
 .chain-page.mesh .chain-svg.scene { max-width: none; margin: 0; }
 .chain-svg.scene { contain: layout paint; }
+
+/* the great machine's rim */
+.chain-svg .rim-line { fill: none; stroke: rgba(201,162,75,.38); stroke-width: 1; }
+.chain-svg .rim-line.faint { stroke: rgba(201,162,75,.16); }
+.chain-svg .rim-ticks { fill: none; stroke: rgba(201,162,75,.5); stroke-width: 1; }
+.chain-svg .rim-ticks.fine { stroke: rgba(201,162,75,.28); }
+.chain-svg .rim-gear { fill: rgba(201,162,75,.05); stroke: rgba(201,162,75,.35); stroke-width: 1; stroke-linejoin: round; }
+.chain-svg .gear { transform-box: view-box; transform-origin: 50% 50%; }
+.chain-svg .gear-a { animation: chain-turn 720s linear infinite; }
+.chain-svg .gear-b { animation: chain-turn 300s linear infinite reverse; }
+.chain-svg .sign text {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
+  font-size: 26px; fill: var(--gold); text-anchor: middle; dominant-baseline: central; opacity: .8;
+}
+.chain-svg .sign:hover text { fill: var(--gold-bright); opacity: 1; }
+.chain-svg .sun-mark line { stroke: var(--gold-bright); stroke-width: 1.2; }
+.chain-svg .sun-mark circle { fill: var(--gold-bright); filter: drop-shadow(0 0 6px rgba(232,200,135,.7)); }
+@media (prefers-reduced-motion: reduce) { .chain-svg .gear { animation: none; } }
+
+/* ── the rim: stacked layers, faded and turned on the compositor ── */
+.chain-rim { position: absolute; inset: 0; pointer-events: none; }
+.chain-page:not(.mesh) .chain-rim { display: none; }
+.chain-rim .rim-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chain-rim .gear { transform-origin: 50% 50%; will-change: transform;
+  transition: transform .42s cubic-bezier(.3, 1.45, .55, 1); }
+.chain-rim .rim-line { fill: none; stroke: rgba(201,162,75,.36); stroke-width: 1; }
+.chain-rim .rim-line.faint { stroke: rgba(201,162,75,.16); }
+.chain-rim .rim-ticks { fill: none; stroke: rgba(201,162,75,.42); stroke-width: 1; }
+.chain-rim .rim-ticks.fine { stroke: rgba(201,162,75,.24); }
+.chain-rim .rim-gear { fill: rgba(201,162,75,.05); stroke: rgba(201,162,75,.32); stroke-width: 1; stroke-linejoin: round; }
+
+/* five faces take the band in turn, each fading through the next */
+.chain-rim .face {
+  opacity: 0; will-change: opacity;
+  animation: rim-face calc(var(--n) * 16s) linear infinite;
+  animation-delay: calc(var(--i) * 16s - 2s);
+}
+@keyframes rim-face {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  20% { opacity: 1; }
+  24% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.chain-rim .f-band { stroke: none; }
+.chain-rim .f-zodiac .f-band { fill: rgba(201,162,75,.07); }
+.chain-rim .f-maya .f-band { fill: rgba(96,168,140,.08); }
+.chain-rim .f-clock .f-band { fill: rgba(242,234,217,.05); }
+.chain-rim .f-branch .f-band { fill: rgba(190,70,55,.08); }
+.chain-rim .f-hebrew .f-band { fill: rgba(90,120,200,.08); }
+.chain-rim .f-div { stroke: rgba(201,162,75,.32); stroke-width: 1; }
+.chain-rim .f-txt { font-family: var(--serif); font-size: 22px; fill: rgba(232,200,135,.72); text-anchor: middle; dominant-baseline: central; }
+.chain-rim .f-txt.sym { font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif; font-size: 25px; }
+.chain-rim .f-txt.small { font-size: 12.5px; letter-spacing: .06em; }
+.chain-rim .f-branch .f-txt { font-family: "Noto Serif CJK SC", "Microsoft YaHei", "PingFang SC", serif; }
+.chain-rim .f-hebrew .f-txt { font-family: "SBL Hebrew", "Times New Roman", serif; font-size: 25px; }
+.chain-rim .f-txt.now { fill: var(--gold-bright); font-weight: 600; }
+.chain-rim .f-mark, .chain-rim .f-hand { stroke: var(--gold-bright); stroke-width: 1.2; }
+.chain-rim .f-hand { fill: var(--gold-bright); }
+.chain-rim .f-sun { fill: var(--gold-bright); }
+@media (prefers-reduced-motion: reduce) {
+  .chain-rim .face { animation: none; }
+  .chain-rim .f-zodiac { opacity: 1; }
+  .chain-rim .gear { transition: none; }
+}
+
+/* ── deep space behind it all: nebulae in the corners, a scatter of stars ── */
+.chain-stage { isolation: isolate; }
+.chain-stage::before, .chain-stage::after {
+  content: ""; position: absolute; inset: -4% -3%; z-index: -1; pointer-events: none; border-radius: 6px;
+}
+.chain-stage::before {
+  background:
+    radial-gradient(38% 34% at 6% 8%, rgba(120, 84, 190, .28), transparent 70%),
+    radial-gradient(34% 30% at 96% 10%, rgba(40, 120, 150, .24), transparent 70%),
+    radial-gradient(40% 36% at 94% 94%, rgba(190, 90, 60, .22), transparent 70%),
+    radial-gradient(36% 34% at 4% 92%, rgba(201, 162, 75, .18), transparent 70%),
+    radial-gradient(30% 26% at 50% 50%, rgba(201, 162, 75, .06), transparent 70%);
+  filter: blur(6px);
+  animation: nebula-breathe 48s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.chain-stage::after {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(242,234,217,.8), transparent 60%),
+    radial-gradient(1px 1px at 27% 72%, rgba(242,234,217,.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 9%, rgba(232,200,135,.8), transparent 60%),
+    radial-gradient(1px 1px at 63% 81%, rgba(242,234,217,.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 33%, rgba(170,200,255,.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 89% 61%, rgba(242,234,217,.7), transparent 60%),
+    radial-gradient(1px 1px at 6% 47%, rgba(242,234,217,.5), transparent 60%),
+    radial-gradient(1px 1px at 53% 39%, rgba(255,170,140,.6), transparent 60%),
+    radial-gradient(1px 1px at 35% 93%, rgba(242,234,217,.6), transparent 60%),
+    radial-gradient(1px 1px at 96% 4%, rgba(242,234,217,.6), transparent 60%);
+  background-size: 340px 300px;
+  opacity: .8;
+  animation: stars-twinkle 7s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes nebula-breathe { from { transform: scale(1) rotate(0deg); opacity: .85; } to { transform: scale(1.06) rotate(2deg); opacity: 1; } }
+@keyframes stars-twinkle { from { opacity: .55; } to { opacity: .9; } }
+.chain-scroller { position: relative; }
+@media (prefers-reduced-motion: reduce) { .chain-stage::before, .chain-stage::after { animation: none; } }

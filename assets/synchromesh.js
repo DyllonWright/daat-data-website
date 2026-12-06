@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var CW = 4300, CH = 560, MW = 1200, MC = MW / 2;
+  var CW = 4300, CH = 560, MW = 1400, MC = MW / 2;
   var root = document.querySelector("[data-chain]");
   if (!root) return;
   var scroller = root.querySelector(".chain-scroller");
@@ -137,7 +137,7 @@
     // ── the orbits: the present at the centre, older rings further out, and a
     //    faint second system of margins beyond the first ──
     var ORBIT = [150, 250, 350, 440], OUTER = [530, 576];
-    var SPIN = [0.012, -0.008, 0.005, -0.0035, 0.0022, -0.0016];
+    var SPIN = [0.012, -0.008, 0.005, -0.0035, 0.02, -0.016];
     var rings = [[], [], [], [], [], []];
     var inner = data.nodes.filter(function (n) { return n.id !== "you" && !FAINT[n.tier]; })
       .sort(function (a, b) { return b.year - a.year; });
@@ -201,6 +201,87 @@
       }
       ringEls.push(g);
     });
+
+    // ── the great machine's rim ──────────────────────────────────────────
+    // Every face and both gears get an <svg> of their own, stacked, so the
+    // cross-fades and the ticking run as compositor opacity and transform
+    // on whole elements: no frame of it repaints the chains.
+    var rimGears = null, gearDeg = [null, null];
+    function buildRim() {
+      var box = document.createElement("div");
+      box.className = "chain-rim"; box.setAttribute("aria-hidden", "true");
+      function layer(cls) { var l = el("svg", { class: "rim-layer " + cls, viewBox: "0 0 " + MW + " " + MW }); box.appendChild(l); return l; }
+      function onRim(deg, r) { var a = (deg - 90) * Math.PI / 180; return { x: MC + Math.cos(a) * r, y: MC + Math.sin(a) * r }; }
+      function ticks(r0, every, len, longEvery, longLen, majorEvery, majorLen) {
+        var d = [];
+        for (var i = 0; i < 360; i += every) {
+          var L = i % majorEvery === 0 ? majorLen : i % longEvery === 0 ? longLen : len, p0 = onRim(i, r0), p1 = onRim(i, r0 + L);
+          d.push("M" + p0.x.toFixed(1) + "," + p0.y.toFixed(1) + "L" + p1.x.toFixed(1) + "," + p1.y.toFixed(1));
+        }
+        return d.join("");
+      }
+      var gA = layer("gear gear-a");
+      el("circle", { class: "rim-line", cx: MC, cy: MC, r: 600 }, gA);
+      el("path", { class: "rim-ticks", d: ticks(600, 1, 4, 5, 8, 30, 14) }, gA);
+      var gB = layer("gear gear-b"), teeth = [], N = 96;
+      for (var ti = 0; ti < N; ti++) {
+        var a0 = ti / N * Math.PI * 2, a1 = (ti + 0.5) / N * Math.PI * 2, w = Math.PI / N * 0.35;
+        teeth.push([620, a0], [628, a0 + w], [628, a1 - w], [620, a1]);
+      }
+      el("path", { class: "rim-gear", d: "M" + teeth.map(function (t) { return (MC + Math.cos(t[1]) * t[0]).toFixed(1) + "," + (MC + Math.sin(t[1]) * t[0]).toFixed(1); }).join("L") + "Z" }, gB);
+      el("path", { class: "rim-ticks fine", d: ticks(612, 2, 3, 10, 5, 90, 5) }, gB);
+      var band = layer("band");
+      el("circle", { class: "rim-line", cx: MC, cy: MC, r: 640 }, band);
+      el("circle", { class: "rim-line faint", cx: MC, cy: MC, r: 668 }, band);
+
+      // the faces: each a calendar of its own, each marking where today stands
+      var b = engine(), core = b && b.__core, now = new Date();
+      var jd = Date.now() / 86400000 + 2440587.5;
+      var sunLon = core && core.solarLongitude ? core.solarLongitude(jd) : (function () {
+        var n = jd - 2451545, L = 280.46 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * Math.PI / 180;
+        return ((L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) % 360 + 360) % 360;
+      })();
+      var rd = core ? core.rdFromGreg(now.getFullYear(), now.getMonth() + 1, now.getDate()) : 0;
+      var tz = core ? core.mayanTzolkin(rd) : [0, 0];
+      var animal = b ? (/\((\w+)\)/.exec(b().chinese.month) || [])[1] : null;
+      var ANIMALS = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
+      var faces = [
+        { cls: "f-zodiac", items: "♈♉♊♋♌♍♎♏♐♑♒♓".split(""), sym: true, at: Math.floor(sunLon / 30) % 12, sun: sunLon },
+        { cls: "f-maya", items: core ? core.MAYA_TZOLKIN : [], small: true, at: tz[1] },
+        { cls: "f-clock", items: ["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"], hand: true },
+        { cls: "f-branch", items: "子丑寅卯辰巳午未申酉戌亥".split(""), at: animal ? ANIMALS.indexOf(animal) : -1 },
+        { cls: "f-hebrew", items: "הוזחטילנסעצק".split(""), at: Math.floor(sunLon / 30) % 12 }
+      ];
+      var handEl = null;
+      faces.forEach(function (f, fi) {
+        var L = layer("face " + f.cls), n = f.items.length, step = 360 / n;
+        L.style.setProperty("--i", fi); L.style.setProperty("--n", faces.length);
+        el("path", { class: "f-band", "fill-rule": "evenodd",
+          d: "M" + (MC - 668) + "," + MC + "a668,668 0 1,0 1336,0a668,668 0 1,0 -1336,0Z M" + (MC - 640) + "," + MC + "a640,640 0 1,0 1280,0a640,640 0 1,0 -1280,0Z" }, L);
+        f.items.forEach(function (t, k) {
+          var p0 = onRim(k * step - (f.hand ? step / 2 : 0), 640), p1 = onRim(k * step - (f.hand ? step / 2 : 0), 668);
+          el("line", { class: "f-div", x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y }, L);
+          var mid = onRim(f.hand ? k * step : k * step + step / 2, 654);
+          var tx = el("text", { class: "f-txt" + (f.sym ? " sym" : "") + (f.small ? " small" : "") + (k === f.at ? " now" : ""), x: mid.x, y: mid.y }, L);
+          tx.textContent = f.sym ? t + TEXT : t;
+          if (f.small) tx.setAttribute("transform", "rotate(" + (k * step + step / 2) + " " + mid.x.toFixed(1) + " " + mid.y.toFixed(1) + ")");
+        });
+        if (f.sun != null) {
+          var s0 = onRim(f.sun, 634), s1 = onRim(f.sun, 672), sc = onRim(f.sun, 682);
+          el("line", { class: "f-mark", x1: s0.x, y1: s0.y, x2: s1.x, y2: s1.y }, L);
+          el("circle", { class: "f-sun", cx: sc.x, cy: sc.y, r: 6 }, L);
+        }
+        if (f.hand) handEl = el("path", { class: "f-hand", d: "M" + MC + "," + (MC - 632) + "l-6,-18l6,-6l6,6z" }, L);
+      });
+      function setHand() {
+        var d = new Date(), deg = ((d.getHours() % 12) + d.getMinutes() / 60) * 30;
+        if (handEl) handEl.setAttribute("transform", "rotate(" + deg.toFixed(2) + " " + MC + " " + MC + ")");
+      }
+      setHand(); setInterval(setHand, 60000);
+
+      rimGears = [gA, gB];
+      return box;
+    }
 
     // eras and lanes (timeline only)
     var gEra = el("g", { class: "eras" }, svg), spans = [];
@@ -364,7 +445,7 @@
     });
     var stack = document.createElement("div");
     stack.className = "chain-stack";
-    stack.appendChild(svg); stack.appendChild(live);
+    stack.appendChild(buildRim()); stack.appendChild(svg); stack.appendChild(live);
     track.appendChild(stack);
     shape();
 
@@ -714,10 +795,17 @@
         shape();
       }
       var flat = layout === "chain";
-      if (!(lite && (tick++ & 1))) edges.forEach(function (e) {
+      // the rim's gears are geared to the outer rings: each tick lands when its
+      // ring has turned one tooth further
+      if (rimGears && layout === "mesh") {
+        var gA = Math.floor(SPIN[4] * spinT * 180 / Math.PI), gB = Math.ceil(SPIN[5] * spinT * 180 / Math.PI / 3.75) * 3.75;
+        if (gA !== gearDeg[0]) { gearDeg[0] = gA; rimGears[0].style.transform = "rotate(" + gA + "deg)"; }
+        if (gB !== gearDeg[1]) { gearDeg[1] = gB; rimGears[1].style.transform = "rotate(" + gB + "deg)"; }
+      }
+      edges.forEach(function (e) {
         if (e.idle || (flat && (e.g.classList.contains("to-core") || e.g.classList.contains("faint")))) return;
         var s;
-        if (e.kind === "attested") s = ((t / 1000) * 72 + e.phase * e.len) % e.len;
+        if (e.kind === "attested") { e.phase = (e.phase + dt * 72 / e.len) % 1; s = e.phase * e.len; }
         else { var ph = ((t / 1000) * 0.09 + e.phase) % 1; s = (0.5 - 0.5 * Math.cos(ph * Math.PI * 2)) * e.len; }
         var p = pointAt(e, s);
         e.spark.setAttribute("cx", p.x); e.spark.setAttribute("cy", p.y);
