@@ -1,0 +1,807 @@
+{
+ "worlds": {
+  "fire": {
+   "name": "Atziluth",
+   "element": "fire",
+   "faculty": "spirit",
+   "y": 120
+  },
+  "air": {
+   "name": "Beriah",
+   "element": "air",
+   "faculty": "mind",
+   "y": 220
+  },
+  "water": {
+   "name": "Yetzirah",
+   "element": "water",
+   "faculty": "heart",
+   "y": 320
+  },
+  "earth": {
+   "name": "Assiah",
+   "element": "earth",
+   "faculty": "body",
+   "y": 420
+  }
+ },
+ "eras": [
+  {
+   "label": "Antiquity",
+   "from": 40,
+   "to": 620
+  },
+  {
+   "label": "Late antiquity",
+   "from": 620,
+   "to": 930
+  },
+  {
+   "label": "Middle Ages",
+   "from": 930,
+   "to": 1230
+  },
+  {
+   "label": "Renaissance",
+   "from": 1230,
+   "to": 1680
+  },
+  {
+   "label": "Enlightenment",
+   "from": 1680,
+   "to": 2140
+  },
+  {
+   "label": "Modern",
+   "from": 2140,
+   "to": 2930
+  },
+  {
+   "label": "Now",
+   "from": 2930,
+   "to": 3300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "jeshurun",
+   "name": "Jeshurun",
+   "glyph": "✡",
+   "when": "the twelve tribes",
+   "x": 80,
+   "y": 270,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "Jeshurun, “the upright one”: the name Moses gives all twelve tribes at once in his last song (Deuteronomy 32–33).",
+   "pedigree": "No single tribe claims this line by blood. It takes the name the Torah gives all twelve together.",
+   "links": []
+  },
+  {
+   "id": "bezalel",
+   "name": "Bezalel",
+   "glyph": "⚒",
+   "when": "Exodus 31",
+   "x": 230,
+   "y": 270,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "The first person the Torah says God filled “in wisdom, and in understanding, and in knowledge”: in Hebrew, da’at. He built the Tabernacle with his hands. The Talmud says he knew how to combine the letters that made heaven and earth (Berakhot 55a).",
+   "pedigree": "Tribe of Judah: son of Uri, son of Hur. “Wright” comes from the Old English wyrhta, a maker. The name already pointed at the right ancestor.",
+   "links": [
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    }
+   ]
+  },
+  {
+   "id": "zoroaster",
+   "name": "Zoroaster",
+   "glyph": "☀",
+   "when": "2nd–1st millennium BCE, dates disputed",
+   "x": 400,
+   "y": 120,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Fire as the visible face of truth; a cosmic war between light and the lie, with a saviour waiting at the end.",
+   "pedigree": "Renaissance scholars credited him with the Chaldean Oracles, written many centuries after any date he could have lived.",
+   "links": []
+  },
+  {
+   "id": "temple",
+   "name": "Solomon’s Temple",
+   "glyph": "⌂",
+   "when": "c. 950 BCE",
+   "x": 400,
+   "y": 320,
+   "worlds": [
+    "water"
+   ],
+   "spark": "The house the Tabernacle grew into. Freemasonry later gave its builder, Hiram, a murder and a raising the Bible never mentions.",
+   "pedigree": "The Templars took their name from its ruins; every Masonic lodge still stands its two pillars at the door.",
+   "links": []
+  },
+  {
+   "id": "enoch",
+   "name": "Enoch & the Watchers",
+   "glyph": "✶",
+   "when": "1 Enoch, c. 300–100 BCE",
+   "x": 550,
+   "y": 120,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "The man who “walked with God” and never died; the Watchers, angels who taught people metalwork, cosmetics and sorcery.",
+   "pedigree": "Written centuries after Genesis and signed with the name of Noah’s great-grandfather.",
+   "links": [],
+   "short": "Enoch"
+  },
+  {
+   "id": "jesus",
+   "name": "Jesus of Nazareth",
+   "glyph": "✝",
+   "when": "c. 4 BCE – c. 30 CE",
+   "x": 700,
+   "y": 120,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Overturned the money tables in the Temple, then called his own body a temple that would rise in three days (John 2:19).",
+   "pedigree": "Matthew and Luke each trace him back through David. The two lists part ways after David.",
+   "links": [
+    {
+     "label": "FAQ",
+     "href": "faq#antichrist"
+    }
+   ],
+   "short": "Jesus"
+  },
+  {
+   "id": "hermes",
+   "name": "Hermes Trismegistus",
+   "glyph": "☿",
+   "when": "Corpus Hermeticum, c. 100–300 CE",
+   "x": 700,
+   "y": 220,
+   "worlds": [
+    "air"
+   ],
+   "spark": "As above, so below: the cosmos as one mind, and the human as its copy.",
+   "pedigree": "Renaissance readers dated him before Moses. In 1614 Isaac Casaubon dated the Greek to the Christian era.",
+   "links": [],
+   "short": "Hermes"
+  },
+  {
+   "id": "nag",
+   "name": "The Gnostics",
+   "glyph": "◈",
+   "when": "Nag Hammadi codices: buried c. 350, found 1945",
+   "x": 850,
+   "y": 220,
+   "worlds": [
+    "air",
+    "fire"
+   ],
+   "spark": "Gospels in which the god who made the world turns out a lesser craftsman, the demiurge, and freedom comes through gnosis.",
+   "pedigree": "Texts signed by Thomas, Philip, Mary, and Seth the son of Adam. The jar also held Hermetic treatises.",
+   "links": [
+    {
+     "label": "Non-Nominalism",
+     "href": "non-nominalism"
+    }
+   ]
+  },
+  {
+   "id": "hassan",
+   "name": "Hassan-i Sabbah",
+   "glyph": "⚔",
+   "when": "c. 1050–1124, Alamut",
+   "x": 1000,
+   "y": 320,
+   "worlds": [
+    "water"
+   ],
+   "spark": "A mountain fortress, a library, and a disciplined order that toppled princes without an army.",
+   "pedigree": "“Nothing is true, everything is permitted” reached the West through Nietzsche and Burroughs. No source from Alamut records it.",
+   "links": []
+  },
+  {
+   "id": "bardo",
+   "name": "Bardo Thödol",
+   "glyph": "☸",
+   "when": "revealed 14th century",
+   "x": 1000,
+   "y": 420,
+   "worlds": [
+    "earth"
+   ],
+   "spark": "A manual for the forty-nine days between death and the next birth, read aloud beside the body.",
+   "pedigree": "Karma Lingpa said he dug it up as terma: a treasure Padmasambhava hid six centuries before.",
+   "links": []
+  },
+  {
+   "id": "templars",
+   "name": "Knights Templar",
+   "glyph": "✠",
+   "when": "1119–1312",
+   "x": 1150,
+   "y": 320,
+   "worlds": [
+    "water"
+   ],
+   "spark": "Warrior monks quartered on the Temple Mount, bankers to kings, burned when a king owed them too much.",
+   "pedigree": "Von Hammer-Purgstall tied them to the Assassins in 1818. Masonic degrees of the 1700s claimed their survival.",
+   "links": []
+  },
+  {
+   "id": "florence",
+   "name": "Ficino & Pico",
+   "glyph": "⚜",
+   "when": "Florence, 1463–1486",
+   "x": 1300,
+   "y": 170,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air"
+   ],
+   "spark": "Ficino set Plato aside to translate Hermes first. Pico read Kabbalah into Christianity and offered to defend 900 theses in Rome.",
+   "pedigree": "They strung Zoroaster, Hermes, Moses and Plato onto one “ancient theology”: the first chain of this kind.",
+   "links": []
+  },
+  {
+   "id": "paracelsus",
+   "name": "Paracelsus",
+   "glyph": "⚗",
+   "when": "1493–1541",
+   "x": 1450,
+   "y": 420,
+   "worlds": [
+    "earth"
+   ],
+   "spark": "Medicine as alchemy: the body as a laboratory, the physician as a reader of nature’s signatures.",
+   "pedigree": "Took a name that means “beyond Celsus” and, by his own account, burned the standard textbook of medicine in public.",
+   "links": []
+  },
+  {
+   "id": "luria",
+   "name": "Isaac Luria",
+   "glyph": "✺",
+   "when": "1534–1572, Safed",
+   "x": 1450,
+   "y": 120,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "The vessels shattered; sparks of light fell into the husks; every soul carries sparks to gather back, life after life (gilgul), and a soul can join a living person by affinity (ibbur).",
+   "pedigree": "He wrote almost nothing down. His student Chaim Vital did, and decided which version counted.",
+   "links": [
+    {
+     "label": "Thought of the Day",
+     "href": "thoughts"
+    }
+   ]
+  },
+  {
+   "id": "dee",
+   "name": "John Dee",
+   "glyph": "♁",
+   "when": "1527–1609",
+   "x": 1600,
+   "y": 420,
+   "worlds": [
+    "earth"
+   ],
+   "spark": "Through a scryer, Edward Kelley, he took down Enochian: a language, he believed, the angels spoke.",
+   "pedigree": "Spent years hunting the books Enoch supposedly wrote before the Flood.",
+   "links": []
+  },
+  {
+   "id": "bruno",
+   "name": "Giordano Bruno",
+   "glyph": "☄",
+   "when": "1548–1600",
+   "x": 1600,
+   "y": 220,
+   "worlds": [
+    "air"
+   ],
+   "spark": "An infinite universe of countless suns and worlds, and an art of memory big enough to hold it.",
+   "pedigree": "Called himself a follower of Hermes. Rome burned him in 1600.",
+   "links": []
+  },
+  {
+   "id": "rosy",
+   "name": "The Rosicrucians",
+   "glyph": "❀",
+   "when": "manifestos, 1614–1617",
+   "x": 1750,
+   "y": 320,
+   "worlds": [
+    "water"
+   ],
+   "spark": "An invisible fraternity of healers offering a general reformation of the whole world.",
+   "pedigree": "Founded, the manifestos say, by Christian Rosenkreutz, born 1378, died at 106. Their likely author later called the affair a ludibrium: a joke.",
+   "links": []
+  },
+  {
+   "id": "zevi",
+   "name": "Sabbatai Zevi",
+   "glyph": "☾",
+   "when": "1626–1676",
+   "x": 1750,
+   "y": 120,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Proclaimed messiah in 1665; whole communities packed to leave for Jerusalem. In 1666 he converted to Islam.",
+   "pedigree": "Nathan of Gaza used Luria’s sparks to explain the conversion: the messiah went down into the husks to rescue them.",
+   "links": []
+  },
+  {
+   "id": "masonry",
+   "name": "Freemasonry",
+   "glyph": "△",
+   "when": "Grand Lodge, London, 1717",
+   "x": 1900,
+   "y": 320,
+   "worlds": [
+    "water"
+   ],
+   "spark": "A stonemasons’ guild turned into a school of moral geometry: square, compass, the Temple.",
+   "pedigree": "Anderson’s Constitutions (1723) traced the craft back to Adam, Noah and Solomon.",
+   "links": []
+  },
+  {
+   "id": "frank",
+   "name": "Jacob Frank",
+   "glyph": "⛤",
+   "when": "1726–1791",
+   "x": 1900,
+   "y": 120,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Holiness through transgression: the law fulfilled by breaking it.",
+   "pedigree": "Claimed Sabbatai Zevi’s soul, then led his followers to baptism in 1759.",
+   "links": []
+  },
+  {
+   "id": "illuminati",
+   "name": "The Illuminati",
+   "glyph": "◬",
+   "when": "Bavaria, 1776–1785",
+   "x": 2050,
+   "y": 320,
+   "worlds": [
+    "water"
+   ],
+   "spark": "Adam Weishaupt, a law professor, against superstition and the Church’s hold on the state.",
+   "pedigree": "Recruited through Masonic lodges; banned within a decade; immortal in print ever since. Its real rivals in its day: the Gold- und Rosenkreuzer.",
+   "links": []
+  },
+  {
+   "id": "gd",
+   "name": "Hermetic Order of the Golden Dawn",
+   "glyph": "☉",
+   "when": "London, 1888",
+   "x": 2250,
+   "y": 270,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "One curriculum for all four streams: Hermetic philosophy, the Kabbalistic Tree, Rosicrucian grades, Dee’s Enochian.",
+   "pedigree": "Founded on a cipher manuscript and a charter from a German adept, Anna Sprengel, whom nobody has ever found.",
+   "links": [],
+   "short": "Golden Dawn"
+  },
+  {
+   "id": "kybalion",
+   "name": "The Kybalion",
+   "glyph": "☯",
+   "when": "1908",
+   "x": 2400,
+   "y": 220,
+   "worlds": [
+    "air"
+   ],
+   "spark": "Seven principles: mentalism, correspondence, vibration, polarity, rhythm, cause and effect, gender.",
+   "pedigree": "Signed “Three Initiates.” Historians credit William Walker Atkinson, a New Thought writer from Chicago.",
+   "links": []
+  },
+  {
+   "id": "crowley",
+   "name": "Aleister Crowley",
+   "glyph": "⚹",
+   "when": "1875–1947",
+   "x": 2400,
+   "y": 320,
+   "worlds": [
+    "water",
+    "fire"
+   ],
+   "spark": "Will as the one law; magick run as an experiment, with a notebook open.",
+   "pedigree": "Said a voice named Aiwass dictated The Book of the Law to him in Cairo, April 1904.",
+   "links": []
+  },
+  {
+   "id": "leary",
+   "name": "Timothy Leary",
+   "glyph": "◎",
+   "when": "1920–1996",
+   "x": 2550,
+   "y": 420,
+   "worlds": [
+    "earth",
+    "air"
+   ],
+   "spark": "Rewrote the Bardo Thödol as a guide for psychedelic sessions (1964); mapped the nervous system as eight circuits.",
+   "pedigree": "Harvard dismissed him in 1963. He kept the title “Dr.” and the research.",
+   "links": []
+  },
+  {
+   "id": "carroll",
+   "name": "Peter Carroll",
+   "glyph": "✳",
+   "when": "Liber Null, 1978",
+   "x": 2700,
+   "y": 320,
+   "worlds": [
+    "water"
+   ],
+   "spark": "Belief as a tool: pick one up, work with it, put it down.",
+   "pedigree": "Claimed no lineage at all, and made that the lineage.",
+   "links": []
+  },
+  {
+   "id": "monroe",
+   "name": "Robert Monroe",
+   "glyph": "◑",
+   "when": "1915–1995",
+   "x": 2700,
+   "y": 420,
+   "worlds": [
+    "earth",
+    "fire"
+   ],
+   "spark": "Journeys Out of the Body (1971), Hemi-Sync tones, the Gateway tapes. In Far Journeys (1985) a soul becomes an I-There: a cluster of past personalities, each a fragment of one self.",
+   "pedigree": "A radio executive who started leaving his body in 1958, uninvited.",
+   "links": [
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    },
+    {
+     "label": "Techne",
+     "href": "techne"
+    }
+   ]
+  },
+  {
+   "id": "stargate",
+   "name": "Stargate",
+   "glyph": "⌖",
+   "when": "US Army and DIA, 1978–1995",
+   "x": 2850,
+   "y": 420,
+   "worlds": [
+    "earth"
+   ],
+   "spark": "Coordinate remote viewing: describe a target known to you only as a number.",
+   "pedigree": "Declassified in 1995, when the CIA’s reviewers judged it of no use to intelligence work.",
+   "links": [
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    }
+   ]
+  },
+  {
+   "id": "raw",
+   "name": "Robert Anton Wilson",
+   "glyph": "23",
+   "when": "1932–2007",
+   "x": 3000,
+   "y": 270,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "Illuminatus! (1975, with Robert Shea), Cosmic Trigger, Prometheus Rising: every belief a reality tunnel, Crowley and Leary run through Discordia.",
+   "pedigree": "Co-wrote the modern Illuminati legend as satire, then watched readers file it under history.",
+   "links": [
+    {
+     "label": "Horrible Ideas",
+     "href": "horrible-ideas"
+    }
+   ]
+  },
+  {
+   "id": "you",
+   "name": "Da’at Data",
+   "glyph": "♄",
+   "when": "now",
+   "x": 3200,
+   "y": 270,
+   "knot": true,
+   "saturn": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "Four streams, one practice: body, heart, mind and spirit, worked daily and logged.",
+   "pedigree": "Every order in this line wrote its own ancestry. So does this one.",
+   "links": [
+    {
+     "label": "Transcripture",
+     "href": "transcripture"
+    },
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    },
+    {
+     "label": "FAQ",
+     "href": "faq"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  [
+   "jeshurun",
+   "bezalel",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "enoch",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "hermes",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "temple",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "paracelsus",
+   "legend"
+  ],
+  [
+   "zoroaster",
+   "enoch",
+   "legend"
+  ],
+  [
+   "zoroaster",
+   "florence",
+   "record"
+  ],
+  [
+   "enoch",
+   "jesus",
+   "record"
+  ],
+  [
+   "enoch",
+   "luria",
+   "record"
+  ],
+  [
+   "enoch",
+   "dee",
+   "record"
+  ],
+  [
+   "jesus",
+   "nag",
+   "record"
+  ],
+  [
+   "jesus",
+   "templars",
+   "record"
+  ],
+  [
+   "hermes",
+   "nag",
+   "record"
+  ],
+  [
+   "hermes",
+   "florence",
+   "record"
+  ],
+  [
+   "hermes",
+   "kybalion",
+   "legend"
+  ],
+  [
+   "hermes",
+   "you",
+   "legend"
+  ],
+  [
+   "temple",
+   "templars",
+   "record"
+  ],
+  [
+   "temple",
+   "masonry",
+   "legend"
+  ],
+  [
+   "hassan",
+   "templars",
+   "legend"
+  ],
+  [
+   "hassan",
+   "raw",
+   "record"
+  ],
+  [
+   "templars",
+   "rosy",
+   "legend"
+  ],
+  [
+   "templars",
+   "masonry",
+   "legend"
+  ],
+  [
+   "florence",
+   "bruno",
+   "record"
+  ],
+  [
+   "florence",
+   "gd",
+   "record"
+  ],
+  [
+   "paracelsus",
+   "rosy",
+   "record"
+  ],
+  [
+   "dee",
+   "rosy",
+   "record"
+  ],
+  [
+   "dee",
+   "gd",
+   "record"
+  ],
+  [
+   "luria",
+   "zevi",
+   "record"
+  ],
+  [
+   "luria",
+   "gd",
+   "record"
+  ],
+  [
+   "zevi",
+   "frank",
+   "record"
+  ],
+  [
+   "frank",
+   "you",
+   "legend"
+  ],
+  [
+   "rosy",
+   "illuminati",
+   "legend"
+  ],
+  [
+   "rosy",
+   "gd",
+   "legend"
+  ],
+  [
+   "masonry",
+   "illuminati",
+   "record"
+  ],
+  [
+   "masonry",
+   "gd",
+   "record"
+  ],
+  [
+   "illuminati",
+   "raw",
+   "record"
+  ],
+  [
+   "bardo",
+   "leary",
+   "record"
+  ],
+  [
+   "gd",
+   "crowley",
+   "record"
+  ],
+  [
+   "crowley",
+   "raw",
+   "record"
+  ],
+  [
+   "crowley",
+   "carroll",
+   "record"
+  ],
+  [
+   "leary",
+   "raw",
+   "record"
+  ],
+  [
+   "monroe",
+   "stargate",
+   "record"
+  ],
+  [
+   "monroe",
+   "you",
+   "record"
+  ],
+  [
+   "stargate",
+   "you",
+   "record"
+  ],
+  [
+   "carroll",
+   "you",
+   "record"
+  ],
+  [
+   "kybalion",
+   "you",
+   "record"
+  ],
+  [
+   "raw",
+   "you",
+   "record"
+  ]
+ ]
+}

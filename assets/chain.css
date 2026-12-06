@@ -1,0 +1,145 @@
+/* The Chain: one braided lineage, four strands, knots where they rejoin. */
+.chain-page {
+  --w-fire: #ff7a64;
+  --w-air: #e8c887;
+  --w-water: #74abff;
+  --w-earth: #6ee096;
+  --legend: #a98ce0;
+}
+.chain-epigraph {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink-dim);
+  margin: .4rem 0 0;
+}
+
+/* controls */
+.chain-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem;
+  margin: 0 0 1rem;
+}
+.chain-seg { display: inline-flex; border: 1px solid var(--border-soft); border-radius: 999px; overflow: hidden; }
+.chain-seg button, .chain-worlds button {
+  font: inherit; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase;
+  background: none; border: 0; color: var(--ink-faint); cursor: pointer; padding: .45rem .9rem;
+}
+.chain-seg button[aria-pressed="true"] { background: rgba(201,162,75,.16); color: var(--gold-bright); }
+.chain-seg button:hover, .chain-worlds button:hover { color: var(--ink); }
+.chain-worlds { display: inline-flex; flex-wrap: wrap; gap: .2rem; }
+.chain-worlds button { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; border: 1px solid transparent; }
+.chain-worlds button svg { width: 15px; height: 15px; }
+.chain-worlds button[aria-pressed="true"] { border-color: currentColor; color: var(--ink); }
+.chain-worlds button[data-world="fire"] svg { color: var(--w-fire); }
+.chain-worlds button[data-world="air"] svg { color: var(--w-air); }
+.chain-worlds button[data-world="water"] svg { color: var(--w-water); }
+.chain-worlds button[data-world="earth"] svg { color: var(--w-earth); }
+
+/* the scroller */
+.chain-scroller {
+  overflow-x: auto; overflow-y: hidden;
+  cursor: grab;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  scrollbar-width: thin; scrollbar-color: var(--gold-deep) transparent;
+}
+.chain-scroller.dragging { cursor: grabbing; }
+.chain-svg { display: block; height: 500px; width: 3320px; max-width: none; user-select: none; }
+
+.chain-svg .era text {
+  font-size: 11px; letter-spacing: .22em; text-transform: uppercase; fill: var(--ink-faint);
+}
+.chain-svg .era line { stroke: rgba(201,162,75,.14); stroke-dasharray: 2 6; }
+.chain-svg .lane { stroke-width: 1; opacity: .16; }
+.chain-svg .lane-icon { opacity: .55; }
+
+/* edges: record reads as forged links, legend as a dotted thread */
+.chain-svg .edge path { fill: none; transition: opacity .3s ease; }
+.chain-svg .edge.record .link-outer { stroke: rgba(201,162,75,.5); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 13 7; }
+.chain-svg .edge.record .link-inner { stroke: #0d0b08; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 13 7; }
+.chain-svg .edge.legend .link-outer { stroke: var(--legend); stroke-opacity: .45; stroke-width: 1.6; stroke-dasharray: 1 6; stroke-linecap: round; }
+.chain-svg .edge.legend .link-inner { stroke: none; }
+
+.chain-svg .spark { pointer-events: none; transition: opacity .3s ease; }
+.chain-svg .spark.legend { opacity: .55; }
+
+/* nodes */
+.chain-svg .node { cursor: pointer; outline: none; }
+.chain-svg .node .disc { fill: #120f0a; stroke: var(--gold); stroke-width: 1.4; transition: stroke .2s, fill .2s; }
+.chain-svg .node .ring { fill: none; stroke: var(--gold-deep); stroke-width: 1; }
+.chain-svg .node .glyph {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
+  font-size: 17px; fill: var(--gold-bright); text-anchor: middle; dominant-baseline: central;
+}
+.chain-svg .node.knot .glyph { font-size: 21px; }
+.chain-svg .node .glyph.num { font-family: var(--serif); font-size: 18px; font-weight: 600; }
+.chain-svg .node .label { font-family: var(--serif); font-size: 14px; fill: var(--ink-dim); text-anchor: middle; }
+.chain-svg .node .pip { stroke: none; }
+.chain-svg .node:hover .disc, .chain-svg .node:focus-visible .disc { stroke: var(--gold-bright); fill: #1d170e; }
+.chain-svg .node:focus-visible .ring { stroke: var(--gold-bright); stroke-width: 2; }
+.chain-svg .node.selected .disc { fill: #2a2010; stroke: var(--gold-bright); stroke-width: 2.4; }
+.chain-svg .node.selected .label { fill: var(--ink); }
+
+.chain-svg .saturn { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .7; }
+.chain-svg .saturn-spin { transform-box: fill-box; transform-origin: center; animation: chain-saturn 14s ease-in-out infinite alternate; }
+@keyframes chain-saturn { from { transform: rotate(-24deg); } to { transform: rotate(-8deg); } }
+
+/* tracing: everything not on the traced line steps back */
+.chain-svg.tracing .edge, .chain-svg.tracing .node, .chain-svg.tracing .spark { opacity: .16; }
+.chain-svg.tracing .edge.lit, .chain-svg.tracing .node.lit, .chain-svg.tracing .spark.lit { opacity: 1; }
+.chain-svg.tracing .edge.lit.record .link-outer { stroke: var(--gold-bright); }
+.chain-svg.tracing .edge.lit.legend .link-outer { stroke-opacity: .95; }
+
+/* record / legend modes */
+.chain-svg[data-mode="record"] .edge.legend,
+.chain-svg[data-mode="record"] .spark.legend { opacity: .05 !important; }
+.chain-svg[data-mode="legend"] .edge.record,
+.chain-svg[data-mode="legend"] .spark.record { opacity: .05 !important; }
+
+/* one world at a time */
+.chain-svg[data-world] .node.off { opacity: .14; }
+.chain-svg[data-world] .spark.off { opacity: 0; }
+.chain-svg[data-world] .lane.off { opacity: .04; }
+
+/* the card */
+.chain-card {
+  max-width: 44rem; margin: 2rem 0 0; min-height: 15rem;
+  display: grid; grid-template-columns: 4.2rem 1fr; gap: 0 1.2rem;
+}
+.chain-card[hidden] { display: none; }
+.chain-card .c-glyph {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
+  width: 4.2rem; height: 4.2rem; border-radius: 50%; border: 1px solid var(--gold);
+  display: grid; place-items: center; font-size: 1.9rem; color: var(--gold-bright);
+  box-shadow: 0 0 28px rgba(201,162,75,.18);
+}
+.chain-card h2 { font-size: 1.7rem; margin: 0; line-height: 1.15; }
+.chain-card .c-when { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint); margin: .35rem 0 .6rem; }
+.chain-card .c-worlds { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 1rem; font-size: .78rem; letter-spacing: .1em; color: var(--ink-dim); }
+.chain-card .c-worlds span { display: inline-flex; align-items: center; gap: .35rem; }
+.chain-card .c-worlds svg { width: 13px; height: 13px; }
+.chain-card dl { margin: 0; }
+.chain-card dt { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: .9rem 0 .2rem; }
+.chain-card dd { margin: 0; color: var(--ink-dim); line-height: 1.65; }
+.chain-card .c-hops { display: flex; flex-wrap: wrap; gap: .35rem .5rem; }
+.chain-card .c-hops button {
+  font: inherit; font-size: .86rem; color: var(--ink-dim); background: none; cursor: pointer;
+  border: 1px solid var(--border-soft); border-radius: 999px; padding: .2rem .7rem;
+}
+.chain-card .c-hops button.legend { border-style: dashed; border-color: rgba(169,140,224,.5); }
+.chain-card .c-hops button:hover { color: var(--gold-bright); border-color: var(--gold); }
+.chain-card .c-links { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: 1rem; font-size: .88rem; }
+.chain-card .c-links a { text-decoration: none; }
+.chain-card .c-links a::before { content: "↳ "; color: var(--ink-faint); }
+.chain-card > .c-body { grid-column: 2; }
+
+@media (max-width: 640px) {
+  .chain-svg { height: 420px; width: 2789px; }
+  .chain-card { grid-template-columns: 3.2rem 1fr; }
+  .chain-card .c-glyph { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chain-svg .saturn-spin { animation: none; }
+}
