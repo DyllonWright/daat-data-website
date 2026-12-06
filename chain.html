@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Chain — Da'at Data</title>
-<meta name="description" content="One lineage, four strands: the twelve tribes, Hermes, the Templars, Luria, the Golden Dawn, Monroe and Robert Anton Wilson, braided into one chain.">
+<title>The Golden Chain — Da'at Data</title>
+<meta name="description" content="Aurea Catena: an intellectual ancestry from the twelve tribes through Hermes, the Templars, Luria, the Golden Dawn, Monroe and Robert Anton Wilson, link by link.">
 <meta name="robots" content="noindex, follow">
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="canonical" href="https://daatdata.net/chain">
-<meta property="og:title" content="The Chain — Da'at Data">
+<meta property="og:title" content="The Golden Chain — Da'at Data">
 <meta property="og:site_name" content="Da'at Data">
-<meta property="og:description" content="One lineage, four strands: the twelve tribes, Hermes, the Templars, Luria, the Golden Dawn, Monroe and Robert Anton Wilson, braided into one chain.">
+<meta property="og:description" content="Aurea Catena: an intellectual ancestry from the twelve tribes through Hermes, the Templars, Luria, the Golden Dawn, Monroe and Robert Anton Wilson, link by link.">
 <meta property="og:image" content="https://daatdata.net/og/card">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -21,11 +21,11 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://daatdata.net/chain">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The Chain — Da'at Data">
-<meta name="twitter:description" content="One lineage, four strands: the twelve tribes, Hermes, the Templars, Luria, the Golden Dawn, Monroe and Robert Anton Wilson, braided into one chain.">
+<meta name="twitter:title" content="The Golden Chain — Da'at Data">
+<meta name="twitter:description" content="Aurea Catena: an intellectual ancestry from the twelve tribes through Hermes, the Templars, Luria, the Golden Dawn, Monroe and Robert Anton Wilson, link by link.">
 <meta name="twitter:image" content="https://daatdata.net/og/card">
 
-<link rel="stylesheet" href="assets/chain.css">
+<link rel="stylesheet" href="assets/chain.css?v=3">
 </head>
 <body>
 
@@ -201,8 +201,12 @@
 
 <header class="page-hero">
   <div class="wrap">
-    <h1>The Chain</h1>
-    <p class="chain-epigraph">Every order in this line wrote its own ancestry. So does this one.</p>
+    <p class="chain-kicker">Aurea Catena &middot; an intellectual ancestry</p>
+    <h1>The Golden Chain</h1>
+    <blockquote class="chain-epigraph">
+      <p>&ldquo;Hang me a golden chain from heaven, and lay hold of it all of you.&rdquo;</p>
+      <cite>Iliad VIII, tr. Samuel Butler</cite>
+    </blockquote>
   </div>
 </header>
 
@@ -210,21 +214,30 @@
 
   <section class="first">
     <div class="chain-controls">
-      <div class="chain-seg" role="group" aria-label="Which links">
-        <button type="button" data-mode="record" aria-pressed="false">Record</button>
-        <button type="button" data-mode="both" aria-pressed="true">Both</button>
-        <button type="button" data-mode="legend" aria-pressed="false">Legend</button>
-      </div>
       <div class="chain-worlds" role="group" aria-label="Worlds">
-        <button type="button" data-world="fire" aria-pressed="false"><svg aria-hidden="true"><use href="#w-fire"/></svg>Atziluth</button>
-        <button type="button" data-world="air" aria-pressed="false"><svg aria-hidden="true"><use href="#w-air"/></svg>Beriah</button>
-        <button type="button" data-world="water" aria-pressed="false"><svg aria-hidden="true"><use href="#w-water"/></svg>Yetzirah</button>
-        <button type="button" data-world="earth" aria-pressed="false"><svg aria-hidden="true"><use href="#w-earth"/></svg>Assiah</button>
+        <button type="button" data-world="fire" aria-pressed="false"><svg aria-hidden="true"><use href="#w-fire"/></svg>Spirit<small>Atziluth</small></button>
+        <button type="button" data-world="air" aria-pressed="false"><svg aria-hidden="true"><use href="#w-air"/></svg>Mind<small>Beriah</small></button>
+        <button type="button" data-world="water" aria-pressed="false"><svg aria-hidden="true"><use href="#w-water"/></svg>Heart<small>Yetzirah</small></button>
+        <button type="button" data-world="earth" aria-pressed="false"><svg aria-hidden="true"><use href="#w-earth"/></svg>Body<small>Assiah</small></button>
+      </div>
+      <div class="chain-tools">
+        <button type="button" class="chain-sigil" data-skin aria-pressed="false" aria-label="Synchromesh" title="Synchromesh">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v6.3M12 15.2v6.3M2.5 12h6.3M15.2 12h6.3M5.3 5.3l4.4 4.4M14.3 14.3l4.4 4.4M18.7 5.3l-4.4 4.4M9.7 14.3l-4.4 4.4"/></svg>
+          <span>Synchromesh</span>
+        </button>
+        <button type="button" class="chain-cal" data-cal-open aria-label="Calendars" title="Calendars">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.2"/></svg>
+          <span class="chain-cal-name">Gregorian</span>
+        </button>
       </div>
     </div>
 
-    <div class="chain-scroller"></div>
-    <noscript><p>The Chain draws itself with JavaScript.</p></noscript>
+    <div class="chain-stage">
+      <div class="chain-scroller"></div>
+      <div class="chain-tip" hidden></div>
+      <div class="chain-ring" hidden></div>
+    </div>
+    <noscript><p>The Golden Chain draws itself with JavaScript.</p></noscript>
 
     <article class="chain-card" aria-live="polite" hidden></article>
   </section>
@@ -242,7 +255,7 @@
 
 </div>
 
-<script src="assets/chain.js"></script>
+<script src="assets/chain.js?v=4"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

@@ -1,74 +1,97 @@
-/* The Chain: one braided lineage, four strands, knots where they rejoin. */
-.chain-page {
-  --w-fire: #ff7a64;
-  --w-air: #e8c887;
-  --w-water: #74abff;
-  --w-earth: #6ee096;
-  --legend: #a98ce0;
+/* The Golden Chain. Gold carries the chain itself; the four worlds stay
+   mineral and quiet, on pips, sparks and lane rules only. */
+.chain-page, .chain-ring {
+  --w-fire: #e4775f;
+  --w-air: #78a9c9;
+  --w-water: #aa82b8;
+  --w-earth: #78ad91;
+  --smoke: #b7b0c4;
 }
-.chain-epigraph {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.25rem;
-  color: var(--ink-dim);
-  margin: .4rem 0 0;
+.chain-kicker {
+  font-size: .74rem; letter-spacing: .32em; text-transform: uppercase;
+  color: var(--gold); margin: 0 0 .5rem;
 }
+.chain-epigraph { margin: .9rem 0 0; max-width: 34rem; }
+.chain-epigraph p { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--ink-dim); margin: 0; }
+.chain-epigraph cite { display: block; margin-top: .35rem; font-style: normal; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
 
 /* controls */
-.chain-controls {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem;
-  margin: 0 0 1rem;
+.chain-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 1.4rem; margin: 0 0 1rem; }
+.chain-worlds { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.chain-controls button {
+  font: inherit; background: none; cursor: pointer; color: var(--ink-faint);
+  display: inline-flex; align-items: center; gap: .45rem;
+  border: 1px solid transparent; border-radius: 999px; padding: .38rem .85rem;
+  font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+  transition: color .2s, border-color .2s, background .2s;
 }
-.chain-seg { display: inline-flex; border: 1px solid var(--border-soft); border-radius: 999px; overflow: hidden; }
-.chain-seg button, .chain-worlds button {
-  font: inherit; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase;
-  background: none; border: 0; color: var(--ink-faint); cursor: pointer; padding: .45rem .9rem;
-}
-.chain-seg button[aria-pressed="true"] { background: rgba(201,162,75,.16); color: var(--gold-bright); }
-.chain-seg button:hover, .chain-worlds button:hover { color: var(--ink); }
-.chain-worlds { display: inline-flex; flex-wrap: wrap; gap: .2rem; }
-.chain-worlds button { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; border: 1px solid transparent; }
-.chain-worlds button svg { width: 15px; height: 15px; }
-.chain-worlds button[aria-pressed="true"] { border-color: currentColor; color: var(--ink); }
-.chain-worlds button[data-world="fire"] svg { color: var(--w-fire); }
-.chain-worlds button[data-world="air"] svg { color: var(--w-air); }
-.chain-worlds button[data-world="water"] svg { color: var(--w-water); }
-.chain-worlds button[data-world="earth"] svg { color: var(--w-earth); }
+.chain-controls button small { font-size: .62rem; letter-spacing: .12em; color: var(--ink-faint); opacity: .7; text-transform: none; font-style: italic; }
+.chain-controls button:hover { color: var(--ink); }
+.chain-controls button[aria-pressed="true"] { color: var(--ink); border-color: var(--border-soft); background: rgba(201,162,75,.08); }
+.chain-worlds svg { width: 14px; height: 14px; }
+.chain-worlds [data-world="fire"] svg { color: var(--w-fire); }
+.chain-worlds [data-world="air"] svg { color: var(--w-air); }
+.chain-worlds [data-world="water"] svg { color: var(--w-water); }
+.chain-worlds [data-world="earth"] svg { color: var(--w-earth); }
+.chain-tools { display: inline-flex; gap: .3rem; }
+.chain-tools svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
+.chain-sigil svg { transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.chain-sigil[aria-pressed="true"] svg { transform: rotate(135deg); }
+.chain-cal:hover svg { animation: chain-tick .9s steps(4) 1; }
+@keyframes chain-tick { 50% { transform: rotate(-12deg); } }
 
-/* the scroller */
+/* stage */
+.chain-stage { position: relative; }
 .chain-scroller {
-  overflow-x: auto; overflow-y: hidden;
-  cursor: grab;
-  border-top: 1px solid var(--border-soft);
-  border-bottom: 1px solid var(--border-soft);
+  overflow-x: auto; overflow-y: hidden; cursor: grab;
+  border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   scrollbar-width: thin; scrollbar-color: var(--gold-deep) transparent;
 }
 .chain-scroller.dragging { cursor: grabbing; }
-.chain-svg { display: block; height: 500px; width: 3320px; max-width: none; user-select: none; }
+.chain-svg { display: block; width: 3320px; height: 540px; max-width: none; user-select: none; transition: opacity .35s ease; }
+.chain-svg.fading { opacity: 0; }
+.chain-page.mesh .chain-scroller { overflow: hidden; cursor: default; -webkit-mask-image: none; mask-image: none; }
+.chain-page.mesh .chain-svg { width: 100%; height: auto; aspect-ratio: 1 / 1; max-height: 92vh; margin: 0 auto; }
+.chain-page.mesh .eras, .chain-page.mesh .lanes, .chain-page.mesh .scrub { display: none; }
+.chain-page:not(.mesh) .spiral { display: none; }
 
-.chain-svg .era text {
-  font-size: 11px; letter-spacing: .22em; text-transform: uppercase; fill: var(--ink-faint);
+.chain-svg .era line { stroke: rgba(201,162,75,.13); stroke-dasharray: 2 7; }
+.chain-svg .era .e-name { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; fill: var(--ink-faint); }
+.chain-svg .era .e-span { font-family: var(--serif); font-style: italic; font-size: 13px; fill: var(--gold-deep); }
+.chain-svg .lane { stroke-width: 1; opacity: .2; stroke-dasharray: 1 5; }
+.chain-svg .lane-name { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; opacity: .75; }
+.chain-svg .spiral { fill: none; stroke: rgba(201,162,75,.12); stroke-width: 1; stroke-dasharray: 2 6; }
+
+/* attested: forged, double-railed, sealed. claimed: a wavering smoke thread. */
+.chain-svg .edge { transition: opacity .3s ease; }
+.chain-svg .edge path { fill: none; }
+.chain-svg .edge .hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: help; }
+.chain-svg .edge.attested .rail { stroke: url(#chain-gold); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 12 6; opacity: .85; }
+.chain-svg .edge.attested .bore { stroke: #0d0b08; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 12 6; }
+.chain-svg .edge.claimed .rail { stroke: var(--smoke); stroke-width: 1.15; stroke-opacity: .5; stroke-linecap: round; }
+.chain-svg .edge.claimed .bore { display: none; }
+.chain-svg .seal { fill: var(--gold); stroke: #0d0b08; stroke-width: 1; }
+.chain-svg .witness { fill: #0d0b08; stroke: var(--smoke); stroke-width: 1; stroke-opacity: .7; }
+.chain-svg .edge:hover .rail, .chain-svg .edge.hot .rail { opacity: 1; stroke-opacity: .95; }
+.chain-svg .edge.claimed:hover .rail, .chain-svg .edge.claimed.hot .rail { stroke-width: 1.8; }
+
+.chain-svg .spark { pointer-events: none; }
+.chain-svg .spark.claimed { fill: var(--smoke); opacity: .6; }
+.chain-svg .pulse { pointer-events: none; fill: #fff6dc; filter: drop-shadow(0 0 6px var(--gold-bright)); }
+.chain-svg .chime {
+  pointer-events: none; fill: none; stroke: var(--gold-bright); stroke-width: 1.4;
+  transform-box: fill-box; transform-origin: center;
+  animation: chain-chime 1.3s cubic-bezier(.2,.7,.3,1) both;
 }
-.chain-svg .era line { stroke: rgba(201,162,75,.14); stroke-dasharray: 2 6; }
-.chain-svg .lane { stroke-width: 1; opacity: .16; }
-.chain-svg .lane-icon { opacity: .55; }
-
-/* edges: record reads as forged links, legend as a dotted thread */
-.chain-svg .edge path { fill: none; transition: opacity .3s ease; }
-.chain-svg .edge.record .link-outer { stroke: rgba(201,162,75,.5); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 13 7; }
-.chain-svg .edge.record .link-inner { stroke: #0d0b08; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 13 7; }
-.chain-svg .edge.legend .link-outer { stroke: var(--legend); stroke-opacity: .45; stroke-width: 1.6; stroke-dasharray: 1 6; stroke-linecap: round; }
-.chain-svg .edge.legend .link-inner { stroke: none; }
-
-.chain-svg .spark { pointer-events: none; transition: opacity .3s ease; }
-.chain-svg .spark.legend { opacity: .55; }
+@keyframes chain-chime { from { transform: scale(.6); opacity: .95; } to { transform: scale(3.4); opacity: 0; } }
 
 /* nodes */
-.chain-svg .node { cursor: pointer; outline: none; }
-.chain-svg .node .disc { fill: #120f0a; stroke: var(--gold); stroke-width: 1.4; transition: stroke .2s, fill .2s; }
-.chain-svg .node .ring { fill: none; stroke: var(--gold-deep); stroke-width: 1; }
+.chain-svg .node { cursor: pointer; outline: none; transition: opacity .3s ease; }
+.chain-svg .node .disc { fill: #120f0a; stroke: var(--gold); stroke-width: 1.3; transition: stroke .2s, fill .2s; }
+.chain-svg .node .ring { fill: none; stroke: var(--gold-deep); stroke-width: .8; stroke-dasharray: 1 3; }
+.chain-svg .node.knot .ring { stroke-dasharray: none; stroke-width: 1; }
 .chain-svg .node .glyph {
   font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
   font-size: 17px; fill: var(--gold-bright); text-anchor: middle; dominant-baseline: central;
@@ -76,38 +99,69 @@
 .chain-svg .node.knot .glyph { font-size: 21px; }
 .chain-svg .node .glyph.num { font-family: var(--serif); font-size: 18px; font-weight: 600; }
 .chain-svg .node .label { font-family: var(--serif); font-size: 14px; fill: var(--ink-dim); text-anchor: middle; }
-.chain-svg .node .pip { stroke: none; }
+.chain-svg .node .yr { font-family: var(--serif); font-style: italic; font-size: 11.5px; fill: var(--gold-deep); text-anchor: middle; }
 .chain-svg .node:hover .disc, .chain-svg .node:focus-visible .disc { stroke: var(--gold-bright); fill: #1d170e; }
-.chain-svg .node:focus-visible .ring { stroke: var(--gold-bright); stroke-width: 2; }
+.chain-svg .node:focus-visible .ring { stroke: var(--gold-bright); stroke-dasharray: none; }
 .chain-svg .node.selected .disc { fill: #2a2010; stroke: var(--gold-bright); stroke-width: 2.4; }
 .chain-svg .node.selected .label { fill: var(--ink); }
-
-.chain-svg .saturn { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .7; }
+.chain-svg .node.future { opacity: .1 !important; }
+.chain-svg .edge.future, .chain-svg .spark.future { opacity: .04 !important; }
+.chain-svg .saturn { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .75; }
 .chain-svg .saturn-spin { transform-box: fill-box; transform-origin: center; animation: chain-saturn 14s ease-in-out infinite alternate; }
 @keyframes chain-saturn { from { transform: rotate(-24deg); } to { transform: rotate(-8deg); } }
 
-/* tracing: everything not on the traced line steps back */
-.chain-svg.tracing .edge, .chain-svg.tracing .node, .chain-svg.tracing .spark { opacity: .16; }
+/* tracing */
+.chain-svg.tracing .edge, .chain-svg.tracing .node, .chain-svg.tracing .spark { opacity: .14; }
 .chain-svg.tracing .edge.lit, .chain-svg.tracing .node.lit, .chain-svg.tracing .spark.lit { opacity: 1; }
-.chain-svg.tracing .edge.lit.record .link-outer { stroke: var(--gold-bright); }
-.chain-svg.tracing .edge.lit.legend .link-outer { stroke-opacity: .95; }
-
-/* record / legend modes */
-.chain-svg[data-mode="record"] .edge.legend,
-.chain-svg[data-mode="record"] .spark.legend { opacity: .05 !important; }
-.chain-svg[data-mode="legend"] .edge.record,
-.chain-svg[data-mode="legend"] .spark.record { opacity: .05 !important; }
-
-/* one world at a time */
-.chain-svg[data-world] .node.off { opacity: .14; }
+.chain-svg.tracing .edge.lit.attested .rail { stroke: var(--gold-bright); }
+.chain-svg.tracing .edge.lit.claimed .rail { stroke-opacity: .95; }
+.chain-svg[data-world] .node.off { opacity: .12; }
 .chain-svg[data-world] .spark.off { opacity: 0; }
-.chain-svg[data-world] .lane.off { opacity: .04; }
+
+/* the time handle */
+.chain-svg .scrub .track { stroke: rgba(201,162,75,.3); stroke-width: 1; }
+.chain-svg .scrub .tick { stroke: rgba(201,162,75,.35); stroke-width: 1; }
+.chain-svg .scrub .now { stroke: var(--gold); stroke-width: 1; stroke-dasharray: 2 4; opacity: .55; }
+.chain-svg .scrub .handle { cursor: ew-resize; outline: none; }
+.chain-svg .scrub .handle path { fill: #1b150c; stroke: var(--gold-bright); stroke-width: 1.3; }
+.chain-svg .scrub .handle:focus-visible path { fill: #3a2c12; }
+.chain-svg .scrub .readout { font-family: var(--serif); font-size: 14px; fill: var(--gold-bright); }
+
+/* tooltip */
+.chain-tip {
+  position: absolute; pointer-events: none; z-index: 3;
+  background: rgba(13,11,8,.94); border: 1px solid var(--border-soft); border-radius: 4px;
+  padding: .35rem .6rem; font-size: .82rem; color: var(--ink); white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+.chain-tip em { display: block; font-style: normal; font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.chain-tip em.claimed { color: var(--smoke); }
+
+/* the calendar ring */
+.chain-ring {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(13,11,8,.9) 30%, rgba(13,11,8,.65) 70%);
+  animation: chain-fade .35s ease both;
+}
+.chain-ring[hidden] { display: none; }
+@keyframes chain-fade { from { opacity: 0; } }
+.chain-ring svg { width: min(440px, 92%); height: auto; overflow: visible; }
+.chain-ring .dial { transition: transform 1.1s cubic-bezier(.2,.8,.2,1); transform-origin: 220px 220px; }
+.chain-ring .slow { transform-origin: 220px 220px; animation: chain-turn 90s linear infinite; }
+.chain-ring .slow.rev { animation-duration: 140s; animation-direction: reverse; }
+@keyframes chain-turn { to { transform: rotate(360deg); } }
+.chain-ring circle, .chain-ring .spoke { fill: none; stroke: var(--gold-deep); stroke-width: .8; }
+.chain-ring .fine { stroke-dasharray: 1 4; }
+.chain-ring .cal { cursor: pointer; }
+.chain-ring .cal text { font-family: var(--serif); font-size: 15px; fill: var(--ink-dim); text-anchor: middle; dominant-baseline: central; transition: fill .2s; }
+.chain-ring .cal:hover text, .chain-ring .cal:focus-visible text { fill: var(--gold-bright); }
+.chain-ring .cal.on text { fill: var(--gold-bright); font-weight: 600; }
+.chain-ring .cal { outline: none; }
+.chain-ring .core-name { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; fill: var(--gold); text-anchor: middle; }
+.chain-ring .core-year { font-family: var(--serif); font-size: 30px; fill: var(--ink); text-anchor: middle; }
 
 /* the card */
-.chain-card {
-  max-width: 44rem; margin: 2rem 0 0; min-height: 15rem;
-  display: grid; grid-template-columns: 4.2rem 1fr; gap: 0 1.2rem;
-}
+.chain-card { max-width: 46rem; margin: 2rem 0 0; min-height: 15rem; display: grid; grid-template-columns: 4.2rem 1fr; gap: 0 1.2rem; }
 .chain-card[hidden] { display: none; }
 .chain-card .c-glyph {
   font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
@@ -117,29 +171,31 @@
 }
 .chain-card h2 { font-size: 1.7rem; margin: 0; line-height: 1.15; }
 .chain-card .c-when { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint); margin: .35rem 0 .6rem; }
-.chain-card .c-worlds { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 1rem; font-size: .78rem; letter-spacing: .1em; color: var(--ink-dim); }
+.chain-card .c-when b { font-weight: 400; color: var(--gold); letter-spacing: .08em; text-transform: none; font-family: var(--serif); font-style: italic; font-size: .95rem; }
+.chain-card .c-worlds { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 .9rem; font-size: .76rem; letter-spacing: .1em; color: var(--ink-dim); }
 .chain-card .c-worlds span { display: inline-flex; align-items: center; gap: .35rem; }
 .chain-card .c-worlds svg { width: 13px; height: 13px; }
-.chain-card dl { margin: 0; }
-.chain-card dt { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: .9rem 0 .2rem; }
-.chain-card dd { margin: 0; color: var(--ink-dim); line-height: 1.65; }
-.chain-card .c-hops { display: flex; flex-wrap: wrap; gap: .35rem .5rem; }
-.chain-card .c-hops button {
+.chain-card .c-spark { color: var(--ink-dim); line-height: 1.7; margin: 0 0 1rem; font-size: 1.02rem; }
+.chain-card .c-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .5rem; margin: .45rem 0; }
+.chain-card .c-row > b { font-weight: 400; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); min-width: 6.5rem; }
+.chain-card .c-row button {
   font: inherit; font-size: .86rem; color: var(--ink-dim); background: none; cursor: pointer;
-  border: 1px solid var(--border-soft); border-radius: 999px; padding: .2rem .7rem;
+  border: 1px solid var(--border-soft); border-radius: 999px; padding: .15rem .7rem;
 }
-.chain-card .c-hops button.legend { border-style: dashed; border-color: rgba(169,140,224,.5); }
-.chain-card .c-hops button:hover { color: var(--gold-bright); border-color: var(--gold); }
-.chain-card .c-links { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: 1rem; font-size: .88rem; }
-.chain-card .c-links a { text-decoration: none; }
-.chain-card .c-links a::before { content: "↳ "; color: var(--ink-faint); }
+.chain-card .c-row button.claimed { border-style: dashed; border-color: rgba(183,176,196,.45); }
+.chain-card .c-row button:hover { color: var(--gold-bright); border-color: var(--gold); }
+.chain-card .c-row a { font-size: .9rem; text-decoration: none; }
+.chain-card .c-row a.out::after { content: " ↗"; color: var(--ink-faint); font-size: .8em; }
+.chain-card .c-row a.in::before { content: "↳ "; color: var(--ink-faint); }
 .chain-card > .c-body { grid-column: 2; }
 
 @media (max-width: 640px) {
-  .chain-svg { height: 420px; width: 2789px; }
+  .chain-svg { width: 2767px; height: 450px; }
   .chain-card { grid-template-columns: 3.2rem 1fr; }
   .chain-card .c-glyph { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
+  .chain-controls button small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chain-svg .saturn-spin { animation: none; }
+  .chain-svg .saturn-spin, .chain-ring .slow, .chain-svg .chime { animation: none; }
+  .chain-ring .dial, .chain-sigil svg { transition: none; }
 }
