@@ -20,6 +20,12 @@
   var KINDNAME = { myth: "Myth & legend", text: "Text", practice: "Practice", order: "Order", person: "Person", media: "Media" };
   var TIERNAME = { major: "Major", contributor: "Contributor", minor: "Minor", noted: "Noted", read: "Read" };
 
+  // The masthead's glow sweeps by repainting; off-screen, hold it still.
+  var mast = document.querySelector(".masthead");
+  if (mast && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
+    mast.classList.toggle("at-rest", !es[0].isIntersecting);
+  }).observe(mast);
+
   function el(name, attrs, parent) {
     var n = document.createElementNS(NS, name);
     for (var k in attrs) n.setAttribute(k, attrs[k]);
@@ -169,10 +175,14 @@
     data.nodes.forEach(function (n) { pos[n.id] = meshAt(n.id); });
 
     var svg = el("svg", { class: "chain-svg scene", viewBox: "0 0 " + MW + " " + MW, role: "group", "aria-label": "Synchromesh" });
-    // sparks and pulses move every frame; they live on their own layer so the
-    // scene of chains and links repaints only when the geometry changes
+    // sparks and pulses move every frame, so they paint into a canvas above
+    // the scene: an SVG attribute write per spark per frame forces a style
+    // recalc and a repaint, a canvas draw forces neither. Chimes stay SVG.
     var live = el("svg", { class: "chain-svg chain-live", viewBox: "0 0 " + MW + " " + MW, "aria-hidden": "true" });
-    function both(f) { f(svg); f(live); }
+    var sky = document.createElement("canvas");
+    sky.className = "chain-svg chain-live chain-sky"; sky.setAttribute("aria-hidden", "true");
+    var ctx = sky.getContext("2d");
+    function both(f) { f(svg); f(live); f(sky); }
     var defs = el("defs", {}, svg);
     var grad = el("linearGradient", { id: "chain-gold", x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
     el("stop", { offset: 0, "stop-color": "#8a6a2a" }, grad);
@@ -299,9 +309,22 @@
     });
     el("line", { class: "lane margin", x1: 40, x2: CW - 20, y1: MARGIN, y2: MARGIN }, gLane);
 
+    // a spark or pulse renders once into a small bitmap, glow included, and
+    // each frame stamps the bitmap: no per-frame blur
+    var tones = getComputedStyle(root), sprites = {};
+    function sprite(v, r, blur, glowV) {
+      var id = v + r + blur + glowV;
+      if (sprites[id]) return sprites[id];
+      var q = 4, h = r + blur * 2 + 1, c = document.createElement("canvas"), x = c.getContext("2d");
+      var col = v.charAt(0) === "-" ? tones.getPropertyValue(v).trim() || "#c9a24b" : v;
+      c.width = c.height = Math.ceil(h * 2 * q);
+      if (blur) { x.shadowColor = glowV ? tones.getPropertyValue(glowV).trim() || col : col; x.shadowBlur = blur * q; }
+      x.fillStyle = col; x.beginPath(); x.arc(h * q, h * q, r * q, 0, Math.PI * 2); x.fill();
+      return (sprites[id] = { c: c, h: h });
+    }
+
     // edges
     var gEdge = el("g", { class: "edges" }, svg);
-    var gSpark = el("g", { class: "sparks" }, live);
     var gPulse = el("g", { class: "pulses" }, live);
     var edges = data.edges.filter(function (e) { return byId[e[0]] && byId[e[1]]; }).map(function (e, i) {
       var a = byId[e[0]], b = byId[e[1]], kind = KIND[e[2]];
@@ -314,15 +337,12 @@
       var hit = el("path", { class: "hit" }, g);
       var shared = a.worlds.filter(function (w) { return b.worlds.indexOf(w) > -1; });
       var world = shared[0] || a.worlds[0];
-      var spark = el("circle", { class: "spark " + kind, r: kind === "attested" ? 3 : 2.2 }, gSpark);
-      if (kind === "attested") {
-        spark.setAttribute("fill", "var(--w-" + world + ")");
-        if (!LITE) spark.style.filter = "drop-shadow(0 0 4px var(--w-" + world + "))";
-      }
       var ed = { i: i, from: e[0], to: e[1], kind: kind, world: world, g: g, rail: rail, bore: bore,
-        mark: mark, hit: hit, spark: spark, len: 1, phase: Math.random() };
-      if (FAINT[a.tier] || FAINT[b.tier]) { g.classList.add("faint"); spark.classList.add("faint"); }
-      if (e[1] === "you") { g.classList.add("to-core"); spark.classList.add("to-core"); }
+        mark: mark, hit: hit, len: 1, phase: Math.random(),
+        faint: !!(FAINT[a.tier] || FAINT[b.tier]), core: e[1] === "you", lit: false, off: false, future: false };
+      ed.sp = kind === "attested" ? sprite("--w-" + world, 3, LITE ? 0 : 4) : sprite("--smoke", 2.2, 0);
+      if (ed.faint) g.classList.add("faint");
+      if (ed.core) g.classList.add("to-core");
       hit.addEventListener("pointerenter", function (ev) { showTip(ed, ev); });
       hit.addEventListener("pointermove", moveTip);
       hit.addEventListener("pointerleave", hideTip);
@@ -349,42 +369,57 @@
       return p.length === 3 ? "M" + f(p[0]) + " Q" + f(p[1]) + " " + f(p[2])
         : "M" + f(p[0]) + " C" + f(p[1]) + " " + f(p[2]) + " " + f(p[3]);
     }
-    function waver(p, seed) { // a claimed descent never runs straight
-      var pts = [], N = 40, amp = layout === "chain" ? 5 : 4;
+    function slope(p, t) {
+      var u = 1 - t;
+      if (p.length === 3) return { x: 2 * u * (p[1].x - p[0].x) + 2 * t * (p[2].x - p[1].x), y: 2 * u * (p[1].y - p[0].y) + 2 * t * (p[2].y - p[1].y) };
+      return { x: 3*u*u*(p[1].x - p[0].x) + 6*u*t*(p[2].x - p[1].x) + 3*t*t*(p[3].x - p[2].x),
+               y: 3*u*u*(p[1].y - p[0].y) + 6*u*t*(p[2].y - p[1].y) + 3*t*t*(p[3].y - p[2].y) };
+    }
+    // a claimed descent never runs straight: its wave never changes, so the
+    // profile computes once per link and each reshape only re-projects it
+    function waver(p, e) {
+      var N = 40, amp = layout === "chain" ? 5 : 4, w = e.wave, out = "";
+      if (!w) { w = e.wave = []; for (var j = 0; j <= N; j++) w.push(Math.sin(j / N * Math.PI * 7 + e.i) * Math.sin(j / N * Math.PI)); }
       for (var k = 0; k <= N; k++) {
-        var t = k / N, q = at(p, t), q2 = at(p, Math.min(1, t + 0.01)), q1 = at(p, Math.max(0, t - 0.01));
-        var tx = q2.x - q1.x, ty = q2.y - q1.y, L = Math.hypot(tx, ty) || 1;
-        var off = amp * Math.sin(t * Math.PI * 7 + seed) * Math.sin(t * Math.PI);
-        pts.push((k ? "L" : "M") + (q.x - ty / L * off).toFixed(1) + "," + (q.y + tx / L * off).toFixed(1));
+        var t = k / N, q = at(p, t), d = slope(p, t), L = Math.hypot(d.x, d.y) || 1, off = amp * w[k];
+        out += (k ? " L" : "M") + (q.x - d.y / L * off).toFixed(1) + "," + (q.y + d.x / L * off).toFixed(1);
       }
-      return pts.join(" ");
+      return out;
     }
     // A link into the centre, or between two links on one ring, keeps its exact
     // shape as the rings turn: the curve construction commutes with rotation
     // about the centre. Draw it once at rest and turn it; only links that
     // cross between rings need their geometry rebuilt.
+    // Every write below skips when its value has not changed: each SVG
+    // attribute write invalidates style, so an unchanged one costs for nothing.
+    var nodeT = {}, ringT = [];
+    function put(n, k, v, memo, key) { if (memo[key] !== v) { memo[key] = v; n.setAttribute(k, v); } }
     function shape() {
       var spinning = layout === "mesh" && !morph;
       edges.forEach(function (e) {
         if (spinning && e.omega !== null) {
-          if (!e.based) { geom(e, meshAtT(e.from, 0), meshAtT(e.to, 0)); e.based = true; }
+          if (!e.based) { geom(e, meshAtT(e.from, 0), meshAtT(e.to, 0)); e.based = true; e.ax = null; }
           e.ang = e.omega * spinT; e.ca = Math.cos(e.ang); e.sa = Math.sin(e.ang);
-          e.g.setAttribute("transform", "rotate(" + (e.ang * 180 / Math.PI).toFixed(3) + " " + MC + " " + MC + ")");
+          put(e.g, "transform", "rotate(" + (e.ang * 180 / Math.PI).toFixed(3) + " " + MC + " " + MC + ")", e, "tf");
         } else {
-          if (e.based || e.ang) { e.based = false; e.ang = 0; e.g.removeAttribute("transform"); }
-          geom(e, pos[e.from], pos[e.to]);
+          if (e.based || e.ang) { e.based = false; e.ang = 0; e.tf = null; e.ax = null; e.g.removeAttribute("transform"); }
+          var A = pos[e.from], B = pos[e.to];
+          // a link whose ends moved under a quarter pixel keeps its old path
+          if (e.ax != null && Math.abs(A.x - e.ax) < .25 && Math.abs(A.y - e.ay) < .25 && Math.abs(B.x - e.bx) < .25 && Math.abs(B.y - e.by) < .25) return;
+          e.ax = A.x; e.ay = A.y; e.bx = B.x; e.by = B.y;
+          geom(e, A, B);
         }
       });
-      data.nodes.forEach(function (n) { nodeEls[n.id].setAttribute("transform", "translate(" + pos[n.id].x.toFixed(1) + "," + pos[n.id].y.toFixed(1) + ")"); });
+      data.nodes.forEach(function (n) { put(nodeEls[n.id], "transform", "translate(" + pos[n.id].x.toFixed(1) + "," + pos[n.id].y.toFixed(1) + ")", nodeT, n.id); });
       if (layout === "mesh") ringEls.forEach(function (g, r) {
-        g.setAttribute("transform", "rotate(" + (SPIN[r] * spinT * 180 / Math.PI).toFixed(2) + " " + MC + " " + MC + ")");
+        put(g, "transform", "rotate(" + (SPIN[r] * spinT * 180 / Math.PI).toFixed(2) + " " + MC + " " + MC + ")", ringT, r);
       });
     }
     function geom(e, A, B) {
       (function () {
         var p = bez(A, B);
         if (layout === "mesh" && e.kind === "claimed") p = [p[0], { x: p[0].x + p[2].x - p[1].x, y: p[0].y + p[2].y - p[1].y }, p[2]];
-        var d = e.kind === "claimed" ? waver(p, e.i) : dOf(p);
+        var d = e.kind === "claimed" ? waver(p, e) : dOf(p);
         e.rail.setAttribute("d", d); e.bore.setAttribute("d", d); e.hit.setAttribute("d", dOf(p));
         var m = at(p, 0.5);
         if (e.kind === "attested") e.mark.setAttribute("transform", "translate(" + m.x.toFixed(1) + "," + m.y.toFixed(1) + ") rotate(45)");
@@ -445,13 +480,30 @@
     });
     var stack = document.createElement("div");
     stack.className = "chain-stack";
-    stack.appendChild(buildRim()); stack.appendChild(svg); stack.appendChild(live);
+    stack.appendChild(buildRim()); stack.appendChild(svg); stack.appendChild(sky); stack.appendChild(live);
     track.appendChild(stack);
     shape();
 
+    // the canvas maps the scene's viewBox the way the SVG does (meet, centred);
+    // its backing store stays under ~4 megapixels, which the long timeline
+    // would otherwise blow past on a dense phone screen
+    var skyK = 1, skyX = 0, skyY = 0, skySized = false;
+    function sizeSky() {
+      var w = stack.clientWidth, h = stack.clientHeight;
+      if (!w || !h) return;
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      if (w * h * d * d > 4.2e6) d = Math.sqrt(4.2e6 / (w * h));
+      sky.width = Math.round(w * d); sky.height = Math.round(h * d);
+      var vw = layout === "mesh" ? MW : CW, vh = layout === "mesh" ? MW : CH, s = Math.min(w / vw, h / vh);
+      skyK = s * d; skyX = (w - vw * s) / 2 * d; skyY = (h - vh * s) / 2 * d;
+      skySized = true;
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(function () { skySized = false; scl = 0; kick(); }).observe(stack);
+    else window.addEventListener("resize", function () { skySized = false; scl = 0; kick(); });
+
     // ── the timeline's present: fixed mid-view, the chain slides under it ──
-    var padPx = 0, nowX = CW;
-    function scale() { return svg.getBoundingClientRect().width / CW; }
+    var padPx = 0, nowX = CW, scl = 0, nowText = "", nowSpan = nowBox.querySelector("span"), nowQueued = false, nodeFut = {};
+    function scale() { return scl || (scl = svg.getBoundingClientRect().width / CW); }
     function sizeTrack() {
       padPx = layout === "chain" ? Math.round(scroller.clientWidth / 2) : 0;
       track.style.paddingLeft = track.style.paddingRight = padPx + "px";
@@ -459,19 +511,26 @@
     function scrollToX(x, smooth) {
       scroller.scrollTo({ left: Math.max(0, x * scale()), behavior: smooth && !still ? "smooth" : "auto" });
     }
+    // a scroll frame touches only the links that crossed the marker
     function readNow() {
+      nowQueued = false;
       if (layout !== "chain") return;
       nowX = scroller.scrollLeft / scale();
-      nowBox.querySelector("span").textContent = calYear(cal, yearAtX(nowX));
+      var txt = calYear(cal, yearAtX(nowX));
+      if (txt !== nowText) { nowText = txt; nowSpan.textContent = txt; }
       var end = nowX >= CW - 22;
-      data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("future", !end && chainPos[n.id].x > nowX + 2); });
+      data.nodes.forEach(function (n) {
+        var f = !end && chainPos[n.id].x > nowX + 2;
+        if (f !== !!nodeFut[n.id]) { nodeFut[n.id] = f; nodeEls[n.id].classList.toggle("future", f); }
+      });
       edges.forEach(function (e) {
         var f = !end && chainPos[e.to].x > nowX + 2;
-        e.g.classList.toggle("future", f); e.spark.classList.toggle("future", f);
+        if (f !== e.future) { e.future = f; e.g.classList.toggle("future", f); }
       });
+      kick();
     }
-    scroller.addEventListener("scroll", function () { requestAnimationFrame(readNow); }, { passive: true });
-    window.addEventListener("resize", function () { if (layout === "chain") { var x = nowX; sizeTrack(); scrollToX(x); } });
+    scroller.addEventListener("scroll", function () { if (!nowQueued) { nowQueued = true; requestAnimationFrame(readNow); } }, { passive: true });
+    window.addEventListener("resize", function () { scl = 0; if (layout === "chain") { var x = nowX; sizeTrack(); scrollToX(x); } });
 
     function relabel() {
       data.nodes.forEach(function (n) { yrEls[n.id].textContent = n.id === "you" ? calYear(cal, 2026) : n.tier === "read" ? readOn(n.reading[0].end) : fmt(n.year, n.approx); });
@@ -488,21 +547,25 @@
       e.g.classList.add("hot");
       tip.innerHTML = esc(byId[e.from].short || byId[e.from].name) + " → " + esc(byId[e.to].short || byId[e.to].name) +
         '<em class="' + e.kind + '">' + e.kind + "</em>";
+      tipBox = stage.getBoundingClientRect();
       tip.hidden = false; moveTip(ev);
     }
-    function moveTip(ev) {
-      var r = root.querySelector(".chain-stage").getBoundingClientRect();
+    var stage = root.querySelector(".chain-stage"), tipBox = null;
+    function moveTip(ev) { // the box measured on entry: a read per move would force layout
+      var r = tipBox || stage.getBoundingClientRect();
       tip.style.left = (ev.clientX - r.left) + "px"; tip.style.top = (ev.clientY - r.top) + "px";
     }
     function hideTip() { tip.hidden = true; edges.forEach(function (e) { e.g.classList.remove("hot"); }); }
 
     // tracing
-    function clearLit() { svg.querySelectorAll(".lit").forEach(function (x) { x.classList.remove("lit"); }); }
+    var tracing = false;
+    function clearLit() { svg.querySelectorAll(".lit").forEach(function (x) { x.classList.remove("lit"); }); edges.forEach(function (e) { e.lit = false; }); }
     function light(ids, test) {
       clearLit();
       ids.forEach(function (id) { nodeEls[id].classList.add("lit"); });
-      edges.forEach(function (e) { if (test(e)) { e.g.classList.add("lit"); e.spark.classList.add("lit"); } });
+      edges.forEach(function (e) { if (test(e)) { e.g.classList.add("lit"); e.lit = true; } });
       both(function (x) { x.classList.add("tracing"); });
+      tracing = true; kick();
     }
     function neighbours(id) {
       light([id].concat(up[id].concat(down[id]).map(function (h) { return h.id; })), function (e) { return e.from === id || e.to === id; });
@@ -517,7 +580,7 @@
     }
     var pulses = [];
     function addPulse(e, start, reverse) {
-      pulses.push({ e: e, start: start, reverse: reverse, c: el("circle", { class: "pulse", r: 4.5, opacity: 0 }, gPulse) });
+      pulses.push({ e: e, start: start, reverse: reverse });
       kick();
     }
     function line(id, pulse) {
@@ -548,7 +611,7 @@
     }
 
     var selected = null;
-    function restore() { if (selected) line(selected, false); else { clearLit(); both(function (x) { x.classList.remove("tracing"); }); } }
+    function restore() { if (selected) line(selected, false); else { clearLit(); both(function (x) { x.classList.remove("tracing"); }); tracing = false; kick(); } }
 
     // the card
     function hops(list) {
@@ -633,7 +696,8 @@
         root.querySelectorAll("[data-world]").forEach(function (o) { o.setAttribute("aria-pressed", on && o === b); });
         both(function (x) { if (on) x.setAttribute("data-world", w); else x.removeAttribute("data-world"); });
         data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("off", on && n.worlds.indexOf(w) < 0); });
-        edges.forEach(function (e) { e.spark.classList.toggle("off", on && e.world !== w); });
+        edges.forEach(function (e) { e.off = on && e.world !== w; });
+        kick();
       });
     });
 
@@ -675,9 +739,11 @@
           from[n.id] = toChain ? { x: chainPos[n.id].x - 90, y: CH / 2 } : { x: MC, y: MC };
         });
         if (!toChain) {
-          data.nodes.forEach(function (n) { nodeEls[n.id].classList.remove("future"); });
-          edges.forEach(function (e) { e.g.classList.remove("future"); e.spark.classList.remove("future"); });
+          data.nodes.forEach(function (n) { nodeEls[n.id].classList.remove("future"); nodeFut[n.id] = false; });
+          edges.forEach(function (e) { e.g.classList.remove("future"); e.future = false; });
         }
+        edges.forEach(function (e) { e.ax = null; });
+        skySized = false; scl = 0;
         sizeTrack();
         if (toChain) { scrollToX(selected ? chainPos[selected].x : CW - 20); readNow(); }
         morph = { t0: performance.now(), from: from, dur: still ? 0 : 1400 };
@@ -757,19 +823,32 @@
     // one clock for the orbits, sparks, pulses and the unfurl. The rings turn
     // under a pixel a second, so their geometry refreshes a few times a second,
     // not every frame; phones refresh less and carry fewer sparks.
-    var lite = LITE, tick = 0;
+    var lite = LITE;
     var SHAPE_MS = lite ? 650 : 220, lastShape = 0, onscreen = true, running = false;
-    edges.forEach(function (e) { e.idle = lite && (e.g.classList.contains("to-core") || e.g.classList.contains("faint")); if (e.idle) e.spark.style.display = "none"; });
-    function pointAt(e, s) {
+    // margin sparks never show; on phones the spokes into the centre rest too
+    edges.forEach(function (e) { e.idle = e.faint || (lite && e.core); });
+    var pulseSp = sprite("#fff6dc", 4.5, 6, "--gold-bright"), pt = { x: 0, y: 0 };
+    function pointAt(e, s) { // writes into one shared point: no garbage per spark per frame
       var c = e.cum, i = 1;
       while (i < c.length - 1 && c[i] < s) i++;
       var seg = c[i] - c[i - 1] || 1, f = Math.max(0, Math.min(1, (s - c[i - 1]) / seg));
       var a = e.pts[i - 1], b = e.pts[i];
       var x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
-      if (!e.ang) return { x: x, y: y };
+      if (!e.ang) { pt.x = x; pt.y = y; return pt; }
       var dx = x - MC, dy = y - MC;
-      return { x: MC + dx * e.ca - dy * e.sa, y: MC + dx * e.sa + dy * e.ca };
+      pt.x = MC + dx * e.ca - dy * e.sa; pt.y = MC + dx * e.sa + dy * e.ca;
+      return pt;
     }
+    // a world filter hides a spark, the spokes stay a haze, the future dims,
+    // and a trace keeps only its own lit
+    function sparkAlpha(e) {
+      if (e.off) return 0;
+      if (layout === "mesh" && e.core) return .35;
+      if (e.future && !e.lit) return .06;
+      if (tracing) return e.lit ? 1 : .14;
+      return e.kind === "claimed" ? .6 : 1;
+    }
+    function stamp(sp, x, y) { ctx.drawImage(sp.c, x - sp.h, y - sp.h, sp.h * 2, sp.h * 2); }
     function kick() { if (!running && onscreen && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onscreen = es[0].isIntersecting; kick(); }).observe(scroller);
     document.addEventListener("visibilitychange", kick);
@@ -802,24 +881,29 @@
         if (gA !== gearDeg[0]) { gearDeg[0] = gA; rimGears[0].style.transform = "rotate(" + gA + "deg)"; }
         if (gB !== gearDeg[1]) { gearDeg[1] = gB; rimGears[1].style.transform = "rotate(" + gB + "deg)"; }
       }
+      if (!skySized) sizeSky();
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, sky.width, sky.height);
+      ctx.setTransform(skyK, 0, 0, skyK, skyX, skyY);
       edges.forEach(function (e) {
-        if (e.idle || (flat && (e.g.classList.contains("to-core") || e.g.classList.contains("faint")))) return;
+        if (e.idle || (flat && e.core)) return;
         var s;
         if (e.kind === "attested") { e.phase = (e.phase + dt * 72 / e.len) % 1; s = e.phase * e.len; }
         else { var ph = ((t / 1000) * 0.09 + e.phase) % 1; s = (0.5 - 0.5 * Math.cos(ph * Math.PI * 2)) * e.len; }
+        var a = sparkAlpha(e);
+        if (!a) return;
         var p = pointAt(e, s);
-        e.spark.setAttribute("cx", p.x); e.spark.setAttribute("cy", p.y);
+        ctx.globalAlpha = a; stamp(e.sp, p.x, p.y);
       });
       for (var i = pulses.length - 1; i >= 0; i--) {
         var pu = pulses[i], u = (t - pu.start) / 650;
         if (u < 0) continue;
-        if (u >= 1) { pu.c.remove(); pulses.splice(i, 1); continue; }
+        if (u >= 1) { pulses.splice(i, 1); continue; }
         var q = pu.e.kind === "claimed" ? (u < .8 ? u / .8 : 1 - (u - .8) * 1.4) : u;
         if (pu.reverse) q = 1 - q;
         var pp = pointAt(pu.e, q * pu.e.len);
-        pu.c.setAttribute("cx", pp.x); pu.c.setAttribute("cy", pp.y);
-        pu.c.setAttribute("opacity", Math.sin(u * Math.PI));
+        ctx.globalAlpha = Math.sin(u * Math.PI); stamp(pulseSp, pp.x, pp.y);
       }
+      ctx.globalAlpha = 1;
       if (!still || morph || pulses.length) requestAnimationFrame(frame); else running = false;
     }
     relabel();

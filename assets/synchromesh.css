@@ -84,9 +84,6 @@
 .chain-svg .edge:hover .rail, .chain-svg .edge.hot .rail { opacity: 1; stroke-opacity: .95; }
 .chain-svg .edge.claimed:hover .rail, .chain-svg .edge.claimed.hot .rail { stroke-width: 1.8; }
 
-.chain-svg .spark { pointer-events: none; }
-.chain-svg .spark.claimed { fill: var(--smoke); opacity: .6; }
-.chain-svg .pulse { pointer-events: none; fill: #fff6dc; filter: drop-shadow(0 0 6px var(--gold-bright)); }
 .chain-svg .chime {
   pointer-events: none; fill: none; stroke: var(--gold-bright); stroke-width: 1.4;
   transform-box: fill-box; transform-origin: center;
@@ -112,7 +109,7 @@
 .chain-svg .node.selected .disc { fill: #2a2010; stroke: var(--gold-bright); stroke-width: 2.4; }
 .chain-svg .node.selected .label { fill: var(--ink); }
 .chain-svg .node.future:not(.lit) { opacity: .22; }
-.chain-svg .edge.future:not(.lit), .chain-svg .spark.future:not(.lit) { opacity: .06; }
+.chain-svg .edge.future:not(.lit) { opacity: .06; }
 
 /* the margins: noted, never central */
 .chain-svg .node.faint { opacity: .5; }
@@ -130,12 +127,11 @@
 @keyframes chain-saturn { from { transform: rotate(-24deg); } to { transform: rotate(-8deg); } }
 
 /* tracing */
-.chain-svg.tracing .edge, .chain-svg.tracing .node, .chain-svg.tracing .spark { opacity: .14; }
-.chain-svg.tracing .edge.lit, .chain-svg.tracing .node.lit, .chain-svg.tracing .spark.lit { opacity: 1; }
+.chain-svg.tracing .edge, .chain-svg.tracing .node { opacity: .14; }
+.chain-svg.tracing .edge.lit, .chain-svg.tracing .node.lit { opacity: 1; }
 .chain-svg.tracing .edge.lit.attested .rail { stroke: var(--gold-bright); }
 .chain-svg.tracing .edge.lit.claimed .rail { stroke-opacity: .95; }
 .chain-svg[data-world] .node.off { opacity: .12; }
-.chain-svg[data-world] .spark.off { opacity: 0; }
 
 /* the timeline's present, fixed mid-view */
 .chain-now { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; pointer-events: none; z-index: 2; }
@@ -229,7 +225,6 @@
 .chain-svg.tracing .node.faint.lit .label { opacity: 1; }
 .chain-svg .node.t-read .disc { stroke: var(--smoke); stroke-dasharray: 2 2; }
 .chain-svg .node.t-noted .disc { stroke-dasharray: 1 2; }
-.chain-svg .spark.faint { display: none; }
 .chain-svg .node.t-contributor .label { font-size: 12.5px; }
 .chain-svg .node.t-contributor .glyph { font-size: 14px; }
 .chain-card .c-tier { font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border-soft); border-radius: 999px; padding: .05rem .55rem; }
@@ -286,15 +281,13 @@
 /* a hundred spokes run into the centre; at rest they stay a haze */
 .chain-page.mesh .edge.to-core { opacity: .16; }
 .chain-page.mesh .edge.faint { opacity: .08; }
-.chain-page.mesh .spark.to-core { opacity: .35; }
 .chain-page.mesh .chain-svg.tracing .edge.lit { opacity: 1; }
 .chain-page:not(.mesh) .edge.to-core { opacity: .07; }
 .chain-page:not(.mesh) .edge.faint { opacity: .1; }
-.chain-page:not(.mesh) .spark.to-core { display: none; }
 .chain-page:not(.mesh) .chain-svg.tracing .edge.lit { opacity: 1; }
 
-/* two layers: the still scene, and the live sparks above it on their own
-   compositing layer, so a moving spark never repaints the chains */
+/* layers: the still scene, the sparks' canvas above it, the chimes on top;
+   a moving spark never repaints the chains */
 .chain-stack { position: relative; }
 .chain-page .chain-svg.chain-live {
   position: absolute; left: 0; top: 0; width: 100% !important; height: 100% !important;
@@ -407,3 +400,6 @@
 @keyframes stars-twinkle { from { opacity: .55; } to { opacity: .9; } }
 .chain-scroller { position: relative; }
 @media (prefers-reduced-motion: reduce) { .chain-stage::before, .chain-stage::after { animation: none; } }
+
+/* off-screen, the masthead holds still rather than repainting unseen */
+.masthead.at-rest, .masthead.at-rest * { animation-play-state: paused !important; }
