@@ -25,7 +25,7 @@
 <meta name="twitter:description" content="An intellectual ancestry from the twelve tribes through Hermes, the Templars, Luria, the Golden Dawn, Monroe and Robert Anton Wilson, link by link.">
 <meta name="twitter:image" content="https://daatdata.net/og/card">
 
-<link rel="stylesheet" href="assets/synchromesh.css?v=19">
+<link rel="stylesheet" href="assets/synchromesh.css?v=22">
 </head>
 <body>
 
@@ -214,26 +214,30 @@
 
   <section class="first">
     <div class="chain-controls">
-      <div class="chain-worlds" role="group" aria-label="Worlds">
-        <button type="button" data-world="fire" aria-pressed="false"><svg aria-hidden="true"><use href="#w-fire"/></svg>Spirit<small>Atziluth</small></button>
-        <button type="button" data-world="air" aria-pressed="false"><svg aria-hidden="true"><use href="#w-air"/></svg>Mind<small>Beriah</small></button>
-        <button type="button" data-world="water" aria-pressed="false"><svg aria-hidden="true"><use href="#w-water"/></svg>Heart<small>Yetzirah</small></button>
-        <button type="button" data-world="earth" aria-pressed="false"><svg aria-hidden="true"><use href="#w-earth"/></svg>Body<small>Assiah</small></button>
-      </div>
-      <div class="chain-kinds" role="group" aria-label="Kinds"></div>
       <div class="chain-tools">
-        <button type="button" class="chain-flat" data-flat aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20"/><circle cx="6" cy="12" r="2.2"/><circle cx="13" cy="12" r="2.2"/><circle cx="19" cy="12" r="1.4"/><path d="M6 7v2.6M13 5v4.6M19 8v2.4"/></svg>
-          <span>Timeline</span>
+        <button type="button" class="chain-flat" data-flat aria-pressed="false" aria-label="Timeline">
+          <span class="sel-face sel-orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.4"/><circle cx="21" cy="12" r="1.3"/></svg>Orbits</span>
+          <span class="sel-face sel-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20"/><circle cx="6" cy="12" r="2.2"/><circle cx="13" cy="12" r="2.2"/><circle cx="19" cy="12" r="1.4"/><path d="M6 7v2.6M13 5v4.6M19 8v2.4"/></svg>Timeline</span>
         </button>
         <button type="button" class="chain-cal" data-cal-open aria-label="Calendars" title="Calendars">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.2"/></svg>
           <span class="chain-cal-name">Gregorian</span>
         </button>
       </div>
+      <div class="chain-kinds dials" role="group" aria-label="Kinds">
+        <button type="button" class="knob all" data-kind-all aria-pressed="true"><span class="knob-cap"><span class="all-mark" aria-hidden="true"></span></span><b>All</b></button>
+      </div>
+      <div class="chain-worlds dials" role="group" aria-label="Worlds">
+        <button type="button" class="knob all" data-world-all aria-pressed="true"><span class="knob-cap"><span class="all-mark" aria-hidden="true"></span></span><b>All</b></button>
+        <button type="button" class="knob" data-world="fire" aria-pressed="true" style="--wc:var(--w-fire)"><span class="knob-cap"><svg aria-hidden="true"><use href="#w-fire"/></svg></span><b>Spirit</b><small>Atziluth</small></button>
+        <button type="button" class="knob" data-world="air" aria-pressed="true" style="--wc:var(--w-air)"><span class="knob-cap"><svg aria-hidden="true"><use href="#w-air"/></svg></span><b>Mind</b><small>Beriah</small></button>
+        <button type="button" class="knob" data-world="water" aria-pressed="true" style="--wc:var(--w-water)"><span class="knob-cap"><svg aria-hidden="true"><use href="#w-water"/></svg></span><b>Heart</b><small>Yetzirah</small></button>
+        <button type="button" class="knob" data-world="earth" aria-pressed="true" style="--wc:var(--w-earth)"><span class="knob-cap"><svg aria-hidden="true"><use href="#w-earth"/></svg></span><b>Body</b><small>Assiah</small></button>
+      </div>
     </div>
 
     <div class="chain-stage">
+      <div class="chain-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="chain-scroller"><div class="chain-track"></div></div>
       <div class="chain-now" hidden aria-live="off"><i></i><b></b><span></span></div>
       <div class="chain-tip" hidden></div>
@@ -257,7 +261,7 @@
 
 </div>
 
-<script src="assets/synchromesh.js?v=20"></script>
+<script src="assets/synchromesh.js?v=22"></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

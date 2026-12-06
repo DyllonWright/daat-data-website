@@ -328,11 +328,14 @@
         if (!faceAnim || faceAnim.playState !== "running") faceAnim = faceEl.getAnimations()[0] || null;
         var t = faceAnim ? faceAnim.currentTime : null;
         if (still || t == null) t = ouroAt * 1000 + FACE_S * 1000 * .999; // at rest: a closed ring
-        var cyc = (((t / 1000 - ouroAt) / (2 * FACE_S)) % 1 + 1) % 1, s = Math.floor(cyc * 2 * N);
-        if (s === ouroLast) return;
-        ouroLast = s;
+        // the light body's lead scale sits just behind the head's centre, so
+        // it meets the back of the head and never pokes past the nose
+        var cyc = (((t / 1000 - ouroAt) / (2 * FACE_S)) % 1 + 1) % 1, pos = cyc * 2 * N,
+          s = Math.floor(pos), sl = Math.floor(pos - .6), key = s * 1000 + sl;
+        if (key === ouroLast) return;
+        ouroLast = key;
         for (var k = 0; k < N; k++) {
-          show(bodies[0], k, s < N ? k <= s : s < N * 1.1);
+          show(bodies[0], k, s < N ? k <= sl : s < N * 1.1);
           show(bodies[1], k, s >= N ? k > s - N : s >= N * .9);
         }
       };
@@ -386,7 +389,8 @@
       var hit = el("path", { class: "hit" }, g);
       var shared = a.worlds.filter(function (w) { return b.worlds.indexOf(w) > -1; });
       var world = shared[0] || a.worlds[0];
-      var ed = { i: i, from: e[0], to: e[1], kind: kind, world: world, g: g, rail: rail, bore: bore,
+      var ed = { i: i, from: e[0], to: e[1], kind: kind, world: world, worlds: shared.length ? shared : [world], tint: null,
+        g: g, rail: rail, bore: bore,
         mark: mark, hit: hit, len: 1, phase: Math.random(),
         faint: !!(FAINT[a.tier] || FAINT[b.tier]), core: e[1] === "you", lit: false, off: false, future: false };
       ed.sp = kind === "attested" ? sprite("--w-" + world, 3, LITE ? 0 : 4) : sprite("--smoke", 2.2, 0);
@@ -741,47 +745,66 @@
       });
     });
 
-    // worlds: hover lights a world's links, a press keeps only that world awake
+    // ── the dials: two filters, worlds and kinds, each opening on All ──
+    // From All, a turn of one dial isolates it; further turns add or remove
+    // dials; the last one off, or all four on, returns to All. While worlds
+    // stand apart each chain burns in its own world's colour, and where
+    // colours cross they add; with every world on, the chain goes back to gold.
+    var WORLDS = ["fire", "air", "water", "earth"], KINDS = ["myth", "text", "practice", "order", "person", "media"];
+    var worldOn = {}, kindOn = {};
+    WORLDS.forEach(function (w) { worldOn[w] = true; });
+    KINDS.forEach(function (k) { kindOn[k] = true; });
+    function count(set) { return Object.keys(set).filter(function (k) { return set[k]; }).length; }
+    function turn(set, keys, key) {
+      var all = count(set) === keys.length;
+      if (all) keys.forEach(function (k) { set[k] = k === key; });
+      else set[key] = !set[key];
+      if (!count(set) || count(set) === keys.length) keys.forEach(function (k) { set[k] = true; });
+    }
+    function nodeKindOn(id) { return id === "you" || kindOn[byId[id].kind || "person"] !== false; }
+    function applyFilters() {
+      var allW = count(worldOn) === WORLDS.length, allK = count(kindOn) === KINDS.length;
+      root.querySelectorAll("[data-world]").forEach(function (b) { b.setAttribute("aria-pressed", allW ? "false" : String(worldOn[b.dataset.world])); });
+      root.querySelector("[data-world-all]").setAttribute("aria-pressed", String(allW));
+      root.querySelectorAll("[data-kind]").forEach(function (b) { b.setAttribute("aria-pressed", allK ? "false" : String(kindOn[b.dataset.kind])); });
+      root.querySelector("[data-kind-all]").setAttribute("aria-pressed", String(allK));
+      both(function (x) { x.classList.toggle("tinted", !allW); });
+      data.nodes.forEach(function (n) {
+        var wOff = !allW && n.id !== "you" && !n.worlds.some(function (w) { return worldOn[w]; });
+        nodeEls[n.id].classList.toggle("off", wOff);
+        nodeEls[n.id].classList.toggle("unkind", !nodeKindOn(n.id));
+      });
+      edges.forEach(function (e) {
+        var hue = allW ? null : e.worlds.filter(function (w) { return worldOn[w]; })[0] || null;
+        e.off = (!allW && !hue) || !(nodeKindOn(e.from) && nodeKindOn(e.to));
+        e.g.classList.toggle("off", e.off);
+        if (hue !== e.tint) {
+          e.tint = hue;
+          e.g.classList.toggle("tint", !!hue);
+          if (hue) e.g.style.setProperty("--ec", "var(--w-" + hue + ")"); else e.g.style.removeProperty("--ec");
+          if (e.kind === "attested") e.sp = sprite("--w-" + (hue || e.world), 3, LITE ? 0 : 4);
+        }
+      });
+      kick();
+    }
     root.querySelectorAll("[data-world]").forEach(function (b) {
       var w = b.dataset.world;
-      var lane = function () {
-        light(data.nodes.filter(function (n) { return n.worlds.indexOf(w) > -1; }).map(function (n) { return n.id; }),
-          function (e) { return byId[e.from].worlds.indexOf(w) > -1 && byId[e.to].worlds.indexOf(w) > -1; });
-      };
-      b.addEventListener("mouseenter", lane);
-      b.addEventListener("focus", lane);
-      b.addEventListener("mouseleave", restore);
-      b.addEventListener("blur", restore);
-      b.addEventListener("click", function () {
-        var on = svg.getAttribute("data-world") !== w;
-        root.querySelectorAll("[data-world]").forEach(function (o) { o.setAttribute("aria-pressed", on && o === b); });
-        both(function (x) { if (on) x.setAttribute("data-world", w); else x.removeAttribute("data-world"); });
-        data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("off", on && n.worlds.indexOf(w) < 0); });
-        edges.forEach(function (e) { e.off = on && e.world !== w; });
-        kick();
-      });
+      b.addEventListener("click", function () { turn(worldOn, WORLDS, w); applyFilters(); });
     });
+    root.querySelector("[data-world-all]").addEventListener("click", function () { WORLDS.forEach(function (w) { worldOn[w] = true; }); applyFilters(); });
 
-    // the cabinet of specimens
+    // the cabinet of specimens: the same dials, one per silhouette
     var cabinet = root.querySelector(".chain-kinds");
-    if (cabinet) [["myth", "Myth & legend"], ["text", "Text"], ["practice", "Practice"], ["order", "Order"], ["person", "Person"], ["media", "Media"]].forEach(function (kd) {
+    [["myth", "Myth"], ["text", "Text"], ["practice", "Practice"], ["order", "Order"], ["person", "Person"], ["media", "Media"]].forEach(function (kd) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "kind k-" + kd[0]; b.setAttribute("aria-pressed", "false");
-      b.setAttribute("aria-label", kd[1]); b.dataset.name = kd[1];
-      b.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="' + silhouette(kd[0], 11) + '"/></svg>';
+      b.type = "button"; b.className = "knob kind k-" + kd[0]; b.setAttribute("aria-pressed", "false");
+      b.dataset.kind = kd[0];
+      b.innerHTML = '<span class="knob-cap"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="' + silhouette(kd[0], 11) + '"/></svg></span><b>' + kd[1] + "</b>";
       cabinet.appendChild(b);
-      var lightKind = function () {
-        light(data.nodes.filter(function (n) { return n.kind === kd[0]; }).map(function (n) { return n.id; }), function () { return false; });
-      };
-      b.addEventListener("mouseenter", lightKind); b.addEventListener("focus", lightKind);
-      b.addEventListener("mouseleave", restore); b.addEventListener("blur", restore);
-      b.addEventListener("click", function () {
-        var on = svg.getAttribute("data-kind") !== kd[0];
-        cabinet.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", on && o === b); });
-        both(function (x) { if (on) x.setAttribute("data-kind", kd[0]); else x.removeAttribute("data-kind"); });
-        data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("unkind", on && n.kind !== kd[0] && n.id !== "you"); });
-      });
+      b.addEventListener("click", function () { turn(kindOn, KINDS, kd[0]); applyFilters(); });
     });
+    root.querySelector("[data-kind-all]").addEventListener("click", function () { KINDS.forEach(function (k) { kindOn[k] = true; }); applyFilters(); });
+    applyFilters();
 
     // orbits <-> timeline
     var flatBtn = root.querySelector("[data-flat]"), morph = null;
@@ -806,6 +829,7 @@
         edges.forEach(function (e) { e.ax = null; });
         skySized = false; scl = 0;
         sizeTrack();
+        if (!toChain) scroller.scrollLeft = 0; // the timeline's scroll would shove the orbits sideways
         if (toChain) { scrollToX(selected ? chainPos[selected].x : CW - 20); readNow(); }
         morph = { t0: performance.now(), from: from, dur: still ? 0 : 1400 };
         kick();
@@ -919,12 +943,6 @@
       var dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
       var moving = false;
       if (layout === "mesh" && !still && !hovering && !ringOpen) { spinT += dt; moving = true; }
-      // a rough machine holds its last picture while time runs on, then lurches
-      if (rough) {
-        if (t < hitchTo) { owed += dt; requestAnimationFrame(frame); return; }
-        hitchTo = t + (Math.random() < .25 ? 300 + Math.random() * 450 : 60 + Math.random() * 110);
-        dt += owed; owed = 0;
-      }
       if (morph) {
         var done = true;
         data.nodes.forEach(function (n, j) {
@@ -973,22 +991,6 @@
       }
       ctx.globalAlpha = 1;
       if (!still || morph || pulses.length) requestAnimationFrame(frame); else running = false;
-    }
-    // Until a visitor tunes it, the machine runs rough. The roughness costs
-    // nothing: frames are skipped, never burned.
-    var rough = false, hitchTo = 0, owed = 0;
-    try { rough = !still && localStorage.getItem("daat-loosh") !== "tuned"; } catch (err) { rough = !still; }
-    if (rough) {
-      var tune = document.createElement("button");
-      tune.type = "button"; tune.className = "loosh";
-      tune.innerHTML = "<span>Optimize loosh harvesting</span>";
-      stage.appendChild(tune);
-      tune.addEventListener("click", function () {
-        rough = false; tune.disabled = true; tune.classList.add("spent");
-        try { localStorage.setItem("daat-loosh", "tuned"); } catch (err) {}
-        chime("you"); strike("gong");
-        setTimeout(function () { tune.remove(); }, 1200);
-      });
     }
     relabel();
     kick();
