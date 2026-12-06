@@ -4,12 +4,10 @@
  * the mascots carry it. A visitor's own click starts every sound: nothing
  * plays on load, nothing plays on hover, and nothing plays twice over itself.
  *
- * THE FILE DOES NOT SHIP YET. assets/gong.mp3 has to arrive as a deliberate
- * hand-copy, logged in docs/fleet/PROJECTS.md → Asset provenance, exactly as
- * every other asset under website/ did (CLAUDE.md → the publish boundary). No
- * sibling repo gets linked or submoduled to reach it. Until the file lands
- * this script probes for it once, finds nothing, and stops — no console noise,
- * no broken click, no dead <audio> in the markup.
+ * THE FILE SHIPS as of 2026-12-06: assets/gong.mp3, a CC0 strike from the
+ * channel's own gong bank, hand-copied and logged in docs/fleet/PROJECTS.md →
+ * Asset provenance (CLAUDE.md → the publish boundary). The probe below stays:
+ * if the file ever goes missing, the planets fall quiet instead of breaking.
  *
  * THE PROBE READS THE CONTENT TYPE, not just r.ok. Cloudflare Pages answers a
  * missing file with 200 and the site's own HTML fallback, so

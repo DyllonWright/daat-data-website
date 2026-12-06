@@ -659,6 +659,18 @@
       });
     }
 
+    // Sound only ever answers a visitor's own click, at a quarter volume; it
+    // keeps the site's gong mute and stays silent under reduced motion.
+    var sounds = {};
+    function strike(name) {
+      if (still) return;
+      try { if (localStorage.getItem("daat-gong") === "off") return; } catch (err) {}
+      var a = sounds[name] || (sounds[name] = new Audio("assets/" + name + ".mp3"));
+      a.volume = .25; a.currentTime = 0;
+      var played = a.play();
+      if (played && played.catch) played.catch(function () {});
+    }
+
     var selected = null;
     function restore() { if (selected) line(selected, false); else { clearLit(); both(function (x) { x.classList.remove("tracing"); }); tracing = false; kick(); } }
 
@@ -721,7 +733,7 @@
       g.addEventListener("focus", function () { neighbours(n.id); });
       g.addEventListener("blur", restore);
       g.addEventListener("click", function () { if (!dragged) select(n.id, true); });
-      g.addEventListener("dblclick", function () { chime(n.id); });
+      g.addEventListener("dblclick", function () { chime(n.id); strike("chime"); });
       g.addEventListener("keydown", function (ev) {
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(n.id, true); }
         var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
@@ -974,7 +986,7 @@
       tune.addEventListener("click", function () {
         rough = false; tune.disabled = true; tune.classList.add("spent");
         try { localStorage.setItem("daat-loosh", "tuned"); } catch (err) {}
-        chime("you");
+        chime("you"); strike("gong");
         setTimeout(function () { tune.remove(); }, 1200);
       });
     }
