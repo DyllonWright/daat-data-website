@@ -97,7 +97,8 @@
    ],
    "approx": true,
    "y": 270,
-   "year": -1249
+   "year": -1249,
+   "tier": "major"
   },
   {
    "id": "bezalel",
@@ -127,7 +128,8 @@
    ],
    "approx": true,
    "y": 270,
-   "year": -1249
+   "year": -1249,
+   "tier": "major"
   },
   {
    "id": "zoroaster",
@@ -152,7 +154,8 @@
    ],
    "approx": true,
    "y": 120,
-   "year": -999
+   "year": -999,
+   "tier": "major"
   },
   {
    "id": "temple",
@@ -177,7 +180,8 @@
    ],
    "approx": true,
    "y": 320,
-   "year": -949
+   "year": -949,
+   "tier": "major"
   },
   {
    "id": "enoch",
@@ -203,7 +207,8 @@
    ],
    "approx": true,
    "y": 120,
-   "year": -199
+   "year": -199,
+   "tier": "major"
   },
   {
    "id": "jesus",
@@ -234,7 +239,8 @@
    ],
    "approx": true,
    "y": 120,
-   "year": -3
+   "year": -3,
+   "tier": "major"
   },
   {
    "id": "hermes",
@@ -260,7 +266,8 @@
    ],
    "approx": true,
    "y": 220,
-   "year": 200
+   "year": 200,
+   "tier": "major"
   },
   {
    "id": "nag",
@@ -291,7 +298,8 @@
    ],
    "approx": true,
    "y": 220,
-   "year": 350
+   "year": 350,
+   "tier": "major"
   },
   {
    "id": "hassan",
@@ -316,7 +324,8 @@
    ],
    "approx": true,
    "y": 320,
-   "year": 1090
+   "year": 1090,
+   "tier": "major"
   },
   {
    "id": "bardo",
@@ -337,7 +346,8 @@
    ],
    "approx": true,
    "y": 420,
-   "year": 1350
+   "year": 1350,
+   "tier": "major"
   },
   {
    "id": "templars",
@@ -357,7 +367,8 @@
     }
    ],
    "y": 320,
-   "year": 1119
+   "year": 1119,
+   "tier": "major"
   },
   {
    "id": "florence",
@@ -387,7 +398,8 @@
     }
    ],
    "y": 170,
-   "year": 1463
+   "year": 1463,
+   "tier": "major"
   },
   {
    "id": "paracelsus",
@@ -407,7 +419,8 @@
     }
    ],
    "y": 420,
-   "year": 1527
+   "year": 1527,
+   "tier": "major"
   },
   {
    "id": "luria",
@@ -440,7 +453,8 @@
     }
    ],
    "y": 120,
-   "year": 1570
+   "year": 1570,
+   "tier": "major"
   },
   {
    "id": "dee",
@@ -464,7 +478,8 @@
     }
    ],
    "y": 420,
-   "year": 1582
+   "year": 1582,
+   "tier": "major"
   },
   {
    "id": "bruno",
@@ -484,7 +499,8 @@
     }
    ],
    "y": 220,
-   "year": 1584
+   "year": 1584,
+   "tier": "major"
   },
   {
    "id": "rosy",
@@ -508,7 +524,8 @@
     }
    ],
    "y": 320,
-   "year": 1614
+   "year": 1614,
+   "tier": "major"
   },
   {
    "id": "zevi",
@@ -532,7 +549,8 @@
     }
    ],
    "y": 120,
-   "year": 1665
+   "year": 1665,
+   "tier": "major"
   },
   {
    "id": "masonry",
@@ -556,7 +574,8 @@
     }
    ],
    "y": 320,
-   "year": 1717
+   "year": 1717,
+   "tier": "major"
   },
   {
    "id": "frank",
@@ -580,7 +599,8 @@
     }
    ],
    "y": 120,
-   "year": 1755
+   "year": 1755,
+   "tier": "major"
   },
   {
    "id": "illuminati",
@@ -604,7 +624,8 @@
     }
    ],
    "y": 320,
-   "year": 1776
+   "year": 1776,
+   "tier": "major"
   },
   {
    "id": "gd",
@@ -633,7 +654,8 @@
     }
    ],
    "y": 270,
-   "year": 1888
+   "year": 1888,
+   "tier": "major"
   },
   {
    "id": "kybalion",
@@ -657,7 +679,8 @@
     }
    ],
    "y": 220,
-   "year": 1908
+   "year": 1908,
+   "tier": "major"
   },
   {
    "id": "crowley",
@@ -682,7 +705,8 @@
     }
    ],
    "y": 320,
-   "year": 1904
+   "year": 1904,
+   "tier": "major"
   },
   {
    "id": "leary",
@@ -707,7 +731,8 @@
     }
    ],
    "y": 420,
-   "year": 1964
+   "year": 1964,
+   "tier": "major"
   },
   {
    "id": "carroll",
@@ -731,7 +756,8 @@
     }
    ],
    "y": 320,
-   "year": 1978
+   "year": 1978,
+   "tier": "major"
   },
   {
    "id": "monroe",
@@ -761,7 +787,8 @@
     }
    ],
    "y": 420,
-   "year": 1971
+   "year": 1971,
+   "tier": "major"
   },
   {
    "id": "stargate",
@@ -790,7 +817,8 @@
     }
    ],
    "y": 420,
-   "year": 1978
+   "year": 1978,
+   "tier": "major"
   },
   {
    "id": "raw",
@@ -827,7 +855,8 @@
     }
    ],
    "y": 270,
-   "year": 1975
+   "year": 1975,
+   "tier": "major"
   },
   {
    "id": "you",
@@ -836,7 +865,6 @@
    "when": "now",
    "x": 3200,
    "knot": true,
-   "saturn": true,
    "worlds": [
     "fire",
     "air",
@@ -860,7 +888,8 @@
    ],
    "read": [],
    "y": 270,
-   "year": 2026
+   "year": 2026,
+   "tier": "major"
   }
  ],
  "edges": [

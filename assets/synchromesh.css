@@ -35,8 +35,6 @@
 .chain-worlds [data-world="earth"] svg { color: var(--w-earth); }
 .chain-tools { display: inline-flex; gap: .3rem; }
 .chain-tools svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
-.chain-sigil svg { transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
-.chain-sigil[aria-pressed="true"] svg { transform: rotate(135deg); }
 .chain-cal:hover svg { animation: chain-tick .9s steps(4) 1; }
 @keyframes chain-tick { 50% { transform: rotate(-12deg); } }
 
@@ -50,19 +48,28 @@
   scrollbar-width: thin; scrollbar-color: var(--gold-deep) transparent;
 }
 .chain-scroller.dragging { cursor: grabbing; }
-.chain-svg { display: block; width: 3320px; height: 540px; max-width: none; user-select: none; transition: opacity .35s ease; }
+.chain-track { display: inline-block; vertical-align: top; }
+.chain-svg { display: block; width: 3320px; height: 560px; max-width: none; user-select: none; transition: opacity .35s ease; }
 .chain-svg.fading { opacity: 0; }
 .chain-page.mesh .chain-scroller { overflow: hidden; cursor: default; -webkit-mask-image: none; mask-image: none; }
-.chain-page.mesh .chain-svg { width: 100%; height: auto; aspect-ratio: 1 / 1; max-height: 92vh; margin: 0 auto; }
-.chain-page.mesh .eras, .chain-page.mesh .lanes, .chain-page.mesh .scrub { display: none; }
-.chain-page:not(.mesh) .spiral { display: none; }
+.chain-page.mesh .chain-track { display: block; padding: 0 !important; }
+.chain-page.mesh .chain-svg { width: 100%; height: auto; aspect-ratio: 1 / 1; max-width: 980px; margin: 0 auto; }
+.chain-page.mesh .eras, .chain-page.mesh .lanes { display: none; }
+.chain-page:not(.mesh) .orbits { display: none; }
 
 .chain-svg .era line { stroke: rgba(201,162,75,.13); stroke-dasharray: 2 7; }
 .chain-svg .era .e-name { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; fill: var(--ink-faint); }
 .chain-svg .era .e-span { font-family: var(--serif); font-style: italic; font-size: 13px; fill: var(--gold-deep); }
 .chain-svg .lane { stroke-width: 1; opacity: .2; stroke-dasharray: 1 5; }
 .chain-svg .lane-name { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; opacity: .75; }
-.chain-svg .spiral { fill: none; stroke: rgba(201,162,75,.12); stroke-width: 1; stroke-dasharray: 2 6; }
+.chain-svg .lane.margin { stroke: var(--smoke); opacity: .14; }
+
+/* the orbits: chains around the present, and a fainter system beyond */
+.chain-svg .system { fill: url(#chain-system); stroke: rgba(201,162,75,.12); stroke-width: 1; }
+.chain-svg .o-rail { fill: none; stroke: var(--gold-deep); stroke-width: 5; stroke-dasharray: 12 6; stroke-linecap: round; opacity: .32; }
+.chain-svg .o-bore { fill: none; stroke: #0d0b08; stroke-width: 1.8; stroke-dasharray: 12 6; stroke-linecap: round; }
+.chain-svg .o-faint { fill: none; stroke: rgba(201,162,75,.13); stroke-width: 1; stroke-dasharray: 1 6; }
+.chain-svg .unknown { fill: rgba(242,234,217,.1); }
 
 /* attested: forged, double-railed, sealed. claimed: a wavering smoke thread. */
 .chain-svg .edge { transition: opacity .3s ease; }
@@ -104,8 +111,20 @@
 .chain-svg .node:focus-visible .ring { stroke: var(--gold-bright); stroke-dasharray: none; }
 .chain-svg .node.selected .disc { fill: #2a2010; stroke: var(--gold-bright); stroke-width: 2.4; }
 .chain-svg .node.selected .label { fill: var(--ink); }
-.chain-svg .node.future { opacity: .1 !important; }
-.chain-svg .edge.future, .chain-svg .spark.future { opacity: .04 !important; }
+.chain-svg .node.future:not(.lit) { opacity: .22; }
+.chain-svg .edge.future:not(.lit), .chain-svg .spark.future:not(.lit) { opacity: .06; }
+
+/* the margins: noted, never central */
+.chain-svg .node.faint { opacity: .5; }
+.chain-svg .node.faint .disc { stroke: var(--gold-deep); stroke-width: 1; }
+.chain-svg .node.faint .ring { display: none; }
+.chain-svg .node.faint .glyph { font-size: 10px; fill: var(--ink-faint); }
+.chain-svg .node.faint .label { font-size: 11px; fill: var(--ink-faint); }
+.chain-svg .node.faint .yr { font-size: 9.5px; }
+.chain-svg .node.faint:hover, .chain-svg .node.faint:focus-visible, .chain-svg .node.faint.selected { opacity: 1; }
+.chain-svg .edge.faint { opacity: .35; }
+.chain-svg .node.core .disc { stroke-width: 2; fill: #1a140b; filter: drop-shadow(0 0 14px rgba(232,200,135,.35)); }
+.chain-svg .node.core .glyph { font-size: 28px; }
 .chain-svg .saturn { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .75; }
 .chain-svg .saturn-spin { transform-box: fill-box; transform-origin: center; animation: chain-saturn 14s ease-in-out infinite alternate; }
 @keyframes chain-saturn { from { transform: rotate(-24deg); } to { transform: rotate(-8deg); } }
@@ -118,14 +137,12 @@
 .chain-svg[data-world] .node.off { opacity: .12; }
 .chain-svg[data-world] .spark.off { opacity: 0; }
 
-/* the time handle */
-.chain-svg .scrub .track { stroke: rgba(201,162,75,.3); stroke-width: 1; }
-.chain-svg .scrub .tick { stroke: rgba(201,162,75,.35); stroke-width: 1; }
-.chain-svg .scrub .now { stroke: var(--gold); stroke-width: 1; stroke-dasharray: 2 4; opacity: .55; }
-.chain-svg .scrub .handle { cursor: ew-resize; outline: none; }
-.chain-svg .scrub .handle path { fill: #1b150c; stroke: var(--gold-bright); stroke-width: 1.3; }
-.chain-svg .scrub .handle:focus-visible path { fill: #3a2c12; }
-.chain-svg .scrub .readout { font-family: var(--serif); font-size: 14px; fill: var(--gold-bright); }
+/* the timeline's present, fixed mid-view */
+.chain-now { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; pointer-events: none; z-index: 2; }
+.chain-now[hidden] { display: none; }
+.chain-now i { position: absolute; top: 62px; bottom: 26px; left: 0; border-left: 1px dashed rgba(201,162,75,.5); }
+.chain-now b { position: absolute; bottom: 20px; left: -7px; width: 12px; height: 12px; transform: rotate(45deg); background: #1b150c; border: 1px solid var(--gold-bright); }
+.chain-now span { position: absolute; bottom: 16px; left: 14px; white-space: nowrap; font-family: var(--serif); font-size: 1rem; color: var(--gold-bright); }
 
 /* tooltip */
 .chain-tip {
@@ -190,12 +207,17 @@
 .chain-card > .c-body { grid-column: 2; }
 
 @media (max-width: 640px) {
-  .chain-svg { width: 2767px; height: 450px; }
+  .chain-svg { width: 2767px; height: 467px; }
   .chain-card { grid-template-columns: 3.2rem 1fr; }
   .chain-card .c-glyph { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
   .chain-controls button small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chain-svg .saturn-spin, .chain-ring .slow, .chain-svg .chime { animation: none; }
-  .chain-ring .dial, .chain-sigil svg { transition: none; }
+  .chain-ring .dial { transition: none; }
 }
+
+/* at rest the orbits lead; a traced line takes the light back */
+.chain-page.mesh .edge.attested .rail { opacity: .42; }
+.chain-page.mesh .edge:hover .rail, .chain-page.mesh .edge.hot .rail,
+.chain-page.mesh .chain-svg.tracing .edge.lit .rail { opacity: 1; }
