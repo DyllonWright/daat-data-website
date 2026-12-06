@@ -1,6 +1,6 @@
 {
  "_README": [
-  "THE READING TIMELINE. inspiration.html renders this file and nothing else.",
+  "THE READING LOG. synchromesh.html reads this file and hangs each book on the link it fed.",
   "NOTHING REACHES IT BY HAND. Write it with, in the hub repo:",
   "    python scripts/reading-timeline.py",
   "Six fields a book: title, author, shelf, start, end, sittings. `sittings`",

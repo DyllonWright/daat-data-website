@@ -76,27 +76,6 @@
     notso.addEventListener("click", greatWork);
   })();
 
-  /* ── Inspiration ─────────────────────────────────────────────────────────
-     The smug Saturn on the reading log puts on its glasses and opens a book,
-     and the page keeps turning until a second press closes it. */
-  (function inspiration() {
-    var use = useOf("sat-smug");
-    var face = use && use.closest("h1 svg");
-    if (!face) return;
-    face.setAttribute("viewBox", "0 0 64 64");
-    face.classList.add("egg-reader");
-    var props = svg("g", { "aria-hidden": "true" }, face);
-    var book = svg("g", { "class": "egg-book" }, props);
-    svg("path", { d: "M20 45 L32 48 L32 57 L20 54 Z", fill: "#f2ead9", stroke: "#8a6a2a", "stroke-width": 1 }, book);
-    svg("path", { d: "M44 45 L32 48 L32 57 L44 54 Z", fill: "#e9dfc8", stroke: "#8a6a2a", "stroke-width": 1 }, book);
-    svg("path", { "class": "egg-leaf", d: "M32 48 L42 45.5 L42 54.5 L32 57 Z", fill: "#f7ecd4", stroke: "#8a6a2a", "stroke-width": 0.8 }, book);
-    svg("path", { d: "M23 48.5 l6 1.4 M23 51 l6 1.4 M35 49.9 l6 -1.4 M35 52.4 l6 -1.4", stroke: "#8a6a2a", "stroke-width": 0.6, opacity: 0.6 }, book);
-    var specs = svg("g", { "class": "egg-specs", fill: "rgba(247,236,212,.22)", stroke: "#1a1309", "stroke-width": 1.4 }, props);
-    svg("circle", { cx: 25.8, cy: 29.6, r: 5 }, specs);
-    svg("circle", { cx: 38.2, cy: 29.6, r: 5 }, specs);
-    svg("path", { d: "M30.8 29.4 q1.2 -1.6 2.4 0 M20.8 29 L16 27 M43.2 29 L48 27", fill: "none" }, specs);
-    face.addEventListener("click", function () { face.classList.toggle("egg-reading"); });
-  })();
 
   /* ── Horrible Ideas ──────────────────────────────────────────────────────
      "When in doubt blame Saturn." Press the horned one and the horns become a

@@ -3,33 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inspiration — Da'at Data</title>
-<meta name="description" content="The books I logged in my journal while reading them, wound onto one spiral: one loop a year, an arc a book, stacked where I read them side by side.">
+<title>FAQ — Da'at Data</title>
+<meta name="description" content="Frequently avoided questions: real person, AI, LARP, cult, Antichrist. Some get answers. Some get better questions.">
+<meta name="robots" content="noindex, follow">
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/eggs.css">
-<link rel="stylesheet" href="assets/inspiration.css">
-<link rel="canonical" href="https://daatdata.net/inspiration">
-<meta property="og:title" content="Inspiration — Da'at Data">
+<link rel="canonical" href="https://daatdata.net/faq">
+<meta property="og:title" content="FAQ — Da'at Data">
 <meta property="og:site_name" content="Da'at Data">
-<meta property="og:description" content="The books I logged in my journal while reading them, wound onto one spiral: one loop a year, an arc a book, stacked where I read them side by side.">
+<meta property="og:description" content="Frequently avoided questions: real person, AI, LARP, cult, Antichrist. Some get answers. Some get better questions.">
 <meta property="og:image" content="https://daatdata.net/og/card">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Da'at Data">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://daatdata.net/inspiration">
+<meta property="og:url" content="https://daatdata.net/faq">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Inspiration — Da'at Data">
-<meta name="twitter:description" content="The books I logged in my journal while reading them, wound onto one spiral: one loop a year, an arc a book, stacked where I read them side by side.">
+<meta name="twitter:title" content="FAQ — Da'at Data">
+<meta name="twitter:description" content="Frequently avoided questions: real person, AI, LARP, cult, Antichrist. Some get answers. Some get better questions.">
 <meta name="twitter:image" content="https://daatdata.net/og/card">
 
-<!-- THE INSPIRATION TAB. The page renders data/reading.json and nothing
-     else. NOTHING REACHES THAT FILE BY HAND: the hub repo writes it with
-     `python scripts/reading-timeline.py`. Six fields a book cross: title,
-     author, shelf, start, end, sittings. No excerpt, no note, no cover. -->
+<!-- Keep every answer to four lines or fewer and end it on a link. Do not add
+     a price, a tier or a booking path to any answer. -->
+<style>
+  .faq{max-width:44rem}
+  .faq-jump{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:0 0 1rem;padding:0;list-style:none;
+    font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+  .faq-jump a{color:var(--ink-faint);text-decoration:none}
+  .faq-jump a:hover{color:var(--gold-bright)}
+  .faq h2{font-size:1.45rem;margin:2.8rem 0 .4rem;color:var(--gold)}
+  .faq details{border-top:1px solid var(--border-soft);scroll-margin-top:1.5rem}
+  .faq details:last-of-type{border-bottom:1px solid var(--border-soft)}
+  .faq summary{cursor:pointer;list-style:none;padding:1rem 2rem 1rem 0;position:relative;
+    font-family:var(--serif);font-size:1.28rem;line-height:1.35;color:var(--ink)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";position:absolute;right:.2rem;top:.95rem;color:var(--gold);
+    font-family:var(--serif);font-size:1.3rem;transition:transform .25s ease}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq summary:hover{color:var(--gold-bright)}
+  .faq .a{padding:0 0 1.3rem}
+  .faq .a p{color:var(--ink-dim);line-height:1.7;margin:0 0 .6rem}
+  /* A reframed question crosses itself out once opened. */
+  .faq details.reframe[open] summary{text-decoration:line-through;
+    text-decoration-color:var(--gold-deep);text-decoration-thickness:1px;color:var(--ink-faint)}
+  .faq .better{font-family:var(--serif);font-style:italic;font-size:1.22rem;color:var(--gold-bright);
+    margin:-.3rem 0 .7rem!important}
+  .faq .see{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.2rem 0 0;font-size:.85rem;letter-spacing:.04em}
+  .faq .see a{text-decoration:none}
+  .faq .see a::before{content:"↳ ";color:var(--ink-faint)}
+  .faq .see a:hover{color:var(--gold-bright)}
+  @media (prefers-reduced-motion:reduce){.faq summary::after{transition:none}}
+</style>
 </head>
 <body>
 
@@ -172,13 +198,14 @@
     <a href="non-nominalism">Non-Nominalism</a>
     <a href="exit-interview">Between Great Works</a>
     <a href="poetry">Poetry</a>
-    <a href="inspiration" aria-current="page">Inspiration</a>
+    <a href="synchromesh">Synchromesh</a>
     <a href="horrible-ideas">Horrible Ideas</a>
     <a href="thoughts"><span class="flip">Thought of the Day</span></a>
     <a href="techne">Techne</a>
     <a href="eleven-days">Eleven Days</a>
     <a href="academia">Academia</a>
     <a href="contact">Contact</a>
+    <a href="faq" aria-current="page">FAQ</a>
     <a href="patronage">Patronage</a>
   </nav>
   <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:0s;--lane:8px;--exit:34px;--spin:-14deg"><ellipse cx="35" cy="22" rx="26" ry="7" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M22 18 A 14 11 0 0 1 48 18" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M13 25 A 24 12 0 0 0 57 25" fill="none" stroke="#c9a24b" stroke-width="1.4"/><circle cx="24" cy="22" r="1.5" fill="#e8c887"/><circle cx="30" cy="23" r="1.5" fill="#e8c887"/><circle cx="36" cy="23.4" r="1.5" fill="#e8c887"/><circle cx="42" cy="23" r="1.5" fill="#e8c887"/><circle cx="48" cy="22" r="1.5" fill="#e8c887"/></svg>
@@ -197,51 +224,217 @@
 
 <header class="page-hero">
   <div class="wrap">
-    <p class="kicker">What I read &middot; 2023&ndash;2026</p>
-    <h1>Inspiration. <svg class="sat sat-lg sat-wobble" role="img" aria-label="A small ringed planet"><use href="assets/planet-sprite.svg#sat-smug"/></svg></h1>
-    <p class="standfirst">
-      Every book I logged in my journal while I read it, wound onto one spiral.
-      A long arc marks a book I lived in for months. Where arcs stack, I read
-      them side by side.
-    </p>
+    <h1>Frequently Avoided Questions</h1>
   </div>
 </header>
 
 <div class="wrap">
 
-  <section class="first">
+  <section class="first faq">
+    <ul class="faq-jump" aria-label="Groups">
+      <li><a href="#the-person">The person</a></li>
+      <li><a href="#the-practice">The practice</a></li>
+      <li><a href="#belief">Belief</a></li>
+      <li><a href="#the-work">The work</a></li>
+      <li><a href="#practical">Practical</a></li>
+    </ul>
 
-    <div id="in-waiting" class="note">
-      <h3>Nothing on the shelf yet</h3>
-      <p>The reading list waits on its author.</p>
-    </div>
+    <h2 id="the-person">The person</h2>
 
-    <div id="in-stage" hidden>
-      <div class="in-map">
-        <div class="in-dial" id="in-dial"></div>
-        <div class="in-side">
-          <h3>Shelf</h3>
-          <div class="in-chips" id="in-chips"></div>
-          <div class="in-readout" id="in-readout"></div>
-          <p class="in-howto">One loop holds one year, winding outward from 2023.
-          <b>An arc runs from my first sitting with a book to my last.</b>
-          A dot marks a book I logged on a single day.
-          <span class="ring" aria-hidden="true"></span> marks a poem I wrote that week.</p>
-        </div>
+    <details id="real">
+      <summary>Are you a real person?</summary>
+      <div class="a">
+        <p>Dylan Wright. A pulse you can read off a chest strap, and papers under the same name.</p>
+        <p class="see"><a href="academia">Academia</a><a href="exodus">Project Exodus</a></p>
       </div>
+    </details>
 
-      <div class="in-shelfhead"><h2>The shelf</h2></div>
-      <p class="in-note">In the order I started them. Click a row to find it on the spiral.
-      A book I read without taking notes left no trace here.</p>
-      <div id="in-shelf"></div>
-    </div>
-
-    <noscript>
-      <div class="note">
-        <h3>This page needs JavaScript</h3>
-        <p>The spiral and the shelf render from <code>data/reading.json</code>.</p>
+    <details id="ai">
+      <summary>Did an AI write this?</summary>
+      <div class="a">
+        <p>I&rsquo;ve never written anything. God writes through me, the way linear algebra writes through a generative pretrained transformer.</p>
+        <p>But yes: mostly Claude. I curate, heavily.</p>
+        <p class="see"><a href="transcripture">Transcripture</a><a href="techne">Techne</a></p>
       </div>
-    </noscript>
+    </details>
+
+    <details id="computer-scientist" class="reframe">
+      <summary>Why would a computer scientist do this?</summary>
+      <div class="a">
+        <p class="better">Why would a mystic stop at one way of knowing?</p>
+        <p class="see"><a href="academia">Academia</a><a href="techne">Techne</a></p>
+      </div>
+    </details>
+
+    <details id="novel">
+      <summary>Is the novel about you?</summary>
+      <div class="a">
+        <p>I live frugally and plainly. The story arrived in a meditation, and I got it onto paper as fast as I could before it left.</p>
+        <p class="see"><a href="exit-interview">Between Great Works</a></p>
+      </div>
+    </details>
+
+    <h2 id="the-practice">The practice</h2>
+
+    <details id="larp" class="reframe">
+      <summary>Is this LARP?</summary>
+      <div class="a">
+        <p class="better">Which part would you need to believe for it to work on you?</p>
+        <p class="see"><a href="non-nominalism">Non-Nominalism</a><a href="exodus">Project Exodus</a></p>
+      </div>
+    </details>
+
+    <details id="cult">
+      <summary>Is this a cult?</summary>
+      <div class="a">
+        <p>No members, no dues, no robes, no degree you have to buy your way past. Everything I know goes up free.</p>
+        <p class="see"><a href="transcripture">Transcripture</a><a href="patronage">Patronage</a></p>
+      </div>
+    </details>
+
+    <details id="satanic" class="reframe">
+      <summary>Is this satanic?</summary>
+      <div class="a">
+        <p class="better">Which Satan: the accuser in Job, Milton&rsquo;s rebel, or Blake&rsquo;s?</p>
+        <p class="see"><a href="thoughts">Thought of the Day</a></p>
+      </div>
+    </details>
+
+    <details id="antichrist">
+      <summary>Are you the Antichrist?</summary>
+      <div class="a">
+        <p>The first antichrist? Jesus. Trace the line yourself.</p>
+        <p class="see"><a href="synchromesh#jesus">Synchromesh</a></p>
+      </div>
+    </details>
+
+    <details id="illuminati" class="reframe">
+      <summary>Is the Illuminati real?</summary>
+      <div class="a">
+        <p class="better">Which one? I count at least four.</p>
+        <p class="see"><a href="synchromesh">Synchromesh</a></p>
+      </div>
+    </details>
+
+    <details id="teachers">
+      <summary>Who taught you?</summary>
+      <div class="a">
+        <p>Books, mostly, and a few dead men who wouldn&rsquo;t stay dead.</p>
+        <p class="see"><a href="synchromesh">Synchromesh</a></p>
+      </div>
+    </details>
+
+    <h2 id="belief">Belief</h2>
+
+    <details id="believe">
+      <summary>Do you actually believe this?</summary>
+      <div class="a">
+        <p>Belief makes a fine tool and a poor house. I pick it up when the work needs it and set it down after.</p>
+        <p class="see"><a href="thoughts">Thought of the Day</a></p>
+      </div>
+    </details>
+
+    <details id="daat">
+      <summary>What does &ldquo;Da&rsquo;at&rdquo; mean?</summary>
+      <div class="a">
+        <p>Knowledge. On the Tree of Life it marks the hidden sphere, the one the diagram leaves off, across the abyss below wisdom and understanding.</p>
+        <p class="see"><a href="thoughts">Thought of the Day</a></p>
+      </div>
+    </details>
+
+    <details id="kabbalah">
+      <summary>Is this Kabbalah? Is it Jewish?</summary>
+      <div class="a">
+        <p>The names fractured long ago. I go past them, back to the sources.</p>
+        <p class="see"><a href="non-nominalism">Non-Nominalism</a></p>
+      </div>
+    </details>
+
+    <details id="secrets" class="reframe">
+      <summary>Aren&rsquo;t secrets supposed to stay secret?</summary>
+      <div class="a">
+        <p class="better">Who gains when they do?</p>
+        <p>Every word I&rsquo;ve said on camera sits in one book, chapter and verse.</p>
+        <p class="see"><a href="transcripture">Transcripture</a></p>
+      </div>
+    </details>
+
+    <h2 id="the-work">The work</h2>
+
+    <details id="tapes">
+      <summary>Do the tapes work?</summary>
+      <div class="a">
+        <p>Try them for yourself. Tools, not a panacea.</p>
+        <p class="see"><a href="exodus">Project Exodus</a></p>
+      </div>
+    </details>
+
+    <details id="calendars">
+      <summary>Why eleven calendars?</summary>
+      <div class="a">
+        <p>One day goes by eleven names, and each name counts from a different beginning.</p>
+        <p class="see"><a href="eleven-days">Eleven Days</a></p>
+      </div>
+    </details>
+
+    <details id="reading">
+      <summary>What should I read?</summary>
+      <div class="a">
+        <p>Every book I logged while reading it sits on the shelf beside the link it fed.</p>
+        <p class="see"><a href="synchromesh">Synchromesh</a></p>
+      </div>
+    </details>
+
+    <details id="quote">
+      <summary>Can I quote you?</summary>
+      <div class="a">
+        <p>Freely. Pin the blame on Da&rsquo;at Data.</p>
+        <p class="see"><a href="horrible-ideas">Horrible Ideas</a></p>
+      </div>
+    </details>
+
+    <details id="poems">
+      <summary>Are the poems any good?</summary>
+      <div class="a">
+        <p>The title already confessed.</p>
+        <p class="see"><a href="poetry">(Not So) Great Works</a></p>
+      </div>
+    </details>
+
+    <h2 id="practical">Practical</h2>
+
+    <details id="fix">
+      <summary>Can you fix my life? Be my therapist?</summary>
+      <div class="a">
+        <p><strong>I AM NOT A THERAPIST, AND I DO NOT CLAIM TO PRACTICE THERAPY.</strong></p>
+        <p>I coach habits, routines and direction, and I&rsquo;ll say plainly where that ends.</p>
+        <p class="see"><a href="contact">Contact</a></p>
+      </div>
+    </details>
+
+    <details id="sell">
+      <summary>What do you sell?</summary>
+      <div class="a">
+        <p>Nothing, for now. The tapes, the book and the tools all go up free.</p>
+        <p class="see"><a href="techne">Techne</a><a href="transcripture">Transcripture</a></p>
+      </div>
+    </details>
+
+    <details id="support">
+      <summary>How do I support it?</summary>
+      <div class="a">
+        <p>Three addresses, no names asked. The Work continues either way.</p>
+        <p class="see"><a href="patronage">Patronage</a></p>
+      </div>
+    </details>
+
+    <details id="tracking">
+      <summary>Do you track me?</summary>
+      <div class="a">
+        <p>No analytics, no cookies, no accounts.</p>
+        <p class="see"><a href="privacy">Privacy</a></p>
+      </div>
+    </details>
   </section>
 
   <footer>
@@ -257,8 +450,22 @@
 
 </div>
 
-<script src="assets/inspiration.js?v=d9fe823c"></script>
+<script>
+  // A link to /faq#larp opens that answer; opening one writes its address back.
+  (function () {
+    var open = function () {
+      var el = location.hash && document.getElementById(location.hash.slice(1));
+      if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView(); }
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    document.querySelectorAll(".faq details").forEach(function (d) {
+      d.addEventListener("toggle", function () {
+        if (d.open) history.replaceState(null, "", "#" + d.id);
+      });
+    });
+  })();
+</script>
 <script src="assets/chime.js"></script>
-<script src="assets/eggs.js"></script>
 </body>
 </html>

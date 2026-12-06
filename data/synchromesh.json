@@ -1,0 +1,4630 @@
+{
+ "worlds": {
+  "fire": {
+   "name": "Atziluth",
+   "element": "fire",
+   "faculty": "spirit",
+   "y": 120,
+   "label": "Spirit"
+  },
+  "air": {
+   "name": "Beriah",
+   "element": "air",
+   "faculty": "mind",
+   "y": 220,
+   "label": "Mind"
+  },
+  "water": {
+   "name": "Yetzirah",
+   "element": "water",
+   "faculty": "heart",
+   "y": 320,
+   "label": "Heart"
+  },
+  "earth": {
+   "name": "Assiah",
+   "element": "earth",
+   "faculty": "body",
+   "y": 420,
+   "label": "Body"
+  }
+ },
+ "eras": [
+  {
+   "label": "Antiquity",
+   "year": -1199,
+   "from": 40,
+   "to": 620
+  },
+  {
+   "label": "Late antiquity",
+   "year": 1,
+   "from": 620,
+   "to": 930
+  },
+  {
+   "label": "Middle Ages",
+   "year": 600,
+   "from": 930,
+   "to": 1230
+  },
+  {
+   "label": "Renaissance",
+   "year": 1450,
+   "from": 1230,
+   "to": 1830
+  },
+  {
+   "label": "Enlightenment",
+   "year": 1700,
+   "from": 1830,
+   "to": 2140
+  },
+  {
+   "label": "Modern",
+   "year": 1800,
+   "from": 2140,
+   "to": 3200
+  },
+  {
+   "label": "Now",
+   "year": 1975,
+   "from": 3200,
+   "to": 4300
+  }
+ ],
+ "nodes": [
+  {
+   "id": "jeshurun",
+   "name": "Jeshurun",
+   "glyph": "✡",
+   "when": "the twelve tribes",
+   "x": 80,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "Jeshurun, “the upright one”: the name Moses gives all twelve tribes at once in his last song (Deuteronomy 32–33).",
+   "links": [],
+   "read": [
+    {
+     "label": "Jeshurun",
+     "href": "https://en.wikipedia.org/wiki/Jeshurun"
+    }
+   ],
+   "approx": true,
+   "y": 270,
+   "year": -1249,
+   "tier": "major",
+   "kind": "myth"
+  },
+  {
+   "id": "bezalel",
+   "name": "Bezalel",
+   "glyph": "⚒",
+   "when": "Exodus 31",
+   "x": 230,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "The first person the Torah says God filled “in wisdom, and in understanding, and in knowledge”: in Hebrew, da’at. He built the Tabernacle with his hands. The Talmud says he knew how to combine the letters that made heaven and earth (Berakhot 55a).",
+   "links": [
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    }
+   ],
+   "read": [
+    {
+     "label": "Bezalel",
+     "href": "https://en.wikipedia.org/wiki/Bezalel"
+    }
+   ],
+   "approx": true,
+   "y": 270,
+   "year": -1249,
+   "tier": "major",
+   "kind": "myth"
+  },
+  {
+   "id": "zoroaster",
+   "name": "Zoroaster",
+   "glyph": "☀",
+   "when": "2nd–1st millennium BCE, dates disputed",
+   "x": 400,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Fire as the visible face of truth; a cosmic war between light and the lie, with a saviour waiting at the end.",
+   "links": [],
+   "read": [
+    {
+     "label": "Zoroaster",
+     "href": "https://en.wikipedia.org/wiki/Zoroaster"
+    },
+    {
+     "label": "Chaldean Oracles",
+     "href": "https://en.wikipedia.org/wiki/Chaldean_Oracles"
+    }
+   ],
+   "approx": true,
+   "y": 120,
+   "year": -999,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "temple",
+   "name": "Solomon’s Temple",
+   "glyph": "⌂",
+   "when": "c. 950 BCE",
+   "x": 400,
+   "worlds": [
+    "water"
+   ],
+   "spark": "The house the Tabernacle grew into. Freemasonry later gave its builder, Hiram, a murder and a raising the Bible never mentions.",
+   "links": [],
+   "read": [
+    {
+     "label": "Solomon’s Temple",
+     "href": "https://en.wikipedia.org/wiki/Solomon%27s_Temple"
+    },
+    {
+     "label": "Hiram Abiff",
+     "href": "https://en.wikipedia.org/wiki/Hiram_Abiff"
+    }
+   ],
+   "approx": true,
+   "y": 320,
+   "year": -949,
+   "tier": "major",
+   "kind": "myth"
+  },
+  {
+   "id": "enoch",
+   "name": "Enoch & the Watchers",
+   "glyph": "✶",
+   "when": "1 Enoch, c. 300–100 BCE",
+   "x": 550,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "The man who “walked with God” and never died; the Watchers, angels who taught people metalwork, cosmetics and sorcery.",
+   "links": [],
+   "short": "Enoch",
+   "read": [
+    {
+     "label": "Book of Enoch",
+     "href": "https://en.wikipedia.org/wiki/Book_of_Enoch"
+    },
+    {
+     "label": "Watchers",
+     "href": "https://en.wikipedia.org/wiki/Watcher_(angel)"
+    }
+   ],
+   "approx": true,
+   "y": 120,
+   "year": -199,
+   "tier": "contributor",
+   "kind": "myth"
+  },
+  {
+   "id": "jesus",
+   "name": "Jesus of Nazareth",
+   "glyph": "✝",
+   "when": "c. 4 BCE – c. 30 CE",
+   "x": 700,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Overturned the money tables in the Temple, then called his own body a temple that would rise in three days (John 2:19).",
+   "links": [
+    {
+     "label": "FAQ",
+     "href": "faq#antichrist"
+    }
+   ],
+   "short": "Jesus",
+   "read": [
+    {
+     "label": "Jesus",
+     "href": "https://en.wikipedia.org/wiki/Jesus"
+    },
+    {
+     "label": "Cleansing of the Temple",
+     "href": "https://en.wikipedia.org/wiki/Cleansing_of_the_Temple"
+    }
+   ],
+   "approx": true,
+   "y": 120,
+   "year": -3,
+   "tier": "major",
+   "kind": "person"
+  },
+  {
+   "id": "hermes",
+   "name": "Hermes Trismegistus",
+   "glyph": "☿",
+   "when": "Corpus Hermeticum, c. 100–300 CE",
+   "x": 700,
+   "worlds": [
+    "air"
+   ],
+   "spark": "As above, so below: the cosmos as one mind, and the human as its copy.",
+   "links": [],
+   "short": "Hermes",
+   "read": [
+    {
+     "label": "Hermes Trismegistus",
+     "href": "https://en.wikipedia.org/wiki/Hermes_Trismegistus"
+    },
+    {
+     "label": "Corpus Hermeticum",
+     "href": "https://en.wikipedia.org/wiki/Corpus_Hermeticum"
+    }
+   ],
+   "approx": true,
+   "y": 220,
+   "year": 200,
+   "tier": "major",
+   "kind": "myth"
+  },
+  {
+   "id": "nag",
+   "name": "The Gnostics",
+   "glyph": "◈",
+   "when": "Nag Hammadi codices: buried c. 350, found 1945",
+   "x": 850,
+   "worlds": [
+    "air",
+    "fire"
+   ],
+   "spark": "Gospels in which the god who made the world turns out a lesser craftsman, the demiurge, and freedom comes through gnosis.",
+   "links": [
+    {
+     "label": "Non-Nominalism",
+     "href": "non-nominalism"
+    }
+   ],
+   "read": [
+    {
+     "label": "Nag Hammadi library",
+     "href": "https://en.wikipedia.org/wiki/Nag_Hammadi_library"
+    },
+    {
+     "label": "Demiurge",
+     "href": "https://en.wikipedia.org/wiki/Demiurge"
+    }
+   ],
+   "approx": true,
+   "y": 220,
+   "year": 350,
+   "tier": "major",
+   "kind": "text"
+  },
+  {
+   "id": "hassan",
+   "name": "Hassan-i Sabbah",
+   "glyph": "⚔",
+   "when": "c. 1050–1124, Alamut",
+   "x": 1000,
+   "worlds": [
+    "water"
+   ],
+   "spark": "A mountain fortress, a library, and a disciplined order that toppled princes without an army.",
+   "links": [],
+   "read": [
+    {
+     "label": "Hasan-i Sabbah",
+     "href": "https://en.wikipedia.org/wiki/Hasan-i_Sabbah"
+    },
+    {
+     "label": "Alamut",
+     "href": "https://en.wikipedia.org/wiki/Alamut_Castle"
+    }
+   ],
+   "approx": true,
+   "y": 320,
+   "year": 1090,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "bardo",
+   "name": "Bardo Thödol",
+   "glyph": "◌",
+   "when": "revealed 14th century",
+   "x": 1000,
+   "worlds": [
+    "earth"
+   ],
+   "spark": "A manual for the forty-nine days between death and the next birth, read aloud beside the body.",
+   "links": [],
+   "read": [
+    {
+     "label": "Bardo Thodol",
+     "href": "https://en.wikipedia.org/wiki/Bardo_Thodol"
+    }
+   ],
+   "approx": true,
+   "y": 420,
+   "year": 1350,
+   "tier": "contributor",
+   "kind": "text"
+  },
+  {
+   "id": "templars",
+   "name": "Knights Templar",
+   "glyph": "✠",
+   "when": "1119–1312",
+   "x": 1150,
+   "worlds": [
+    "water"
+   ],
+   "spark": "Warrior monks quartered on the Temple Mount, bankers to kings, burned when a king owed them too much.",
+   "links": [],
+   "read": [
+    {
+     "label": "Knights Templar",
+     "href": "https://en.wikipedia.org/wiki/Knights_Templar"
+    }
+   ],
+   "y": 320,
+   "year": 1119,
+   "tier": "contributor",
+   "kind": "order"
+  },
+  {
+   "id": "florence",
+   "name": "Ficino & Pico",
+   "glyph": "⚜",
+   "when": "Florence, 1463–1486",
+   "x": 1300,
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air"
+   ],
+   "spark": "Ficino set Plato aside to translate Hermes first. Pico read Kabbalah into Christianity and offered to defend 900 theses in Rome.",
+   "links": [],
+   "read": [
+    {
+     "label": "Marsilio Ficino",
+     "href": "https://en.wikipedia.org/wiki/Marsilio_Ficino"
+    },
+    {
+     "label": "Pico della Mirandola",
+     "href": "https://en.wikipedia.org/wiki/Giovanni_Pico_della_Mirandola"
+    },
+    {
+     "label": "Prisca theologia",
+     "href": "https://en.wikipedia.org/wiki/Prisca_theologia"
+    }
+   ],
+   "y": 170,
+   "year": 1463,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "paracelsus",
+   "name": "Paracelsus",
+   "glyph": "✚",
+   "when": "1493–1541",
+   "x": 1450,
+   "worlds": [
+    "earth"
+   ],
+   "spark": "Medicine as alchemy: the body as a laboratory, the physician as a reader of nature’s signatures.",
+   "links": [],
+   "read": [
+    {
+     "label": "Paracelsus",
+     "href": "https://en.wikipedia.org/wiki/Paracelsus"
+    }
+   ],
+   "y": 420,
+   "year": 1527,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "luria",
+   "name": "Isaac Luria",
+   "glyph": "✺",
+   "when": "1534–1572, Safed",
+   "x": 1450,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "The vessels shattered; sparks of light fell into the husks; every soul carries sparks to gather back, life after life (gilgul), and a soul can join a living person by affinity (ibbur).",
+   "links": [
+    {
+     "label": "Thought of the Day",
+     "href": "thoughts"
+    }
+   ],
+   "read": [
+    {
+     "label": "Isaac Luria",
+     "href": "https://en.wikipedia.org/wiki/Isaac_Luria"
+    },
+    {
+     "label": "Lurianic Kabbalah",
+     "href": "https://en.wikipedia.org/wiki/Lurianic_Kabbalah"
+    },
+    {
+     "label": "Gilgul",
+     "href": "https://en.wikipedia.org/wiki/Gilgul"
+    }
+   ],
+   "y": 120,
+   "year": 1570,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "dee",
+   "name": "John Dee",
+   "glyph": "♁",
+   "when": "1527–1609",
+   "x": 1600,
+   "worlds": [
+    "earth"
+   ],
+   "spark": "Through a scryer, Edward Kelley, he took down Enochian: a language, he believed, the angels spoke.",
+   "links": [],
+   "read": [
+    {
+     "label": "John Dee",
+     "href": "https://en.wikipedia.org/wiki/John_Dee"
+    },
+    {
+     "label": "Enochian",
+     "href": "https://en.wikipedia.org/wiki/Enochian"
+    }
+   ],
+   "y": 420,
+   "year": 1582,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "bruno",
+   "name": "Giordano Bruno",
+   "glyph": "☄",
+   "when": "1548–1600",
+   "x": 1600,
+   "worlds": [
+    "air"
+   ],
+   "spark": "An infinite universe of countless suns and worlds, and an art of memory big enough to hold it.",
+   "links": [],
+   "read": [
+    {
+     "label": "Giordano Bruno",
+     "href": "https://en.wikipedia.org/wiki/Giordano_Bruno"
+    }
+   ],
+   "y": 220,
+   "year": 1584,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "rosy",
+   "name": "The Rosicrucians",
+   "glyph": "❀",
+   "when": "manifestos, 1614–1617",
+   "x": 1750,
+   "worlds": [
+    "water"
+   ],
+   "spark": "An invisible fraternity of healers offering a general reformation of the whole world.",
+   "links": [],
+   "read": [
+    {
+     "label": "Rosicrucianism",
+     "href": "https://en.wikipedia.org/wiki/Rosicrucianism"
+    },
+    {
+     "label": "Fama Fraternitatis",
+     "href": "https://en.wikipedia.org/wiki/Fama_Fraternitatis"
+    }
+   ],
+   "y": 320,
+   "year": 1614,
+   "tier": "contributor",
+   "kind": "order"
+  },
+  {
+   "id": "zevi",
+   "name": "Sabbatai Zevi",
+   "glyph": "☾",
+   "when": "1626–1676",
+   "x": 1750,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Proclaimed messiah in 1665; whole communities packed to leave for Jerusalem. In 1666 he converted to Islam.",
+   "links": [],
+   "read": [
+    {
+     "label": "Sabbatai Zevi",
+     "href": "https://en.wikipedia.org/wiki/Sabbatai_Zevi"
+    },
+    {
+     "label": "Nathan of Gaza",
+     "href": "https://en.wikipedia.org/wiki/Nathan_of_Gaza"
+    }
+   ],
+   "y": 120,
+   "year": 1665,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "masonry",
+   "name": "Freemasonry",
+   "glyph": "△",
+   "when": "Grand Lodge, London, 1717",
+   "x": 1900,
+   "worlds": [
+    "water"
+   ],
+   "spark": "A stonemasons’ guild turned into a school of moral geometry: square, compass, the Temple.",
+   "links": [],
+   "read": [
+    {
+     "label": "Freemasonry",
+     "href": "https://en.wikipedia.org/wiki/Freemasonry"
+    },
+    {
+     "label": "James Anderson",
+     "href": "https://en.wikipedia.org/wiki/James_Anderson_(Freemason)"
+    }
+   ],
+   "y": 320,
+   "year": 1717,
+   "tier": "major",
+   "kind": "order"
+  },
+  {
+   "id": "frank",
+   "name": "Jacob Frank",
+   "glyph": "⛤",
+   "when": "1726–1791",
+   "x": 1900,
+   "worlds": [
+    "fire"
+   ],
+   "spark": "Holiness through transgression: the law fulfilled by breaking it.",
+   "links": [],
+   "read": [
+    {
+     "label": "Jacob Frank",
+     "href": "https://en.wikipedia.org/wiki/Jacob_Frank"
+    },
+    {
+     "label": "Frankism",
+     "href": "https://en.wikipedia.org/wiki/Frankism"
+    }
+   ],
+   "y": 120,
+   "year": 1755,
+   "tier": "contributor",
+   "kind": "person"
+  },
+  {
+   "id": "illuminati",
+   "name": "The Illuminati",
+   "glyph": "◬",
+   "when": "Bavaria, 1776–1785",
+   "x": 2050,
+   "worlds": [
+    "water"
+   ],
+   "spark": "Adam Weishaupt, a law professor, against superstition and the Church’s hold on the state.",
+   "links": [],
+   "read": [
+    {
+     "label": "Illuminati",
+     "href": "https://en.wikipedia.org/wiki/Illuminati"
+    },
+    {
+     "label": "Adam Weishaupt",
+     "href": "https://en.wikipedia.org/wiki/Adam_Weishaupt"
+    }
+   ],
+   "y": 320,
+   "year": 1776,
+   "tier": "contributor",
+   "kind": "order"
+  },
+  {
+   "id": "gd",
+   "name": "Hermetic Order of the Golden Dawn",
+   "glyph": "☉",
+   "when": "London, 1888",
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "One curriculum for all four streams: Hermetic philosophy, the Kabbalistic Tree, Rosicrucian grades, Dee’s Enochian.",
+   "links": [],
+   "short": "Golden Dawn",
+   "read": [
+    {
+     "label": "Golden Dawn",
+     "href": "https://en.wikipedia.org/wiki/Hermetic_Order_of_the_Golden_Dawn"
+    },
+    {
+     "label": "Cipher Manuscripts",
+     "href": "https://en.wikipedia.org/wiki/Cipher_Manuscripts"
+    }
+   ],
+   "y": 270,
+   "year": 1888,
+   "tier": "contributor",
+   "kind": "order"
+  },
+  {
+   "id": "kybalion",
+   "name": "The Kybalion",
+   "glyph": "⚖",
+   "when": "1908",
+   "worlds": [
+    "air"
+   ],
+   "spark": "Seven principles: mentalism, correspondence, vibration, polarity, rhythm, cause and effect, gender.",
+   "links": [],
+   "read": [
+    {
+     "label": "The Kybalion",
+     "href": "https://en.wikipedia.org/wiki/The_Kybalion"
+    },
+    {
+     "label": "William Walker Atkinson",
+     "href": "https://en.wikipedia.org/wiki/William_Walker_Atkinson"
+    }
+   ],
+   "y": 220,
+   "year": 1908,
+   "tier": "major",
+   "kind": "text"
+  },
+  {
+   "id": "crowley",
+   "name": "Aleister Crowley",
+   "glyph": "⚹",
+   "when": "1875–1947",
+   "worlds": [
+    "water",
+    "fire"
+   ],
+   "spark": "Will as the one law; magick run as an experiment, with a notebook open.",
+   "links": [],
+   "read": [
+    {
+     "label": "Aleister Crowley",
+     "href": "https://en.wikipedia.org/wiki/Aleister_Crowley"
+    },
+    {
+     "label": "The Book of the Law",
+     "href": "https://en.wikipedia.org/wiki/The_Book_of_the_Law"
+    }
+   ],
+   "y": 320,
+   "year": 1904,
+   "tier": "major",
+   "kind": "person"
+  },
+  {
+   "id": "leary",
+   "name": "Timothy Leary",
+   "glyph": "◎",
+   "when": "1920–1996",
+   "worlds": [
+    "earth",
+    "air"
+   ],
+   "spark": "Rewrote the Bardo Thödol as a guide for psychedelic sessions (1964); mapped the nervous system as eight circuits.",
+   "links": [],
+   "read": [
+    {
+     "label": "Timothy Leary",
+     "href": "https://en.wikipedia.org/wiki/Timothy_Leary"
+    },
+    {
+     "label": "Eight-circuit model",
+     "href": "https://en.wikipedia.org/wiki/Eight-circuit_model_of_consciousness"
+    }
+   ],
+   "y": 420,
+   "year": 1964,
+   "tier": "major",
+   "kind": "person"
+  },
+  {
+   "id": "carroll",
+   "name": "Peter Carroll",
+   "glyph": "✳",
+   "when": "Liber Null, 1978",
+   "worlds": [
+    "water"
+   ],
+   "spark": "Belief as a tool: pick one up, work with it, put it down.",
+   "links": [],
+   "read": [
+    {
+     "label": "Peter J. Carroll",
+     "href": "https://en.wikipedia.org/wiki/Peter_J._Carroll"
+    },
+    {
+     "label": "Chaos magic",
+     "href": "https://en.wikipedia.org/wiki/Chaos_magic"
+    }
+   ],
+   "y": 320,
+   "year": 1978,
+   "tier": "major",
+   "books": [
+    "Liber Null & Psychonaut"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "monroe",
+   "name": "Robert Monroe",
+   "glyph": "◑",
+   "when": "1915–1995",
+   "worlds": [
+    "earth",
+    "fire"
+   ],
+   "spark": "Journeys Out of the Body (1971), Hemi-Sync tones, the Gateway tapes. In Far Journeys (1985) a soul becomes an I-There: a cluster of past personalities, each a fragment of one self.",
+   "links": [
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    },
+    {
+     "label": "Techne",
+     "href": "techne"
+    }
+   ],
+   "read": [
+    {
+     "label": "Robert Monroe",
+     "href": "https://en.wikipedia.org/wiki/Robert_Monroe"
+    }
+   ],
+   "y": 420,
+   "year": 1971,
+   "tier": "major",
+   "books": [
+    "Journeys Out of the Body: Practical Guidebook",
+    "Journeys Out of the Body"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "stargate",
+   "name": "Stargate",
+   "glyph": "⌖",
+   "when": "US Army and DIA, 1978–1995",
+   "worlds": [
+    "earth"
+   ],
+   "spark": "Coordinate remote viewing: describe a target known to you only as a number.",
+   "links": [
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    }
+   ],
+   "read": [
+    {
+     "label": "Stargate Project",
+     "href": "https://en.wikipedia.org/wiki/Stargate_Project"
+    },
+    {
+     "label": "Remote viewing",
+     "href": "https://en.wikipedia.org/wiki/Remote_viewing"
+    }
+   ],
+   "y": 420,
+   "year": 1978,
+   "tier": "major",
+   "kind": "order"
+  },
+  {
+   "id": "raw",
+   "name": "Robert Anton Wilson",
+   "glyph": "23",
+   "when": "1932–2007",
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "Illuminatus! (1975, with Robert Shea), Cosmic Trigger, Prometheus Rising: every belief a reality tunnel, Crowley and Leary run through Discordia.",
+   "links": [
+    {
+     "label": "Horrible Ideas",
+     "href": "horrible-ideas"
+    }
+   ],
+   "read": [
+    {
+     "label": "Robert Anton Wilson",
+     "href": "https://en.wikipedia.org/wiki/Robert_Anton_Wilson"
+    },
+    {
+     "label": "Illuminatus!",
+     "href": "https://en.wikipedia.org/wiki/The_Illuminatus!_Trilogy"
+    },
+    {
+     "label": "Coincidance",
+     "href": "https://en.wikipedia.org/wiki/Coincidance"
+    }
+   ],
+   "y": 270,
+   "year": 1975,
+   "tier": "major",
+   "books": [
+    "Prometheus Rising",
+    "Quantum Psychology",
+    "Sex, Drugs & Magick",
+    "Cosmic Trigger I: Final Secret of the Illuminati",
+    "Cosmic Trigger II: Down to Earth",
+    "Cosmic Trigger III: My Life After Death",
+    "Masks of the Illuminati"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "you",
+   "name": "Da’at Data",
+   "glyph": "♄",
+   "when": "now",
+   "knot": true,
+   "worlds": [
+    "fire",
+    "air",
+    "water",
+    "earth"
+   ],
+   "spark": "Four streams, one practice: body, heart, mind and spirit, worked daily and logged.",
+   "links": [
+    {
+     "label": "Transcripture",
+     "href": "transcripture"
+    },
+    {
+     "label": "Project Exodus",
+     "href": "exodus"
+    },
+    {
+     "label": "FAQ",
+     "href": "faq"
+    }
+   ],
+   "read": [],
+   "y": 270,
+   "year": 2026,
+   "tier": "major",
+   "kind": "core"
+  },
+  {
+   "id": "tattva",
+   "name": "Tattva vision",
+   "short": "Tattvas",
+   "glyph": "◭",
+   "when": "Samkhya; Golden Dawn cards, c. 1890",
+   "year": 1890,
+   "approx": false,
+   "worlds": [
+    "earth",
+    "fire"
+   ],
+   "tier": "major",
+   "spark": "Five coloured shapes (a yellow square, a silver crescent, a red triangle, a blue circle, a black egg) stared at, then passed through like a door.",
+   "read": [
+    {
+     "label": "Tattva",
+     "href": "https://en.wikipedia.org/wiki/Tattva"
+    },
+    {
+     "label": "Tattva vision",
+     "href": "https://en.wikipedia.org/wiki/Tattva_vision"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "kundalini",
+   "name": "Kundalini & the nadis",
+   "short": "Kundalini",
+   "glyph": "⚕",
+   "when": "Tantric yoga, from c. 800",
+   "year": 800,
+   "approx": true,
+   "worlds": [
+    "earth",
+    "fire"
+   ],
+   "tier": "major",
+   "spark": "Coiled energy at the base of the spine, raised through the central channel, sushumna, between ida and pingala.",
+   "read": [
+    {
+     "label": "Kundalini",
+     "href": "https://en.wikipedia.org/wiki/Kundalini"
+    },
+    {
+     "label": "Nadi",
+     "href": "https://en.wikipedia.org/wiki/Nadi_(yoga)"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "zohar",
+   "name": "The Zohar & the Tree",
+   "short": "Zohar",
+   "glyph": "❂",
+   "when": "Castile, c. 1280",
+   "year": 1280,
+   "approx": true,
+   "worlds": [
+    "fire",
+    "air"
+   ],
+   "tier": "major",
+   "spark": "Written in 13th-century Castile and signed with the name of a 2nd-century sage: the book that gave the Tree of Life, and Da’at, their depth.",
+   "read": [
+    {
+     "label": "Zohar",
+     "href": "https://en.wikipedia.org/wiki/Zohar"
+    },
+    {
+     "label": "Sefirot",
+     "href": "https://en.wikipedia.org/wiki/Sefirot"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "alchemy",
+   "name": "The Great Work",
+   "short": "Alchemy",
+   "glyph": "⚗",
+   "when": "Zosimos of Panopolis, c. 300",
+   "year": 300,
+   "approx": true,
+   "worlds": [
+    "earth",
+    "air"
+   ],
+   "tier": "major",
+   "spark": "Solve et coagula: dissolve, then bind again. Base matter, and the one who works it, turned to gold.",
+   "read": [
+    {
+     "label": "Alchemy",
+     "href": "https://en.wikipedia.org/wiki/Alchemy"
+    },
+    {
+     "label": "Magnum opus",
+     "href": "https://en.wikipedia.org/wiki/Magnum_opus_(alchemy)"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "astrology",
+   "name": "Astrology",
+   "short": "Astrology",
+   "glyph": "☌",
+   "when": "Hellenistic Egypt, c. 100 BCE",
+   "year": -99,
+   "approx": true,
+   "worlds": [
+    "air",
+    "fire"
+   ],
+   "tier": "major",
+   "spark": "The sky as a clock of character: Babylonian omens fused with Greek geometry in Hellenistic Egypt.",
+   "read": [
+    {
+     "label": "Hellenistic astrology",
+     "href": "https://en.wikipedia.org/wiki/Hellenistic_astrology"
+    },
+    {
+     "label": "Astrology",
+     "href": "https://en.wikipedia.org/wiki/Astrology"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "theotokos",
+   "name": "The Theotokos",
+   "short": "Theotokos",
+   "glyph": "♰",
+   "when": "Council of Ephesus, 431",
+   "year": 431,
+   "approx": false,
+   "worlds": [
+    "fire",
+    "water"
+   ],
+   "tier": "major",
+   "spark": "God-bearer: the title the Council of Ephesus confirmed for Mary in 431; the Rosary counts her mysteries on a string of beads.",
+   "read": [
+    {
+     "label": "Theotokos",
+     "href": "https://en.wikipedia.org/wiki/Theotokos"
+    },
+    {
+     "label": "Rosary",
+     "href": "https://en.wikipedia.org/wiki/Rosary"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Three Ordinary Voices of God"
+   ],
+   "kind": "practice"
+  },
+  {
+   "id": "hall",
+   "name": "Manly P. Hall",
+   "short": "Manly P. Hall",
+   "glyph": "✦",
+   "when": "The Secret Teachings of All Ages, 1928",
+   "year": 1928,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "major",
+   "spark": "An encyclopedia of every mystery school, folio-sized, printed when its author turned twenty-seven.",
+   "read": [
+    {
+     "label": "Manly P. Hall",
+     "href": "https://en.wikipedia.org/wiki/Manly_P._Hall"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Secret Teachings of All Ages"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "dante",
+   "name": "Dante Alighieri",
+   "short": "Dante",
+   "glyph": "∇",
+   "when": "Divine Comedy, c. 1320",
+   "year": 1320,
+   "approx": true,
+   "worlds": [
+    "fire",
+    "water"
+   ],
+   "tier": "major",
+   "spark": "Down through nine circles, up the mountain, out through nine heavens: the descent as the only road up. Doré drew it all in 1861–1868.",
+   "read": [
+    {
+     "label": "Divine Comedy",
+     "href": "https://en.wikipedia.org/wiki/Divine_Comedy"
+    },
+    {
+     "label": "Gustave Doré",
+     "href": "https://en.wikipedia.org/wiki/Gustave_Doré"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Divine Comedy",
+    "The Raven"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "korzybski",
+   "name": "Alfred Korzybski",
+   "short": "Korzybski",
+   "glyph": "≠",
+   "when": "Science and Sanity, 1933",
+   "year": 1933,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "major",
+   "spark": "The map does not equal the territory. D. David Bourland later dropped “to be” from English altogether and called it E-Prime.",
+   "read": [
+    {
+     "label": "Alfred Korzybski",
+     "href": "https://en.wikipedia.org/wiki/Alfred_Korzybski"
+    },
+    {
+     "label": "E-Prime",
+     "href": "https://en.wikipedia.org/wiki/E-Prime"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Science and Sanity"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "upanishads",
+   "name": "The Upanishads",
+   "short": "Upanishads",
+   "glyph": "ॐ",
+   "when": "c. 700 BCE onward",
+   "year": -699,
+   "approx": true,
+   "worlds": [
+    "fire",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Tat tvam asi, thou art that: the self and the absolute found to coincide.",
+   "read": [
+    {
+     "label": "Upanishads",
+     "href": "https://en.wikipedia.org/wiki/Upanishads"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "buddha",
+   "name": "The Buddha & the Middle Way",
+   "short": "The Buddha",
+   "glyph": "☸",
+   "when": "c. 480 BCE",
+   "year": -479,
+   "approx": true,
+   "worlds": [
+    "air",
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "The Middle Way between indulgence and mortification; karma; craving traced to its root and cut.",
+   "read": [
+    {
+     "label": "The Buddha",
+     "href": "https://en.wikipedia.org/wiki/The_Buddha"
+    },
+    {
+     "label": "Middle Way",
+     "href": "https://en.wikipedia.org/wiki/Middle_Way"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "heraclitus",
+   "name": "Heraclitus & the Logos",
+   "short": "Heraclitus",
+   "glyph": "Λ",
+   "when": "c. 500 BCE",
+   "year": -499,
+   "approx": true,
+   "worlds": [
+    "air",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "Everything flows, and the Logos steers it. John’s Gospel opens on the same word.",
+   "read": [
+    {
+     "label": "Heraclitus",
+     "href": "https://en.wikipedia.org/wiki/Heraclitus"
+    },
+    {
+     "label": "Logos",
+     "href": "https://en.wikipedia.org/wiki/Logos"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "taoism",
+   "name": "Laozi & Zhuangzi",
+   "short": "Tao",
+   "glyph": "☯",
+   "when": "c. 400–300 BCE",
+   "year": -349,
+   "approx": true,
+   "worlds": [
+    "air",
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "The Way you can name leaves the Way unnamed; wu wei, action without forcing; a man dreaming he flies as a butterfly.",
+   "read": [
+    {
+     "label": "Tao Te Ching",
+     "href": "https://en.wikipedia.org/wiki/Tao_Te_Ching"
+    },
+    {
+     "label": "Zhuangzi",
+     "href": "https://en.wikipedia.org/wiki/Zhuangzi_(book)"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Complete Works of Zhuangzi",
+    "Zhuangzi: The Complete Writings"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "iching",
+   "name": "I Ching & the bagua",
+   "short": "I Ching",
+   "glyph": "☰",
+   "when": "Zhou dynasty, c. 900 BCE",
+   "year": -899,
+   "approx": true,
+   "worlds": [
+    "earth",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Sixty-four hexagrams cast with yarrow stalks or coins; eight trigrams laid out as the bagua of feng shui.",
+   "read": [
+    {
+     "label": "I Ching",
+     "href": "https://en.wikipedia.org/wiki/I_Ching"
+    },
+    {
+     "label": "Bagua",
+     "href": "https://en.wikipedia.org/wiki/Bagua"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "gita",
+   "name": "Bhagavad Gita",
+   "short": "Gita",
+   "glyph": "◉",
+   "when": "c. 200 BCE",
+   "year": -199,
+   "approx": true,
+   "worlds": [
+    "fire",
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "Krishna on a battlefield teaches Arjuna to act without clinging to the fruit of the act.",
+   "read": [
+    {
+     "label": "Bhagavad Gita",
+     "href": "https://en.wikipedia.org/wiki/Bhagavad_Gita"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Bhagavad Gita"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "aristotle",
+   "name": "Aristotle",
+   "short": "Aristotle",
+   "glyph": "⊿",
+   "when": "c. 335 BCE",
+   "year": -334,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Rhetoric and phronesis, practical wisdom; also the either-or logic Korzybski set out to overthrow.",
+   "read": [
+    {
+     "label": "Aristotle",
+     "href": "https://en.wikipedia.org/wiki/Aristotle"
+    },
+    {
+     "label": "Phronesis",
+     "href": "https://en.wikipedia.org/wiki/Phronesis"
+    }
+   ],
+   "links": [],
+   "books": [
+    "On Rhetoric"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "ecclesiastes",
+   "name": "Ecclesiastes",
+   "short": "Ecclesiastes",
+   "glyph": "⧗",
+   "when": "c. 250 BCE",
+   "year": -249,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Vanity of vanities, all is vanity: the Preacher, traditionally Solomon, finds nothing new under the sun.",
+   "read": [
+    {
+     "label": "Ecclesiastes",
+     "href": "https://en.wikipedia.org/wiki/Ecclesiastes"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "suntzu",
+   "name": "Sun Tzu",
+   "short": "Sun Tzu",
+   "glyph": "⚐",
+   "when": "The Art of War, c. 500 BCE",
+   "year": -499,
+   "approx": true,
+   "worlds": [
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "Win without fighting; know the enemy and know yourself.",
+   "read": [
+    {
+     "label": "The Art of War",
+     "href": "https://en.wikipedia.org/wiki/The_Art_of_War"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "egypt",
+   "name": "Osiris & Horus",
+   "short": "Osiris",
+   "glyph": "☥",
+   "when": "Old Kingdom, c. 2400 BCE",
+   "year": -2399,
+   "approx": true,
+   "worlds": [
+    "fire",
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "Osiris torn apart and made whole, Horus avenging him: Egypt’s oldest story of death undone.",
+   "read": [
+    {
+     "label": "Osiris myth",
+     "href": "https://en.wikipedia.org/wiki/Osiris_myth"
+    }
+   ],
+   "links": [],
+   "books": [
+    "A History of Egypt"
+   ],
+   "kind": "myth"
+  },
+  {
+   "id": "shakta",
+   "name": "Shakta Tantra",
+   "short": "Tantra",
+   "glyph": "⚘",
+   "when": "c. 900",
+   "year": 900,
+   "approx": true,
+   "worlds": [
+    "fire",
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "The goddess as power itself: Kali, and Chhinnamasta, who severs her own head and feeds her attendants from it.",
+   "read": [
+    {
+     "label": "Shaktism",
+     "href": "https://en.wikipedia.org/wiki/Shaktism"
+    },
+    {
+     "label": "Chhinnamasta",
+     "href": "https://en.wikipedia.org/wiki/Chhinnamasta"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "zen",
+   "name": "Zen",
+   "short": "Zen",
+   "glyph": "◯",
+   "when": "China and Japan, from c. 500",
+   "year": 500,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Sit. A school of the Buddha’s teaching that distrusts scripture and points straight at the mind.",
+   "read": [
+    {
+     "label": "Zen",
+     "href": "https://en.wikipedia.org/wiki/Zen"
+    },
+    {
+     "label": "Zazen",
+     "href": "https://en.wikipedia.org/wiki/Zazen"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Lotus Sutra"
+   ],
+   "kind": "practice"
+  },
+  {
+   "id": "cloud",
+   "name": "The Cloud of Unknowing",
+   "short": "Cloud of Unknowing",
+   "glyph": "☁",
+   "when": "England, c. 1375",
+   "year": 1375,
+   "approx": true,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "A 14th-century English manual: God reached by love through a cloud of not-knowing, never by thought.",
+   "read": [
+    {
+     "label": "The Cloud of Unknowing",
+     "href": "https://en.wikipedia.org/wiki/The_Cloud_of_Unknowing"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Cloud of Unknowing"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "tarot",
+   "name": "Tarot",
+   "short": "Tarot",
+   "glyph": "⚝",
+   "when": "Italy, c. 1440; occult from 1781",
+   "year": 1440,
+   "approx": true,
+   "worlds": [
+    "water",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "Painted for Italian card games in the 1400s; read as Hermetic keys from 1781 on.",
+   "read": [
+    {
+     "label": "Tarot",
+     "href": "https://en.wikipedia.org/wiki/Tarot"
+    },
+    {
+     "label": "Tarot card reading",
+     "href": "https://en.wikipedia.org/wiki/Tarot_card_reading"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "goetia",
+   "name": "The Lesser Key of Solomon",
+   "short": "Goetia",
+   "glyph": "⍜",
+   "when": "17th century",
+   "year": 1650,
+   "approx": true,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "Seventy-two spirits and their seals, signed with Solomon’s name; Mathers and Crowley printed the Goetia in 1904.",
+   "read": [
+    {
+     "label": "The Lesser Key of Solomon",
+     "href": "https://en.wikipedia.org/wiki/The_Lesser_Key_of_Solomon"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "hypnosis",
+   "name": "Hypnotism",
+   "short": "Hypnotism",
+   "glyph": "⊜",
+   "when": "Mesmer, 1770s onward",
+   "year": 1779,
+   "approx": true,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "From Mesmer’s magnetism to Erickson’s trance: suggestion as a door. Carla Emery’s Encyclopedia of Hypnotism gathers the techniques.",
+   "read": [
+    {
+     "label": "Hypnosis",
+     "href": "https://en.wikipedia.org/wiki/Hypnosis"
+    },
+    {
+     "label": "Franz Mesmer",
+     "href": "https://en.wikipedia.org/wiki/Franz_Mesmer"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Secret, Don’t Tell: The Encyclopedia of Hypnotism"
+   ],
+   "kind": "practice"
+  },
+  {
+   "id": "hegel",
+   "name": "G. W. F. Hegel",
+   "short": "Hegel",
+   "glyph": "⇌",
+   "when": "Phenomenology of Spirit, 1807",
+   "year": 1807,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "The dialectic: every idea driven into its opposite and lifted into a third.",
+   "read": [
+    {
+     "label": "Georg Wilhelm Friedrich Hegel",
+     "href": "https://en.wikipedia.org/wiki/Georg_Wilhelm_Friedrich_Hegel"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "nietzsche",
+   "name": "Friedrich Nietzsche",
+   "short": "Nietzsche",
+   "glyph": "☈",
+   "when": "Thus Spoke Zarathustra, 1883",
+   "year": 1883,
+   "approx": false,
+   "worlds": [
+    "fire",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "God dead, the eternal return, the overman; he borrowed Zoroaster’s name to unsay him.",
+   "read": [
+    {
+     "label": "Friedrich Nietzsche",
+     "href": "https://en.wikipedia.org/wiki/Friedrich_Nietzsche"
+    },
+    {
+     "label": "Thus Spoke Zarathustra",
+     "href": "https://en.wikipedia.org/wiki/Thus_Spoke_Zarathustra"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Thus Spake Zarathustra"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "abramelin",
+   "name": "Abramelin & the Holy Guardian Angel",
+   "short": "Abramelin",
+   "glyph": "✥",
+   "when": "Mathers’ translation, 1898",
+   "year": 1898,
+   "approx": false,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "Six months of prayer and retreat to meet one’s Holy Guardian Angel, then to bind the spirits.",
+   "read": [
+    {
+     "label": "The Book of Abramelin",
+     "href": "https://en.wikipedia.org/wiki/The_Book_of_Abramelin"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "choronzon",
+   "name": "Choronzon",
+   "short": "Choronzon",
+   "glyph": "⦻",
+   "when": "Bou Saâda, 1909",
+   "year": 1909,
+   "approx": false,
+   "worlds": [
+    "water",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "The demon of dispersion, guardian of the Abyss: first named in Dee’s Enochian records, met by Crowley in the Algerian desert.",
+   "read": [
+    {
+     "label": "Choronzon",
+     "href": "https://en.wikipedia.org/wiki/Choronzon"
+    }
+   ],
+   "links": [],
+   "kind": "myth"
+  },
+  {
+   "id": "spare",
+   "name": "Austin Osman Spare & the sigil",
+   "short": "Sigils",
+   "glyph": "⍟",
+   "when": "The Book of Pleasure, 1913",
+   "year": 1913,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "Write the desire, compress it into a glyph, forget it. Egregores and servitors grow from the same seed.",
+   "read": [
+    {
+     "label": "Austin Osman Spare",
+     "href": "https://en.wikipedia.org/wiki/Austin_Osman_Spare"
+    },
+    {
+     "label": "Sigil",
+     "href": "https://en.wikipedia.org/wiki/Sigil"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "avalon",
+   "name": "Arthur Avalon",
+   "short": "Avalon",
+   "glyph": "⟡",
+   "when": "The Serpent Power, 1919",
+   "year": 1919,
+   "approx": false,
+   "worlds": [
+    "earth",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Sir John Woodroffe, a Calcutta judge writing as Arthur Avalon, carried the chakras west.",
+   "read": [
+    {
+     "label": "John Woodroffe",
+     "href": "https://en.wikipedia.org/wiki/John_Woodroffe"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Serpent Power"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "astral",
+   "name": "Astral projection",
+   "short": "Astral projection",
+   "glyph": "⇡",
+   "when": "Muldoon & Carrington, 1929",
+   "year": 1929,
+   "approx": false,
+   "worlds": [
+    "earth",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "Leaving the body on purpose. Muldoon and Carrington wrote the method down in 1929; the channel runs it as a daily practice.",
+   "read": [
+    {
+     "label": "Astral projection",
+     "href": "https://en.wikipedia.org/wiki/Astral_projection"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "joyce",
+   "name": "James Joyce",
+   "short": "Joyce",
+   "glyph": "↻",
+   "when": "Finnegans Wake, 1939",
+   "year": 1939,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "A book that ends mid-sentence and begins again where it stopped; Giordano Bruno turns up in it again and again.",
+   "read": [
+    {
+     "label": "Finnegans Wake",
+     "href": "https://en.wikipedia.org/wiki/Finnegans_Wake"
+    },
+    {
+     "label": "Ulysses",
+     "href": "https://en.wikipedia.org/wiki/Ulysses_(novel)"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Finnegans Wake",
+    "Ulysses"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "camus",
+   "name": "Albert Camus",
+   "short": "Camus",
+   "glyph": "⊘",
+   "when": "The Myth of Sisyphus, 1942",
+   "year": 1942,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "The absurd, faced without a leap or an exit: one must imagine Sisyphus happy.",
+   "read": [
+    {
+     "label": "The Myth of Sisyphus",
+     "href": "https://en.wikipedia.org/wiki/The_Myth_of_Sisyphus"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Myth of Sisyphus",
+    "The Stranger",
+    "The Plague"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "jung",
+   "name": "C. G. Jung",
+   "short": "Jung",
+   "glyph": "⊛",
+   "when": "Synchronicity, 1952",
+   "year": 1952,
+   "approx": false,
+   "worlds": [
+    "water",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Archetypes, the collective unconscious, alchemy read as psychology, and synchronicity: meaningful coincidence without a cause.",
+   "read": [
+    {
+     "label": "Carl Jung",
+     "href": "https://en.wikipedia.org/wiki/Carl_Jung"
+    },
+    {
+     "label": "Synchronicity",
+     "href": "https://en.wikipedia.org/wiki/Synchronicity"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "burroughs",
+   "name": "William S. Burroughs",
+   "short": "Burroughs",
+   "glyph": "⌬",
+   "when": "The Ticket That Exploded, 1962",
+   "year": 1962,
+   "approx": false,
+   "worlds": [
+    "water",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Language as a virus from outer space, and the cut-up to break its hold. He carried Hassan-i Sabbah’s motto into the 1960s.",
+   "read": [
+    {
+     "label": "William S. Burroughs",
+     "href": "https://en.wikipedia.org/wiki/William_S._Burroughs"
+    },
+    {
+     "label": "Cut-up technique",
+     "href": "https://en.wikipedia.org/wiki/Cut-up_technique"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "bulgakov",
+   "name": "Mikhail Bulgakov",
+   "short": "Bulgakov",
+   "glyph": "✒",
+   "when": "The Master and Margarita, 1967",
+   "year": 1967,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "The devil visits Soviet Moscow with a giant talking cat, and tells more truth than anyone he meets.",
+   "read": [
+    {
+     "label": "The Master and Margarita",
+     "href": "https://en.wikipedia.org/wiki/The_Master_and_Margarita"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Master and Margarita"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "capra",
+   "name": "The Tao of Physics",
+   "short": "Tao of Physics",
+   "glyph": "⚛",
+   "when": "Capra 1975; Talbot 1991",
+   "year": 1975,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "The new physics read beside the old mysticism, and Talbot’s holographic universe after it.",
+   "read": [
+    {
+     "label": "The Tao of Physics",
+     "href": "https://en.wikipedia.org/wiki/The_Tao_of_Physics"
+    },
+    {
+     "label": "The Holographic Universe",
+     "href": "https://en.wikipedia.org/wiki/Michael_Talbot_(author)"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Holographic Universe",
+    "The Tao of Physics"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "nlp",
+   "name": "Neuro-linguistic programming",
+   "short": "NLP",
+   "glyph": "⇄",
+   "when": "Bandler & Grinder, 1975",
+   "year": 1975,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "Erickson’s trance and Satir’s therapy modelled into technique, with Korzybski’s map and territory as a founding rule.",
+   "read": [
+    {
+     "label": "Neuro-linguistic programming",
+     "href": "https://en.wikipedia.org/wiki/Neuro-linguistic_programming"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "bentov",
+   "name": "Itzhak Bentov",
+   "short": "Bentov",
+   "glyph": "∿",
+   "when": "Stalking the Wild Pendulum, 1977",
+   "year": 1977,
+   "approx": false,
+   "worlds": [
+    "air",
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "Consciousness as vibration; the Army’s 1983 assessment of the Gateway tapes leaned on his model.",
+   "read": [
+    {
+     "label": "Itzhak Bentov",
+     "href": "https://en.wikipedia.org/wiki/Itzhak_Bentov"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Stalking the Wild Pendulum"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "swamirama",
+   "name": "Swami Rama",
+   "short": "Swami Rama",
+   "glyph": "⟐",
+   "when": "Living with the Himalayan Masters, 1978",
+   "year": 1978,
+   "approx": false,
+   "worlds": [
+    "earth",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "A boyhood among Himalayan yogis, told by the founder of the Himalayan Institute.",
+   "read": [
+    {
+     "label": "Swami Rama",
+     "href": "https://en.wikipedia.org/wiki/Swami_Rama"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Living with the Himalayan Masters"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "sheldrake",
+   "name": "Rupert Sheldrake",
+   "short": "Sheldrake",
+   "glyph": "❖",
+   "when": "A New Science of Life, 1981",
+   "year": 1981,
+   "approx": false,
+   "worlds": [
+    "air",
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "Morphic resonance: habits of nature passed between like forms across space and time.",
+   "read": [
+    {
+     "label": "Rupert Sheldrake",
+     "href": "https://en.wikipedia.org/wiki/Rupert_Sheldrake"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "bertiaux",
+   "name": "Michael Bertiaux",
+   "short": "Bertiaux",
+   "glyph": "⛢",
+   "when": "The Voudon Gnostic Workbook, 1988",
+   "year": 1988,
+   "approx": false,
+   "worlds": [
+    "water",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "Haitian Vodou crossed with Gnostic and Thelemic magic, worked out in Chicago.",
+   "read": [
+    {
+     "label": "Michael Bertiaux",
+     "href": "https://en.wikipedia.org/wiki/Michael_Bertiaux"
+    },
+    {
+     "label": "Haitian Vodou",
+     "href": "https://en.wikipedia.org/wiki/Haitian_Vodou"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "markides",
+   "name": "Kyriacos Markides & Daskalos",
+   "short": "Daskalos",
+   "glyph": "✤",
+   "when": "Fire in the Heart, 1990",
+   "year": 1990,
+   "approx": false,
+   "worlds": [
+    "fire",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "A Cypriot healer teaches three bodies and a noetic one, through a sociologist’s notebooks.",
+   "read": [
+    {
+     "label": "Kyriacos Markides",
+     "href": "https://en.wikipedia.org/wiki/Kyriacos_C._Markides"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Fire in the Heart: Healers, Sages and Mystics"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "grof",
+   "name": "Stanislav Grof",
+   "short": "Grof",
+   "glyph": "⊹",
+   "when": "The Holotropic Mind, 1992",
+   "year": 1992,
+   "approx": false,
+   "worlds": [
+    "earth",
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "LSD research carried on by breath alone, once the drug went illegal: holotropic breathwork.",
+   "read": [
+    {
+     "label": "Stanislav Grof",
+     "href": "https://en.wikipedia.org/wiki/Stanislav_Grof"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "evangelion",
+   "name": "Neon Genesis Evangelion",
+   "short": "Evangelion",
+   "glyph": "⊗",
+   "when": "1995",
+   "year": 1995,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "Angels, a Tree of Life on the commander’s ceiling, and the instrumentality of man.",
+   "read": [
+    {
+     "label": "Neon Genesis Evangelion",
+     "href": "https://en.wikipedia.org/wiki/Neon_Genesis_Evangelion"
+    }
+   ],
+   "links": [],
+   "kind": "media"
+  },
+  {
+   "id": "ford",
+   "name": "Michael W. Ford",
+   "short": "Michael Ford",
+   "glyph": "⚸",
+   "when": "The Book of Cain, 2003",
+   "year": 2003,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "The Luciferian path: the adversary as a model of self-made light, with Lilith as its dark moon.",
+   "read": [
+    {
+     "label": "Luciferianism",
+     "href": "https://en.wikipedia.org/wiki/Luciferianism"
+    },
+    {
+     "label": "Lilith",
+     "href": "https://en.wikipedia.org/wiki/Lilith"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "hicks",
+   "name": "Stephen Hicks",
+   "short": "Hicks",
+   "glyph": "⊟",
+   "when": "Explaining Postmodernism, 2004",
+   "year": 2004,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "A hostile history of the idea that nothing holds.",
+   "read": [
+    {
+     "label": "Stephen Hicks",
+     "href": "https://en.wikipedia.org/wiki/Stephen_Hicks"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Explaining Postmodernism"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "dispenza",
+   "name": "Joe Dispenza",
+   "short": "Dispenza",
+   "glyph": "⟁",
+   "when": "Becoming Supernatural, 2017",
+   "year": 2017,
+   "approx": false,
+   "worlds": [
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "Meditation framed in the language of neuroscience, practised by the hour.",
+   "read": [],
+   "links": [],
+   "books": [
+    "Becoming Supernatural"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "plato",
+   "name": "Plato",
+   "short": "Plato",
+   "glyph": "⬡",
+   "when": "Athens, c. 380 BCE",
+   "year": -379,
+   "approx": true,
+   "worlds": [
+    "air",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "The Forms, the cave, the divided line; philosophy as training for death.",
+   "read": [
+    {
+     "label": "Plato",
+     "href": "https://en.wikipedia.org/wiki/Plato"
+    },
+    {
+     "label": "Protagoras",
+     "href": "https://en.wikipedia.org/wiki/Protagoras_(dialogue)"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Protagoras"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "quran",
+   "name": "The Qur’an & the Sufis",
+   "short": "Qur’an",
+   "glyph": "☪",
+   "when": "Arabia, 610–632",
+   "year": 632,
+   "approx": false,
+   "worlds": [
+    "fire",
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "The recitation, then the Sufis who read it inward; jinn made of smokeless fire.",
+   "read": [
+    {
+     "label": "Quran",
+     "href": "https://en.wikipedia.org/wiki/Quran"
+    },
+    {
+     "label": "Sufism",
+     "href": "https://en.wikipedia.org/wiki/Sufism"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Qur’an"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "banishing",
+   "name": "The banishing rituals",
+   "short": "Banishing",
+   "glyph": "⛤",
+   "when": "Golden Dawn, 1888",
+   "year": 1888,
+   "approx": false,
+   "worlds": [
+    "water",
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "The Lesser Banishing Ritual of the Pentagram and its hexagram sibling: clear the room, then begin.",
+   "read": [
+    {
+     "label": "Lesser ritual of the pentagram",
+     "href": "https://en.wikipedia.org/wiki/Lesser_ritual_of_the_pentagram"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "evocation",
+   "name": "Evocation & necromancy",
+   "short": "Evocation",
+   "glyph": "⛧",
+   "when": "grimoire practice",
+   "year": 1600,
+   "approx": true,
+   "worlds": [
+    "water"
+   ],
+   "tier": "contributor",
+   "spark": "Calling spirits, and the dead, to visible appearance; the channel walks through it step by step.",
+   "read": [
+    {
+     "label": "Evocation",
+     "href": "https://en.wikipedia.org/wiki/Evocation"
+    },
+    {
+     "label": "Necromancy",
+     "href": "https://en.wikipedia.org/wiki/Necromancy"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "muraresku",
+   "name": "Brian Muraresku",
+   "short": "Muraresku",
+   "glyph": "⚱",
+   "when": "The Immortality Key, 2020",
+   "year": 2020,
+   "approx": false,
+   "worlds": [
+    "fire",
+    "earth"
+   ],
+   "tier": "contributor",
+   "spark": "Argues for a drugged sacrament behind the mysteries of Eleusis, and asks what came after it.",
+   "read": [
+    {
+     "label": "The Immortality Key",
+     "href": "https://en.wikipedia.org/wiki/The_Immortality_Key"
+    },
+    {
+     "label": "Eleusinian Mysteries",
+     "href": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Immortality Key"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "apkallu",
+   "name": "The Apkallu",
+   "short": "Apkallu",
+   "glyph": "·",
+   "when": "c. 1800 BCE",
+   "year": -1799,
+   "approx": true,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "minor",
+   "spark": "The seven sages of Mesopotamia, cloaked as fish, who brought the arts before the flood.",
+   "read": [
+    {
+     "label": "Apkallu",
+     "href": "https://en.wikipedia.org/wiki/Apkallu"
+    }
+   ],
+   "links": [],
+   "kind": "myth"
+  },
+  {
+   "id": "orphic",
+   "name": "The Orphic Hymns",
+   "short": "Orphic Hymns",
+   "glyph": "·",
+   "when": "c. 200 BCE",
+   "year": -199,
+   "approx": true,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "minor",
+   "spark": "Hymns of the Orphic mysteries, after Orpheus, who went down for the dead and sang.",
+   "read": [
+    {
+     "label": "Orphic Hymns",
+     "href": "https://en.wikipedia.org/wiki/Orphic_Hymns"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Hymns of Orpheus"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "epics",
+   "name": "Ramayana & Mahabharata",
+   "short": "Indian epics",
+   "glyph": "·",
+   "when": "c. 300 BCE",
+   "year": -299,
+   "approx": true,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "minor",
+   "spark": "The two great Sanskrit epics; the Gita sits inside the second.",
+   "read": [
+    {
+     "label": "Ramayana",
+     "href": "https://en.wikipedia.org/wiki/Ramayana"
+    },
+    {
+     "label": "Mahabharata",
+     "href": "https://en.wikipedia.org/wiki/Mahabharata"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Ramayana"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "mithras",
+   "name": "The Mysteries of Mithras",
+   "short": "Mithras",
+   "glyph": "·",
+   "when": "c. 100",
+   "year": 100,
+   "approx": true,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "A Roman mystery cult of the bull-slaying god, held in underground temples.",
+   "read": [
+    {
+     "label": "Mithraism",
+     "href": "https://en.wikipedia.org/wiki/Mithraism"
+    }
+   ],
+   "links": [],
+   "kind": "order"
+  },
+  {
+   "id": "pgm",
+   "name": "Greek Magical Papyri",
+   "short": "PGM",
+   "glyph": "·",
+   "when": "c. 100 BCE – 400 CE",
+   "year": 200,
+   "approx": true,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "Spells from Greco-Roman Egypt: names of power and the voces magicae.",
+   "read": [
+    {
+     "label": "Greek Magical Papyri",
+     "href": "https://en.wikipedia.org/wiki/Greek_Magical_Papyri"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "thunder",
+   "name": "The Thunder, Perfect Mind",
+   "short": "Thunder",
+   "glyph": "·",
+   "when": "Nag Hammadi, c. 200",
+   "year": 200,
+   "approx": true,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "minor",
+   "spark": "A poem in a divine woman’s voice that holds every contradiction at once.",
+   "read": [
+    {
+     "label": "The Thunder, Perfect Mind",
+     "href": "https://en.wikipedia.org/wiki/The_Thunder,_Perfect_Mind"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Thunder, Perfect Mind"
+   ],
+   "kind": "text"
+  },
+  {
+   "id": "augustine",
+   "name": "Augustine",
+   "short": "Augustine",
+   "glyph": "·",
+   "when": "On Christian Doctrine, 397",
+   "year": 397,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "How to read signs, and scripture, rightly.",
+   "read": [
+    {
+     "label": "De doctrina Christiana",
+     "href": "https://en.wikipedia.org/wiki/De_doctrina_Christiana"
+    }
+   ],
+   "links": [],
+   "books": [
+    "On Christian Doctrine"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "musashi",
+   "name": "Musashi & Hagakure",
+   "short": "Musashi",
+   "glyph": "·",
+   "when": "The Book of Five Rings, 1645",
+   "year": 1645,
+   "approx": false,
+   "worlds": [
+    "earth"
+   ],
+   "tier": "minor",
+   "spark": "Strategy as a way of life, and the samurai’s book of the hidden leaves.",
+   "read": [
+    {
+     "label": "The Book of Five Rings",
+     "href": "https://en.wikipedia.org/wiki/The_Book_of_Five_Rings"
+    },
+    {
+     "label": "Hagakure",
+     "href": "https://en.wikipedia.org/wiki/Hagakure"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "milton",
+   "name": "John Milton",
+   "short": "Milton",
+   "glyph": "·",
+   "when": "Paradise Lost, 1667",
+   "year": 1667,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "Satan as the poem’s most magnetic voice.",
+   "read": [
+    {
+     "label": "Paradise Lost",
+     "href": "https://en.wikipedia.org/wiki/Paradise_Lost"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "blake",
+   "name": "William Blake",
+   "short": "Blake",
+   "glyph": "·",
+   "when": "The Marriage of Heaven and Hell, c. 1790",
+   "year": 1790,
+   "approx": true,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "minor",
+   "spark": "Prophetic books, and energy as eternal delight.",
+   "read": [
+    {
+     "label": "The Marriage of Heaven and Hell",
+     "href": "https://en.wikipedia.org/wiki/The_Marriage_of_Heaven_and_Hell"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "faust",
+   "name": "Goethe’s Faust",
+   "short": "Faust",
+   "glyph": "·",
+   "when": "1808",
+   "year": 1808,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "A scholar’s wager with Mephistopheles.",
+   "read": [
+    {
+     "label": "Goethe’s Faust",
+     "href": "https://en.wikipedia.org/wiki/Goethe%27s_Faust"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "blavatsky",
+   "name": "Theosophy",
+   "short": "Theosophy",
+   "glyph": "·",
+   "when": "The Secret Doctrine, 1888",
+   "year": 1888,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "Helena Blavatsky’s Secret Doctrine: the akashic record enters English esotericism.",
+   "read": [
+    {
+     "label": "The Secret Doctrine",
+     "href": "https://en.wikipedia.org/wiki/The_Secret_Doctrine"
+    },
+    {
+     "label": "Akashic records",
+     "href": "https://en.wikipedia.org/wiki/Akashic_records"
+    }
+   ],
+   "links": [],
+   "kind": "order"
+  },
+  {
+   "id": "heidegger",
+   "name": "Martin Heidegger",
+   "short": "Heidegger",
+   "glyph": "·",
+   "when": "Being and Time, 1927",
+   "year": 1927,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "Dasein, thrown into a world it never chose.",
+   "read": [
+    {
+     "label": "Being and Time",
+     "href": "https://en.wikipedia.org/wiki/Being_and_Time"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "maslow",
+   "name": "Abraham Maslow",
+   "short": "Maslow",
+   "glyph": "·",
+   "when": "1943",
+   "year": 1943,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "The hierarchy of needs, which the channel turns upside down.",
+   "read": [
+    {
+     "label": "Maslow’s hierarchy of needs",
+     "href": "https://en.wikipedia.org/wiki/Maslow%27s_hierarchy_of_needs"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "discordia",
+   "name": "Discordianism",
+   "short": "Discordia",
+   "glyph": "·",
+   "when": "Principia Discordia, 1963–1965",
+   "year": 1965,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "Greg Hill and Kerry Thornley worship Eris, goddess of chaos, half as a joke.",
+   "read": [
+    {
+     "label": "Discordianism",
+     "href": "https://en.wikipedia.org/wiki/Discordianism"
+    },
+    {
+     "label": "Principia Discordia",
+     "href": "https://en.wikipedia.org/wiki/Principia_Discordia"
+    }
+   ],
+   "links": [],
+   "kind": "order"
+  },
+  {
+   "id": "satyananda",
+   "name": "Swami Satyananda",
+   "short": "Satyananda",
+   "glyph": "·",
+   "when": "Asana Pranayama Mudra Bandha, 1969",
+   "year": 1969,
+   "approx": false,
+   "worlds": [
+    "earth"
+   ],
+   "tier": "minor",
+   "spark": "The Bihar School’s manual of practice.",
+   "read": [
+    {
+     "label": "Satyananda Saraswati",
+     "href": "https://en.wikipedia.org/wiki/Satyananda_Saraswati"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "gurupapers",
+   "name": "The Guru Papers",
+   "short": "Guru Papers",
+   "glyph": "·",
+   "when": "Kramer & Alstad, 1993",
+   "year": 1993,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "A case against authoritarian spiritual hierarchies.",
+   "read": [],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "sg1",
+   "name": "Stargate SG-1",
+   "short": "SG-1",
+   "glyph": "·",
+   "when": "1997",
+   "year": 1997,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "Ancient gods as aliens, for ten seasons.",
+   "read": [
+    {
+     "label": "Stargate SG-1",
+     "href": "https://en.wikipedia.org/wiki/Stargate_SG-1"
+    }
+   ],
+   "links": [],
+   "kind": "media"
+  },
+  {
+   "id": "gcp",
+   "name": "Global Consciousness Project",
+   "short": "GCP",
+   "glyph": "·",
+   "when": "1998",
+   "year": 1998,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "Random number generators watched for the world’s mood.",
+   "read": [
+    {
+     "label": "Global Consciousness Project",
+     "href": "https://en.wikipedia.org/wiki/Global_Consciousness_Project"
+    }
+   ],
+   "links": [],
+   "kind": "order"
+  },
+  {
+   "id": "laszlo",
+   "name": "Ervin Laszlo",
+   "short": "Laszlo",
+   "glyph": "·",
+   "when": "Science and the Akashic Field, 2004",
+   "year": 2004,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "An information field under physics, named for the akasha.",
+   "read": [
+    {
+     "label": "Ervin László",
+     "href": "https://en.wikipedia.org/wiki/Ervin_L%C3%A1szl%C3%B3"
+    }
+   ],
+   "links": [],
+   "books": [
+    "Science and the Akashic Field"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "schafer",
+   "name": "Peter Schäfer",
+   "short": "Schäfer",
+   "glyph": "·",
+   "when": "The Origins of Jewish Mysticism, 2009",
+   "year": 2009,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "The ascent texts, read as scholarship.",
+   "read": [
+    {
+     "label": "Peter Schäfer",
+     "href": "https://en.wikipedia.org/wiki/Peter_Sch%C3%A4fer"
+    }
+   ],
+   "links": [],
+   "books": [
+    "The Origins of Jewish Mysticism",
+    "The Name of God in Jewish Thought"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "pythagoras",
+   "name": "Pythagoras",
+   "short": "Pythagoras",
+   "glyph": "·",
+   "when": "c. 530 BCE",
+   "year": -529,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "Number as the nature of things, and the music of the spheres.",
+   "read": [
+    {
+     "label": "Pythagoras",
+     "href": "https://en.wikipedia.org/wiki/Pythagoras"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "johncross",
+   "name": "John of the Cross",
+   "short": "John of the Cross",
+   "glyph": "·",
+   "when": "The Dark Night of the Soul, c. 1578",
+   "year": 1578,
+   "approx": true,
+   "worlds": [
+    "fire"
+   ],
+   "tier": "minor",
+   "spark": "The dark night: God felt as absence, on the way up.",
+   "read": [
+    {
+     "label": "Dark Night of the Soul",
+     "href": "https://en.wikipedia.org/wiki/Dark_Night_of_the_Soul"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "descartes",
+   "name": "René Descartes",
+   "short": "Descartes",
+   "glyph": "·",
+   "when": "Meditations, 1641",
+   "year": 1641,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "The doubting mind as the one sure thing.",
+   "read": [
+    {
+     "label": "René Descartes",
+     "href": "https://en.wikipedia.org/wiki/Ren%C3%A9_Descartes"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "kant",
+   "name": "Immanuel Kant",
+   "short": "Kant",
+   "glyph": "·",
+   "when": "Critique of Pure Reason, 1781",
+   "year": 1781,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "The mind shapes what it can know.",
+   "read": [
+    {
+     "label": "Immanuel Kant",
+     "href": "https://en.wikipedia.org/wiki/Immanuel_Kant"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "schopenhauer",
+   "name": "Arthur Schopenhauer",
+   "short": "Schopenhauer",
+   "glyph": "·",
+   "when": "The World as Will, 1818",
+   "year": 1818,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "minor",
+   "spark": "Blind will under every appearance.",
+   "read": [
+    {
+     "label": "Arthur Schopenhauer",
+     "href": "https://en.wikipedia.org/wiki/Arthur_Schopenhauer"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "freud",
+   "name": "Sigmund Freud",
+   "short": "Freud",
+   "glyph": "·",
+   "when": "The Interpretation of Dreams, 1900",
+   "year": 1900,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "The dream as a road into the unconscious.",
+   "read": [
+    {
+     "label": "The Interpretation of Dreams",
+     "href": "https://en.wikipedia.org/wiki/The_Interpretation_of_Dreams"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "elementals",
+   "name": "Elementals",
+   "short": "Elementals",
+   "glyph": "·",
+   "when": "Paracelsus, c. 1566",
+   "year": 1566,
+   "approx": true,
+   "worlds": [
+    "earth"
+   ],
+   "tier": "minor",
+   "spark": "Gnomes, undines, sylphs and salamanders: a spirit for each element.",
+   "read": [
+    {
+     "label": "Elemental",
+     "href": "https://en.wikipedia.org/wiki/Elemental"
+    }
+   ],
+   "links": [],
+   "kind": "myth"
+  },
+  {
+   "id": "bookoflies",
+   "name": "The Book of Lies",
+   "short": "Book of Lies",
+   "glyph": "·",
+   "when": "Crowley, 1912",
+   "year": 1912,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "Ninety-three short chapters, each a koan.",
+   "read": [
+    {
+     "label": "The Book of Lies",
+     "href": "https://en.wikipedia.org/wiki/The_Book_of_Lies"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "mkultra",
+   "name": "MK-Ultra",
+   "short": "MK-Ultra",
+   "glyph": "·",
+   "when": "CIA, 1953–1973",
+   "year": 1953,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "The CIA’s mind-control research, read as a study in suggestion.",
+   "read": [
+    {
+     "label": "MKUltra",
+     "href": "https://en.wikipedia.org/wiki/MKUltra"
+    }
+   ],
+   "links": [],
+   "kind": "order"
+  },
+  {
+   "id": "psychedelics",
+   "name": "Ayahuasca & DMT",
+   "short": "DMT",
+   "glyph": "·",
+   "when": "Strassman, 2000",
+   "year": 2000,
+   "approx": false,
+   "worlds": [
+    "earth"
+   ],
+   "tier": "minor",
+   "spark": "The spirit molecule and the vine of the soul.",
+   "read": [
+    {
+     "label": "Ayahuasca",
+     "href": "https://en.wikipedia.org/wiki/Ayahuasca"
+    },
+    {
+     "label": "DMT",
+     "href": "https://en.wikipedia.org/wiki/Dimethyltryptamine"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "dmc",
+   "name": "Devil May Cry",
+   "short": "Devil May Cry",
+   "glyph": "·",
+   "when": "2001",
+   "year": 2001,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "Demon hunters, and a devil who weeps.",
+   "read": [
+    {
+     "label": "Devil May Cry",
+     "href": "https://en.wikipedia.org/wiki/Devil_May_Cry"
+    }
+   ],
+   "links": [],
+   "kind": "media"
+  },
+  {
+   "id": "mgr",
+   "name": "Metal Gear Rising",
+   "short": "Metal Gear Rising",
+   "glyph": "·",
+   "when": "2013",
+   "year": 2013,
+   "approx": false,
+   "worlds": [
+    "water"
+   ],
+   "tier": "minor",
+   "spark": "Senator Armstrong’s speech, taken more seriously than anyone intended.",
+   "read": [
+    {
+     "label": "Metal Gear Rising: Revengeance",
+     "href": "https://en.wikipedia.org/wiki/Metal_Gear_Rising:_Revengeance"
+    }
+   ],
+   "links": [],
+   "kind": "media"
+  },
+  {
+   "id": "lucid",
+   "name": "Lucid dreaming",
+   "short": "Lucid dreams",
+   "glyph": "·",
+   "when": "modern practice",
+   "year": 1968,
+   "approx": true,
+   "worlds": [
+    "earth"
+   ],
+   "tier": "minor",
+   "spark": "Waking inside the dream; the channel argues it competes with astral projection.",
+   "read": [
+    {
+     "label": "Lucid dream",
+     "href": "https://en.wikipedia.org/wiki/Lucid_dream"
+    }
+   ],
+   "links": [],
+   "kind": "practice"
+  },
+  {
+   "id": "apocryphon",
+   "name": "The Secret Book of John",
+   "short": "Apocryphon of John",
+   "glyph": "·",
+   "when": "c. 180",
+   "year": 180,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Yaldabaoth, the blind creator.",
+   "read": [
+    {
+     "label": "Apocryphon of John",
+     "href": "https://en.wikipedia.org/wiki/Apocryphon_of_John"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "mandaeans",
+   "name": "The Mandaeans",
+   "short": "Mandaeans",
+   "glyph": "·",
+   "when": "from c. 200",
+   "year": 200,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The last living Gnostics, baptising in running water.",
+   "read": [
+    {
+     "label": "Mandaeism",
+     "href": "https://en.wikipedia.org/wiki/Mandaeism"
+    }
+   ],
+   "links": [],
+   "kind": "order"
+  },
+  {
+   "id": "pistis",
+   "name": "Pistis Sophia",
+   "short": "Pistis Sophia",
+   "glyph": "·",
+   "when": "c. 300",
+   "year": 300,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "A Gnostic dialogue with the risen Christ.",
+   "read": [
+    {
+     "label": "Pistis Sophia",
+     "href": "https://en.wikipedia.org/wiki/Pistis_Sophia"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "abhinavagupta",
+   "name": "Abhinavagupta",
+   "short": "Abhinavagupta",
+   "glyph": "·",
+   "when": "c. 1000",
+   "year": 1000,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Kashmir Shaivism’s great systematiser.",
+   "read": [
+    {
+     "label": "Abhinavagupta",
+     "href": "https://en.wikipedia.org/wiki/Abhinavagupta"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "arsnotoria",
+   "name": "Ars Notoria",
+   "short": "Ars Notoria",
+   "glyph": "·",
+   "when": "13th century",
+   "year": 1225,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Prayers for instant learning, under Solomon’s name.",
+   "read": [
+    {
+     "label": "Ars Notoria",
+     "href": "https://en.wikipedia.org/wiki/Ars_Notoria"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "splendor",
+   "name": "Splendor Solis",
+   "short": "Splendor Solis",
+   "glyph": "·",
+   "when": "c. 1532",
+   "year": 1532,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Illuminated alchemy in twenty-two plates.",
+   "read": [
+    {
+     "label": "Splendor Solis",
+     "href": "https://en.wikipedia.org/wiki/Splendor_Solis"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "atalanta",
+   "name": "Atalanta Fugiens",
+   "short": "Atalanta Fugiens",
+   "glyph": "·",
+   "when": "1617",
+   "year": 1617,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Michael Maier’s alchemical emblems, each set to music.",
+   "read": [
+    {
+     "label": "Atalanta Fugiens",
+     "href": "https://en.wikipedia.org/wiki/Atalanta_Fugiens"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
+   "id": "boehme",
+   "name": "Jakob Böhme",
+   "short": "Böhme",
+   "glyph": "·",
+   "when": "Forty Questions of the Soul, 1620",
+   "year": 1620,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The cobbler mystic.",
+   "read": [
+    {
+     "label": "Jakob Böhme",
+     "href": "https://en.wikipedia.org/wiki/Jakob_B%C3%B6hme"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "swedenborg",
+   "name": "Emanuel Swedenborg",
+   "short": "Swedenborg",
+   "glyph": "·",
+   "when": "Heaven and Hell, 1758",
+   "year": 1758,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Reports from the other side.",
+   "read": [
+    {
+     "label": "Emanuel Swedenborg",
+     "href": "https://en.wikipedia.org/wiki/Emanuel_Swedenborg"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "levi",
+   "name": "Éliphas Lévi",
+   "short": "Lévi",
+   "glyph": "·",
+   "when": "Dogme et Rituel, 1854–1856",
+   "year": 1855,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The occult revival’s grammar of magic.",
+   "read": [
+    {
+     "label": "Éliphas Lévi",
+     "href": "https://en.wikipedia.org/wiki/%C3%89liphas_L%C3%A9vi"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "gurdjieff",
+   "name": "G. I. Gurdjieff",
+   "short": "Gurdjieff",
+   "glyph": "·",
+   "when": "the Fourth Way, 1910s",
+   "year": 1915,
+   "approx": true,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The work on oneself.",
+   "read": [
+    {
+     "label": "George Gurdjieff",
+     "href": "https://en.wikipedia.org/wiki/George_Gurdjieff"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "yeats",
+   "name": "W. B. Yeats",
+   "short": "Yeats",
+   "glyph": "·",
+   "when": "A Vision, 1925",
+   "year": 1925,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The gyres and the phases of the moon.",
+   "read": [
+    {
+     "label": "A Vision",
+     "href": "https://en.wikipedia.org/wiki/A_Vision"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "fortune",
+   "name": "Dion Fortune",
+   "short": "Dion Fortune",
+   "glyph": "·",
+   "when": "The Mystical Qabalah, 1935",
+   "year": 1935,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The Tree of Life taught in plain English.",
+   "read": [
+    {
+     "label": "Dion Fortune",
+     "href": "https://en.wikipedia.org/wiki/Dion_Fortune"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "regardie",
+   "name": "Israel Regardie",
+   "short": "Regardie",
+   "glyph": "·",
+   "when": "The Golden Dawn, 1937–1940",
+   "year": 1938,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The Golden Dawn’s rituals laid open.",
+   "read": [
+    {
+     "label": "Israel Regardie",
+     "href": "https://en.wikipedia.org/wiki/Israel_Regardie"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "evola",
+   "name": "Julius Evola",
+   "short": "Evola",
+   "glyph": "·",
+   "when": "The Doctrine of Awakening, 1943",
+   "year": 1943,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Early Buddhism read as an ascetic path.",
+   "read": [
+    {
+     "label": "The Doctrine of Awakening",
+     "href": "https://en.wikipedia.org/wiki/The_Doctrine_of_Awakening"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "yogananda",
+   "name": "Paramahansa Yogananda",
+   "short": "Yogananda",
+   "glyph": "·",
+   "when": "Autobiography of a Yogi, 1946",
+   "year": 1946,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Kriya yoga carried to the West.",
+   "read": [
+    {
+     "label": "Autobiography of a Yogi",
+     "href": "https://en.wikipedia.org/wiki/Autobiography_of_a_Yogi"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "watts",
+   "name": "Alan Watts",
+   "short": "Watts",
+   "glyph": "·",
+   "when": "The Way of Zen, 1957",
+   "year": 1957,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Zen for the West.",
+   "read": [
+    {
+     "label": "Alan Watts",
+     "href": "https://en.wikipedia.org/wiki/Alan_Watts"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "castaneda",
+   "name": "Carlos Castaneda",
+   "short": "Castaneda",
+   "glyph": "·",
+   "when": "The Teachings of Don Juan, 1968",
+   "year": 1968,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "A sorcerer’s apprenticeship, true or not.",
+   "read": [
+    {
+     "label": "Carlos Castaneda",
+     "href": "https://en.wikipedia.org/wiki/Carlos_Castaneda"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "pynchon",
+   "name": "Thomas Pynchon",
+   "short": "Pynchon",
+   "glyph": "·",
+   "when": "Gravity’s Rainbow, 1973",
+   "year": 1973,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "Paranoia as method.",
+   "read": [
+    {
+     "label": "Gravity’s Rainbow",
+     "href": "https://en.wikipedia.org/wiki/Gravity%27s_Rainbow"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "pkd",
+   "name": "Philip K. Dick",
+   "short": "Philip K. Dick",
+   "glyph": "·",
+   "when": "VALIS, 1981",
+   "year": 1981,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "A pink beam, and a Gnostic in Orange County.",
+   "read": [
+    {
+     "label": "VALIS",
+     "href": "https://en.wikipedia.org/wiki/Valis_(novel)"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  },
+  {
+   "id": "mckenna",
+   "name": "Terence McKenna",
+   "short": "McKenna",
+   "glyph": "·",
+   "when": "Food of the Gods, 1992",
+   "year": 1992,
+   "approx": false,
+   "worlds": [
+    "air"
+   ],
+   "tier": "noted",
+   "spark": "The stoned ape and the archaic revival.",
+   "read": [
+    {
+     "label": "Terence McKenna",
+     "href": "https://en.wikipedia.org/wiki/Terence_McKenna"
+    }
+   ],
+   "links": [],
+   "kind": "person"
+  }
+ ],
+ "edges": [
+  [
+   "jeshurun",
+   "bezalel",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "enoch",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "hermes",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "temple",
+   "legend"
+  ],
+  [
+   "bezalel",
+   "paracelsus",
+   "legend"
+  ],
+  [
+   "zoroaster",
+   "enoch",
+   "legend"
+  ],
+  [
+   "zoroaster",
+   "florence",
+   "record"
+  ],
+  [
+   "enoch",
+   "jesus",
+   "record"
+  ],
+  [
+   "enoch",
+   "luria",
+   "record"
+  ],
+  [
+   "enoch",
+   "dee",
+   "record"
+  ],
+  [
+   "jesus",
+   "nag",
+   "record"
+  ],
+  [
+   "jesus",
+   "templars",
+   "record"
+  ],
+  [
+   "hermes",
+   "nag",
+   "record"
+  ],
+  [
+   "hermes",
+   "florence",
+   "record"
+  ],
+  [
+   "hermes",
+   "kybalion",
+   "legend"
+  ],
+  [
+   "hermes",
+   "you",
+   "legend"
+  ],
+  [
+   "temple",
+   "templars",
+   "record"
+  ],
+  [
+   "temple",
+   "masonry",
+   "legend"
+  ],
+  [
+   "hassan",
+   "templars",
+   "legend"
+  ],
+  [
+   "hassan",
+   "raw",
+   "record"
+  ],
+  [
+   "templars",
+   "rosy",
+   "legend"
+  ],
+  [
+   "templars",
+   "masonry",
+   "legend"
+  ],
+  [
+   "florence",
+   "bruno",
+   "record"
+  ],
+  [
+   "florence",
+   "gd",
+   "record"
+  ],
+  [
+   "paracelsus",
+   "rosy",
+   "record"
+  ],
+  [
+   "dee",
+   "rosy",
+   "record"
+  ],
+  [
+   "dee",
+   "gd",
+   "record"
+  ],
+  [
+   "luria",
+   "zevi",
+   "record"
+  ],
+  [
+   "luria",
+   "gd",
+   "record"
+  ],
+  [
+   "zevi",
+   "frank",
+   "record"
+  ],
+  [
+   "frank",
+   "you",
+   "legend"
+  ],
+  [
+   "rosy",
+   "illuminati",
+   "legend"
+  ],
+  [
+   "rosy",
+   "gd",
+   "legend"
+  ],
+  [
+   "masonry",
+   "illuminati",
+   "record"
+  ],
+  [
+   "masonry",
+   "gd",
+   "record"
+  ],
+  [
+   "illuminati",
+   "raw",
+   "record"
+  ],
+  [
+   "bardo",
+   "leary",
+   "record"
+  ],
+  [
+   "gd",
+   "crowley",
+   "record"
+  ],
+  [
+   "crowley",
+   "raw",
+   "record"
+  ],
+  [
+   "crowley",
+   "carroll",
+   "record"
+  ],
+  [
+   "leary",
+   "raw",
+   "record"
+  ],
+  [
+   "monroe",
+   "stargate",
+   "record"
+  ],
+  [
+   "monroe",
+   "you",
+   "record"
+  ],
+  [
+   "stargate",
+   "you",
+   "record"
+  ],
+  [
+   "carroll",
+   "you",
+   "record"
+  ],
+  [
+   "kybalion",
+   "you",
+   "record"
+  ],
+  [
+   "raw",
+   "you",
+   "record"
+  ],
+  [
+   "gd",
+   "tattva",
+   "record"
+  ],
+  [
+   "tattva",
+   "you",
+   "record"
+  ],
+  [
+   "upanishads",
+   "tattva",
+   "record"
+  ],
+  [
+   "shakta",
+   "kundalini",
+   "record"
+  ],
+  [
+   "kundalini",
+   "avalon",
+   "record"
+  ],
+  [
+   "kundalini",
+   "swamirama",
+   "record"
+  ],
+  [
+   "kundalini",
+   "you",
+   "record"
+  ],
+  [
+   "avalon",
+   "you",
+   "record"
+  ],
+  [
+   "swamirama",
+   "you",
+   "record"
+  ],
+  [
+   "shakta",
+   "you",
+   "record"
+  ],
+  [
+   "zohar",
+   "luria",
+   "record"
+  ],
+  [
+   "zohar",
+   "florence",
+   "record"
+  ],
+  [
+   "zohar",
+   "gd",
+   "record"
+  ],
+  [
+   "zohar",
+   "you",
+   "record"
+  ],
+  [
+   "zohar",
+   "evangelion",
+   "record"
+  ],
+  [
+   "hermes",
+   "alchemy",
+   "record"
+  ],
+  [
+   "alchemy",
+   "paracelsus",
+   "record"
+  ],
+  [
+   "alchemy",
+   "rosy",
+   "record"
+  ],
+  [
+   "alchemy",
+   "jung",
+   "record"
+  ],
+  [
+   "alchemy",
+   "you",
+   "record"
+  ],
+  [
+   "astrology",
+   "hermes",
+   "record"
+  ],
+  [
+   "zoroaster",
+   "astrology",
+   "legend"
+  ],
+  [
+   "astrology",
+   "you",
+   "record"
+  ],
+  [
+   "jesus",
+   "theotokos",
+   "record"
+  ],
+  [
+   "theotokos",
+   "you",
+   "record"
+  ],
+  [
+   "rosy",
+   "hall",
+   "record"
+  ],
+  [
+   "masonry",
+   "hall",
+   "record"
+  ],
+  [
+   "hall",
+   "you",
+   "record"
+  ],
+  [
+   "jesus",
+   "dante",
+   "record"
+  ],
+  [
+   "dante",
+   "you",
+   "record"
+  ],
+  [
+   "aristotle",
+   "korzybski",
+   "record"
+  ],
+  [
+   "korzybski",
+   "raw",
+   "record"
+  ],
+  [
+   "korzybski",
+   "you",
+   "record"
+  ],
+  [
+   "korzybski",
+   "burroughs",
+   "record"
+  ],
+  [
+   "korzybski",
+   "nlp",
+   "record"
+  ],
+  [
+   "upanishads",
+   "gita",
+   "record"
+  ],
+  [
+   "upanishads",
+   "you",
+   "record"
+  ],
+  [
+   "epics",
+   "gita",
+   "record"
+  ],
+  [
+   "buddha",
+   "bardo",
+   "record"
+  ],
+  [
+   "buddha",
+   "zen",
+   "record"
+  ],
+  [
+   "buddha",
+   "you",
+   "record"
+  ],
+  [
+   "heraclitus",
+   "jesus",
+   "record"
+  ],
+  [
+   "heraclitus",
+   "you",
+   "record"
+  ],
+  [
+   "iching",
+   "taoism",
+   "record"
+  ],
+  [
+   "iching",
+   "you",
+   "record"
+  ],
+  [
+   "taoism",
+   "capra",
+   "record"
+  ],
+  [
+   "taoism",
+   "you",
+   "record"
+  ],
+  [
+   "gita",
+   "you",
+   "record"
+  ],
+  [
+   "aristotle",
+   "florence",
+   "record"
+  ],
+  [
+   "aristotle",
+   "you",
+   "record"
+  ],
+  [
+   "temple",
+   "ecclesiastes",
+   "legend"
+  ],
+  [
+   "ecclesiastes",
+   "you",
+   "record"
+  ],
+  [
+   "suntzu",
+   "you",
+   "record"
+  ],
+  [
+   "suntzu",
+   "musashi",
+   "legend"
+  ],
+  [
+   "egypt",
+   "hermes",
+   "legend"
+  ],
+  [
+   "egypt",
+   "you",
+   "record"
+  ],
+  [
+   "zen",
+   "you",
+   "record"
+  ],
+  [
+   "jesus",
+   "cloud",
+   "record"
+  ],
+  [
+   "cloud",
+   "you",
+   "record"
+  ],
+  [
+   "tarot",
+   "gd",
+   "record"
+  ],
+  [
+   "tarot",
+   "you",
+   "record"
+  ],
+  [
+   "temple",
+   "goetia",
+   "legend"
+  ],
+  [
+   "goetia",
+   "crowley",
+   "record"
+  ],
+  [
+   "goetia",
+   "you",
+   "record"
+  ],
+  [
+   "hypnosis",
+   "nlp",
+   "record"
+  ],
+  [
+   "hypnosis",
+   "you",
+   "record"
+  ],
+  [
+   "hegel",
+   "you",
+   "record"
+  ],
+  [
+   "zoroaster",
+   "nietzsche",
+   "record"
+  ],
+  [
+   "nietzsche",
+   "crowley",
+   "record"
+  ],
+  [
+   "nietzsche",
+   "camus",
+   "record"
+  ],
+  [
+   "nietzsche",
+   "you",
+   "record"
+  ],
+  [
+   "gd",
+   "abramelin",
+   "record"
+  ],
+  [
+   "abramelin",
+   "crowley",
+   "record"
+  ],
+  [
+   "abramelin",
+   "you",
+   "record"
+  ],
+  [
+   "dee",
+   "choronzon",
+   "record"
+  ],
+  [
+   "crowley",
+   "choronzon",
+   "record"
+  ],
+  [
+   "choronzon",
+   "you",
+   "record"
+  ],
+  [
+   "spare",
+   "carroll",
+   "record"
+  ],
+  [
+   "spare",
+   "you",
+   "record"
+  ],
+  [
+   "blavatsky",
+   "astral",
+   "record"
+  ],
+  [
+   "astral",
+   "monroe",
+   "record"
+  ],
+  [
+   "astral",
+   "you",
+   "record"
+  ],
+  [
+   "bruno",
+   "joyce",
+   "record"
+  ],
+  [
+   "joyce",
+   "raw",
+   "record"
+  ],
+  [
+   "joyce",
+   "you",
+   "record"
+  ],
+  [
+   "camus",
+   "you",
+   "record"
+  ],
+  [
+   "nag",
+   "jung",
+   "record"
+  ],
+  [
+   "jung",
+   "raw",
+   "record"
+  ],
+  [
+   "jung",
+   "you",
+   "record"
+  ],
+  [
+   "hassan",
+   "burroughs",
+   "record"
+  ],
+  [
+   "burroughs",
+   "raw",
+   "record"
+  ],
+  [
+   "burroughs",
+   "you",
+   "record"
+  ],
+  [
+   "faust",
+   "bulgakov",
+   "record"
+  ],
+  [
+   "bulgakov",
+   "you",
+   "record"
+  ],
+  [
+   "capra",
+   "you",
+   "record"
+  ],
+  [
+   "nlp",
+   "you",
+   "record"
+  ],
+  [
+   "bentov",
+   "you",
+   "record"
+  ],
+  [
+   "sheldrake",
+   "you",
+   "record"
+  ],
+  [
+   "nag",
+   "bertiaux",
+   "record"
+  ],
+  [
+   "crowley",
+   "bertiaux",
+   "record"
+  ],
+  [
+   "bertiaux",
+   "you",
+   "record"
+  ],
+  [
+   "markides",
+   "you",
+   "record"
+  ],
+  [
+   "hermes",
+   "markides",
+   "legend"
+  ],
+  [
+   "grof",
+   "you",
+   "record"
+  ],
+  [
+   "evangelion",
+   "you",
+   "record"
+  ],
+  [
+   "crowley",
+   "ford",
+   "record"
+  ],
+  [
+   "ford",
+   "you",
+   "record"
+  ],
+  [
+   "hicks",
+   "you",
+   "record"
+  ],
+  [
+   "dispenza",
+   "you",
+   "record"
+  ],
+  [
+   "muraresku",
+   "you",
+   "record"
+  ],
+  [
+   "plato",
+   "florence",
+   "record"
+  ],
+  [
+   "plato",
+   "you",
+   "record"
+  ],
+  [
+   "pythagoras",
+   "plato",
+   "record"
+  ],
+  [
+   "quran",
+   "you",
+   "record"
+  ],
+  [
+   "quran",
+   "hassan",
+   "record"
+  ],
+  [
+   "gd",
+   "banishing",
+   "record"
+  ],
+  [
+   "banishing",
+   "you",
+   "record"
+  ],
+  [
+   "goetia",
+   "evocation",
+   "record"
+  ],
+  [
+   "evocation",
+   "you",
+   "record"
+  ],
+  [
+   "pythagoras",
+   "you",
+   "record"
+  ],
+  [
+   "johncross",
+   "you",
+   "record"
+  ],
+  [
+   "descartes",
+   "you",
+   "record"
+  ],
+  [
+   "kant",
+   "you",
+   "record"
+  ],
+  [
+   "schopenhauer",
+   "nietzsche",
+   "record"
+  ],
+  [
+   "schopenhauer",
+   "you",
+   "record"
+  ],
+  [
+   "freud",
+   "jung",
+   "record"
+  ],
+  [
+   "freud",
+   "you",
+   "record"
+  ],
+  [
+   "paracelsus",
+   "elementals",
+   "record"
+  ],
+  [
+   "elementals",
+   "you",
+   "record"
+  ],
+  [
+   "crowley",
+   "bookoflies",
+   "record"
+  ],
+  [
+   "bookoflies",
+   "you",
+   "record"
+  ],
+  [
+   "mkultra",
+   "you",
+   "record"
+  ],
+  [
+   "psychedelics",
+   "you",
+   "record"
+  ],
+  [
+   "dmc",
+   "you",
+   "record"
+  ],
+  [
+   "mgr",
+   "you",
+   "record"
+  ],
+  [
+   "apkallu",
+   "enoch",
+   "legend"
+  ],
+  [
+   "orphic",
+   "dante",
+   "legend"
+  ],
+  [
+   "pgm",
+   "goetia",
+   "record"
+  ],
+  [
+   "nag",
+   "thunder",
+   "record"
+  ],
+  [
+   "augustine",
+   "you",
+   "record"
+  ],
+  [
+   "milton",
+   "you",
+   "record"
+  ],
+  [
+   "blake",
+   "you",
+   "record"
+  ],
+  [
+   "faust",
+   "you",
+   "record"
+  ],
+  [
+   "blavatsky",
+   "you",
+   "record"
+  ],
+  [
+   "heidegger",
+   "you",
+   "record"
+  ],
+  [
+   "maslow",
+   "you",
+   "record"
+  ],
+  [
+   "discordia",
+   "raw",
+   "record"
+  ],
+  [
+   "discordia",
+   "you",
+   "record"
+  ],
+  [
+   "satyananda",
+   "you",
+   "record"
+  ],
+  [
+   "gurupapers",
+   "you",
+   "record"
+  ],
+  [
+   "sg1",
+   "you",
+   "record"
+  ],
+  [
+   "gcp",
+   "you",
+   "record"
+  ],
+  [
+   "laszlo",
+   "you",
+   "record"
+  ],
+  [
+   "schafer",
+   "you",
+   "record"
+  ],
+  [
+   "lucid",
+   "you",
+   "record"
+  ],
+  [
+   "musashi",
+   "you",
+   "record"
+  ],
+  [
+   "mithras",
+   "you",
+   "record"
+  ],
+  [
+   "thunder",
+   "you",
+   "record"
+  ],
+  [
+   "orphic",
+   "you",
+   "record"
+  ],
+  [
+   "epics",
+   "you",
+   "record"
+  ],
+  [
+   "pgm",
+   "you",
+   "record"
+  ]
+ ]
+}

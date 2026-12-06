@@ -1,0 +1,454 @@
+/* The Golden Chain. Gold carries the chain itself; the four worlds stay
+   mineral and quiet, on pips, sparks and lane rules only. */
+.chain-page, .chain-ring {
+  --w-fire: #e4775f;
+  --w-air: #78a9c9;
+  --w-water: #aa82b8;
+  --w-earth: #78ad91;
+  --smoke: #b7b0c4;
+}
+.chain-kicker {
+  font-size: .74rem; letter-spacing: .32em; text-transform: uppercase;
+  color: var(--gold); margin: 0 0 .5rem;
+}
+.chain-epigraph { margin: .9rem 0 0; max-width: 34rem; }
+.chain-epigraph p { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--ink-dim); margin: 0; }
+.chain-epigraph cite { display: block; margin-top: .35rem; font-style: normal; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
+
+/* controls */
+.chain-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 1.4rem; margin: 0 0 1rem; }
+.chain-worlds { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.chain-controls button {
+  font: inherit; background: none; cursor: pointer; color: var(--ink-faint);
+  display: inline-flex; align-items: center; gap: .45rem;
+  border: 1px solid transparent; border-radius: 999px; padding: .38rem .85rem;
+  font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.chain-controls button small { font-size: .62rem; letter-spacing: .12em; color: var(--ink-faint); opacity: .7; text-transform: none; font-style: italic; }
+.chain-controls button:hover { color: var(--ink); }
+.chain-controls button[aria-pressed="true"] { color: var(--ink); border-color: var(--border-soft); background: rgba(201,162,75,.08); }
+.chain-worlds svg { width: 14px; height: 14px; }
+.chain-worlds [data-world="fire"] svg { color: var(--w-fire); }
+.chain-worlds [data-world="air"] svg { color: var(--w-air); }
+.chain-worlds [data-world="water"] svg { color: var(--w-water); }
+.chain-worlds [data-world="earth"] svg { color: var(--w-earth); }
+.chain-tools { display: inline-flex; gap: .3rem; }
+.chain-tools svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
+.chain-cal:hover svg { animation: chain-tick .9s steps(4) 1; }
+@keyframes chain-tick { 50% { transform: rotate(-12deg); } }
+
+/* stage */
+.chain-stage { position: relative; }
+.chain-scroller {
+  overflow-x: auto; overflow-y: hidden; cursor: grab;
+  border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  scrollbar-width: thin; scrollbar-color: var(--gold-deep) transparent;
+}
+.chain-scroller.dragging { cursor: grabbing; }
+.chain-track { display: inline-block; vertical-align: top; }
+.chain-svg { display: block; width: 3320px; height: 560px; max-width: none; user-select: none; transition: opacity .35s ease; }
+.chain-svg.fading { opacity: 0; }
+.chain-page.mesh .chain-scroller { overflow: hidden; cursor: default; -webkit-mask-image: none; mask-image: none; }
+.chain-page.mesh .chain-track { display: block; padding: 0 !important; }
+.chain-page.mesh .chain-svg { width: 100%; height: auto; aspect-ratio: 1 / 1; max-width: 980px; margin: 0 auto; }
+.chain-page.mesh .eras, .chain-page.mesh .lanes { display: none; }
+.chain-page:not(.mesh) .orbits { display: none; }
+
+.chain-svg .era line { stroke: rgba(201,162,75,.13); stroke-dasharray: 2 7; }
+.chain-svg .era .e-name { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; fill: var(--ink-faint); }
+.chain-svg .era .e-span { font-family: var(--serif); font-style: italic; font-size: 13px; fill: var(--gold-deep); }
+.chain-svg .lane { stroke-width: 1; opacity: .2; stroke-dasharray: 1 5; }
+.chain-svg .lane-name { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; opacity: .75; }
+.chain-svg .lane.margin { stroke: var(--smoke); opacity: .14; }
+
+/* the orbits: chains around the present, and a fainter system beyond */
+.chain-svg .system { fill: url(#chain-system); stroke: rgba(201,162,75,.12); stroke-width: 1; }
+.chain-svg .o-rail { fill: none; stroke: var(--gold-deep); stroke-width: 5; stroke-dasharray: 12 6; stroke-linecap: round; opacity: .32; }
+.chain-svg .o-bore { fill: none; stroke: #0d0b08; stroke-width: 1.8; stroke-dasharray: 12 6; stroke-linecap: round; }
+.chain-svg .o-faint { fill: none; stroke: rgba(201,162,75,.13); stroke-width: 1; stroke-dasharray: 1 6; }
+.chain-svg .unknown { fill: rgba(242,234,217,.1); }
+
+/* attested: forged, double-railed, sealed. claimed: a wavering smoke thread. */
+.chain-svg .edge { transition: opacity .3s ease; }
+.chain-svg .edge path { fill: none; }
+.chain-svg .edge .hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: help; }
+.chain-svg .edge.attested .rail { stroke: url(#chain-gold); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 12 6; opacity: .85; }
+.chain-svg .edge.attested .bore { stroke: #0d0b08; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 12 6; }
+.chain-svg .edge.claimed .rail { stroke: var(--smoke); stroke-width: 1.15; stroke-opacity: .5; stroke-linecap: round; }
+.chain-svg .edge.claimed .bore { display: none; }
+.chain-svg .seal { fill: var(--gold); stroke: #0d0b08; stroke-width: 1; }
+.chain-svg .witness { fill: #0d0b08; stroke: var(--smoke); stroke-width: 1; stroke-opacity: .7; }
+.chain-svg .edge:hover .rail, .chain-svg .edge.hot .rail { opacity: 1; stroke-opacity: .95; }
+.chain-svg .edge.claimed:hover .rail, .chain-svg .edge.claimed.hot .rail { stroke-width: 1.8; }
+
+.chain-svg .chime {
+  pointer-events: none; fill: none; stroke: var(--gold-bright); stroke-width: 1.4;
+  transform-box: fill-box; transform-origin: center;
+  animation: chain-chime 1.3s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes chain-chime { from { transform: scale(.6); opacity: .95; } to { transform: scale(3.4); opacity: 0; } }
+
+/* nodes */
+.chain-svg .node { cursor: pointer; outline: none; transition: opacity .3s ease; }
+.chain-svg .node .disc { fill: #120f0a; stroke: var(--gold); stroke-width: 1.3; transition: stroke .2s, fill .2s; }
+.chain-svg .node .ring { fill: none; stroke: var(--gold-deep); stroke-width: .8; stroke-dasharray: 1 3; }
+.chain-svg .node.knot .ring { stroke-dasharray: none; stroke-width: 1; }
+.chain-svg .node .glyph {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
+  font-size: 17px; fill: var(--gold-bright); text-anchor: middle; dominant-baseline: central;
+}
+.chain-svg .node.knot .glyph { font-size: 21px; }
+.chain-svg .node .glyph.num { font-family: var(--serif); font-size: 18px; font-weight: 600; }
+.chain-svg .node .label { font-family: var(--serif); font-size: 14px; fill: var(--ink-dim); text-anchor: middle; }
+.chain-svg .node .yr { font-family: var(--serif); font-style: italic; font-size: 11.5px; fill: var(--gold-deep); text-anchor: middle; }
+.chain-svg .node:hover .disc, .chain-svg .node:focus-visible .disc { stroke: var(--gold-bright); fill: #1d170e; }
+.chain-svg .node:focus-visible .ring { stroke: var(--gold-bright); stroke-dasharray: none; }
+.chain-svg .node.selected .disc { fill: #2a2010; stroke: var(--gold-bright); stroke-width: 2.4; }
+.chain-svg .node.selected .label { fill: var(--ink); }
+.chain-svg .node.future:not(.lit) { opacity: .22; }
+.chain-svg .edge.future:not(.lit) { opacity: .06; }
+
+/* the margins: noted, never central */
+.chain-svg .node.faint { opacity: .5; }
+.chain-svg .node.faint .disc { stroke: var(--gold-deep); stroke-width: 1; }
+.chain-svg .node.faint .ring { display: none; }
+.chain-svg .node.faint .glyph { font-size: 10px; fill: var(--ink-faint); }
+.chain-svg .node.faint .label { font-size: 11px; fill: var(--ink-faint); }
+.chain-svg .node.faint .yr { font-size: 9.5px; }
+.chain-svg .node.faint:hover, .chain-svg .node.faint:focus-visible, .chain-svg .node.faint.selected { opacity: 1; }
+.chain-svg .edge.faint { opacity: .35; }
+.chain-svg .node.core .disc { stroke-width: 2; fill: #1a140b; filter: drop-shadow(0 0 14px rgba(232,200,135,.35)); }
+.chain-svg .node.core .glyph { font-size: 28px; }
+.chain-svg .saturn { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .75; }
+.chain-svg .saturn-spin { transform-box: fill-box; transform-origin: center; animation: chain-saturn 14s ease-in-out infinite alternate; }
+@keyframes chain-saturn { from { transform: rotate(-24deg); } to { transform: rotate(-8deg); } }
+
+/* tracing */
+.chain-svg.tracing .edge, .chain-svg.tracing .node { opacity: .14; }
+.chain-svg.tracing .edge.lit, .chain-svg.tracing .node.lit { opacity: 1; }
+.chain-svg.tracing .edge.lit.attested .rail { stroke: var(--gold-bright); }
+.chain-svg.tracing .edge.lit.claimed .rail { stroke-opacity: .95; }
+.chain-svg[data-world] .node.off { opacity: .12; }
+
+/* the timeline's present, fixed mid-view */
+.chain-now { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; pointer-events: none; z-index: 2; }
+.chain-now[hidden] { display: none; }
+.chain-now i { position: absolute; top: 62px; bottom: 26px; left: 0; border-left: 1px dashed rgba(201,162,75,.5); }
+.chain-now b { position: absolute; bottom: 20px; left: -7px; width: 12px; height: 12px; transform: rotate(45deg); background: #1b150c; border: 1px solid var(--gold-bright); }
+.chain-now span { position: absolute; bottom: 16px; left: 14px; white-space: nowrap; font-family: var(--serif); font-size: 1rem; color: var(--gold-bright); }
+
+/* tooltip */
+.chain-tip {
+  position: absolute; pointer-events: none; z-index: 3;
+  background: rgba(13,11,8,.94); border: 1px solid var(--border-soft); border-radius: 4px;
+  padding: .35rem .6rem; font-size: .82rem; color: var(--ink); white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+.chain-tip em { display: block; font-style: normal; font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.chain-tip em.claimed { color: var(--smoke); }
+
+/* the calendar ring */
+.chain-ring {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(13,11,8,.9) 30%, rgba(13,11,8,.65) 70%);
+  animation: chain-fade .35s ease both;
+}
+.chain-ring[hidden] { display: none; }
+@keyframes chain-fade { from { opacity: 0; } }
+.chain-ring svg { width: min(440px, 92%); height: auto; overflow: visible; }
+.chain-ring .dial { transition: transform 1.1s cubic-bezier(.2,.8,.2,1); transform-origin: 220px 220px; }
+.chain-ring .slow { transform-origin: 220px 220px; animation: chain-turn 90s linear infinite; }
+.chain-ring .slow.rev { animation-duration: 140s; animation-direction: reverse; }
+@keyframes chain-turn { to { transform: rotate(360deg); } }
+.chain-ring circle, .chain-ring .spoke { fill: none; stroke: var(--gold-deep); stroke-width: .8; }
+.chain-ring .fine { stroke-dasharray: 1 4; }
+.chain-ring .cal { cursor: pointer; }
+.chain-ring .cal text { font-family: var(--serif); font-size: 15px; fill: var(--ink-dim); text-anchor: middle; dominant-baseline: central; transition: fill .2s; }
+.chain-ring .cal:hover text, .chain-ring .cal:focus-visible text { fill: var(--gold-bright); }
+.chain-ring .cal.on text { fill: var(--gold-bright); font-weight: 600; }
+.chain-ring .cal { outline: none; }
+.chain-ring .core-name { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; fill: var(--gold); text-anchor: middle; }
+.chain-ring .core-year { font-family: var(--serif); font-size: 30px; fill: var(--ink); text-anchor: middle; }
+
+/* the card */
+.chain-card { max-width: 46rem; margin: 2rem 0 0; min-height: 15rem; display: grid; grid-template-columns: 4.2rem 1fr; gap: 0 1.2rem; }
+.chain-card[hidden] { display: none; }
+.chain-card .c-glyph {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
+  width: 4.2rem; height: 4.2rem; border-radius: 50%; border: 1px solid var(--gold);
+  display: grid; place-items: center; font-size: 1.9rem; color: var(--gold-bright);
+  box-shadow: 0 0 28px rgba(201,162,75,.18);
+}
+.chain-card h2 { font-size: 1.7rem; margin: 0; line-height: 1.15; }
+.chain-card .c-when { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint); margin: .35rem 0 .6rem; }
+.chain-card .c-when b { font-weight: 400; color: var(--gold); letter-spacing: .08em; text-transform: none; font-family: var(--serif); font-style: italic; font-size: .95rem; }
+.chain-card .c-worlds { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 .9rem; font-size: .76rem; letter-spacing: .1em; color: var(--ink-dim); }
+.chain-card .c-worlds span { display: inline-flex; align-items: center; gap: .35rem; }
+.chain-card .c-worlds svg { width: 13px; height: 13px; }
+.chain-card .c-spark { color: var(--ink-dim); line-height: 1.7; margin: 0 0 1rem; font-size: 1.02rem; }
+.chain-card .c-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .5rem; margin: .45rem 0; }
+.chain-card .c-row > b { font-weight: 400; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); min-width: 6.5rem; }
+.chain-card .c-row button {
+  font: inherit; font-size: .86rem; color: var(--ink-dim); background: none; cursor: pointer;
+  border: 1px solid var(--border-soft); border-radius: 999px; padding: .15rem .7rem;
+}
+.chain-card .c-row button.claimed { border-style: dashed; border-color: rgba(183,176,196,.45); }
+.chain-card .c-row button:hover { color: var(--gold-bright); border-color: var(--gold); }
+.chain-card .c-row a { font-size: .9rem; text-decoration: none; }
+.chain-card .c-row a.out::after { content: " ↗"; color: var(--ink-faint); font-size: .8em; }
+.chain-card .c-row a.in::before { content: "↳ "; color: var(--ink-faint); }
+.chain-card > .c-body { grid-column: 2; }
+
+@media (max-width: 640px) {
+  .chain-svg { width: 2767px; height: 467px; }
+  .chain-card { grid-template-columns: 3.2rem 1fr; }
+  .chain-card .c-glyph { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
+  .chain-controls button small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chain-svg .saturn-spin, .chain-ring .slow, .chain-svg .chime { animation: none; }
+  .chain-ring .dial { transition: none; }
+}
+
+/* at rest the orbits lead; a traced line takes the light back */
+.chain-page.mesh .edge.attested .rail { opacity: .42; }
+.chain-page.mesh .edge:hover .rail, .chain-page.mesh .edge.hot .rail,
+.chain-page.mesh .chain-svg.tracing .edge.lit .rail { opacity: 1; }
+
+/* the margins whisper until asked */
+.chain-svg .node.faint .label, .chain-svg .node.faint .yr { opacity: 0; transition: opacity .2s; }
+.chain-svg .node.faint:hover .label, .chain-svg .node.faint:hover .yr,
+.chain-svg .node.faint:focus-visible .label, .chain-svg .node.faint.selected .label, .chain-svg .node.faint.selected .yr,
+.chain-svg.tracing .node.faint.lit .label { opacity: 1; }
+.chain-svg .node.t-read .disc { stroke: var(--smoke); stroke-dasharray: 2 2; }
+.chain-svg .node.t-noted .disc { stroke-dasharray: 1 2; }
+.chain-svg .node.t-contributor .label { font-size: 12.5px; }
+.chain-svg .node.t-contributor .glyph { font-size: 14px; }
+.chain-card .c-tier { font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border-soft); border-radius: 999px; padding: .05rem .55rem; }
+.chain-card .c-shelf span { font-size: .88rem; color: var(--ink-dim); }
+.chain-card .c-shelf span + span::before { content: "· "; color: var(--ink-faint); }
+.chain-card .c-shelf i { color: var(--ink); }
+
+/* kinds: shape and outline say what a link is; gold stays with the chain */
+.chain-page, .chain-card {
+  --k-text: #9a6b43; --k-person: #b8aa91; --k-order: #667b8c;
+  --k-practice: #647f70; --k-myth: #995766; --k-media: #a87562;
+}
+.chain-svg .node.k-text { --k: var(--k-text); }
+.chain-svg .node.k-person { --k: var(--k-person); }
+.chain-svg .node.k-order { --k: var(--k-order); }
+.chain-svg .node.k-practice { --k: var(--k-practice); }
+.chain-svg .node.k-myth { --k: var(--k-myth); }
+.chain-svg .node.k-media { --k: var(--k-media); }
+.chain-svg .node .disc { fill: #110e0a; stroke: var(--k, var(--gold)); stroke-width: 1.6; }
+.chain-svg .node.k-text .disc { fill: #1a110a; }
+.chain-svg .node .glyph { fill: var(--ink); }
+.chain-svg .node.selected .glyph, .chain-svg .node.core .glyph { fill: var(--gold-bright); }
+.chain-svg .node.core .disc { stroke: var(--gold-bright); }
+.chain-svg .node .ring { display: none; }
+.chain-svg .node:focus-visible .ring, .chain-svg .node.selected .ring { display: block; stroke: var(--gold-bright); stroke-dasharray: none; }
+.chain-svg .node.selected .disc { stroke: var(--gold-bright); fill: #241a0d; }
+.chain-svg .node:hover .disc { stroke: var(--gold-bright); }
+.chain-svg .node .echo { fill: none; stroke: var(--k-myth); stroke-width: .8; stroke-dasharray: 3 3; opacity: .55; }
+.chain-svg .node.t-read .disc { stroke: var(--k-text); stroke-dasharray: 2 2; }
+.chain-svg .node.unkind { opacity: .12; }
+
+/* the cabinet of specimens */
+.chain-kinds { display: inline-flex; gap: .1rem; }
+.chain-kinds .kind { position: relative; padding: .3rem .35rem !important; }
+.chain-kinds .kind svg { width: 20px; height: 20px; }
+.chain-kinds .kind path { fill: #110e0a; stroke-width: 2; }
+.chain-kinds .k-text path { stroke: var(--k-text); fill: #1a110a; }
+.chain-kinds .k-person path { stroke: var(--k-person); }
+.chain-kinds .k-order path { stroke: var(--k-order); }
+.chain-kinds .k-practice path { stroke: var(--k-practice); }
+.chain-kinds .k-myth path { stroke: var(--k-myth); }
+.chain-kinds .k-media path { stroke: var(--k-media); }
+.chain-kinds .kind::after {
+  content: attr(data-name); position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%);
+  white-space: nowrap; font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-dim);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.chain-kinds .kind:hover::after, .chain-kinds .kind:focus-visible::after, .chain-kinds .kind[aria-pressed="true"]::after { opacity: 1; }
+.chain-card .c-kind { font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; border-radius: 999px; padding: .05rem .55rem; border: 1px solid; }
+.chain-card .c-kind.k-text { color: var(--k-text); } .chain-card .c-kind.k-person { color: var(--k-person); }
+.chain-card .c-kind.k-order { color: var(--k-order); } .chain-card .c-kind.k-practice { color: var(--k-practice); }
+.chain-card .c-kind.k-myth { color: var(--k-myth); } .chain-card .c-kind.k-media { color: var(--k-media); }
+
+/* a hundred spokes run into the centre; at rest they stay a haze */
+.chain-page.mesh .edge.to-core { opacity: .16; }
+.chain-page.mesh .edge.faint { opacity: .08; }
+.chain-page.mesh .chain-svg.tracing .edge.lit { opacity: 1; }
+.chain-page:not(.mesh) .edge.to-core { opacity: .07; }
+.chain-page:not(.mesh) .edge.faint { opacity: .1; }
+.chain-page:not(.mesh) .chain-svg.tracing .edge.lit { opacity: 1; }
+
+/* layers: the still scene, the sparks' canvas above it, the chimes on top;
+   a moving spark never repaints the chains */
+.chain-stack { position: relative; }
+.chain-page .chain-svg.chain-live {
+  position: absolute; left: 0; top: 0; width: 100% !important; height: 100% !important;
+  max-width: none !important; margin: 0 !important; aspect-ratio: auto !important;
+  pointer-events: none; will-change: transform; contain: strict;
+}
+.chain-page.mesh .chain-stack { max-width: 980px; margin: 0 auto; }
+.chain-page.mesh .chain-svg.scene { max-width: none; margin: 0; }
+.chain-svg.scene { contain: layout paint; }
+
+/* the great machine's rim */
+.chain-svg .rim-line { fill: none; stroke: rgba(201,162,75,.38); stroke-width: 1; }
+.chain-svg .rim-line.faint { stroke: rgba(201,162,75,.16); }
+.chain-svg .rim-ticks { fill: none; stroke: rgba(201,162,75,.5); stroke-width: 1; }
+.chain-svg .rim-ticks.fine { stroke: rgba(201,162,75,.28); }
+.chain-svg .rim-gear { fill: rgba(201,162,75,.05); stroke: rgba(201,162,75,.35); stroke-width: 1; stroke-linejoin: round; }
+.chain-svg .gear { transform-box: view-box; transform-origin: 50% 50%; }
+.chain-svg .gear-a { animation: chain-turn 720s linear infinite; }
+.chain-svg .gear-b { animation: chain-turn 300s linear infinite reverse; }
+.chain-svg .sign text {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
+  font-size: 26px; fill: var(--gold); text-anchor: middle; dominant-baseline: central; opacity: .8;
+}
+.chain-svg .sign:hover text { fill: var(--gold-bright); opacity: 1; }
+.chain-svg .sun-mark line { stroke: var(--gold-bright); stroke-width: 1.2; }
+.chain-svg .sun-mark circle { fill: var(--gold-bright); filter: drop-shadow(0 0 6px rgba(232,200,135,.7)); }
+@media (prefers-reduced-motion: reduce) { .chain-svg .gear { animation: none; } }
+
+/* ── the rim: stacked layers, faded and turned on the compositor ── */
+.chain-rim { position: absolute; inset: 0; pointer-events: none; }
+.chain-page:not(.mesh) .chain-rim { display: none; }
+.chain-rim .rim-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chain-rim .gear { transform-origin: 50% 50%; will-change: transform;
+  transition: transform .42s cubic-bezier(.3, 1.45, .55, 1); }
+.chain-rim .rim-line { fill: none; stroke: rgba(201,162,75,.36); stroke-width: 1; }
+.chain-rim .rim-line.faint { stroke: rgba(201,162,75,.16); }
+.chain-rim .rim-ticks { fill: none; stroke: rgba(201,162,75,.42); stroke-width: 1; }
+.chain-rim .rim-ticks.fine { stroke: rgba(201,162,75,.24); }
+.chain-rim .rim-gear { fill: rgba(201,162,75,.05); stroke: rgba(201,162,75,.32); stroke-width: 1; stroke-linejoin: round; }
+
+/* five faces take the band in turn, each fading through the next */
+.chain-rim .face {
+  opacity: 0; will-change: opacity;
+  animation: rim-face calc(var(--n) * var(--face-s, 16s)) linear infinite;
+  animation-delay: calc(var(--i) * var(--face-s, 16s) - var(--face-s, 16s) / 8);
+}
+@keyframes rim-face {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  20% { opacity: 1; }
+  24% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.chain-rim .f-band { stroke: none; }
+.chain-rim .f-zodiac .f-band { fill: rgba(201,162,75,.07); }
+.chain-rim .f-maya .f-band { fill: rgba(96,168,140,.08); }
+.chain-rim .f-clock .f-band { fill: rgba(242,234,217,.05); }
+.chain-rim .f-branch .f-band { fill: rgba(190,70,55,.08); }
+.chain-rim .f-hebrew .f-band { fill: rgba(90,120,200,.08); }
+.chain-rim .f-div { stroke: rgba(201,162,75,.32); stroke-width: 1; }
+.chain-rim .f-txt { font-family: var(--serif); font-size: 22px; fill: rgba(232,200,135,.72); text-anchor: middle; dominant-baseline: central; }
+.chain-rim .f-txt.sym { font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif; font-size: 25px; }
+.chain-rim .f-txt.small { font-size: 12.5px; letter-spacing: .06em; }
+.chain-rim .f-branch .f-txt { font-family: "Noto Serif CJK SC", "Microsoft YaHei", "PingFang SC", serif; }
+.chain-rim .f-hebrew .f-txt { font-family: "SBL Hebrew", "Times New Roman", serif; font-size: 25px; }
+.chain-rim .f-txt.now { fill: var(--gold-bright); font-weight: 600; }
+.chain-rim .f-mark, .chain-rim .f-hand { stroke: var(--gold-bright); stroke-width: 1.2; }
+.chain-rim .f-hand { fill: var(--gold-bright); }
+.chain-rim .f-sun { fill: var(--gold-bright); }
+@media (prefers-reduced-motion: reduce) {
+  .chain-rim .face { animation: none; }
+  .ouro .snake, .ouro .head { animation: none !important; }
+  .ouro .dark { opacity: 0; }
+  .chain-rim .f-zodiac { opacity: 1; }
+  .chain-rim .gear { transition: none; }
+}
+
+/* ── deep space behind it all: nebulae in the corners, a scatter of stars ── */
+.chain-stage { isolation: isolate; }
+.chain-stage::before, .chain-stage::after {
+  content: ""; position: absolute; inset: -4% -3%; z-index: -1; pointer-events: none; border-radius: 6px;
+}
+.chain-stage::before {
+  background:
+    radial-gradient(38% 34% at 6% 8%, rgba(120, 84, 190, .28), transparent 70%),
+    radial-gradient(34% 30% at 96% 10%, rgba(40, 120, 150, .24), transparent 70%),
+    radial-gradient(40% 36% at 94% 94%, rgba(190, 90, 60, .22), transparent 70%),
+    radial-gradient(36% 34% at 4% 92%, rgba(201, 162, 75, .18), transparent 70%),
+    radial-gradient(30% 26% at 50% 50%, rgba(201, 162, 75, .06), transparent 70%);
+  filter: blur(6px);
+  animation: nebula-breathe 48s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.chain-stage::after {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(242,234,217,.8), transparent 60%),
+    radial-gradient(1px 1px at 27% 72%, rgba(242,234,217,.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 9%, rgba(232,200,135,.8), transparent 60%),
+    radial-gradient(1px 1px at 63% 81%, rgba(242,234,217,.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 33%, rgba(170,200,255,.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 89% 61%, rgba(242,234,217,.7), transparent 60%),
+    radial-gradient(1px 1px at 6% 47%, rgba(242,234,217,.5), transparent 60%),
+    radial-gradient(1px 1px at 53% 39%, rgba(255,170,140,.6), transparent 60%),
+    radial-gradient(1px 1px at 35% 93%, rgba(242,234,217,.6), transparent 60%),
+    radial-gradient(1px 1px at 96% 4%, rgba(242,234,217,.6), transparent 60%);
+  background-size: 340px 300px;
+  opacity: .8;
+  animation: stars-twinkle 7s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes nebula-breathe { from { transform: scale(1) rotate(0deg); opacity: .85; } to { transform: scale(1.06) rotate(2deg); opacity: 1; } }
+@keyframes stars-twinkle { from { opacity: .55; } to { opacity: .9; } }
+.chain-scroller { position: relative; }
+@media (prefers-reduced-motion: reduce) { .chain-stage::before, .chain-stage::after { animation: none; } }
+
+/* ── the ouroboros: one face's span per turn, white then dark, for ever ──
+   Its turn ends in the middle of the faces' cross-fade. */
+.chain-rim .ouro { position: absolute; inset: 0; }
+.ouro .snake { position: absolute; inset: 0; will-change: opacity;
+  animation: ouro-light calc(var(--face-s, 16s) * 2) linear infinite var(--ouro-at, 0s); }
+.ouro .dark { animation-name: ouro-dark; }
+.ouro .body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ouro .scale { opacity: 0; }
+.ouro .scale.on { opacity: 1; }
+.ouro .light .scale { fill: #efe1b8; stroke: #a8884a; stroke-width: .8; }
+.ouro .dark .scale { fill: #0d0b08; stroke: #c9a24b; stroke-width: 1.6; }
+.ouro .head { position: absolute; display: block; will-change: transform;
+  animation: ouro-head-light calc(var(--face-s, 16s) * 2) linear infinite var(--ouro-at, 0s); }
+.ouro .dark .head { animation-name: ouro-head-dark; }
+.ouro .head svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ouro .light .head path { fill: #f6ebcd; stroke: #a8884a; stroke-width: 1; }
+.ouro .light .head circle { fill: #0d0b08; }
+.ouro .dark .head path { fill: #0d0b08; stroke: #c9a24b; stroke-width: 1.2; }
+.ouro .dark .head circle { fill: #e8c887; }
+@keyframes ouro-light { 0% { opacity: 0; } 2% { opacity: 1; } 50% { opacity: 1; } 54% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ouro-dark { 0% { opacity: 0; } 47% { opacity: 0; } 51% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ouro-head-light { 0% { transform: rotate(0deg); } 50% { transform: rotate(360deg); } 100% { transform: rotate(360deg); } }
+@keyframes ouro-head-dark { 0% { transform: rotate(0deg); } 50% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* off-screen, the masthead holds still rather than repainting unseen */
+.masthead.at-rest, .masthead.at-rest * { animation-play-state: paused !important; }
+
+/* the loosh harvester: offered until tuned, then gone for good */
+.chain-stage .loosh {
+  position: absolute; left: 50%; bottom: 4.5%; z-index: 3; transform: translateX(-50%);
+  font: inherit; font-size: .74rem; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap;
+  color: #1a1209; cursor: pointer; padding: .7rem 1.5rem; border: 1px solid #f6e2a8; border-radius: 999px;
+  background: linear-gradient(100deg, #a8843c, #f3dc9c 45%, #c9a24b 70%, #8a6a2a);
+  box-shadow: 0 0 0 1px rgba(13,11,8,.6) inset, 0 6px 22px rgba(0,0,0,.55);
+  opacity: 0; animation: loosh-arrive .9s ease 2.2s forwards;
+}
+.chain-stage .loosh::before { /* the halo breathes on the compositor */
+  content: ""; position: absolute; inset: -14px; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(232,200,135,.55), transparent);
+  animation: loosh-breathe 1.8s ease-in-out infinite alternate;
+}
+.chain-stage .loosh span { position: relative; }
+.chain-stage .loosh:hover, .chain-stage .loosh:focus-visible { outline: none; border-color: #fff6dc; color: #000; }
+.chain-stage .loosh.spent { animation: loosh-spent 1.1s cubic-bezier(.2,.7,.3,1) forwards; pointer-events: none; }
+@keyframes loosh-arrive { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes loosh-breathe { from { opacity: .35; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes loosh-spent { from { opacity: 1; transform: translate(-50%, 0) scale(1); filter: brightness(1); }
+  30% { opacity: 1; transform: translate(-50%, 0) scale(1.08); filter: brightness(1.6); }
+  to { opacity: 0; transform: translate(-50%, -14px) scale(.9); filter: brightness(2); } }
