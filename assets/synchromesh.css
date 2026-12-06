@@ -331,8 +331,8 @@
 /* five faces take the band in turn, each fading through the next */
 .chain-rim .face {
   opacity: 0; will-change: opacity;
-  animation: rim-face calc(var(--n) * 16s) linear infinite;
-  animation-delay: calc(var(--i) * 16s - 2s);
+  animation: rim-face calc(var(--n) * var(--face-s, 16s)) linear infinite;
+  animation-delay: calc(var(--i) * var(--face-s, 16s) - var(--face-s, 16s) / 8);
 }
 @keyframes rim-face {
   0% { opacity: 0; }
@@ -359,6 +359,8 @@
 .chain-rim .f-sun { fill: var(--gold-bright); }
 @media (prefers-reduced-motion: reduce) {
   .chain-rim .face { animation: none; }
+  .ouro .snake, .ouro .head { animation: none !important; }
+  .ouro .dark { opacity: 0; }
   .chain-rim .f-zodiac { opacity: 1; }
   .chain-rim .gear { transition: none; }
 }
@@ -400,6 +402,30 @@
 @keyframes stars-twinkle { from { opacity: .55; } to { opacity: .9; } }
 .chain-scroller { position: relative; }
 @media (prefers-reduced-motion: reduce) { .chain-stage::before, .chain-stage::after { animation: none; } }
+
+/* ── the ouroboros: one face's span per turn, white then dark, for ever ──
+   Its turn ends in the middle of the faces' cross-fade. */
+.chain-rim .ouro { position: absolute; inset: 0; }
+.ouro .snake { position: absolute; inset: 0; will-change: opacity;
+  animation: ouro-light calc(var(--face-s, 16s) * 2) linear infinite var(--ouro-at, 0s); }
+.ouro .dark { animation-name: ouro-dark; }
+.ouro .body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ouro .scale { opacity: 0; }
+.ouro .scale.on { opacity: 1; }
+.ouro .light .scale { fill: #efe1b8; stroke: #a8884a; stroke-width: .8; }
+.ouro .dark .scale { fill: #0d0b08; stroke: #c9a24b; stroke-width: 1.6; }
+.ouro .head { position: absolute; display: block; will-change: transform;
+  animation: ouro-head-light calc(var(--face-s, 16s) * 2) linear infinite var(--ouro-at, 0s); }
+.ouro .dark .head { animation-name: ouro-head-dark; }
+.ouro .head svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ouro .light .head path { fill: #f6ebcd; stroke: #a8884a; stroke-width: 1; }
+.ouro .light .head circle { fill: #0d0b08; }
+.ouro .dark .head path { fill: #0d0b08; stroke: #c9a24b; stroke-width: 1.2; }
+.ouro .dark .head circle { fill: #e8c887; }
+@keyframes ouro-light { 0% { opacity: 0; } 2% { opacity: 1; } 50% { opacity: 1; } 54% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ouro-dark { 0% { opacity: 0; } 47% { opacity: 0; } 51% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ouro-head-light { 0% { transform: rotate(0deg); } 50% { transform: rotate(360deg); } 100% { transform: rotate(360deg); } }
+@keyframes ouro-head-dark { 0% { transform: rotate(0deg); } 50% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
 /* off-screen, the masthead holds still rather than repainting unseen */
 .masthead.at-rest, .masthead.at-rest * { animation-play-state: paused !important; }

@@ -19,6 +19,7 @@
   var LITE = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 720;
   var KINDNAME = { myth: "Myth & legend", text: "Text", practice: "Practice", order: "Order", person: "Person", media: "Media" };
   var TIERNAME = { major: "Major", contributor: "Contributor", minor: "Minor", noted: "Noted", read: "Read" };
+  var FACE_S = 16; // seconds each calendar face holds the rim
 
   // The masthead's glow sweeps by repainting; off-screen, hold it still.
   var mast = document.querySelector(".masthead");
@@ -216,7 +217,7 @@
     // Every face and both gears get an <svg> of their own, stacked, so the
     // cross-fades and the ticking run as compositor opacity and transform
     // on whole elements: no frame of it repaints the chains.
-    var rimGears = null, gearDeg = [null, null];
+    var rimGears = null, gearDeg = [null, null], ouroTick = null;
     function buildRim() {
       var box = document.createElement("div");
       box.className = "chain-rim"; box.setAttribute("aria-hidden", "true");
@@ -288,6 +289,54 @@
         if (handEl) handEl.setAttribute("transform", "rotate(" + deg.toFixed(2) + " " + MC + " " + MC + ")");
       }
       setHand(); setInterval(setHand, 60000);
+
+      // One length of time drives the faces and the snake both, and the
+      // scales read their moment off the faces' own animation clock, so the
+      // two never drift. Heads and fades run on the compositor; the body
+      // shows one more (or one fewer) scale per step, from frame().
+      var ouroAt = FACE_S * (.02 * faces.length - .125); // mid-cross-fade
+      box.style.setProperty("--face-s", FACE_S + "s");
+      box.style.setProperty("--n", faces.length);
+      box.style.setProperty("--ouro-at", ouroAt + "s");
+      var ouro = document.createElement("div"), N = 96, R = 634;
+      ouro.className = "ouro";
+      function pc(u) { return (u / MW * 100).toFixed(3) + "%"; }
+      var bodies = ["light", "dark"].map(function (tone, dark) {
+        var g = document.createElement("div");
+        g.className = "snake " + tone;
+        var body = el("svg", { class: "body", viewBox: "0 0 " + MW + " " + MW }), scales = [];
+        g.appendChild(body);
+        for (var k = 0; k < N; k++) { // the tail thins over its last dozen scales
+          var thin = Math.min(1, (dark ? N - 1 - k : k) / 12 * .75 + .25);
+          scales.push(el("ellipse", { class: "scale", cx: MC, cy: MC - R, rx: 26, ry: (4.6 * thin).toFixed(2),
+            transform: "rotate(" + ((k + .5) * 360 / N).toFixed(3) + " " + MC + " " + MC + ")" }, body));
+        }
+        var head = document.createElement("i"), w = 30, h = 22;
+        head.className = "head";
+        head.style.cssText = "left:" + pc(MC - w / 2) + ";top:" + pc(MC - R - h / 2) + ";width:" + pc(w) + ";height:" + pc(h) +
+          ";transform-origin:50% " + ((R + h / 2) / h * 100).toFixed(2) + "%";
+        head.innerHTML = '<svg viewBox="-15 -11 30 22"><path d="M-13,-4.5 Q-3,-10 7,-6.5 Q14.5,-3 14,0 Q14.5,3 7,6.5 Q-3,10 -13,4.5 Z"/><circle cx="5.5" cy="-2.6" r="1.7"/></svg>';
+        g.appendChild(head);
+        ouro.appendChild(g);
+        return { scales: scales, on: [] };
+      });
+      box.appendChild(ouro);
+      var faceEl = box.querySelector(".face"), faceAnim = null, ouroLast = -1;
+      function show(b, k, v) { if (b.on[k] !== v) { b.on[k] = v; b.scales[k].classList.toggle("on", v); } }
+      // light: scales appear behind the head; dark: the head eats them
+      ouroTick = function () {
+        if (!faceAnim || faceAnim.playState !== "running") faceAnim = faceEl.getAnimations()[0] || null;
+        var t = faceAnim ? faceAnim.currentTime : null;
+        if (still || t == null) t = ouroAt * 1000 + FACE_S * 1000 * .999; // at rest: a closed ring
+        var cyc = (((t / 1000 - ouroAt) / (2 * FACE_S)) % 1 + 1) % 1, s = Math.floor(cyc * 2 * N);
+        if (s === ouroLast) return;
+        ouroLast = s;
+        for (var k = 0; k < N; k++) {
+          show(bodies[0], k, s < N ? k <= s : s < N * 1.1);
+          show(bodies[1], k, s >= N ? k > s - N : s >= N * .9);
+        }
+      };
+      ouroTick();
 
       rimGears = [gA, gB];
       return box;
@@ -880,6 +929,7 @@
         var gA = Math.floor(SPIN[4] * spinT * 180 / Math.PI), gB = Math.ceil(SPIN[5] * spinT * 180 / Math.PI / 3.75) * 3.75;
         if (gA !== gearDeg[0]) { gearDeg[0] = gA; rimGears[0].style.transform = "rotate(" + gA + "deg)"; }
         if (gB !== gearDeg[1]) { gearDeg[1] = gB; rimGears[1].style.transform = "rotate(" + gB + "deg)"; }
+        ouroTick();
       }
       if (!skySized) sizeSky();
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, sky.width, sky.height);
