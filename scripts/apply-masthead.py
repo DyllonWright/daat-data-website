@@ -68,7 +68,7 @@ NAV = [
     ("non-nominalism.html", "Non-Nominalism", False),
     ("exit-interview.html", "Between Great Works", False),
     ("poetry.html", "Poetry", False),
-    ("inspiration.html", "Inspiration", False),
+    ("synchromesh.html", "Synchromesh", False),
     ("horrible-ideas.html", "Horrible Ideas", False),
     ("thoughts.html", "Thought of the Day", True),
     ("techne.html", "Techne", False),

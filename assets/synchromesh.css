@@ -221,3 +221,74 @@
 .chain-page.mesh .edge.attested .rail { opacity: .42; }
 .chain-page.mesh .edge:hover .rail, .chain-page.mesh .edge.hot .rail,
 .chain-page.mesh .chain-svg.tracing .edge.lit .rail { opacity: 1; }
+
+/* the margins whisper until asked */
+.chain-svg .node.faint .label, .chain-svg .node.faint .yr { opacity: 0; transition: opacity .2s; }
+.chain-svg .node.faint:hover .label, .chain-svg .node.faint:hover .yr,
+.chain-svg .node.faint:focus-visible .label, .chain-svg .node.faint.selected .label, .chain-svg .node.faint.selected .yr,
+.chain-svg.tracing .node.faint.lit .label { opacity: 1; }
+.chain-svg .node.t-read .disc { stroke: var(--smoke); stroke-dasharray: 2 2; }
+.chain-svg .node.t-noted .disc { stroke-dasharray: 1 2; }
+.chain-svg .spark.faint { display: none; }
+.chain-svg .node.t-contributor .label { font-size: 12.5px; }
+.chain-svg .node.t-contributor .glyph { font-size: 14px; }
+.chain-card .c-tier { font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border-soft); border-radius: 999px; padding: .05rem .55rem; }
+.chain-card .c-shelf span { font-size: .88rem; color: var(--ink-dim); }
+.chain-card .c-shelf span + span::before { content: "· "; color: var(--ink-faint); }
+.chain-card .c-shelf i { color: var(--ink); }
+
+/* kinds: shape and outline say what a link is; gold stays with the chain */
+.chain-page, .chain-card {
+  --k-text: #9a6b43; --k-person: #b8aa91; --k-order: #667b8c;
+  --k-practice: #647f70; --k-myth: #995766; --k-media: #a87562;
+}
+.chain-svg .node.k-text { --k: var(--k-text); }
+.chain-svg .node.k-person { --k: var(--k-person); }
+.chain-svg .node.k-order { --k: var(--k-order); }
+.chain-svg .node.k-practice { --k: var(--k-practice); }
+.chain-svg .node.k-myth { --k: var(--k-myth); }
+.chain-svg .node.k-media { --k: var(--k-media); }
+.chain-svg .node .disc { fill: #110e0a; stroke: var(--k, var(--gold)); stroke-width: 1.6; }
+.chain-svg .node.k-text .disc { fill: #1a110a; }
+.chain-svg .node .glyph { fill: var(--ink); }
+.chain-svg .node.selected .glyph, .chain-svg .node.core .glyph { fill: var(--gold-bright); }
+.chain-svg .node.core .disc { stroke: var(--gold-bright); }
+.chain-svg .node .ring { display: none; }
+.chain-svg .node:focus-visible .ring, .chain-svg .node.selected .ring { display: block; stroke: var(--gold-bright); stroke-dasharray: none; }
+.chain-svg .node.selected .disc { stroke: var(--gold-bright); fill: #241a0d; }
+.chain-svg .node:hover .disc { stroke: var(--gold-bright); }
+.chain-svg .node .echo { fill: none; stroke: var(--k-myth); stroke-width: .8; stroke-dasharray: 3 3; opacity: .55; }
+.chain-svg .node.t-read .disc { stroke: var(--k-text); stroke-dasharray: 2 2; }
+.chain-svg .node.unkind { opacity: .12; }
+
+/* the cabinet of specimens */
+.chain-kinds { display: inline-flex; gap: .1rem; }
+.chain-kinds .kind { position: relative; padding: .3rem .35rem !important; }
+.chain-kinds .kind svg { width: 20px; height: 20px; }
+.chain-kinds .kind path { fill: #110e0a; stroke-width: 2; }
+.chain-kinds .k-text path { stroke: var(--k-text); fill: #1a110a; }
+.chain-kinds .k-person path { stroke: var(--k-person); }
+.chain-kinds .k-order path { stroke: var(--k-order); }
+.chain-kinds .k-practice path { stroke: var(--k-practice); }
+.chain-kinds .k-myth path { stroke: var(--k-myth); }
+.chain-kinds .k-media path { stroke: var(--k-media); }
+.chain-kinds .kind::after {
+  content: attr(data-name); position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%);
+  white-space: nowrap; font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-dim);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.chain-kinds .kind:hover::after, .chain-kinds .kind:focus-visible::after, .chain-kinds .kind[aria-pressed="true"]::after { opacity: 1; }
+.chain-card .c-kind { font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; border-radius: 999px; padding: .05rem .55rem; border: 1px solid; }
+.chain-card .c-kind.k-text { color: var(--k-text); } .chain-card .c-kind.k-person { color: var(--k-person); }
+.chain-card .c-kind.k-order { color: var(--k-order); } .chain-card .c-kind.k-practice { color: var(--k-practice); }
+.chain-card .c-kind.k-myth { color: var(--k-myth); } .chain-card .c-kind.k-media { color: var(--k-media); }
+
+/* a hundred spokes run into the centre; at rest they stay a haze */
+.chain-page.mesh .edge.to-core { opacity: .16; }
+.chain-page.mesh .edge.faint { opacity: .08; }
+.chain-page.mesh .spark.to-core { opacity: .35; }
+.chain-page.mesh .chain-svg.tracing .edge.lit { opacity: 1; }
+.chain-page:not(.mesh) .edge.to-core { opacity: .07; }
+.chain-page:not(.mesh) .edge.faint { opacity: .1; }
+.chain-page:not(.mesh) .spark.to-core { display: none; }
+.chain-page:not(.mesh) .chain-svg.tracing .edge.lit { opacity: 1; }

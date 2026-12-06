@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var CW = 3320, CH = 560, MW = 1200, MC = MW / 2;
+  var CW = 4300, CH = 560, MW = 1200, MC = MW / 2;
   var root = document.querySelector("[data-chain]");
   if (!root) return;
   var scroller = root.querySelector(".chain-scroller");
@@ -15,7 +15,9 @@
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var TEXT = "︎";
   var KIND = { record: "attested", legend: "claimed" };
-  var FAINT = { minor: 1, noted: 1 };
+  var FAINT = { minor: 1, noted: 1, read: 1 };
+  var KINDNAME = { myth: "Myth & legend", text: "Text", practice: "Practice", order: "Order", person: "Person", media: "Media" };
+  var TIERNAME = { major: "Major", contributor: "Contributor", minor: "Minor", noted: "Noted", read: "Read" };
 
   function el(name, attrs, parent) {
     var n = document.createElementNS(NS, name);
@@ -53,7 +55,32 @@
   }
   function fmt(y, approx) { return (approx ? "c. " : "") + calYear(cal, y); }
 
-  fetch("data/synchromesh.json?v=5").then(function (r) { return r.json(); }).then(build);
+  Promise.all([
+    fetch("data/synchromesh.json?v=9").then(function (r) { return r.json(); }),
+    fetch("data/reading.json").then(function (r) { return r.json(); }).catch(function () { return { books: [] }; })
+  ]).then(function (res) { build(absorb(res[0], res[1])); });
+
+  // the reading log: a book joins the link it belongs to, or hangs in the
+  // margins on its own, dated by when it was read
+  var SHELF = { sacred: "fire", philosophy: "air", fiction: "water", mind: "earth", world: "air" };
+  function key(t) { return String(t).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, ""); }
+  function absorb(data, log) {
+    var owner = {};
+    data.nodes.forEach(function (n) { (n.books || []).forEach(function (t) { owner[key(t)] = n; }); });
+    (log.books || []).forEach(function (b, i) {
+      var rec = { title: b.title, author: b.author, end: b.end, sittings: b.sittings };
+      var n = owner[key(b.title)];
+      if (n) { (n.reading = n.reading || []).push(rec); return; }
+      var id = "book-" + (key(b.title).slice(0, 24) || i);
+      data.nodes.push({ id: id, name: b.title, short: b.title.length > 26 ? b.title.slice(0, 24) + "…" : b.title,
+        glyph: "·", when: b.author || "", year: +String(b.end).slice(0, 4), worlds: [SHELF[b.shelf] || "air"],
+        tier: "read", kind: "text", spark: "", read: [], links: [], reading: [rec] });
+      data.edges.push([id, "you", "record"]);
+    });
+    return data;
+  }
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function readOn(d) { var m = /^(\d{4})-(\d{2})/.exec(d || ""); return m ? MONTHS[+m[2] - 1] + " " + m[1] : ""; }
 
   function build(data) {
     var byId = {}, up = {}, down = {};
@@ -86,13 +113,24 @@
       return CW - 40;
     }
     var MARGIN = CH - 62;
-    var chainPos = {};
-    data.nodes.forEach(function (n) {
+    var chainPos = {}, laneLast = {};
+    data.nodes.slice().sort(function (a, b) {
+      return (a.x != null ? a.x : xAtYear(a.year)) - (b.x != null ? b.x : xAtYear(b.year));
+    }).forEach(function (n) {
       var faint = FAINT[n.tier];
-      chainPos[n.id] = {
-        x: n.x != null && !faint ? n.x : xAtYear(n.year),
-        y: faint ? MARGIN : (n.y != null ? n.y : data.worlds[n.worlds[0]].y)
-      };
+      var x = n.x != null && !faint ? n.x : n.id === "you" ? CW - 60 : xAtYear(n.year);
+      var y = faint ? MARGIN : (n.y != null ? n.y : data.worlds[n.worlds[0]].y);
+      if (n.x == null || faint) { // nudge off any neighbour already standing in the lane
+        var offs = faint ? [0, -24, 24] : [0, 40, -40, 20, -20], gap = faint ? 64 : 92, pick = offs[0];
+        for (var k = 0; k < offs.length; k++) {
+          var last = laneLast[y + offs[k]];
+          if (last == null || x - last >= gap) { pick = offs[k]; break; }
+          if (k === offs.length - 1) pick = offs[0];
+        }
+        y += pick;
+      }
+      laneLast[y] = x;
+      chainPos[n.id] = { x: x, y: y };
     });
 
     // ── the orbits: the present at the centre, older rings further out, and a
@@ -100,17 +138,21 @@
     var ORBIT = [150, 250, 350, 440], OUTER = [530, 576];
     var SPIN = [0.012, -0.008, 0.005, -0.0035, 0.0022, -0.0016];
     var rings = [[], [], [], [], [], []];
-    data.nodes.forEach(function (n) {
-      if (n.id === "you") return;
-      var r = FAINT[n.tier] ? 4 : n.year >= 1800 ? 0 : n.year >= 1450 ? 1 : n.year >= 1 ? 2 : 3;
-      rings[r].push(n);
+    var inner = data.nodes.filter(function (n) { return n.id !== "you" && !FAINT[n.tier]; })
+      .sort(function (a, b) { return b.year - a.year; });
+    var caps = ORBIT.map(function (r) { return r; }), capSum = caps.reduce(function (a, b) { return a + b; }, 0);
+    var at0 = 0;
+    ORBIT.forEach(function (r, k) {
+      var take = k === ORBIT.length - 1 ? inner.length - at0 : Math.round(inner.length * caps[k] / capSum);
+      rings[k] = inner.slice(at0, at0 + take); at0 += take;
     });
-    var faintAll = rings[4].sort(function (a, b) { return a.year - b.year; });
+    var faintAll = data.nodes.filter(function (n) { return FAINT[n.tier]; }).sort(function (a, b) { return a.year - b.year; });
     rings[4] = faintAll.filter(function (_, i) { return i % 2 === 0; });
     rings[5] = faintAll.filter(function (_, i) { return i % 2 === 1; });
+    var KORDER = { myth: 0, text: 1, practice: 2, order: 3, person: 4, media: 5 };
     var slot = {};
     rings.forEach(function (list, r) {
-      list.sort(function (a, b) { return a.year - b.year || (a.x || 0) - (b.x || 0); });
+      list.sort(function (a, b) { return (KORDER[a.kind] || 0) - (KORDER[b.kind] || 0) || a.year - b.year; });
       list.forEach(function (n, i) { slot[n.id] = { r: r, a: r * 0.7 + (i / list.length) * Math.PI * 2 }; });
     });
     var spinT = 0;
@@ -193,6 +235,7 @@
       var ed = { i: i, from: e[0], to: e[1], kind: kind, world: world, g: g, rail: rail, bore: bore,
         mark: mark, hit: hit, spark: spark, len: 1, phase: Math.random() };
       if (FAINT[a.tier] || FAINT[b.tier]) { g.classList.add("faint"); spark.classList.add("faint"); }
+      if (e[1] === "you") { g.classList.add("to-core"); spark.classList.add("to-core"); }
       hit.addEventListener("pointerenter", function (ev) { showTip(ed, ev); });
       hit.addEventListener("pointermove", moveTip);
       hit.addEventListener("pointerleave", hideTip);
@@ -246,19 +289,31 @@
       });
     }
 
-    // nodes
+    // nodes: the silhouette says what a link is; size says how much it carried
+    function poly(pts) { return "M" + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" L") + " Z"; }
+    function silhouette(kind, r) {
+      var i, pts = [];
+      if (kind === "text") { var h = r * 0.88, c = 3; return "M" + (-h + c) + "," + (-h) + " H" + (h - c) + " Q" + h + "," + (-h) + " " + h + "," + (-h + c) + " V" + (h - c) + " Q" + h + "," + h + " " + (h - c) + "," + h + " H" + (-h + c) + " Q" + (-h) + "," + h + " " + (-h) + "," + (h - c) + " V" + (-h + c) + " Q" + (-h) + "," + (-h) + " " + (-h + c) + "," + (-h) + " Z"; }
+      if (kind === "order") { for (i = 0; i < 6; i++) pts.push([Math.cos(i * Math.PI / 3) * r * 1.08, Math.sin(i * Math.PI / 3) * r * 1.08]); return poly(pts); }
+      if (kind === "practice") { var q = r * 1.22; return poly([[0, -q], [q, 0], [0, q], [-q, 0]]); }
+      if (kind === "myth") { for (i = 0; i < 16; i++) { var rr = i % 2 ? r * 0.86 : r * 1.2, a = i * Math.PI / 8 - Math.PI / 2; pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); } return poly(pts); }
+      if (kind === "media") { var m = r * 0.9, cl = r * 0.45; return poly([[-m + cl, -m], [m, -m], [m, m - cl], [m - cl, m], [-m, m], [-m, -m + cl]]); }
+      return "M" + (-r) + ",0 A" + r + "," + r + " 0 1,0 " + r + ",0 A" + r + "," + r + " 0 1,0 " + (-r) + ",0 Z";
+    }
     var gNode = el("g", { class: "nodes" }, svg);
     var order = data.nodes.slice().sort(function (a, b) { return chainPos[a.id].x - chainPos[b.id].x || chainPos[a.id].y - chainPos[b.id].y; });
     var nodeEls = {}, yrEls = {};
     order.forEach(function (n) {
       var faint = FAINT[n.tier];
-      var g = el("g", { class: "node" + (n.knot ? " knot" : "") + (faint ? " faint" : "") + (n.id === "you" ? " core" : ""),
+      var g = el("g", { class: "node t-" + n.tier + (n.knot ? " knot" : "") + (faint ? " faint" : "") + (n.id === "you" ? " core" : ""),
         tabindex: 0, role: "button", "aria-label": n.name + ", " + n.when }, gNode);
       g.dataset.id = n.id;
-      var r = faint ? 9 : n.id === "you" ? 30 : n.knot ? 22 : 17;
+      var r = faint ? 7 : n.id === "you" ? 30 : n.knot ? 22 : n.tier === "major" ? 17 : 13;
       if (n.saturn) el("ellipse", { class: "saturn", rx: 46, ry: 11 }, el("g", { class: "saturn-spin" }, g));
+      g.classList.add("k-" + (n.kind || "person"));
+      if (n.kind === "myth") el("circle", { class: "echo", cx: 2.5, cy: -2.5, r: r + 6 }, g);
       el("circle", { class: "ring", r: r + 5 }, g);
-      el("circle", { class: "disc", r: r }, g);
+      el("path", { class: "disc", d: silhouette(n.kind, r) }, g);
       el("text", { class: "glyph" + (/^\d+$/.test(n.glyph) ? " num" : ""), x: 0, y: 1 }, g).textContent = glyph(n.glyph || "·");
       if (!faint) {
         var k = n.worlds.length;
@@ -300,7 +355,7 @@
     window.addEventListener("resize", function () { if (layout === "chain") { var x = nowX; sizeTrack(); scrollToX(x); } });
 
     function relabel() {
-      data.nodes.forEach(function (n) { yrEls[n.id].textContent = n.id === "you" ? calYear(cal, 2026) : fmt(n.year, n.approx); });
+      data.nodes.forEach(function (n) { yrEls[n.id].textContent = n.id === "you" ? calYear(cal, 2026) : n.tier === "read" ? readOn(n.reading[0].end) : fmt(n.year, n.approx); });
       spans.forEach(function (s) {
         s.t.textContent = fmt(s.from, s.from < 0) + (s.to !== null ? " – " + calYear(cal, s.to) : " – now");
       });
@@ -385,10 +440,16 @@
     function fillCard(id) {
       var n = byId[id];
       var w = FAINT[n.tier] ? "" : n.worlds.map(function (k) { return "<span>" + iconHTML(k) + esc(data.worlds[k].label) + "</span>"; }).join("");
-      var other = cal !== "gregorian" ? " · <b>" + esc(id === "you" ? calYear(cal, 2026) : fmt(n.year, n.approx)) + "</b>" : "";
+      var other = cal !== "gregorian" && n.tier !== "read" ? " · <b>" + esc(id === "you" ? calYear(cal, 2026) : fmt(n.year, n.approx)) + "</b>" : "";
       var html = '<div class="c-glyph" aria-hidden="true">' + esc(glyph(n.glyph || "·")) + "</div>" +
         '<div class="c-body"><h2>' + esc(n.name) + '</h2><p class="c-when">' + esc(n.when) + other + "</p>" +
-        '<div class="c-worlds">' + w + '</div><p class="c-spark">' + esc(n.spark) + "</p>";
+        '<div class="c-worlds"><span class="c-tier">' + TIERNAME[n.tier] + "</span>" +
+        (KINDNAME[n.kind] ? '<span class="c-kind k-' + n.kind + '">' + KINDNAME[n.kind] + "</span>" : "") + w + "</div>" +
+        (n.spark ? '<p class="c-spark">' + esc(n.spark) + "</p>" : "");
+      if (n.reading && n.reading.length) html += '<div class="c-row c-shelf"><b>On the shelf</b>' + n.reading.map(function (r) {
+        return "<span><i>" + esc(r.title) + "</i>" + (r.author && n.tier !== "read" ? " · " + esc(r.author) : "") +
+          (readOn(r.end) ? " · " + readOn(r.end) : "") + "</span>";
+      }).join("") + "</div>";
       if (up[id].length) html += '<div class="c-row"><b>Came through</b>' + hops(up[id]) + "</div>";
       if (down[id].length) html += '<div class="c-row"><b>Passed to</b>' + hops(down[id]) + "</div>";
       if (n.read && n.read.length) html += '<div class="c-row"><b>Read</b>' + n.read.map(function (l) {
@@ -453,6 +514,27 @@
         if (on) svg.setAttribute("data-world", w); else svg.removeAttribute("data-world");
         data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("off", on && n.worlds.indexOf(w) < 0); });
         edges.forEach(function (e) { e.spark.classList.toggle("off", on && e.world !== w); });
+      });
+    });
+
+    // the cabinet of specimens
+    var cabinet = root.querySelector(".chain-kinds");
+    if (cabinet) [["myth", "Myth & legend"], ["text", "Text"], ["practice", "Practice"], ["order", "Order"], ["person", "Person"], ["media", "Media"]].forEach(function (kd) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "kind k-" + kd[0]; b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", kd[1]); b.dataset.name = kd[1];
+      b.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="' + silhouette(kd[0], 11) + '"/></svg>';
+      cabinet.appendChild(b);
+      var lightKind = function () {
+        light(data.nodes.filter(function (n) { return n.kind === kd[0]; }).map(function (n) { return n.id; }), function () { return false; });
+      };
+      b.addEventListener("mouseenter", lightKind); b.addEventListener("focus", lightKind);
+      b.addEventListener("mouseleave", restore); b.addEventListener("blur", restore);
+      b.addEventListener("click", function () {
+        var on = svg.getAttribute("data-kind") !== kd[0];
+        cabinet.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", on && o === b); });
+        if (on) svg.setAttribute("data-kind", kd[0]); else svg.removeAttribute("data-kind");
+        data.nodes.forEach(function (n) { nodeEls[n.id].classList.toggle("unkind", on && n.kind !== kd[0] && n.id !== "you"); });
       });
     });
 

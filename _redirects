@@ -23,3 +23,8 @@
 # Consulting became Contact the same day.
 /consulting /contact 301
 /consulting.html /contact 301
+
+# Inspiration folded into Synchromesh on 2026-12-06: the reading log now
+# hangs on the links it fed.
+/inspiration /synchromesh 301
+/inspiration.html /synchromesh 301
