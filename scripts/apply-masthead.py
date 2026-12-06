@@ -75,6 +75,7 @@ NAV = [
     ("eleven-days.html", "Eleven Days", False),
     ("academia.html", "Academia", False),
     ("contact.html", "Contact", False),
+    ("faq.html", "FAQ", False),
     ("patronage.html", "Patronage", False),
 ]
 
