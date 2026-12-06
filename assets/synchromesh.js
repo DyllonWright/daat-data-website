@@ -907,6 +907,12 @@
       var dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
       var moving = false;
       if (layout === "mesh" && !still && !hovering && !ringOpen) { spinT += dt; moving = true; }
+      // a rough machine holds its last picture while time runs on, then lurches
+      if (rough) {
+        if (t < hitchTo) { owed += dt; requestAnimationFrame(frame); return; }
+        hitchTo = t + (Math.random() < .25 ? 300 + Math.random() * 450 : 60 + Math.random() * 110);
+        dt += owed; owed = 0;
+      }
       if (morph) {
         var done = true;
         data.nodes.forEach(function (n, j) {
@@ -955,6 +961,22 @@
       }
       ctx.globalAlpha = 1;
       if (!still || morph || pulses.length) requestAnimationFrame(frame); else running = false;
+    }
+    // Until a visitor tunes it, the machine runs rough. The roughness costs
+    // nothing: frames are skipped, never burned.
+    var rough = false, hitchTo = 0, owed = 0;
+    try { rough = !still && localStorage.getItem("daat-loosh") !== "tuned"; } catch (err) { rough = !still; }
+    if (rough) {
+      var tune = document.createElement("button");
+      tune.type = "button"; tune.className = "loosh";
+      tune.innerHTML = "<span>Optimize loosh harvesting</span>";
+      stage.appendChild(tune);
+      tune.addEventListener("click", function () {
+        rough = false; tune.disabled = true; tune.classList.add("spent");
+        try { localStorage.setItem("daat-loosh", "tuned"); } catch (err) {}
+        chime("you");
+        setTimeout(function () { tune.remove(); }, 1200);
+      });
     }
     relabel();
     kick();
