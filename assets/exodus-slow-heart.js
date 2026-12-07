@@ -45,23 +45,28 @@
     var cv = $("ex-sh-mon"), ctx = cv.getContext("2d"), pen = $("ex-sh-pen"), pctx = pen.getContext("2d");
     var auto = !REDUCED, autoTimer = null;
     var bpmEl = $("ex-sh-bpm"), dot = $("ex-sh-dot"), clock = $("ex-sh-clock");
-    var note = $("ex-sh-gap");
+    var note = $("ex-sh-gap"), kindEl = $("ex-sh-kind");
     var moments = all(".ex-sh-moments button");
     function sweep() { return NARROW.matches ? 3.5 : 4; }
     var strip, loopLen, peaks, fs, t0Session, start = performance.now(), lastIdx = -1, lastBeatAt = null, timer = null;
     var lo, hi, curKey = "low";
     function range() {
       lo = Infinity; hi = -Infinity;
-      ["baseline", "low"].forEach(function (q) { CUR.ecg[q].mv.forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; }); });
+      ["baseline", "low"].forEach(function (q) { (CUR.ecg[q].mv || []).forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; }); });
     }
     range();
     function Y(v) { var h = cv.height; return h * 0.86 - (v - lo) / (hi - lo) * h * 0.70; }   // 16% headroom above the tallest QRS
+    // a session without a waveform draws beat timing only: a flat line, and one straight tick at each real R-peak
+    var wave = true;
+    function base() { return cv.height * 0.72; }
+    function at(i) { return wave ? Y(strip[i]) : base(); }
+    function tick(x) { ctx.beginPath(); ctx.moveTo(x, base()); ctx.lineTo(x, cv.height * 0.22); ctx.stroke(); }
     function clockText(ts) { return String(Math.floor(ts / 60)).padStart(2, "0") + ":" + String(Math.floor(ts % 60)).padStart(2, "0"); }
     function size() {
       var r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
       cv.width = pen.width = Math.round(r.width * dpr); cv.height = pen.height = Math.round(r.height * dpr);
       ctx.clearRect(0, 0, cv.width, cv.height); lastIdx = -1;
-      if (REDUCED && strip) staticDraw();
+      if (REDUCED && loopLen) staticDraw();
     }
     function setMoment(k) {
       moments.forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.k === k ? "true" : "false"); });
@@ -81,7 +86,10 @@
     function prep(key) {
       curKey = key; var s = CUR.ecg[key === "early" ? "baseline" : "low"]; fs = s.fs_hz;
       var p = s.r_peaks, off = Math.min(40, p[0]), a = p[0] - off, b = p[p.length - 1] - off;      // splice beat to beat at the same phase
-      strip = s.mv.slice(a, b); loopLen = strip.length;
+      wave = !!s.mv;
+      strip = wave ? s.mv.slice(a, b) : null; loopLen = b - a;
+      var kind = CUR.ecg.low.mv ? "ECG" : "beat timing";
+      kindEl.textContent = kind; cv.setAttribute("aria-label", "Chest-strap " + kind + " playing in real time");
       peaks = p.slice(0, -1).map(function (x) { return x - a; });
       t0Session = s.t_start_s + a / fs;
       var rr = []; for (var i = 1; i < p.length; i++) rr.push((p[i] - p[i - 1]) / fs);
@@ -100,24 +108,26 @@
       for (var i = from; i <= n; i++) {
         var x = ((i / fs) % SW) * pxPerS, xp = (((i - 1) / fs) % SW) * pxPerS;
         ctx.clearRect(x, 0, Math.ceil(pxPerS * 0.3), H);
-        if (i > 0 && x > xp) { ctx.beginPath(); ctx.moveTo(xp, Y(strip[(i - 1) % loopLen])); ctx.lineTo(x, Y(strip[i % loopLen])); ctx.stroke(); }
+        if (i > 0 && x > xp) { ctx.beginPath(); ctx.moveTo(xp, at((i - 1) % loopLen)); ctx.lineTo(x, at(i % loopLen)); ctx.stroke(); }
+        if (!wave && peaks.indexOf(i % loopLen) >= 0) tick(x);
         if (peaks.indexOf(i % loopLen) >= 0) {
           var tb = i / fs; if (lastBeatAt != null) bpmEl.textContent = Math.round(60 / (tb - lastBeatAt));
           lastBeatAt = tb; flash();
         }
       }
       lastIdx = n;
-      var px = ((n / fs) % SW) * pxPerS, py = Y(strip[n % loopLen]);
+      var px = ((n / fs) % SW) * pxPerS, py = at(n % loopLen);
       pctx.clearRect(0, 0, W, H); pctx.beginPath(); pctx.arc(px, py, 3 * dpr, 0, 6.2832);
       pctx.fillStyle = "#f2ead9"; pctx.shadowColor = "rgba(232,200,135,.9)"; pctx.shadowBlur = 10 * dpr; pctx.fill();
       clock.textContent = clockText(t0Session + (n % loopLen) / fs);
       requestAnimationFrame(frame);
     }
     function staticDraw() {
-      var W = cv.width, H = cv.height, m = Math.min(strip.length, Math.floor(fs * sweep()));
+      var W = cv.width, H = cv.height, m = Math.min(loopLen, Math.floor(fs * sweep()));
       ctx.clearRect(0, 0, W, H); ctx.lineWidth = 2 * (devicePixelRatio || 1); ctx.strokeStyle = "#9cc3ea"; ctx.beginPath();
-      for (var i = 0; i < m; i++) { var x = i / m * W; if (i) ctx.lineTo(x, Y(strip[i])); else ctx.moveTo(x, Y(strip[i])); }
+      for (var i = 0; i < m; i++) { var x = i / m * W; if (i) ctx.lineTo(x, at(i)); else ctx.moveTo(x, at(i)); }
       ctx.stroke();
+      if (!wave) peaks.forEach(function (pk) { if (pk < m) tick(pk / m * W); });
       var rr = []; for (var q = 1; q < peaks.length; q++) rr.push((peaks[q] - peaks[q - 1]) / fs);
       bpmEl.textContent = Math.round(60 / (rr.reduce(function (a, b) { return a + b; }, 0) / rr.length));
       clock.textContent = clockText(t0Session);

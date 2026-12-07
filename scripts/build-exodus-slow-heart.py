@@ -15,6 +15,10 @@ Inputs (fitbit-meditation-data-analysis/analysis/outputs/polar/site/):
                        example and the pooled rest error
 Writes dates, times, short posture notes and numbers: no names, no subject
 IDs, no device serials. scan() refuses to write if any slips through.
+Heart-rate series for all six sessions; ECG voltage samples (mv) for session
+236 alone, its two short strips (baseline and practice). The other five
+sessions carry beat timing only: R-peak positions, sample rate and length,
+no waveform.
 """
 import datetime as dt, json, os, re, sys
 
@@ -55,6 +59,17 @@ def keep(d, ks):
     return {k: d[k] for k in ks if k in d}
 
 
+WAVEFORM = 236   # the one session whose ECG strips ship as voltage samples
+TIMING = ["t_start_s", "fs_hz", "r_peaks", "hr_from_rr"]
+
+
+def session(x):
+    out = keep(x, SESSION)
+    if x["id"] != WAVEFORM:
+        out["ecg"] = {k: dict(keep(s, TIMING), n_samples=len(s["mv"])) for k, s in x["ecg"].items()}
+    return out
+
+
 def build():
     six, ov, fid = load("six_sessions.json"), load("sleep_overlay.json"), load("fidelity.json")
     m = fid["examples"]["meditation"]
@@ -63,7 +78,7 @@ def build():
     return {
         "default": six["default"],
         "sleep_mean_60": six["sleep_mean_60"],
-        "sessions": [keep(x, SESSION) for x in six["sessions"]],
+        "sessions": [session(x) for x in six["sessions"]],
         "overlays": {"typical_deepest": keep(o["typical_deepest"], DEEPEST),
                      "best_deepest": keep(o["best_deepest"], DEEPEST),
                      "whole_night": keep(o["whole_night"], WHOLE)},
@@ -90,10 +105,12 @@ def main():
     data = build()
     body = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     scan(body)
+    if any("mv" in s for x in data["sessions"] if x["id"] != WAVEFORM for s in x["ecg"].values()):
+        sys.exit("refusing to write: a waveform outside session %d" % WAVEFORM)
     head = ("/* GENERATED %s by scripts/build-exodus-slow-heart.py from the owner's private\n"
             "   fitbit-meditation-data-analysis (analysis/outputs/polar/site/).\n"
             "   sessions: six Polar H10 sessions, 1-6 Dec 2026: heart rate, phases, stats,\n"
-            "             and two short ECG strips (baseline, practice) each.\n"
+            "             and beat timing; session 236 alone keeps its two short ECG strips.\n"
             "   overlays: real sleep traces from the wrist tracker, laid over the practice.\n"
             "   cmp:      practice minus sleep, per session.  fid: wrist against chest strap.\n"
             "   exodus.html alone loads it. Numbers only: no names, no device serials. */\n"
