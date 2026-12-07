@@ -20,22 +20,32 @@
   var REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var NARROW = matchMedia("(max-width: 700px)");
   var CUR = D.sessions.filter(function (x) { return x.id === D.default; })[0];
-  var NIGHT = "typical";
+  var NIGHT = "whole";   // a visitor's own pick of night stays across sessions
   var monitorSession = null;
 
-  /* ── beat sound: muted until asked for ───────────────────── */
+  /* ── beat sound: on by default, soft; the browser lets it start only
+     after the visitor's first gesture on the page; it plays only while
+     the monitor shows, and the button mutes it ─────────────────── */
   var Sound = (function () {
-    var ac = null, on = false, btn = $("ex-sh-snd");
+    var ac = null, on = true, seen = true, btn = $("ex-sh-snd");
+    function unlock() {
+      if (!on) return;
+      if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
+      if (ac && ac.state === "suspended") ac.resume();
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, unlock, { capture: true, passive: true }); });
     btn.addEventListener("click", function () {
       on = !on; btn.setAttribute("aria-pressed", on ? "true" : "false");
-      if (on && !ac) { var A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
-      if (ac && ac.state === "suspended") ac.resume();
+      unlock();
     });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.25 }).observe(root.querySelector(".ex-sh-monitor"));
+    }
     return { beat: function () {
-      if (!on || !ac) return;
+      if (!on || !ac || !seen || ac.state !== "running") return;
       var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
       o.type = "sine"; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
       o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .25);
     } };
   })();
