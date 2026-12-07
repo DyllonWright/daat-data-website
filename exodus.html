@@ -39,8 +39,9 @@
          citation, and keeps every operative element. Do not soften it.
        · No audio reaches this repository, in any form, ever. The safety text
          stays on the page regardless.
-       · No measurement data file gets copied in. The numbers stay aggregate,
-         in prose and one small table.
+       · The page carries heart-rate series and two short ECG strips per
+         session (8 s each), and no other waveform. No other measurement data
+         file gets copied in.
        · Nothing sells. No price, no tier, no pre-order, no date.
 
      The reasoning behind each rule, the sources, and the questions still
@@ -300,28 +301,70 @@
       </div>
     </div>
 
-    <figure class="ex-figure ex-lead">
-      <h3 class="ex-figtitle">One session, wired to a chest-strap ECG</h3>
-      <div id="ex-ecg" class="ex-plot"></div>
-      <p class="ex-readout" data-ex-readout="ecg" aria-live="polite"></p>
-      <figcaption>Polar H10 at 130&nbsp;Hz, 2,484 beats across 44 minutes, 2026. Mean heart
-        rate 64 before, 54 through the 36-minute practice, 68 after; the slowest single beat
-        ran at 42&nbsp;bpm. The pale band shows the spread inside each 15 seconds. The dashed line marks 71&nbsp;bpm, the average
-        resting pulse for US men aged 20&ndash;39, seated (<a href="https://www.cdc.gov/nchs/data/nhsr/nhsr041.pdf" rel="noopener">CDC, NHANES
-        1999&ndash;2008</a>); the practice holds about 17 below it. Point, tap,
-        or use the arrow keys to read it.</figcaption>
-    </figure>
-    <figure class="ex-figure">
-      <h3 class="ex-figtitle">Both practices, by the day</h3>
-      <div id="ex-cal"></div>
-      <figcaption>Each day splits in two: stillness on the left, shaded by how low it went;
-        excitation on the right, shaded by how high. Grey means nothing logged on that side.
-        Open a day for both curves, the resting heart rate that day, and the night&rsquo;s
-        HRV; arrow keys walk from one logged day to the next. Excitation days come from my training log;
-        each ride&rsquo;s curve, its hardest 30 or 45 minutes, comes from the raw heart-rate
-        stream. Wrist optical sensor (Fitbit),
-        which can misread at the extremes.</figcaption>
-    </figure>
+    <div class="ex-sh" id="ex-sh">
+      <p class="ex-sh-kicker">Midday, an ordinary working day &middot; <button type="button" class="ex-sh-term" data-tip="still" aria-expanded="false">lying still</button> on my back, a tape playing</p>
+      <h3 class="ex-sh-thesis">Awake, focused, and slower than my heart <em>beats in sleep</em>.</h3>
+      <p class="ex-sh-subline">About 8&nbsp;bpm below my own <button type="button" class="ex-sh-term" data-tip="sleep" aria-expanded="false">sleeping average</button>, held for 34 minutes, <button type="button" class="ex-sh-term" data-tip="awake" aria-expanded="false">eyes open</button>.</p>
+
+      <figure class="ex-sh-monitor">
+        <div class="ex-sh-mon-head">
+          <span><button type="button" class="ex-sh-term ex-sh-mono" data-tip="h10" aria-expanded="false">Polar H10</button> &middot; <span id="ex-sh-kind">ECG</span> &middot; chest</span>
+          <span class="ex-sh-right">
+            <button type="button" class="ex-sh-snd" id="ex-sh-snd" aria-pressed="true" aria-label="Beat sound">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path class="ex-sh-off" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.4" fill="none"/><path class="ex-sh-on" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+            </button>
+            <span id="ex-sh-clock">00:00</span>
+          </span>
+        </div>
+        <div class="ex-sh-mon-body">
+          <div class="ex-sh-mon-canvas"><canvas id="ex-sh-mon" role="img" aria-label="Chest-strap ECG playing in real time"></canvas><canvas id="ex-sh-pen" aria-hidden="true"></canvas></div>
+          <div class="ex-sh-rate"><span><i id="ex-sh-dot"></i>HR</span><b id="ex-sh-bpm" aria-live="off">&ndash;&ndash;</b></div>
+        </div>
+        <div class="ex-sh-moments" role="group" aria-label="Moment in the session">
+          <button type="button" data-k="early" aria-pressed="false">Same-posture baseline</button>
+          <button type="button" data-k="low" aria-pressed="true">During practice</button>
+        </div>
+        <p class="ex-sh-gap" id="ex-sh-gap" aria-live="polite"></p>
+      </figure>
+
+      <figure class="ex-sh-arc">
+        <div class="ex-sh-picker" id="ex-sh-picker" role="group" aria-label="Session"></div>
+        <p class="ex-sh-posture" id="ex-sh-posture" hidden></p>
+        <div class="ex-sh-arc-head">
+          <h4 id="ex-sh-arc-title"></h4>
+          <div class="ex-sh-nights" role="group" aria-label="Sleep shown in gold">
+            <button type="button" data-n="whole" aria-pressed="true">Whole night</button>
+            <button type="button" data-n="typical" aria-pressed="false">Typical night</button>
+            <button type="button" data-n="best" aria-pressed="false">Best night</button>
+          </div>
+        </div>
+        <svg id="ex-sh-arc" viewBox="0 0 980 260" role="img" aria-label="Heart rate across one session"></svg>
+        <figcaption><span id="ex-sh-arc-cap"></span> When the practice ends, my heart climbs straight back.</figcaption>
+      </figure>
+
+      <dl class="ex-sh-facts" id="ex-sh-facts"></dl>
+      <p class="ex-sh-limits">One person, <button type="button" class="ex-sh-term" data-tip="six" aria-expanded="false">six sessions</button>. Afterward my heart rate rose 2&ndash;5&nbsp;bpm above where it started: the drop lasts exactly as long as the practice.</p>
+    </div>
+
+    <div class="ex-sh-wrist">
+      <figure class="ex-figure">
+        <h3 class="ex-figtitle">Both practices, by the day</h3>
+        <div id="ex-cal"></div>
+        <figcaption>Each day splits in two: stillness on the left, shaded by how low it went;
+          excitation on the right, shaded by how high. Grey means nothing logged on that side.
+          Open a day for both curves, the resting heart rate that day, and the night&rsquo;s
+          HRV; arrow keys walk from one logged day to the next. Excitation days come from my training log;
+          each ride&rsquo;s curve, its hardest 30 or 45 minutes, comes from the raw heart-rate
+          stream. Wrist optical sensor (Fitbit),
+          which can misread at the extremes.</figcaption>
+      </figure>
+      <aside class="ex-sh-side">
+        <h3>And the wrist?</h3>
+        <svg id="ex-sh-wrist" viewBox="0 0 320 150" role="img" aria-label="Wrist tracker and chest strap heart rate overlaid"></svg>
+        <div class="ex-sh-key"><i class="ex-sh-k-strap"></i>chest strap<i class="ex-sh-k-wrist"></i>wrist</div>
+        <p id="ex-sh-wrist-text"></p>
+      </aside>
+    </div>
 
     <figure class="ex-figure">
       <h3 class="ex-figtitle">Heart-rate variability, the whole record</h3>
@@ -416,6 +459,8 @@
 
   <script src="assets/exodus-hr-data.js" defer></script>
   <script src="assets/exodus-hr.js" defer></script>
+  <script src="assets/exodus-slow-heart-data.js" defer></script>
+  <script src="assets/exodus-slow-heart.js" defer></script>
 
   <footer>
     <div class="social-row">
@@ -429,6 +474,8 @@
   </footer>
 
 </div>
+
+<div class="ex-sh-tip" id="ex-sh-tip" hidden><span id="ex-sh-tip-text"></span><button type="button" class="ex-sh-x" aria-label="Close note">&times;</button></div>
 
 <script src="assets/exodus-egg.js"></script>
 </body>

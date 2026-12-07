@@ -1,6 +1,6 @@
-/* Project Exodus — three heart charts, vanilla SVG, no library.
+/* Project Exodus — two heart charts, vanilla SVG, no library.
    Reads window.EXODUS_HR from assets/exodus-hr-data.js.
-     #ex-ecg  : one chest-strap ECG session in 15-second bins, phases shaded.
+   (The chest-strap sessions draw from assets/exodus-slow-heart.js.)
      #ex-cal  : a calendar of both practices, each day split in two (stillness
                 left, excitation right); a day opens both curves, resting
                 heart rate and overnight HRV.
@@ -37,68 +37,6 @@
   }
   function fmtDate(s) { return +s.slice(8, 10) + " " + MON[+s.slice(5, 7) - 1] + " " + s.slice(0, 4); }
   function stat(cls, v, label) { return "<span><b" + (cls ? " class=\"" + cls + "\"" : "") + ">" + v + "</b> " + label + "</span>"; }
-
-  /* ─── CHEST ECG: one session ───────────────────────────────────────── */
-  (function () {
-    var host = document.getElementById("ex-ecg");
-    if (!host) return;
-    var bins = D.ecg.bins, ph = D.ecg.phases;
-    var W = 720, H = 260, L = 40, R = 12, T = 22, B = 26;
-    var Y0 = 35, Y1 = 140, S1 = bins[bins.length - 1][0] + 15;
-    function X(s) { return L + s / S1 * (W - L - R); }
-    function Y(v) { return T + (Y1 - v) / (Y1 - Y0) * (H - T - B); }
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "ex-chart", role: "img", tabindex: "0",
-      "aria-label": "One session on a chest-strap ECG: heart rate in 15-second bins across a baseline, the practice, and a second baseline. Arrow keys step through time." }, null);
-    host.appendChild(svg);
-    var names = ["Before", "The practice", "After"];
-    ph.forEach(function (p, i) {
-      el("rect", { x: X(p[0]), y: T, width: X(p[1]) - X(p[0]), height: H - T - B,
-        fill: i === 1 ? "rgba(111,154,196,0.10)" : "rgba(201,162,75,0.06)" }, svg);
-      txt(svg, (X(p[0]) + X(p[1])) / 2, T - 7, names[i], { "text-anchor": "middle", fill: i === 1 ? TEAL : DIM });
-    });
-    [40, 60, 80, 100, 120].forEach(function (v) {
-      el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "rgba(201,162,75,0.10)" }, svg);
-      txt(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end" });
-    });
-    for (var m = 0; m * 60 <= S1; m += 5) txt(svg, X(m * 60), H - 8, m + " min", { "text-anchor": m ? "middle" : "start" });
-    // reference: mean resting pulse, US men aged 20-39 (CDC NHANES 1999-2008, NHSR No. 41)
-    el("line", { x1: L, x2: W - R, y1: Y(71), y2: Y(71), stroke: TEAL, "stroke-dasharray": "6 5", opacity: 0.9 }, svg);
-    txt(svg, X(ph[1][1]) - 8, Y(71) - 6, "71 · average resting heart rate, men 20–39", { fill: TEAL, "text-anchor": "end" });
-    var up = bins.map(function (b) { return X(b[0] + 7.5).toFixed(1) + "," + Y(b[3]).toFixed(1); });
-    var dn = bins.slice().reverse().map(function (b) { return X(b[0] + 7.5).toFixed(1) + "," + Y(b[2]).toFixed(1); });
-    el("polygon", { points: up.concat(dn).join(" "), fill: "rgba(232,200,135,0.16)" }, svg);
-    el("polyline", { points: bins.map(function (b) { return X(b[0] + 7.5).toFixed(1) + "," + Y(b[1]).toFixed(1); }).join(" "),
-      fill: "none", stroke: BRIGHT, "stroke-width": 1.8, "stroke-linejoin": "round" }, svg);
-    var cross = el("line", { y1: T, y2: H - B, stroke: INK, "stroke-width": 1, opacity: 0.6 }, svg);
-    var dot = el("circle", { r: 3.5, fill: INK }, svg);
-    var readout = host.parentNode.querySelector("[data-ex-readout=ecg]");
-    var k = 0;
-    function phaseOf(s) {
-      for (var i = 0; i < ph.length; i++) if (s >= ph[i][0] && s <= ph[i][1]) return names[i];
-      return "settling";
-    }
-    function show(i) {
-      k = i;
-      var b = bins[i], x = X(b[0] + 7.5);
-      cross.setAttribute("x1", x); cross.setAttribute("x2", x);
-      dot.setAttribute("cx", x); dot.setAttribute("cy", Y(b[1]));
-      var mm = Math.floor(b[0] / 60), ss = ("0" + (b[0] % 60)).slice(-2);
-      readout.innerHTML = "<span class=\"ex-when\">" + mm + ":" + ss + " &middot; " + phaseOf(b[0] + 7) + "</span>" +
-        stat("lo", Math.round(b[2]), "low") + stat("", Math.round(b[1]), "mean") + stat("hi", Math.round(b[3]), "high");
-    }
-    svg.addEventListener("pointermove", function (e) {
-      var r = svg.getBoundingClientRect();
-      var s = ((e.clientX - r.left) / r.width * W - L) / (W - L - R) * S1;
-      show(Math.max(0, Math.min(bins.length - 1, Math.round(s / 15))));
-    });
-    svg.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { show(Math.min(bins.length - 1, k + 1)); e.preventDefault(); }
-      if (e.key === "ArrowLeft") { show(Math.max(0, k - 1)); e.preventDefault(); }
-    });
-    var lowest = 0;
-    bins.forEach(function (b, i) { if (b[2] < bins[lowest][2]) lowest = i; });
-    show(lowest);
-  })();
 
   /* ─── CALENDAR: both practices, one day at a time ──────────────────── */
   (function () {

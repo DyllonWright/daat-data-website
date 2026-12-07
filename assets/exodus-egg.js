@@ -21,16 +21,16 @@
   var css = document.createElement("style");
   css.textContent =
     ".xo-cups{position:absolute;right:max(1rem,calc((100% - 960px)/2));bottom:.7rem;z-index:2;" +
-    "width:34px;height:34px;padding:4px;border:0;border-radius:50%;background:none;color:var(--gold,#c9a24b);" +
+    "width:26px;height:26px;padding:3px;border:0;border-radius:50%;background:none;color:var(--gold,#c9a24b);" +
     "opacity:.32;cursor:pointer;transition:opacity .3s ease}" +
     ".xo-cups:hover,.xo-cups:focus-visible,.xo-cups[aria-pressed=true]{opacity:.9}" +
     ".xo-cups:focus-visible{outline:1px solid var(--gold,#c9a24b);outline-offset:2px}" +
     ".xo-cups svg{display:block;width:100%;height:100%}" +
-    ".xo-beat{position:absolute;left:0;right:0;bottom:0;height:64px;width:100%;pointer-events:none;" +
+    ".xo-beat{position:absolute;left:0;right:0;bottom:0;height:40px;width:100%;pointer-events:none;" +
     "opacity:0;transition:opacity .8s ease}" +
     ".xo-beat.xo-on{opacity:1}" +
     ".xo-beat path{fill:none;stroke-linecap:round}" +
-    "@media (max-width:760px){.xo-beat{height:34px}.xo-cups{bottom:.2rem;width:30px;height:30px}}" +
+    "@media (max-width:760px){.xo-beat{height:24px}.xo-cups{bottom:.2rem;width:24px;height:24px}}" +
     "@media (prefers-reduced-motion:reduce){.xo-cups,.xo-beat{transition:none}}";
   document.head.appendChild(css);
 

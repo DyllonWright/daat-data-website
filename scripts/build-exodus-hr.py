@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build assets/exodus-hr-data.js, the numbers behind exodus.html's heart charts.
 
-Reads only from the owner's private sibling repo and one exported ECG report,
-and writes dates, times and numbers: no tape titles, no journal text, no ECG
-morphology or arrhythmia findings. Rerun it after a fresh Fitbit export.
+Reads only from the owner's private sibling repo, and writes dates, times
+and numbers: no tape titles, no journal text. Rerun it after a fresh Fitbit
+export. The chest-strap sessions come from scripts/build-exodus-slow-heart.py.
 
-    python scripts/build-exodus-hr.py [path/to/ecg_session_report.html]
+    python scripts/build-exodus-hr.py
 
 Inputs (relative to this repo's parent folder):
   fitbit-meditation-data-analysis/meditation_fitbit_sync.json   stillness sessions
@@ -25,10 +25,8 @@ as "16.59 mile, 1032 cal, 45 min, 13" marks a ride; the builder finds that
 ride's window in the day's raw heart rate. The tracker's own exercise labels
 proved unreliable (rides logged as Treadmill, Weights, Walk, or nothing).
 Needs openpyxl.
-The ECG report: a UbExP "Physiological Analysis Report" HTML (Plotly, RR in
-base64 float64). Its whole-session tachogram becomes 15-second bins.
 """
-import base64, datetime as dt, glob, json, math, os, re, struct, sys
+import datetime as dt, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -49,7 +47,6 @@ def _find_src():
 SRC = _find_src()
 PAG = os.path.join(SRC, "Fitbit", "Physical Activity_GoogleData")
 OUT = os.path.join(REPO, "assets", "exodus-hr-data.js")
-ECG_DEFAULT = os.path.expanduser("~/Downloads/session_218_run_128_DW_Meditation_HRV.html")
 SLICES = 12
 
 
@@ -203,59 +200,23 @@ def daily():
     return dict(sorted(out.items()))
 
 
-def ecg(path):
-    html = open(path, encoding="utf-8").read()
-    traces = []
-    for m in re.finditer(r'Plotly\.newPlot\(\s*"[^"]+",\s*(\[\{.*?\}\])\s*,\s*\{"template"', html, re.S):
-        try:
-            arr = json.loads(m.group(1))
-        except ValueError:
-            continue
-        for t in arr:
-            if t.get("name") == "RR Interval (ms)":
-                b = base64.b64decode(t["y"]["bdata"])
-                traces.append(list(struct.unpack("<%dd" % (len(b) // 8), b)))
-    rr, phases = traces[0], traces[1:]
-    ts, t = [], 0.0
-    for r in rr:
-        t += r / 1000
-        ts.append(t)
-
-    def offset(sub):
-        for i in range(len(rr) - len(sub) + 1):
-            if rr[i:i + 30] == sub[:30]:
-                return i
-    spans = []
-    for p in phases:
-        o = offset(p)
-        spans.append([round(ts[o]), round(ts[o + len(p) - 1])])
-    bins = []
-    for k in range(math.ceil(ts[-1] / 15)):
-        hs = [60000 / r for r, tt in zip(rr, ts) if k * 15 <= tt < (k + 1) * 15]
-        if hs:
-            bins.append([k * 15, round(sum(hs) / len(hs), 1), round(min(hs), 1), round(max(hs), 1)])
-    return {"bins": bins, "phases": spans}
-
-
 def main():
     still = stillness()
     still += stillness_from_journal(still[-1][0])
-    data = {"wrist": still, "bike": excitation(), "daily": daily(),
-            "ecg": ecg(sys.argv[1] if len(sys.argv) > 1 else ECG_DEFAULT)}
+    data = {"wrist": still, "bike": excitation(), "daily": daily()}
     head = ("/* GENERATED %s by scripts/build-exodus-hr.py from the owner's private\n"
-            "   fitbit-meditation-data-analysis and one Polar H10 session report.\n"
+            "   fitbit-meditation-data-analysis.\n"
             "   wrist: [date, start, low, mean, high, 12-slice curve], one stillness session each.\n"
             "   bike:  [date, start, minutes, low, mean, high, 12-slice curve, miles, kcal], one\n"
             "          logged ride each; heart fields null where the day lacks heart data.\n"
             "   daily: date -> [resting HR, overnight HRV ms].\n"
-            "   ecg:   HR in 15-second bins [start s, mean, low, high] plus phase spans.\n"
             "   exodus.html alone loads it. Numbers only: no titles, no journal text. */\n"
             % dt.date.today().isoformat())
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(head + "window.EXODUS_HR=" + json.dumps(data, separators=(",", ":")) + ";\n")
-    print("wrote %s: %d stillness, %d bike, %d days, %d ECG bins, %d bytes" % (
+    print("wrote %s: %d stillness, %d bike, %d days, %d bytes" % (
         os.path.relpath(OUT, REPO), len(data["wrist"]), len(data["bike"]), len(data["daily"]),
-        len(data["ecg"]["bins"]), os.path.getsize(OUT)))
+        os.path.getsize(OUT)))
 
 
 if __name__ == "__main__":
