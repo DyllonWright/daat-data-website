@@ -15,34 +15,10 @@
 .chain-epigraph p { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--ink-dim); margin: 0; }
 .chain-epigraph cite { display: block; margin-top: .35rem; font-style: normal; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
 
-/* controls */
-.chain-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 1.4rem; margin: 0 0 1rem; }
-.chain-worlds { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
-.chain-controls button {
-  font: inherit; background: none; cursor: pointer; color: var(--ink-faint);
-  display: inline-flex; align-items: center; gap: .45rem;
-  border: 1px solid transparent; border-radius: 999px; padding: .38rem .85rem;
-  font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
-  transition: color .2s, border-color .2s, background .2s;
-}
-.chain-controls button small { font-size: .62rem; letter-spacing: .12em; color: var(--ink-faint); opacity: .7; text-transform: none; font-style: italic; }
-.chain-controls button:hover { color: var(--ink); }
-.chain-controls button[aria-pressed="true"] { color: var(--ink); border-color: var(--border-soft); background: rgba(201,162,75,.08); }
-.chain-worlds svg { width: 14px; height: 14px; }
-.chain-worlds [data-world="fire"] svg { color: var(--w-fire); }
-.chain-worlds [data-world="air"] svg { color: var(--w-air); }
-.chain-worlds [data-world="water"] svg { color: var(--w-water); }
-.chain-worlds [data-world="earth"] svg { color: var(--w-earth); }
-.chain-tools { display: inline-flex; gap: .3rem; }
-.chain-tools svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
-.chain-cal:hover svg { animation: chain-tick .9s steps(4) 1; }
-@keyframes chain-tick { 50% { transform: rotate(-12deg); } }
-
 /* stage */
 .chain-stage { position: relative; }
 .chain-scroller {
   overflow-x: auto; overflow-y: hidden; cursor: grab;
-  border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   scrollbar-width: thin; scrollbar-color: var(--gold-deep) transparent;
@@ -131,7 +107,7 @@
 .chain-svg.tracing .edge.lit, .chain-svg.tracing .node.lit { opacity: 1; }
 .chain-svg.tracing .edge.lit.attested .rail { stroke: var(--gold-bright); }
 .chain-svg.tracing .edge.lit.claimed .rail { stroke-opacity: .95; }
-.chain-svg[data-world] .node.off { opacity: .12; }
+.chain-svg .node.off { opacity: .12; }
 
 /* the timeline's present, fixed mid-view */
 .chain-now { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; pointer-events: none; z-index: 2; }
@@ -206,7 +182,6 @@
   .chain-svg { width: 2767px; height: 467px; }
   .chain-card { grid-template-columns: 3.2rem 1fr; }
   .chain-card .c-glyph { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
-  .chain-controls button small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chain-svg .saturn-spin, .chain-ring .slow, .chain-svg .chime { animation: none; }
@@ -256,23 +231,6 @@
 .chain-svg .node.t-read .disc { stroke: var(--k-text); stroke-dasharray: 2 2; }
 .chain-svg .node.unkind { opacity: .12; }
 
-/* the cabinet of specimens */
-.chain-kinds { display: inline-flex; gap: .1rem; }
-.chain-kinds .kind { position: relative; padding: .3rem .35rem !important; }
-.chain-kinds .kind svg { width: 20px; height: 20px; }
-.chain-kinds .kind path { fill: #110e0a; stroke-width: 2; }
-.chain-kinds .k-text path { stroke: var(--k-text); fill: #1a110a; }
-.chain-kinds .k-person path { stroke: var(--k-person); }
-.chain-kinds .k-order path { stroke: var(--k-order); }
-.chain-kinds .k-practice path { stroke: var(--k-practice); }
-.chain-kinds .k-myth path { stroke: var(--k-myth); }
-.chain-kinds .k-media path { stroke: var(--k-media); }
-.chain-kinds .kind::after {
-  content: attr(data-name); position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%);
-  white-space: nowrap; font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-dim);
-  opacity: 0; pointer-events: none; transition: opacity .15s;
-}
-.chain-kinds .kind:hover::after, .chain-kinds .kind:focus-visible::after, .chain-kinds .kind[aria-pressed="true"]::after { opacity: 1; }
 .chain-card .c-kind { font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; border-radius: 999px; padding: .05rem .55rem; border: 1px solid; }
 .chain-card .c-kind.k-text { color: var(--k-text); } .chain-card .c-kind.k-person { color: var(--k-person); }
 .chain-card .c-kind.k-order { color: var(--k-order); } .chain-card .c-kind.k-practice { color: var(--k-practice); }
@@ -365,44 +323,6 @@
   .chain-rim .gear { transition: none; }
 }
 
-/* ── deep space behind it all: nebulae in the corners, a scatter of stars ── */
-.chain-stage { isolation: isolate; }
-.chain-stage::before, .chain-stage::after {
-  content: ""; position: absolute; inset: -4% -3%; z-index: -1; pointer-events: none; border-radius: 6px;
-}
-.chain-stage::before {
-  background:
-    radial-gradient(38% 34% at 6% 8%, rgba(120, 84, 190, .28), transparent 70%),
-    radial-gradient(34% 30% at 96% 10%, rgba(40, 120, 150, .24), transparent 70%),
-    radial-gradient(40% 36% at 94% 94%, rgba(190, 90, 60, .22), transparent 70%),
-    radial-gradient(36% 34% at 4% 92%, rgba(201, 162, 75, .18), transparent 70%),
-    radial-gradient(30% 26% at 50% 50%, rgba(201, 162, 75, .06), transparent 70%);
-  filter: blur(6px);
-  animation: nebula-breathe 48s ease-in-out infinite alternate;
-  will-change: transform, opacity;
-}
-.chain-stage::after {
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, rgba(242,234,217,.8), transparent 60%),
-    radial-gradient(1px 1px at 27% 72%, rgba(242,234,217,.6), transparent 60%),
-    radial-gradient(1.5px 1.5px at 44% 9%, rgba(232,200,135,.8), transparent 60%),
-    radial-gradient(1px 1px at 63% 81%, rgba(242,234,217,.55), transparent 60%),
-    radial-gradient(1px 1px at 78% 33%, rgba(170,200,255,.7), transparent 60%),
-    radial-gradient(1.5px 1.5px at 89% 61%, rgba(242,234,217,.7), transparent 60%),
-    radial-gradient(1px 1px at 6% 47%, rgba(242,234,217,.5), transparent 60%),
-    radial-gradient(1px 1px at 53% 39%, rgba(255,170,140,.6), transparent 60%),
-    radial-gradient(1px 1px at 35% 93%, rgba(242,234,217,.6), transparent 60%),
-    radial-gradient(1px 1px at 96% 4%, rgba(242,234,217,.6), transparent 60%);
-  background-size: 340px 300px;
-  opacity: .8;
-  animation: stars-twinkle 7s ease-in-out infinite alternate;
-  will-change: opacity;
-}
-@keyframes nebula-breathe { from { transform: scale(1) rotate(0deg); opacity: .85; } to { transform: scale(1.06) rotate(2deg); opacity: 1; } }
-@keyframes stars-twinkle { from { opacity: .55; } to { opacity: .9; } }
-.chain-scroller { position: relative; }
-@media (prefers-reduced-motion: reduce) { .chain-stage::before, .chain-stage::after { animation: none; } }
-
 /* ── the ouroboros: one face's span per turn, white then dark, for ever ──
    Its turn ends in the middle of the faces' cross-fade. */
 .chain-rim .ouro { position: absolute; inset: 0; }
@@ -430,25 +350,184 @@
 /* off-screen, the masthead holds still rather than repainting unseen */
 .masthead.at-rest, .masthead.at-rest * { animation-play-state: paused !important; }
 
-/* the loosh harvester: offered until tuned, then gone for good */
-.chain-stage .loosh {
-  position: absolute; left: 50%; bottom: 4.5%; z-index: 3; transform: translateX(-50%);
-  font: inherit; font-size: .74rem; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap;
-  color: #1a1209; cursor: pointer; padding: .7rem 1.5rem; border: 1px solid #f6e2a8; border-radius: 999px;
-  background: linear-gradient(100deg, #a8843c, #f3dc9c 45%, #c9a24b 70%, #8a6a2a);
-  box-shadow: 0 0 0 1px rgba(13,11,8,.6) inset, 0 6px 22px rgba(0,0,0,.55);
-  opacity: 0; animation: loosh-arrive .9s ease 2.2s forwards;
+/* ── the controls: the selector leads, the cabinet sits in the middle, the
+   worlds hold the right; every filter a dial on the machine's panel ── */
+.chain-controls { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "tools kinds worlds"; align-items: start; gap: 1.1rem 1.4rem; margin: 0 0 1.5rem; }
+.chain-tools { grid-area: tools; } .chain-kinds { grid-area: kinds; } .chain-worlds { grid-area: worlds; }
+.chain-tools { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; }
+.dials { display: flex; flex-wrap: nowrap; gap: .1rem; }
+.chain-kinds { justify-content: center; }
+.chain-worlds { justify-content: flex-end; }
+
+.chain-flat {
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px; cursor: pointer; font: inherit;
+  border-radius: 999px; border: 1px solid rgba(201,162,75,.5);
+  background: linear-gradient(#18130b, #0a0806);
+  box-shadow: inset 0 1px 0 rgba(255,240,200,.08), inset 0 -2px 8px rgba(0,0,0,.65),
+    0 0 0 3px #0b0906, 0 0 0 4px rgba(201,162,75,.2), 0 0 28px rgba(201,162,75,.14);
+  transition: border-color .2s;
 }
-.chain-stage .loosh::before { /* the halo breathes on the compositor */
-  content: ""; position: absolute; inset: -14px; border-radius: inherit; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(232,200,135,.55), transparent);
-  animation: loosh-breathe 1.8s ease-in-out infinite alternate;
+.chain-flat::before {
+  content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+  background: radial-gradient(130% 160% at 30% 15%, #f6e4ad, #c9a24b 45%, #6b5020);
+  box-shadow: 0 0 16px rgba(232,200,135,.45), inset 0 1px 0 rgba(255,250,230,.6), inset 0 -2px 4px rgba(60,40,10,.5);
+  transition: transform .5s cubic-bezier(.3,1.35,.5,1);
 }
-.chain-stage .loosh span { position: relative; }
-.chain-stage .loosh:hover, .chain-stage .loosh:focus-visible { outline: none; border-color: #fff6dc; color: #000; }
-.chain-stage .loosh.spent { animation: loosh-spent 1.1s cubic-bezier(.2,.7,.3,1) forwards; pointer-events: none; }
-@keyframes loosh-arrive { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes loosh-breathe { from { opacity: .35; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
-@keyframes loosh-spent { from { opacity: 1; transform: translate(-50%, 0) scale(1); filter: brightness(1); }
-  30% { opacity: 1; transform: translate(-50%, 0) scale(1.08); filter: brightness(1.6); }
-  to { opacity: 0; transform: translate(-50%, -14px) scale(.9); filter: brightness(2); } }
+.chain-flat[aria-pressed="true"]::before { transform: translateX(100%); }
+.chain-flat:hover, .chain-flat:focus-visible { border-color: var(--gold-bright); outline: none; }
+/* the ring sits past the dark collar and its faint gold halo */
+.chain-flat:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 6px; }
+.sel-face {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .6rem 1.15rem; white-space: nowrap; color: var(--ink-faint);
+  font-size: .8rem; letter-spacing: .22em; text-transform: uppercase; transition: color .35s;
+}
+.sel-face svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.chain-flat:not([aria-pressed="true"]) .sel-orbit, .chain-flat[aria-pressed="true"] .sel-line { color: #1a1209; }
+.chain-flat:hover .sel-face { color: var(--ink-dim); }
+.chain-flat:not([aria-pressed="true"]):hover .sel-orbit, .chain-flat[aria-pressed="true"]:hover .sel-line { color: #000; }
+
+.chain-cal {
+  font: inherit; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem;
+  padding: .15rem .9rem; color: var(--ink-faint); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+}
+.chain-cal svg { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
+.chain-cal:hover, .chain-cal:focus-visible { color: var(--ink); outline: none; }
+.chain-cal:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; border-radius: 3px; }
+
+.knob {
+  --wc: var(--gold-bright);
+  font: inherit; background: none; border: 0; cursor: pointer; padding: .2rem 0;
+  display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 3.25rem; color: var(--ink-faint);
+}
+.knob-cap {
+  position: relative; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; margin: 7px;
+  background: radial-gradient(circle at 35% 28%, #2b2316, #0e0b07 70%);
+  box-shadow: inset 0 1px 0 rgba(255,240,200,.14), inset 0 -3px 6px rgba(0,0,0,.7),
+    0 0 0 1px rgba(201,162,75,.38), 0 0 0 4px #0b0906, 0 3px 9px rgba(0,0,0,.65);
+  transition: box-shadow .35s;
+}
+.knob-cap::before { /* the engraved bezel */
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(201,162,75,.55) 0 1.4deg, transparent 1.4deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 82%, #000 84%, #000 97%, transparent 99%);
+          mask: radial-gradient(closest-side, transparent 82%, #000 84%, #000 97%, transparent 99%);
+  opacity: .55; transition: opacity .35s;
+}
+.knob-cap::after { /* the pointer: it turns up when the dial is on */
+  content: ""; position: absolute; left: 50%; top: 2px; width: 2px; height: 7px; margin-left: -1px; border-radius: 1px;
+  background: rgba(242,234,217,.3); transform-origin: 50% 16px; transform: rotate(-130deg);
+  transition: transform .55s cubic-bezier(.3,1.4,.5,1), background .3s, box-shadow .3s;
+}
+.knob-cap svg { width: 18px; height: 18px; color: var(--wc); opacity: .5; transition: opacity .3s, filter .3s; }
+.knob b { font-weight: 400; font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; }
+.knob small { margin-top: -.35rem; font-size: .58rem; font-style: italic; letter-spacing: .08em; opacity: .65; }
+.knob:hover, .knob:focus-visible { color: var(--ink-dim); outline: none; }
+.knob:hover .knob-cap svg { opacity: .85; }
+/* focus: a ring just outside the engraved bezel (inset -8px); an outline takes no room, and the
+   pressed glow lives in box-shadow, so on and off dials show the same ring */
+.knob:focus-visible .knob-cap { outline: 2px solid var(--gold-bright); outline-offset: 9px; }
+.knob:focus-visible .knob-cap::before { opacity: 1; }
+.knob[aria-pressed="true"] { color: var(--ink); }
+.knob[aria-pressed="true"] .knob-cap {
+  box-shadow: inset 0 1px 0 rgba(255,240,200,.18), inset 0 -3px 6px rgba(0,0,0,.6),
+    0 0 0 1px var(--wc), 0 0 0 4px #0b0906, 0 0 18px color-mix(in srgb, var(--wc) 55%, transparent);
+}
+.knob[aria-pressed="true"] .knob-cap::before { opacity: 1; }
+.knob[aria-pressed="true"] .knob-cap::after { transform: rotate(0deg); background: var(--wc); box-shadow: 0 0 6px var(--wc); }
+.knob[aria-pressed="true"] .knob-cap svg { opacity: 1; filter: drop-shadow(0 0 4px var(--wc)); }
+/* under All the separate dials rest a quarter turn back, still awake */
+.dials:has(.all[aria-pressed="true"]) .knob:not(.all) .knob-cap svg { opacity: .8; }
+.dials:has(.all[aria-pressed="true"]) .knob:not(.all) .knob-cap::after { transform: rotate(-60deg); background: rgba(232,200,135,.55); }
+
+.all-mark {
+  width: 16px; height: 16px; border-radius: 50%; opacity: .7; transition: opacity .35s, box-shadow .35s, background .35s;
+  background: conic-gradient(var(--w-fire) 0 25%, var(--w-air) 0 50%, var(--w-water) 0 75%, var(--w-earth) 0);
+}
+.chain-kinds .all-mark {
+  background: conic-gradient(var(--k-myth) 0 16.7%, var(--k-text) 0 33.3%, var(--k-practice) 0 50%, var(--k-order) 0 66.7%, var(--k-person) 0 83.3%, var(--k-media) 0);
+}
+.knob.all[aria-pressed="true"] .all-mark {
+  opacity: 1; background: radial-gradient(circle at 35% 30%, #fff6dc, #e8c887 45%, #8a6a2a);
+  box-shadow: 0 0 12px rgba(232,200,135,.75);
+}
+
+.chain-kinds .kind svg { width: 20px; height: 20px; }
+.chain-kinds .kind path { fill: #110e0a; stroke-width: 2; stroke: var(--wc); }
+.chain-kinds .k-text { --wc: var(--k-text); } .chain-kinds .k-person { --wc: var(--k-person); }
+.chain-kinds .k-order { --wc: var(--k-order); } .chain-kinds .k-practice { --wc: var(--k-practice); }
+.chain-kinds .k-myth { --wc: var(--k-myth); } .chain-kinds .k-media { --wc: var(--k-media); }
+.chain-kinds .k-text path { fill: #1a110a; }
+
+@media (max-width: 960px) {
+  .chain-controls { grid-template-columns: auto 1fr; grid-template-areas: "tools worlds" "kinds kinds"; }
+  .chain-kinds { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .chain-controls { grid-template-columns: 1fr; grid-template-areas: "tools" "worlds" "kinds"; }
+  .chain-worlds { justify-content: flex-start; }
+  .dials { flex-wrap: wrap; }
+}
+@media (max-width: 640px) { .knob small { display: none; } .knob { min-width: 3.1rem; } }
+
+/* ── filtering: worlds apart burn in their own colours, and add where they cross ── */
+.chain-svg .edge.off { opacity: .03 !important; }
+.chain-svg .edge.off .hit { pointer-events: none; }
+.chain-svg.tinted .edge.tint { mix-blend-mode: screen; }
+.chain-svg.tinted .edge.tint .rail { stroke: var(--ec); }
+.chain-svg.tinted .edge.tint .seal { fill: var(--ec); }
+.chain-page.mesh .chain-svg.tinted .edge.tint.attested .rail { opacity: .8; }
+.chain-svg.tinted .edge.tint.claimed .rail { stroke-opacity: .85; }
+.chain-page.mesh .chain-svg.tinted .edge.tint.to-core { opacity: .4; }
+
+/* ── the window: deep space held in a frame, dark at its edges, never cut off ── */
+.chain-stage {
+  isolation: isolate; overflow: hidden; border-radius: 24px; padding: 20px;
+  background: radial-gradient(120% 95% at 50% 50%, #0d0b12 0%, #07060a 62%, #030204 100%);
+  border: 1px solid rgba(201,162,75,.34);
+  box-shadow: 0 0 0 5px #0a0806, 0 0 0 6px rgba(201,162,75,.16), 0 34px 90px rgba(0,0,0,.7), 0 0 140px rgba(120,84,190,.07);
+}
+.chain-stage::before, .chain-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.chain-stage::before {
+  background:
+    radial-gradient(55% 45% at 16% 18%, rgba(120, 84, 190, .2), transparent 70%),
+    radial-gradient(50% 42% at 86% 16%, rgba(40, 120, 150, .17), transparent 70%),
+    radial-gradient(55% 46% at 84% 86%, rgba(190, 90, 60, .14), transparent 70%),
+    radial-gradient(50% 44% at 14% 84%, rgba(201, 162, 75, .11), transparent 70%),
+    radial-gradient(34% 30% at 50% 50%, rgba(201, 162, 75, .06), transparent 70%);
+  animation: nebula-breathe 48s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.chain-stage::after {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(242,234,217,.8), transparent 60%),
+    radial-gradient(1px 1px at 27% 72%, rgba(242,234,217,.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 9%, rgba(232,200,135,.8), transparent 60%),
+    radial-gradient(1px 1px at 63% 81%, rgba(242,234,217,.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 33%, rgba(170,200,255,.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 89% 61%, rgba(242,234,217,.7), transparent 60%),
+    radial-gradient(1px 1px at 6% 47%, rgba(242,234,217,.5), transparent 60%),
+    radial-gradient(1px 1px at 53% 39%, rgba(255,170,140,.6), transparent 60%),
+    radial-gradient(1px 1px at 35% 93%, rgba(242,234,217,.6), transparent 60%),
+    radial-gradient(1px 1px at 96% 4%, rgba(242,234,217,.6), transparent 60%);
+  background-size: 340px 300px;
+  animation: stars-twinkle 7s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes nebula-breathe { from { transform: scale(1) rotate(0deg); opacity: .85; } to { transform: scale(1.06) rotate(2deg); opacity: 1; } }
+@keyframes stars-twinkle { from { opacity: .55; } to { opacity: .9; } }
+.chain-scroller { position: relative; }
+.chain-frame { position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 44px 8px rgba(3,2,4,.9); }
+.chain-frame::before { content: ""; position: absolute; inset: 9px; border-radius: 16px; border: 1px solid rgba(201,162,75,.13); }
+.chain-frame i { position: absolute; top: 15px; left: 15px; width: 48px; height: 48px; border-top-left-radius: 11px;
+  border-top: 1px solid rgba(232,200,135,.55); border-left: 1px solid rgba(232,200,135,.55); }
+.chain-frame i::before { content: ""; position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-top-left-radius: 5px;
+  border-top: 1px solid rgba(201,162,75,.32); border-left: 1px solid rgba(201,162,75,.32); }
+.chain-frame i::after { content: ""; position: absolute; top: -4px; left: -4px; width: 7px; height: 7px; transform: rotate(45deg);
+  background: var(--gold-bright); box-shadow: 0 0 9px rgba(232,200,135,.75); }
+.chain-frame i:nth-child(2) { left: auto; right: 15px; transform: scaleX(-1); }
+.chain-frame i:nth-child(3) { top: auto; bottom: 15px; transform: scaleY(-1); }
+.chain-frame i:nth-child(4) { top: auto; left: auto; right: 15px; bottom: 15px; transform: scale(-1); }
+@media (max-width: 640px) { .chain-stage { padding: 10px; border-radius: 16px; } .chain-frame i { width: 30px; height: 30px; top: 9px; left: 9px; } }
+@media (prefers-reduced-motion: reduce) { .chain-stage::before, .chain-stage::after { animation: none; } }
