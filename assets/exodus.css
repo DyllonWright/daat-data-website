@@ -428,3 +428,362 @@ button.ex-d-on[aria-pressed="true"] { outline: 2px solid var(--ink); outline-off
 .ex-stats dt.hi .ex-proof,
 .ex-stats dt.hi .ex-proof:hover,
 .ex-stats dt.hi .ex-proof:focus-visible { color: #ff8a7a; }
+
+/* ─── THE SLOW HEART: six chest-strap sessions (2026-12-06) ─────────────────
+   assets/exodus-slow-heart.js drives every element under .ex-sh and
+   .ex-sh-wrist, and the .ex-sh-tip note at the end of the page. Every class
+   here carries the ex-sh- prefix. Reduced motion: a still strip, no pulse. */
+:root {
+  --ex-sh-still: #6f9ac4;
+  --ex-sh-still-lo: #8fb8e0;
+  --ex-sh-phosphor: #9cc3ea;
+  --ex-sh-meta: #8ea5ba;
+}
+
+.ex-sh { margin: 0 0 2rem; }
+
+.ex-sh-kicker {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--gold);
+  margin: 0 0 0.5rem;
+  font-size: 1.02rem;
+}
+
+h3.ex-sh-thesis {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.6vw, 2.05rem);
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  margin: 0 0 0.7rem;
+  max-width: 24ch;
+}
+
+h3.ex-sh-thesis em { font-style: italic; color: var(--ex-sh-still); }
+
+.ex-sh-subline {
+  color: var(--ink-dim);
+  font-size: 1.05rem;
+  margin: 0 0 1.3rem;
+  max-width: 52ch;
+}
+
+/* the monitor: a dark instrument face */
+.ex-sh-monitor {
+  margin: 0;
+  background: #0a0c0e;
+  border: 1px solid var(--border-soft);
+  padding: 0.75rem 0.9rem 0.8rem;
+}
+
+.ex-sh-mon-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ex-sh-meta);
+}
+
+.ex-sh-right { display: flex; align-items: center; gap: 0.7rem; }
+
+.ex-sh-mon-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.35rem 0 0.6rem;
+}
+
+.ex-sh-mon-canvas { position: relative; }
+.ex-sh-mon-canvas canvas { display: block; width: 100%; height: 210px; }
+#ex-sh-pen { position: absolute; inset: 0; pointer-events: none; }
+
+.ex-sh-rate { font-family: var(--mono); color: var(--ex-sh-phosphor); text-align: right; min-width: 4.2ch; }
+.ex-sh-rate span { display: block; font-size: 0.72rem; letter-spacing: 0.14em; color: var(--ex-sh-meta); }
+
+.ex-sh-rate b {
+  display: block;
+  font-weight: 400;
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: text-shadow 0.6s ease-out;
+}
+
+.ex-sh-rate b.beat { text-shadow: 0 0 22px rgba(156, 195, 234, 0.75); transition: none; }
+
+#ex-sh-dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--ex-sh-phosphor);
+  margin-right: 0.45rem;
+  vertical-align: -1px;
+  opacity: 0.15;
+  transform: scale(0.85);
+  transition: opacity 0.55s ease-out, transform 0.55s ease-out;
+}
+
+#ex-sh-dot.beat { opacity: 1; transform: scale(1.25); transition: none; }
+
+.ex-sh-snd {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 28px;
+  background: transparent;
+  border: 1px solid rgba(184, 174, 154, 0.45);
+  color: var(--ink-dim);
+  cursor: pointer;
+  padding: 0;
+}
+
+.ex-sh-snd svg { width: 17px; height: 17px; }
+.ex-sh-snd .ex-sh-on { display: none; }
+.ex-sh-snd[aria-pressed="true"] { border-color: var(--ex-sh-still); color: var(--ex-sh-phosphor); }
+.ex-sh-snd[aria-pressed="true"] .ex-sh-on { display: inline; }
+.ex-sh-snd[aria-pressed="true"] .ex-sh-off { display: none; }
+
+/* rectangular hairline tabs, like .ex-filters */
+.ex-sh-moments { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.ex-sh-moments button,
+.ex-sh-nights button {
+  font: inherit;
+  font-size: 0.84rem;
+  padding: 0.35rem 0.8rem;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.ex-sh-moments button[aria-pressed="true"],
+.ex-sh-nights button[aria-pressed="true"] {
+  color: var(--bg-deep);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.ex-sh button:focus-visible, .ex-sh-tip button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.ex-sh-gap {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink-dim);
+  margin: 0.6rem 0 0;
+  min-height: 1.6em;
+  font-size: 1.05rem;
+}
+
+/* the arc */
+.ex-sh-arc {
+  margin: 2rem 0 0;
+  padding: 1.1rem 1.1rem 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+}
+
+.ex-sh-arc > svg { display: block; width: 100%; height: auto; }
+
+.ex-sh-arc figcaption {
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  margin-top: 0.5rem;
+  max-width: 62ch;
+}
+
+/* six hairline session tabs, each with its own trace */
+.ex-sh-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-soft);
+  border: 1px solid var(--border-soft);
+  margin: 0 0 1rem;
+}
+
+.ex-sh-picker button {
+  font: inherit;
+  background: var(--bg-panel);
+  color: var(--ink-dim);
+  border: 0;
+  border-radius: 0;
+  padding: 0.45rem 0.5rem 0.35rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ex-sh-picker button span { display: block; font-size: 0.74rem; letter-spacing: 0.04em; white-space: nowrap; }
+.ex-sh-picker button svg { display: block; width: 100%; height: 26px; margin-top: 0.2rem; }
+.ex-sh .ex-sh-picker button:focus-visible { outline-offset: -2px; }
+.ex-sh-picker button[aria-pressed="true"] { background: #17130c; color: var(--ink); box-shadow: inset 0 -2px 0 var(--gold); }
+
+.ex-sh-posture {
+  font-size: 0.84rem;
+  color: var(--ink-dim);
+  border-left: 1px solid var(--gold);
+  padding-left: 0.8rem;
+  margin: -0.3rem 0 1rem;
+  max-width: 62ch;
+}
+
+.ex-sh-arc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 0.8rem;
+  margin-bottom: 0.4rem;
+}
+
+.ex-sh-arc-head h4 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold-bright);
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.ex-sh-nights { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ex-sh-nights button { font-size: 0.78rem; padding: 0.25rem 0.6rem; }
+
+/* three facts: a ruled ledger strip, not a second stat-card row */
+.ex-sh-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.4rem 0 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ex-sh-facts > div { padding: 0.8rem 1rem 0.9rem 0; }
+.ex-sh-facts > div + div { border-left: 1px solid var(--border-soft); padding-left: 1rem; }
+
+.ex-sh-facts dt {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  line-height: 1.05;
+  color: var(--gold-bright);
+  margin-bottom: 0.25rem;
+}
+
+.ex-sh-facts dt.lo { color: var(--ex-sh-still-lo); }
+.ex-sh-facts dd { margin: 0; font-size: 0.84rem; line-height: 1.45; color: var(--ink-dim); }
+.ex-sh-limits { color: var(--ink-faint); font-size: 0.86rem; margin: 1rem 0 0; max-width: 62ch; }
+
+/* dotted terms and their note */
+.ex-sh-term {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  margin: -4px -2px;
+  border-bottom: 1px dotted var(--gold);
+  border-radius: 0;
+  cursor: help;
+}
+
+.ex-sh-term::after { content: " ⓘ"; font-size: 0.62em; vertical-align: 0.55em; color: var(--gold); line-height: 0; }
+.ex-sh-mon-head .ex-sh-term.ex-sh-mono { min-height: 32px; }
+.ex-sh-term.ex-sh-mono { font-family: var(--mono); letter-spacing: inherit; text-transform: inherit; color: var(--ex-sh-meta); }
+
+.ex-sh-tip {
+  position: absolute;
+  z-index: 41;
+  max-width: 300px;
+  background: #15120d;
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  padding: 0.7rem 0.85rem;
+}
+
+.ex-sh-tip[hidden] { display: none; }
+.ex-sh-tip .ex-sh-x { display: none; }
+
+/* the wrist: a side note beside the calendar */
+.ex-sh-wrist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2.4rem;
+  align-items: start;
+  margin: 3rem 0 2rem;
+}
+
+.ex-sh-wrist > .ex-figure { margin: 0; }
+
+.ex-sh-side { border-left: 1px solid var(--gold); padding: 0.2rem 0 0.2rem 1.1rem; }
+
+.ex-sh-side h3 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold-bright);
+  font-size: 1.3rem;
+  margin: 0 0 0.4rem;
+}
+
+.ex-sh-side p { color: var(--ink-dim); font-size: 0.9rem; margin: 0.6rem 0 0; }
+.ex-sh-side svg { display: block; width: 100%; height: auto; margin-top: 0.4rem; }
+.ex-sh-key { font-size: 0.75rem; color: var(--ink-faint); }
+.ex-sh-key i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin: 0 0.35rem 0 0.7rem; }
+.ex-sh-key i:first-child { margin-left: 0; }
+.ex-sh-k-strap { background: var(--ex-sh-still); }
+.ex-sh-k-wrist { background: var(--gold); }
+
+@media (max-width: 860px) {
+  .ex-sh-wrist { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 719px) {
+  .ex-sh-facts { grid-template-columns: minmax(0, 1fr); }
+  .ex-sh-facts > div + div { border-left: 0; border-top: 1px solid var(--border-soft); padding-left: 0; }
+  .ex-sh-facts dt { font-size: 2rem; }
+  .ex-sh-arc { padding: 0.8rem 0.6rem; }
+}
+
+@media (max-width: 700px) {
+  .ex-sh-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  h3.ex-sh-thesis { font-size: clamp(1.5rem, 6.4vw, 1.85rem); margin-bottom: 0.5rem; }
+  .ex-sh-subline { font-size: 0.96rem; margin-bottom: 1rem; }
+  .ex-sh-kicker { font-size: 0.95rem; }
+  .ex-sh-snd { width: 40px; height: 34px; margin: -5px -3px; }
+  .ex-sh-nights { flex-wrap: nowrap; }
+  .ex-sh-nights button { padding: 0.25rem 0.45rem; font-size: 0.74rem; white-space: nowrap; }
+  .ex-sh-mon-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ex-sh-rate { order: -1; display: flex; align-items: baseline; justify-content: flex-end; gap: 0.6rem; }
+  .ex-sh-rate b { font-size: 2.6rem; }
+  .ex-sh-mon-canvas canvas { height: 170px; }
+  /* the bottom sheet clears the calendar rail fixed along the foot of the page */
+  .ex-sh-tip { position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(var(--rail-h, 0px) + env(safe-area-inset-bottom, 0px) + 0.75rem); top: auto !important; max-width: none; padding: 0.8rem 2.4rem 0.8rem 0.9rem; }
+  .ex-sh-tip .ex-sh-x {
+    display: block;
+    position: absolute;
+    top: 0.35rem;
+    right: 0.4rem;
+    width: 2rem;
+    height: 2rem;
+    background: none;
+    border: 0;
+    color: var(--gold-bright);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ex-sh-dot, .ex-sh-rate b { transition: none; }
+}
