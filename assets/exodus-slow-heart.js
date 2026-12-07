@@ -156,14 +156,6 @@
         var a = v.slice(Math.max(0, i - 1), i + 2).filter(function (x) { return x != null; });
         if (a.length) sm.push([t[i], a.reduce(function (x, y) { return x + y; }, 0) / a.length]);
       }
-      var pts = sm.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); });
-      [{ a: 0, b: ph.pre[1], name: "baseline" }, { a: ph.during[0], b: ph.during[1], name: "the practice", shade: 1 }, { a: ph.post[0], b: S, name: "after" }].forEach(function (p, i, arr) {
-        if (p.shade) el("rect", { x: X(p.a), y: T, width: X(p.b) - X(p.a), height: H - T - B, fill: "#6f9ac4", opacity: .05 });
-        if (p.a > 0) el("line", { x1: X(p.a), x2: X(p.a), y1: T, y2: H - B, stroke: "rgba(201,162,75,.22)", "stroke-dasharray": "3 4" });
-        var first = i === 0, last = i === arr.length - 1;
-        tx(first ? L : last ? W - R : X((p.a + p.b) / 2), H - 5, p.name, { "text-anchor": first ? "start" : last ? "end" : "middle", fill: p.shade ? "#b8ae9a" : "#8a8171" });
-      });
-      [40, 50, 60, 70, 80].forEach(function (b) { tx(L - 8, Y(b) + FS * 0.35, b, { "text-anchor": "end" }); });
       // gold: a real stretch of my own sleep, laid over the practice on the same clock
       var ov = overlay(), ox = [], d0 = ph.during[0], dl = ph.during[1] - ph.during[0];
       if (ov) {
@@ -174,6 +166,19 @@
           var w = ox.slice(Math.max(0, i - k), i + k + 1).map(function (q) { return q[1]; }).sort(function (a, b) { return a - b; });
           return [p[0], w[w.length >> 1]];
         });
+      }
+      // the top of the scale follows the session and the gold trace: next 5 above the peak, never under 86
+      var peak = Math.max.apply(null, sm.map(function (p) { return p[1]; }).concat(ox.map(function (p) { return p[1]; })));
+      Y1 = Math.max(86, Math.ceil((peak + 2) / 5) * 5);
+      var pts = sm.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); });
+      [{ a: 0, b: ph.pre[1], name: "baseline" }, { a: ph.during[0], b: ph.during[1], name: "the practice", shade: 1 }, { a: ph.post[0], b: S, name: "after" }].forEach(function (p, i, arr) {
+        if (p.shade) el("rect", { x: X(p.a), y: T, width: X(p.b) - X(p.a), height: H - T - B, fill: "#6f9ac4", opacity: .05 });
+        if (p.a > 0) el("line", { x1: X(p.a), x2: X(p.a), y1: T, y2: H - B, stroke: "rgba(201,162,75,.22)", "stroke-dasharray": "3 4" });
+        var first = i === 0, last = i === arr.length - 1;
+        tx(first ? L : last ? W - R : X((p.a + p.b) / 2), H - 5, p.name, { "text-anchor": first ? "start" : last ? "end" : "middle", fill: p.shade ? "#b8ae9a" : "#8a8171" });
+      });
+      for (var tk = 40; tk <= Y1; tk += 10) tx(L - 8, Y(tk) + FS * 0.35, tk, { "text-anchor": "end" });
+      if (ov) {
         if (ox.length) {
           el("polyline", { points: ox.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" "), fill: "none", stroke: "#c9a24b", "stroke-width": 1.8, "stroke-dasharray": ov.squeeze ? "" : "5 4", opacity: .95 });
           tx(X(d0) + 6, T + FS, narrow ? ov.short : ov.label, { fill: "#c9a24b" });
@@ -242,6 +247,7 @@
     CUR = D.sessions.filter(function (x) { return x.id === id; })[0];
     all("#ex-sh-picker button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.id === id ? "true" : "false"); });
     var pn = $("ex-sh-posture"); pn.hidden = CUR.posture_consistent; pn.textContent = CUR.posture_consistent ? "" : CUR.posture_note;
+    $("ex-sh-arc").setAttribute("aria-label", "Heart rate across the " + Math.round(CUR.duration_s / 60) + "-minute session on " + CUR.weekday + " " + CUR.date_local);
     if (monitorSession) monitorSession();
     drawArc(); caption(); facts();
   }
@@ -279,7 +285,7 @@
       still: "Flat on my back, head on a pillow, start to finish. The strap’s own motion sensor logged under 4° of tilt in any ten seconds. No change of posture explains the drop.",
       awake: "Eyes up, attention held, and I typed the end of the session myself. The slowdown arrived mid-practice and left the moment I stopped.",
       sleep: "My wrist tracker, 60 nights, October to December 2026, asleep only: 56 bpm on average. Through stillness it reads within 1.3 bpm of the chest strap, so the gap holds.",
-      six: "1 to 6 December, same posture, same setup. Every session, practice heart rate fell 7–11 bpm below that session’s own baseline, and below my sleeping average."
+      six: "1 to 6 December, same setup. Every session, practice heart rate fell 7–14 bpm below that session’s own baseline, and below my sleeping average."
     };
     var tip = $("ex-sh-tip"), txt = $("ex-sh-tip-text"), x = tip.querySelector(".ex-sh-x"), cur = null, pinned = false, returning = false;
     var HOVER = matchMedia("(hover: hover) and (pointer: fine)");
