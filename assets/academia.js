@@ -201,3 +201,33 @@
     if (window.location.hash) { jump(window.location.hash, false); }
   }
 }());
+
+/* Clipped prints: a click opens the cover full size in the <dialog>. The
+   large file loads only on open; a click on the backdrop or Esc closes. */
+(function () {
+  "use strict";
+  var view = document.querySelector(".cover-view");
+  if (!view || typeof view.showModal !== "function") return;
+  var img = view.querySelector("img");
+  var cap = view.querySelector(".cover-caption");
+  var opener = null;
+
+  document.querySelectorAll(".cover-print[data-full]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      opener = btn;
+      img.src = btn.getAttribute("data-full");
+      img.alt = btn.getAttribute("aria-label").replace(/^Enlarge /, "");
+      cap.textContent = btn.getAttribute("data-caption") || "";
+      view.showModal();
+    });
+  });
+
+  view.addEventListener("click", function (ev) {
+    if (ev.target === view) view.close();
+  });
+
+  view.addEventListener("close", function () {
+    img.removeAttribute("src");
+    if (opener) opener.focus();
+  });
+})();

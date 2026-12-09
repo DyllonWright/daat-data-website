@@ -107,7 +107,9 @@
 
   /* ── Academia ────────────────────────────────────────────────────────────
      Einstein lets the grown-ups stay children. The pull-quote takes a crayon:
-     each press scribbles the next doodle into its corner. */
+     each press scribbles the next doodle into its corner and turns up the
+     next quote on curiosity, play and maps. Every line carries a checked
+     source (list below); the 1921 Einstein opens, as the page loads. */
   (function academia() {
     var pull = document.querySelector("section.opening .pull");
     if (!pull || !document.querySelector(".clipboard")) return;
@@ -123,8 +125,36 @@
       // The numbers, checked twice.
       { text: ["2+2=4", "✓✓"] }
     ];
+    // Sources: Einstein to Adriana Enriques, Oct 1921 (Dukas & Hoffmann,
+    // The Human Side, 1979, p. 83); Nietzsche, Beyond Good and Evil §94
+    // (Zimmern tr., 1907); Heraclitus DK B52 (Burnet tr.); Newton as recalled
+    // in Brewster, Memoirs (1855); Einstein to Carl Seelig, 11 Mar 1952;
+    // Einstein in LIFE, 2 May 1955; Feynman, "What Do You Care What Other
+    // People Think?" (1988); Korzybski, Science and Sanity (1933).
+    var QUOTES = [
+      ["…the pursuit of truth and beauty is a sphere of activity in which we are permitted to remain children all our lives.", "Albert Einstein, 1921"],
+      ["The maturity of man—that means, to have reacquired the seriousness that one had as a child at play.", "Friedrich Nietzsche, 1886"],
+      ["Time is a child playing draughts; the kingly power is a child’s.", "Heraclitus, fragment 52"],
+      ["To myself I seem to have been only like a boy playing on the sea-shore… whilst the great ocean of truth lay all undiscovered before me.", "Isaac Newton, as recalled"],
+      ["I have no special talents. I am only passionately curious.", "Albert Einstein, 1952"],
+      ["The important thing is not to stop questioning. Curiosity has its own reason for existing.", "Albert Einstein, 1955"],
+      ["I learned very early the difference between knowing the name of something and knowing something.", "Richard Feynman, 1988"],
+      ["A map is not the territory.", "Alfred Korzybski, 1933"]
+    ];
+    var qText = pull.querySelector(".pull-q"), qBy = pull.querySelector(".pull-by");
+    var qAt = 0;
+    function nextQuote() {
+      if (!qText || !qBy) return;
+      qAt = (qAt + 1) % QUOTES.length;
+      qText.textContent = "“" + QUOTES[qAt][0] + "”";
+      qBy.textContent = QUOTES[qAt][1];
+      pull.classList.remove("egg-quote-in");
+      void pull.offsetWidth;            // restart the fade on every press
+      pull.classList.add("egg-quote-in");
+    }
     var at = 0, current = null;
     pull.addEventListener("click", function () {
+      nextQuote();
       if (current) current.remove();
       var d = DOODLES[at];
       at = (at + 1) % DOODLES.length;
