@@ -734,3 +734,124 @@ section.degrees-row { padding: 2.25rem 0; }
   margin: 0.45rem auto 0;
   transform-origin: center;
 }
+
+/* ── clipped prints ──────────────────────────────────────────────────────
+   A small print of a talk's title slide or poster, paper-clipped to the
+   margin of its reference. Clicking opens the cover full size in a
+   <dialog>. Covers only; full decks stay on request. */
+.refs > li.has-cover { display: flow-root; }
+
+.cover-print {
+  float: right;
+  position: relative;
+  width: 6.2rem;
+  margin: 0.35rem 0 0.4rem 1.1rem;
+  padding: 4px 4px 5px;
+  border: 0;
+  background: #fbfaf6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 9px rgba(0, 0, 0, 0.22);
+  transform: rotate(var(--lean, 2deg));
+  cursor: zoom-in;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* posters stand portrait: narrower, so a print stays near a slide's height */
+.cover-print.tall { width: 4.3rem; }
+
+.cover-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: saturate(0.92);
+}
+
+.cover-print:hover,
+.cover-print:focus-visible {
+  transform: rotate(0deg) scale(1.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.28);
+}
+
+.cover-print:focus-visible { outline: 2px solid #4b4b4b; outline-offset: 3px; }
+
+/* a steel paperclip over the top edge: two nested rounded loops */
+.cover-print .paperclip {
+  position: absolute;
+  z-index: 1;
+  top: -0.85rem;
+  left: 0.9rem;
+  width: 0.62rem;
+  height: 2.1rem;
+  border: 2px solid #8d8d8d;
+  border-bottom-color: #a9a9a9;
+  border-radius: 0.4rem;
+  transform: rotate(-8deg);
+  box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.cover-print .paperclip::before {
+  content: "";
+  position: absolute;
+  top: 0.32rem;
+  left: 0.08rem;
+  width: 0.22rem;
+  height: 1.25rem;
+  border: 2px solid #9c9c9c;
+  border-top: 0;
+  border-radius: 0 0 0.3rem 0.3rem;
+}
+
+@media (max-width: 640px) {
+  .cover-print { width: 4.6rem; margin-left: 0.8rem; }
+  .cover-print.tall { width: 3.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-print { transition: none; }
+}
+
+/* the print, enlarged */
+.cover-view {
+  max-width: min(92vw, 1100px);
+  max-height: 92vh;
+  padding: 0.9rem 0.9rem 0.6rem;
+  border: 0;
+  background: #fbfaf6;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  overflow: auto;
+}
+
+.cover-view::backdrop { background: rgba(15, 15, 15, 0.78); }
+
+.cover-view img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 5rem);
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+.cover-view .cover-caption {
+  display: block;
+  margin: 0.55rem 0 0;
+  text-align: center;
+  white-space: normal;
+  transform: none;
+}
+
+.cover-view form { position: absolute; top: 0.25rem; right: 0.35rem; margin: 0; }
+
+.cover-close {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(30, 30, 30, 0.75);
+  color: #f3f1ea;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cover-close:hover,
+.cover-close:focus-visible { background: #111; }
