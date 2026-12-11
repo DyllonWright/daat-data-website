@@ -1,0 +1,12 @@
+{
+ "asof": "2026-12-11",
+ "total": 3829,
+ "plugins": {
+  "advanced-wikipedia-importer": 1942,
+  "external-attachments": 1244,
+  "daily-note-lookback": 225,
+  "eleven-days": 198,
+  "digital-dogear": 128,
+  "hemi-sync-helper": 92
+ }
+}
