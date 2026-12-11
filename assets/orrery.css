@@ -505,3 +505,15 @@ header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height:
   font-family: var(--serif); font-style: italic; font-size: 0.95rem; color: rgba(242, 234, 217, 0.5);
 }
 .fx-hint--done { color: var(--gold-bright); }
+
+/* ── a moon of Videos: the Golem's page (2026-12-10) ──────────────────────
+   One extra link inside the Videos li. No planet of its own; orrery.js reads
+   only the first link in each li. No-JS view: a second, smaller-dotted row.
+   JS view: a second chip beside Videos. */
+.orr-index a.orr-also { padding-top: 0; }
+.orr-index a.orr-also::before { width: 0.45rem; height: 0.45rem; justify-self: center; }
+.orr-on .orr-index li.orr-has-also { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.orr-on .orr-index a.orr-also { padding-top: 0.35rem; }
+@media (max-width: 640px) {
+  .orr-on .orr-index li.orr-has-also { gap: 0.4rem; }
+}

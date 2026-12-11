@@ -1,0 +1,600 @@
+/* THE GOLEM'S ROOM — /golem (2026-12-10).
+   The site shell around it stays dark. Inside <main class="room"> the page
+   takes the channel's own palette (brand/README.md of the Golem channel):
+   porcelain at the centre, sky at the edge, navy type, cobalt action, gold
+   for the Hebrew and the rules. Gold ties the room to the house.
+   Mobile first: most visitors arrive from YouTube and TikTok on a phone. */
+
+@font-face {
+  font-family: "Kalam";
+  src: url("../fonts/kalam-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+.golem {
+  --g-porcelain: #f7f9fc;
+  --g-cobalt: #2348b8;
+  --g-sky: #9db8ff;
+  --g-navy: #13224a;
+  --g-gold: #c9a24b;
+  --g-gold-deep: #8a6a2a;
+  --g-ink: #13224a;
+  --g-ink-dim: #3d4a6e;
+  --g-line: rgba(35, 72, 184, 0.16);
+  --hand: "Kalam", "Segoe Print", "Bradley Hand", cursive;
+}
+
+/* ─── THE ROOM ──────────────────────────────────────────────────────────── */
+.room {
+  position: relative;
+  color: var(--g-ink);
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 0%, var(--g-porcelain) 0%, #e9effc 48%, transparent 100%),
+    linear-gradient(180deg, #eef3fd 0%, #dfe8fd 55%, #c4d4fe 100%);
+  border-top: 1px solid var(--g-gold);
+  border-bottom: 1px solid var(--g-gold);
+  overflow: hidden;
+}
+.room ::selection { background: var(--g-sky); color: var(--g-navy); }
+.room a { color: var(--g-cobalt); }
+.room :focus-visible { outline: 2px solid var(--g-cobalt); outline-offset: 3px; }
+
+.room section {
+  border-top: 1px solid var(--g-line);
+  padding: 3.25rem 0;
+}
+.room section.first { border-top: 0; padding-top: 1.25rem; }
+
+.g-wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.g-h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+  line-height: 1.1;
+  color: var(--g-navy);
+  margin: 0 0 .4rem;
+}
+.g-h2::after {
+  content: "";
+  display: block;
+  width: 3.2rem;
+  height: 1px;
+  margin-top: .7rem;
+  background: var(--g-gold);
+}
+.g-sub, .g-lede {
+  color: var(--g-ink-dim);
+  margin: .9rem 0 1.6rem;
+  max-width: 40rem;
+}
+.g-lede { font-size: 1.05rem; line-height: 1.65; }
+
+.he {
+  font-family: "Frank Ruhl Libre", "Times New Roman", "David", serif;
+  font-weight: 700;
+  color: var(--g-gold-deep);
+  unicode-bidi: isolate;
+}
+
+/* ─── HERO ──────────────────────────────────────────────────────────────── */
+.g-hero-grid {
+  display: grid;
+  gap: .5rem;
+  justify-items: center;
+}
+
+/* the figure: a fixed 4:5 box, so the still and the live canvas share one frame */
+.g-fig {
+  position: relative;
+  width: min(74vw, 400px, 50svh);
+  aspect-ratio: 4 / 5;
+  margin: .9rem 0 2.8rem;          /* the outer rim, the sill and the waking bar */
+}
+/* THE NICHE. An arched window, gold-rimmed, sky behind her: the cut at
+   her hips lands on the sill instead of dissolving into the page. The arch
+   radius (half the width) clears the halo with room to spare. */
+.g-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50% 50% 6px 6px / 40% 40% 6px 6px;   /* 4:5 box: a true semicircle on top */
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 30%, #ffffff 0%, rgba(247, 249, 252, .9) 40%, transparent 75%),
+    linear-gradient(180deg, #dfe8fd 0%, #b9cbfa 70%, #9db8ff 100%);
+  box-shadow:
+    0 0 0 2px var(--g-gold),
+    0 0 0 7px rgba(247, 249, 252, .9),
+    0 0 0 8px rgba(201, 162, 75, .55),
+    0 18px 40px rgba(19, 34, 74, .22),
+    inset 0 0 0 1px rgba(255, 255, 255, .7),
+    inset 0 -30px 40px -20px rgba(19, 34, 74, .25);
+  isolation: isolate;
+}
+.g-sill {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -12px;
+  height: 14px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e8c887 0%, var(--g-gold) 45%, var(--g-gold-deep) 100%);
+  box-shadow: 0 6px 14px rgba(19, 34, 74, .25);
+}
+.g-glow {
+  position: absolute;
+  inset: 4% 6% 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 36%, rgba(255, 244, 214, .95) 0%, rgba(201, 162, 75, .28) 38%, transparent 70%);
+  filter: blur(6px);
+}
+.g-fig picture, .g-still, .g-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.g-still { object-fit: contain; }
+.g-live {
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.g-fig[data-state="live"] .g-live { opacity: 1; }
+.g-fig[data-state="live"] .g-still { opacity: 0; transition: opacity .6s ease .15s; }
+
+/* WAKING. While the rig downloads she stands grey, and her color returns
+   as --wake climbs from 0 to 1. The bar under the sill fades once she lives. */
+.g-fig[data-state="loading"] .g-still {
+  filter: grayscale(calc(1 - var(--wake, 0)));
+  transition: filter .35s ease;
+}
+.g-wake {
+  position: absolute;
+  top: calc(100% + 20px);
+  left: 12%;
+  right: 12%;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s ease .5s;
+}
+.g-fig[data-state="loading"] .g-wake { opacity: 1; transition: none; }
+.g-fig[data-state="still"] .g-wake { transition: none; }
+.g-wake-word {
+  display: flex;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.g-wake-word b {
+  color: rgba(19, 34, 74, .22);
+  transition: color .3s ease, text-shadow .3s ease;
+}
+.g-wake-word b.on {
+  color: var(--g-gold-deep);
+  text-shadow: 0 0 8px rgba(201, 162, 75, .8);
+}
+.g-wake-track {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--g-gold);
+  background: #fff;
+}
+.g-wake-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(270deg, var(--g-gold-deep), #e8c887);
+  transform: scaleX(var(--wake, 0));
+  transform-origin: 100% 50%;
+  transition: transform .35s ease;
+}
+
+/* the whole figure answers a tap; the button sits over her, invisible */
+.g-poke {
+  position: absolute;
+  inset: 8% 14% 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 40% 40% 0 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* her speech bubble. On a narrow screen nothing fits beside her, so it
+   sits under her chin and the tail points up at her mouth. */
+.g-say {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  width: max-content;
+  max-width: 78%;
+  margin: 0 auto;
+  text-align: center;
+  padding: .55rem .8rem .6rem;
+  font-family: var(--hand);
+  font-size: clamp(.92rem, 3.6vw, 1.08rem);
+  line-height: 1.3;
+  color: var(--g-navy);
+  background: #fff;
+  border: 1.5px solid var(--g-cobalt);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(19, 34, 74, .14);
+  pointer-events: none;
+  transform-origin: 50% 0;
+}
+.g-say::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-right: 1.5px solid var(--g-cobalt);
+  border-bottom: 1.5px solid var(--g-cobalt);
+  transform: rotate(-135deg);
+}
+.g-say.pop { animation: g-pop .32s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes g-pop {
+  from { transform: scale(.82); opacity: .2; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.g-intro { text-align: center; max-width: 34rem; }
+.g-kicker {
+  margin: 0 0 .2rem;
+  font-size: .74rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--g-cobalt);
+}
+.g-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--g-navy);
+  line-height: .95;
+}
+.g-title-a { display: block; font-size: clamp(2.2rem, 10vw, 3.4rem); }
+.g-title-b {
+  display: block;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(3rem, 15vw, 5.2rem);
+  color: var(--g-cobalt);
+  letter-spacing: .01em;
+}
+.g-emet {
+  display: block;
+  width: 5.4rem;
+  height: auto;
+  margin: .5rem auto .2rem;
+  fill: var(--g-gold);
+  overflow: visible;
+}
+.g-emet .g-alef { transform-box: fill-box; transform-origin: 50% 100%; }
+.g-emet.fall .g-alef { animation: g-fall 1.6s cubic-bezier(.5, 0, .9, .5) forwards; }
+@keyframes g-fall {
+  0% { transform: none; opacity: 1; }
+  60% { transform: translate(40%, 140%) rotate(70deg); opacity: 1; }
+  100% { transform: translate(60%, 220%) rotate(110deg); opacity: 0; }
+}
+
+.g-line {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 5vw, 1.6rem);
+  line-height: 1.3;
+  color: var(--g-navy);
+  margin: .4rem 0 .6rem;
+}
+.g-blurb { color: var(--g-ink-dim); line-height: 1.6; margin: 0 0 1.3rem; }
+
+.g-ctas { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; }
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 48px;
+  padding: .7rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.room .g-btn--sub {
+  color: #fff;
+  background: var(--g-cobalt);
+  box-shadow: 0 6px 18px rgba(35, 72, 184, .32), inset 0 0 0 1px rgba(255, 255, 255, .18);
+}
+.room .g-btn--sub:hover { background: #1b3a99; transform: translateY(-1px); }
+.g-btn--sub svg { width: 1.3rem; height: 1.3rem; fill: currentColor; margin-left: -.3rem; }
+.room .g-btn--ghost {
+  color: var(--g-navy);
+  border: 1px solid rgba(19, 34, 74, .35);
+}
+.room .g-btn--ghost:hover { border-color: var(--g-cobalt); color: var(--g-cobalt); }
+
+@media (min-width: 900px) {
+  .room section.first { padding: 2.5rem 0 3.5rem; }
+  .g-hero-grid {
+    grid-template-columns: 1fr minmax(0, 440px);
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .g-fig { order: 2; width: 420px; }
+  .g-intro { order: 1; text-align: left; justify-self: start; }
+  .g-emet { margin-left: 0; }
+  .g-ctas { justify-content: flex-start; }
+  /* room beside her: the bubble ends just short of her veil, level with
+     her mouth, and the tail points right at her */
+  .g-say {
+    left: auto;
+    right: 73%;
+    top: 31%;
+    max-width: 46%;
+    border-radius: 14px;
+    transform-origin: 100% 50%;
+  }
+  .g-say::after {
+    left: auto;
+    right: -7px;
+    top: calc(50% - 6px);
+    bottom: auto;
+    transform: rotate(-45deg);
+  }
+}
+
+/* ─── THE DOCK (phones) ─────────────────────────────────────────────────── */
+.g-dock {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(var(--rail-h, 2.25rem) + env(safe-area-inset-bottom, 0px) + .7rem);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  padding: .3rem 1.1rem .3rem .3rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--g-cobalt, #2348b8);
+  box-shadow: 0 8px 22px rgba(19, 34, 74, .4), 0 0 0 1px rgba(201, 162, 75, .7);
+  font-weight: 600;
+  font-size: .95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.g-dock-face {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eef3fd url("poster-600.webp") 50% 24% / 230% auto no-repeat;
+  box-shadow: 0 0 0 1.5px var(--g-gold, #c9a24b);
+}
+.g-dock[data-hide] { opacity: 0; transform: translate(-50%, 1rem); pointer-events: none; }
+@media (min-width: 900px) { .g-dock { display: none; } }
+
+/* ─── WATCH ─────────────────────────────────────────────────────────────── */
+.g-videos { display: grid; gap: 1.8rem; }
+@media (min-width: 760px) { .g-videos { grid-template-columns: 3fr 2fr; align-items: start; } }
+
+.yt {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, #2a3f86 0%, var(--g-navy) 70%);
+  box-shadow: 0 10px 28px rgba(19, 34, 74, .22);
+}
+.yt--tour { background: var(--g-navy) url("og-golem.jpg") center / cover no-repeat; }
+.yt-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  transform: translate(-50%, -78%);
+  fill: var(--g-gold);
+  opacity: .9;
+}
+.yt-ep {
+  position: absolute;
+  left: .8rem;
+  top: .7rem;
+  font-size: .72rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(19, 34, 74, .7);
+  padding: .2rem .55rem;
+  border-radius: 4px;
+}
+.yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* golem.js adds one of these to every .yt: a play button, or, while the
+   video has not gone up yet, a link to the channel */
+.yt-play, .yt-soon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .3rem;
+  padding: 1rem;
+  border: 0;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  background: linear-gradient(180deg, transparent 40%, rgba(19, 34, 74, .82) 68%, rgba(19, 34, 74, .94) 100%);
+  cursor: pointer;
+}
+.yt-play::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 68px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  border-radius: 14px;
+  background: var(--g-cobalt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 7v10l8-5z'/%3E%3C/svg%3E") center / 30px no-repeat;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  transition: transform .15s ease, background-color .15s ease;
+}
+.yt-play:hover::before { transform: translate(-50%, -50%) scale(1.06); background-color: #1b3a99; }
+.yt-play span, .yt-soon span { font-size: .78rem; opacity: .85; }
+.yt-soon strong { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+.room .yt-soon { color: #fff; }
+
+.g-video-t {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.45rem;
+  color: var(--g-navy);
+  margin: 1rem 0 .25rem;
+}
+.g-video-d { color: var(--g-ink-dim); line-height: 1.6; margin: 0; }
+
+/* ─── WHO SHE IS ────────────────────────────────────────────────────────── */
+.g-who-grid { display: grid; gap: 2rem; }
+@media (min-width: 860px) { .g-who-grid { grid-template-columns: 3fr 2fr; align-items: start; gap: 3rem; } }
+
+.g-bio p {
+  font-family: var(--serif);
+  font-size: 1.24rem;
+  line-height: 1.5;
+  color: var(--g-navy);
+  margin: 0 0 .9rem;
+}
+.g-bio p:first-of-type { margin-top: 1.4rem; }
+.g-die {
+  display: inline-block;
+  margin-left: .25rem;
+  padding: .1rem .6rem .15rem;
+  font: .95rem/1.3 var(--hand);
+  color: var(--g-cobalt);
+  background: transparent;
+  border: 1px dashed var(--g-cobalt);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.g-die:hover { background: rgba(35, 72, 184, .08); }
+
+.g-spec {
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid var(--g-line);
+  border-top: 3px solid var(--g-gold);
+  border-radius: 10px;
+}
+.g-spec div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: .8rem;
+  padding: .5rem 0;
+  border-bottom: 1px dotted var(--g-line);
+}
+.g-spec div:last-child { border-bottom: 0; }
+.g-spec dt {
+  font-size: .72rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--g-cobalt);
+  padding-top: .2rem;
+}
+.g-spec dd { margin: 0; color: var(--g-navy); }
+
+/* ─── WHAT THE CHANNEL COVERS ───────────────────────────────────────────── */
+.g-chambers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .9rem;
+}
+@media (min-width: 620px) { .g-chambers { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 980px) { .g-chambers { grid-template-columns: repeat(3, 1fr); } }
+.g-chambers a {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1rem 1.1rem 1.1rem;
+  text-decoration: none;
+  background: rgba(255, 255, 255, .7);
+  border: 1px solid var(--g-line);
+  border-radius: 10px;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.g-chambers a:hover {
+  border-color: var(--g-cobalt);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(19, 34, 74, .1);
+}
+.c-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--g-navy);
+}
+.c-name::after { content: " →"; color: var(--g-gold); font-size: 1rem; }
+.c-line { color: var(--g-ink-dim); line-height: 1.5; font-size: .95rem; }
+.c-aside {
+  margin-top: auto;
+  padding-top: .35rem;
+  font-family: var(--hand);
+  color: var(--g-cobalt);
+  font-size: .98rem;
+  line-height: 1.35;
+}
+
+/* ─── THE ROOM'S OWN FOOT ───────────────────────────────────────────────── */
+.g-end { text-align: center; }
+.g-h2--quiet { font-style: italic; font-weight: 500; }
+.g-h2--quiet::after { margin: .7rem auto 0; }
+.g-ctas.g-ctas--center { margin: 1.5rem 0 2rem; justify-content: center; }
+.g-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .8rem 2.2rem;
+}
+.g-links li { display: flex; flex-direction: column; gap: .1rem; }
+.g-links span {
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--g-ink-dim);
+}
+.g-links a { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
+
+/* ─── LESS MOTION ───────────────────────────────────────────────────────────
+   No live rig (golem.js never boots it), no pops, no lifts, no falling alef:
+   the still holds, and every control still works. */
+@media (prefers-reduced-motion: reduce) {
+  .g-live { display: none; }
+  .g-fig[data-state="live"] .g-still { opacity: 1; }
+  .g-say.pop, .g-emet.fall .g-alef { animation: none; }
+  .g-btn, .g-chambers a, .yt-play::before, .g-dock { transition: none; }
+  .room .g-btn--sub:hover, .g-chambers a:hover { transform: none; }
+}

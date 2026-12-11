@@ -1,0 +1,293 @@
+/* /golem — the speech bubble, click-to-load videos, and the live rig.
+ *
+ * THE RIG IS AN UPGRADE, NOT THE PAGE. The still (poster-*.webp) paints
+ * first and stays for anyone who asks for less motion, sets Save-Data, runs
+ * low on memory, or lacks WebGL2. Otherwise, once the page has loaded and the
+ * browser goes idle, this script fetches the web copy of the rig (~1 MB,
+ * scripts/build-golem-assets.py), draws her on the canvas in the same 4:5
+ * frame, and crossfades. The loop sleeps while she sits offscreen or the tab
+ * hides.
+ *
+ * WINDOW repeats the build script's window: the patch of master px the hero
+ * shows. Change one, change both, rebuild.
+ *
+ * YOUTUBE. Nothing contacts YouTube until a visitor presses play; the iframe
+ * points at youtube-nocookie.com. A .yt with an empty data-yt marks a video
+ * not out yet and links to the channel instead.
+ */
+(function () {
+  "use strict";
+
+  var WINDOW = [296, 70, 1216, 1220];
+  var CHANNEL = "https://www.youtube.com/@DaatDataGolem";
+  var fig = document.querySelector(".g-fig");
+  var say = document.querySelector(".g-say");
+  var poke = document.querySelector(".g-poke");
+  var emet = document.querySelector(".g-emet");
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var rig = null, t0 = 0, running = false, onscreen = true;
+
+  function now() { return performance.now() / 1000 - t0; }
+
+  // ─── WHAT SHE SAYS ────────────────────────────────────────────────────
+  // Each line names the face she wears for it; gust flicks the bangs so the word shows.
+  var LINES = [
+    { s: "Yes, I'm real. Please stop checking.", f: "bored" },
+    { s: "Keep clicking, they jiggle.", f: "smug", hop: true },
+    { s: "I read the script. I have notes.", f: "skeptical" },
+    { s: "Ten spheres on the Tree. Count them. Now count the dotted one.", f: "neutral" },
+    { s: "You poked me! Nobody pokes me! I love you already!", f: "starstruck" },
+    { s: "The word under my bangs? None of your business.", f: "smirk", gust: true },
+    { s: "My glasses cracked the night I woke up. I kept them.", f: "neutral" },
+    { s: "Another redditor discovers Kabbalah. Adorable.", f: "smug" },
+    { s: "Poking a golem. Bold choice for a human made of clay.", f: "skeptical" },
+    { s: "Subscribe. Or keep poking. Both count as engagement.", f: "smirk" },
+    { s: "Uh. That tickles. Never mind.", f: "starstruck", hop: true }
+  ];
+  var line = -1;
+
+  function speak(text) {
+    say.firstElementChild.textContent = text;
+    if (calm.matches) return;
+    say.classList.remove("pop");
+    void say.offsetWidth;                 // restart the pop
+    say.classList.add("pop");
+  }
+
+  // A face asked for before she wakes waits for her, so a line and its face
+  // never part company.
+  var pendingFace = "", settle = 0;
+  function face(name) {
+    clearTimeout(settle);                 // a face asked for outranks the wake-up settle
+    if (rig) rig.emote(name, now()); else pendingFace = name;
+  }
+
+  poke.addEventListener("click", function () {
+    line = (line + 1) % LINES.length;
+    var l = LINES[line];
+    speak(l.s);
+    face(l.f);
+    if (!rig) return;
+    if (l.gust) rig.gust(now() + 0.2, 14);
+    if (l.hop) rig.bounce(now());
+  });
+
+  // ─── THE מת GAG ───────────────────────────────────────────────────────
+  // Rub out the alef: אמת (truth) becomes מת (dead). With the rig live she
+  // goes dead-eyed for four seconds; the title's own alef falls either way.
+  var dying = false;
+  document.querySelector(".g-die").addEventListener("click", function () {
+    if (dying) return;
+    dying = true;
+    var rect = fig.getBoundingClientRect();
+    var seen = rect.bottom > 80 && rect.top < window.innerHeight - 80;
+    if (!seen) fig.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" });
+    setTimeout(function () {
+      if (rig) {
+        rig.die(now(), 4);
+        speak("…");
+        setTimeout(function () { speak("Rude. I'm back. Truth regenerates."); }, 4200);
+      } else {
+        speak("Nice try. I don't die that easily.");
+      }
+      if (!calm.matches) emet.classList.add("fall");
+      setTimeout(function () { emet.classList.remove("fall"); dying = false; }, 4600);
+    }, seen ? 0 : 650);
+  });
+
+  // ─── VIDEOS, ON CLICK ONLY ────────────────────────────────────────────
+  document.querySelectorAll(".yt").forEach(function (box) {
+    var id = (box.getAttribute("data-yt") || "").trim();
+    var title = box.getAttribute("data-title") || "the video";
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) {
+      var soon = document.createElement("a");
+      soon.className = "yt-soon";
+      soon.href = CHANNEL + "?sub_confirmation=1";
+      soon.target = "_blank";
+      soon.rel = "noopener";
+      soon.innerHTML = "<strong>Not out yet</strong><span>Subscribe, and YouTube tells you first</span>";
+      box.appendChild(soon);
+      return;
+    }
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "yt-play";
+    b.setAttribute("aria-label", "Play " + title + " (loads YouTube)");
+    b.innerHTML = "<span>Press play</span>";
+    b.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+      f.title = title;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      box.replaceChildren(f);
+      face("starstruck");
+    });
+    box.appendChild(b);
+  });
+
+  // ─── THE LIVE RIG ─────────────────────────────────────────────────────
+  function wanted() {
+    if (calm.matches) return false;
+    var c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return false;
+    if (navigator.deviceMemory && navigator.deviceMemory < 2) return false;
+    return true;
+  }
+
+  function size() {
+    var canvas = fig.querySelector(".g-live");
+    var r = fig.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    var s = canvas.width / (WINDOW[2] - WINDOW[0]);
+    if (rig) rig.frame({ scale: s, offset: [-WINDOW[0] * s, -WINDOW[1] * s] });
+  }
+
+  function loop() {
+    if (!running) return;
+    rig.render(now());
+    requestAnimationFrame(loop);
+  }
+  function wake() {
+    var go = rig && onscreen && !document.hidden && !calm.matches;
+    if (go && !running) { running = true; requestAnimationFrame(loop); }
+    if (!go) running = false;
+  }
+
+  // Everything she needs arrives at once: the script, her settings and every
+  // texture the settings list, in parallel. The rig then asks for each texture
+  // in turn and finds it already here. Waiting on them one by one took ~25
+  // round trips end to end on a phone.
+  var BASE = "assets/golem/";
+  var keep = [];
+  // how awake she looks, 0 to 1: drives the bar, the letters and her color
+  var letters = fig.querySelectorAll(".g-wake b");
+  function progress(p) {
+    fig.style.setProperty("--wake", p.toFixed(3));
+    letters.forEach(function (b, i) { b.classList.toggle("on", p >= (i + 1) / 3 - 0.001); });
+  }
+  function fetchAll(cfg) {
+    var files = cfg.files || [], here = 0;
+    progress(0.15);
+    return Promise.all(files.map(function (f) {
+      return new Promise(function (ok) {
+        var im = new Image();
+        im.onload = im.onerror = function () {
+          progress(0.15 + 0.75 * ++here / files.length);
+          ok();
+        };
+        im.src = BASE + f;
+        keep.push(im);
+      });
+    }));
+  }
+  function script() {
+    return new Promise(function (ok, no) {
+      var s = document.createElement("script");
+      s.src = BASE + "golem-rig.js";
+      s.onload = ok; s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+
+  function boot() {
+    if (!wanted()) return;
+    progress(0);
+    fig.setAttribute("data-state", "loading");
+    // a stalled download must not leave her grey for good
+    var giveUp = setTimeout(function () {
+      if (!rig) fig.setAttribute("data-state", "still");
+    }, 15000);
+    var cfgP = fetch(BASE + "rig.json").then(function (r) { return r.json(); });
+    Promise.all([script(), cfgP, cfgP.then(fetchAll)]).then(function (got) {
+      size();
+      return window.GolemRig.create(fig.querySelector(".g-live"), BASE, got[1]);
+    }).then(function (r) {
+      // let the bar finish and her color land before the swap
+      progress(1);
+      return new Promise(function (ok) { setTimeout(function () { ok(r); }, 450); });
+    }).then(function (r) {
+      clearTimeout(giveUp);
+      rig = r;
+      t0 = performance.now() / 1000;
+      size();
+      // she wakes: same smirk as the still, so the swap lands in register,
+      // and the halo flares as the still dissolves into her
+      rig.emote("smirk", -10);
+      rig.strike(0.12);
+      rig.render(0);
+      fig.setAttribute("data-state", "live");
+      wake();
+      keep = [];
+      var first = pendingFace;
+      pendingFace = "";
+      if (first) setTimeout(function () { face(first); }, 450);
+      else settle = setTimeout(function () { face("neutral"); }, 2600);
+      watchSections();
+    }).catch(function () {
+      // no WebGL2, or a texture refused: the still stays, in full color
+      clearTimeout(giveUp);
+      fig.setAttribute("data-state", "still");
+    });
+  }
+
+  // a face per section, once she has been scrolled past it
+  function watchSections() {
+    if (!("IntersectionObserver" in window)) return;
+    var last = "";
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var f = e.target.getAttribute("data-face");
+        if (f && f !== last) { last = f; face(f); }
+      });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    document.querySelectorAll("[data-face]").forEach(function (el) { io.observe(el); });
+    var hero = document.querySelector(".g-hero");
+    new IntersectionObserver(function (es) {
+      onscreen = es[0].isIntersecting;
+      wake();
+    }).observe(fig);
+    new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting && last && last !== "neutral") { last = "neutral"; face("neutral"); }
+    }, { threshold: 0.6 }).observe(hero);
+  }
+
+  var hoverTimer = 0;
+  fig.addEventListener("pointerenter", function (e) {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(hoverTimer);
+    face("skeptical");
+  });
+  fig.addEventListener("pointerleave", function (e) {
+    if (e.pointerType !== "mouse") return;
+    hoverTimer = setTimeout(function () { face("neutral"); }, 1800);
+  });
+
+  document.addEventListener("visibilitychange", wake);
+  window.addEventListener("resize", function () { if (rig) { size(); rig.render(now()); } });
+  calm.addEventListener && calm.addEventListener("change", function () {
+    if (calm.matches) { running = false; fig.setAttribute("data-state", "still"); }
+    else if (rig) { fig.setAttribute("data-state", "live"); wake(); }
+    else boot();
+  });
+
+  // ─── THE DOCK ─────────────────────────────────────────────────────────
+  // Hidden while either page Subscribe button shows, so it never doubles one.
+  var dock = document.querySelector(".g-dock");
+  if (dock && "IntersectionObserver" in window) {
+    var showing = new Set();
+    var dio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) showing.add(e.target); else showing.delete(e.target); });
+      if (showing.size) dock.setAttribute("data-hide", ""); else dock.removeAttribute("data-hide");
+    });
+    document.querySelectorAll(".room .g-btn--sub").forEach(function (b) { dio.observe(b); });
+  }
+
+  // golem.js runs deferred, after the still has been asked for at high
+  // priority in <head>, so she can start waking straight away.
+  boot();
+})();
