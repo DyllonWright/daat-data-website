@@ -46,6 +46,10 @@ channel's work now lives in Transcripture, and /videos forwards to YouTube
 itself. Consulting became Contact, a page for anyone who wants to talk,
 learn, collaborate or hire, and /consulting forwards to it.
 
+Fifteen on 2026-12-10, the owner's call: Golem, the page for the second
+channel (@DaatDataGolem), sits beside Transcripture, where the main
+channel's work lives. Re-measure 375px.
+
 This script also writes the calendar rail that sits at the foot of every
 page — see THE CALENDAR RAIL further down.
 """
@@ -64,6 +68,7 @@ END = "<!-- MASTHEAD:END -->"
 
 NAV = [
     ("transcripture.html", "Transcripture", False),
+    ("golem.html", "Golem", False),
     ("exodus.html", "Project Exodus", False),
     ("non-nominalism.html", "Non-Nominalism", False),
     ("exit-interview.html", "Between Great Works", False),

@@ -12,7 +12,7 @@
      Every asset and its source: docs/fleet/PROJECTS.md → Asset provenance. -->
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css?v=6ca01799">
-<link rel="stylesheet" href="assets/orrery.css?v=522c5d64">
+<link rel="stylesheet" href="assets/orrery.css?v=g0lem01a">
 <link rel="canonical" href="https://daatdata.net/">
 <meta property="og:title" content="Da'at Data">
 <meta property="og:site_name" content="Da'at Data">
@@ -180,6 +180,7 @@
   </a>
   <nav class="sitenav" aria-label="Sections">
     <a href="transcripture">Transcripture</a>
+    <a href="golem">Golem</a>
     <a href="exodus">Project Exodus</a>
     <a href="non-nominalism">Non-Nominalism</a>
     <a href="exit-interview">Between Great Works</a>
@@ -305,8 +306,12 @@
           <a class="orr-go" href="#work" tabindex="-1" hidden>Go there</a>
         </div>
         <ol class="orr-index">
-          <li data-c="#e8c887" data-s="19" data-look="reel" data-more="The series" style="--orr-c:#e8c887">
+          <li class="orr-has-also" data-c="#e8c887" data-s="19" data-look="reel" data-more="The series" style="--orr-c:#e8c887">
             <a href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener"><span class="orr-name">Videos</span> <span class="orr-sub"><span class="orr-kind">Sixty-nine cuts.</span> <span class="orr-line-i">Esoteric machinery, carried to a layperson in three minutes.</span></span></a>
+            <!-- A moon of Videos, not a body of its own (2026-12-10): the second
+                 channel's page. orrery.js reads only the first link in each
+                 li, so this one rides along without a planet. -->
+            <a class="orr-also" href="golem" style="--orr-c:#9db8ff"><span class="orr-name">Golem</span> <span class="orr-sub"><span class="orr-kind">The second channel.</span> <span class="orr-line-i">An android golem reads the scripts aloud. She has opinions about them.</span></span></a>
           </li>
           <li data-c="#6f9ac4" data-s="15" data-look="pulse" data-more="The measurements" style="--orr-c:#6f9ac4">
             <a href="exodus"><span class="orr-name">Project Exodus</span> <span class="orr-sub"><span class="orr-kind">In the studio.</span> <span class="orr-line-i">Tapes and exercises toward gnosis.</span></span></a>
@@ -363,7 +368,7 @@
         </details>
         <details open><summary><span class="fx-ico" aria-hidden="true"></span>Satire</summary>
           <details open><summary><span class="fx-ico" aria-hidden="true"></span>Long cons</summary>
-            <ul class="fx-files"><li><a href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener" style="--orr-c:#e8c887"><span class="fx-name">Videos</span><span class="fx-kind">Video</span></a></li><li><a href="exit-interview" style="--orr-c:#b8402e"><span class="fx-name">Between Great Works</span><span class="fx-kind">Novels</span></a></li></ul>
+            <ul class="fx-files"><li><a href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener" style="--orr-c:#e8c887"><span class="fx-name">Videos</span><span class="fx-kind">Video</span></a></li><li><a href="golem" style="--orr-c:#9db8ff"><span class="fx-name">Golem</span><span class="fx-kind">Video</span></a></li><li><a href="exit-interview" style="--orr-c:#b8402e"><span class="fx-name">Between Great Works</span><span class="fx-kind">Novels</span></a></li></ul>
           </details>
           <details open><summary><span class="fx-ico" aria-hidden="true"></span>Short cons</summary>
             <ul class="fx-files"><li><a href="horrible-ideas" style="--orr-c:#ff7060"><span class="fx-name">Horrible Ideas</span><span class="fx-kind">Quotes</span></a></li><li><a href="thoughts" style="--orr-c:#a58bd6"><span class="fx-name">Thought of the Day</span><span class="fx-kind">Daily</span></a></li></ul>
@@ -429,6 +434,7 @@
          Canonical table for all of these: docs/website/INFRASTRUCTURE.md → Canonical links. -->
     <div class="social-row">
       <a class="social-link" href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>YouTube</span></a>
+      <a class="social-link" href="golem"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>Golem</span></a>
       <a class="social-link" href="https://www.tiktok.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-tiktok"/></svg><span>TikTok</span></a>
       <a class="social-link" href="https://www.instagram.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-instagram"/></svg><span>Instagram</span></a>
       <a class="social-link" href="https://x.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-x"/></svg><span>X</span></a>
@@ -439,6 +445,7 @@
   <footer>
     <div class="social-row">
       <a class="social-link" href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>YouTube</span></a>
+      <a class="social-link" href="golem"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>Golem</span></a>
       <a class="social-link" href="https://www.tiktok.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-tiktok"/></svg><span>TikTok</span></a>
       <a class="social-link" href="https://www.instagram.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-instagram"/></svg><span>Instagram</span></a>
       <a class="social-link" href="https://x.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-x"/></svg><span>X</span></a>
