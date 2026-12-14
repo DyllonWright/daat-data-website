@@ -1,8 +1,8 @@
-/* Project Exodus — the slow heart: six chest-strap sessions, 1–6 Dec 2026.
+/* Project Exodus — the slow heart: eleven chest-strap sessions, 1–11 Dec 2026.
    Reads window.EXODUS_SLOW_HEART from assets/exodus-slow-heart-data.js
    (built by scripts/build-exodus-slow-heart.py). Vanilla canvas and SVG.
      #ex-sh-mon    : a live ECG monitor, one real strip looped beat to beat
-     #ex-sh-picker : six sessions, each button with its own trace
+     #ex-sh-picker : eleven sessions, each button with its own trace
      #ex-sh-arc    : the chosen session against a real stretch of sleep
      #ex-sh-facts  : three facts per session
      #ex-sh-wrist  : wrist tracker against chest strap, beside the calendar
@@ -265,7 +265,12 @@
   }
   function choose(id) {
     CUR = D.sessions.filter(function (x) { return x.id === id; })[0];
-    all("#ex-sh-picker button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.id === id ? "true" : "false"); });
+    all("#ex-sh-picker button").forEach(function (b) {
+      b.setAttribute("aria-pressed", +b.dataset.id === id ? "true" : "false");
+      if (+b.dataset.id === id) centre(b);
+    });
+    var i = D.sessions.indexOf(CUR);
+    all(".ex-sh-step").forEach(function (s) { var j = i + +s.dataset.step; s.disabled = j < 0 || j >= D.sessions.length; });
     var pn = $("ex-sh-posture"); pn.hidden = CUR.posture_consistent; pn.textContent = CUR.posture_consistent ? "" : CUR.posture_note;
     $("ex-sh-arc").setAttribute("aria-label", "Heart rate across the " + Math.round(CUR.duration_s / 60) + "-minute session on " + CUR.weekday + " " + CUR.date_local);
     if (monitorSession) monitorSession();
@@ -282,7 +287,7 @@
     D.sessions.forEach(function (x) {
       var b = document.createElement("button"); b.type = "button"; b.dataset.id = x.id; b.setAttribute("aria-pressed", "false");
       b.setAttribute("aria-label", x.weekday + " " + x.date_local);
-      b.innerHTML = "<span>" + x.weekday + " " + x.date_local + "</span>";
+      b.innerHTML = "<span><small>" + x.weekday + "</small>" + x.date_local + "</span>";
       var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 100 26"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
       function Y(v) { return 2 + (80 - Math.max(38, Math.min(80, v))) / (80 - 38) * 22; }
       var ln = document.createElementNS(NS, "line");
@@ -294,7 +299,22 @@
       pl.setAttribute("points", pts.join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#6f9ac4"); pl.setAttribute("stroke-width", "1.4"); pl.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(pl);
       b.appendChild(svg); b.addEventListener("click", function () { choose(x.id); }); host.appendChild(b);
     });
+    host.addEventListener("scroll", edges, { passive: true });
+    all(".ex-sh-step").forEach(function (s) {
+      s.addEventListener("click", function () { var x = D.sessions[D.sessions.indexOf(CUR) + +s.dataset.step]; if (x) choose(x.id); });
+    });
   })();
+  // the chosen session sits mid-strip; the first placement jumps, later ones glide
+  var placed = false;
+  function centre(b) {
+    var h = b.parentNode, left = Math.max(0, h.scrollLeft + b.getBoundingClientRect().left - h.getBoundingClientRect().left - h.clientLeft - (h.clientWidth - b.offsetWidth) / 2);
+    h.scrollTo({ left: left, behavior: placed ? "smooth" : "auto" }); placed = true; edges();
+  }
+  function edges() {   // fade a side only while more sessions wait past it
+    var h = $("ex-sh-picker");
+    h.classList.toggle("more-l", h.scrollLeft > 2);
+    h.classList.toggle("more-r", h.scrollLeft + h.clientWidth < h.scrollWidth - 2);
+  }
   choose(D.default);
   var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(drawArc, 150); });
 
@@ -303,9 +323,9 @@
     var T = {
       h10: "Polar H10: a single-lead ECG at the chest, 130 samples a second. Published studies use chest straps like it as the reference when they test wrist trackers. Every beat on this page comes from it.",
       still: "Flat on my back, head on a pillow, start to finish. The strap’s own motion sensor logged under 4° of tilt in any ten seconds. No change of posture explains the drop.",
-      awake: "Eyes up, attention held, and I typed the end of the session myself. The slowdown arrived mid-practice and left the moment I stopped.",
+      awake: "Body asleep, mind awake: eyes closed and flat on my back, as the Hemi-Sync protocol asks, the state where, by Monroe’s account, journeys out of the body begin. My eyes stayed open only for the baseline minutes before and after. Attention held, and I typed the end of the session myself. The slowdown arrived mid-practice and left the moment I stopped.",
       sleep: "My wrist tracker, 60 nights, October to December 2026, asleep only: 56 bpm on average. Through stillness it reads within 1.3 bpm of the chest strap, so the gap holds.",
-      six: "1 to 6 December, same setup. Every session, practice heart rate fell 7–14 bpm below that session’s own baseline, and below my sleeping average."
+      six: "1 to 11 December, same setup. Every session, practice heart rate fell 5–14 bpm below that session’s own baseline, and below my sleeping average."
     };
     var tip = $("ex-sh-tip"), txt = $("ex-sh-tip-text"), x = tip.querySelector(".ex-sh-x"), cur = null, pinned = false, returning = false;
     var HOVER = matchMedia("(hover: hover) and (pointer: fine)");

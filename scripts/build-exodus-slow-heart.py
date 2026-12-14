@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build assets/exodus-slow-heart-data.js, the numbers behind exodus.html's
-"slow heart" figure: six Polar H10 sessions, 1-6 December 2026.
+"slow heart" figure: eleven Polar H10 sessions, 1-11 December 2026.
 
 Reads three files that the owner's private sibling repo already prepared for
 the site, and keeps only the fields the page draws:
@@ -8,7 +8,7 @@ the site, and keeps only the fields the page draws:
     python scripts/build-exodus-slow-heart.py
 
 Inputs (fitbit-meditation-data-analysis/analysis/outputs/polar/site/):
-  six_sessions.json    per session: heart rate, phases, stats, two ECG strips
+  six_sessions.json    per session (the name dates from the first six): heart rate, phases, stats, two ECG strips
   sleep_overlay.json   sleep traces laid over the practice, and the
                        practice-minus-sleep comparison per session
   fidelity.json        the wrist-against-chest-strap check: one meditation
@@ -108,7 +108,7 @@ def main():
                 sys.exit("refusing to write: session %d's %s strip runs past %d s" % (x["id"], k, STRIP_MAX_S))
     head = ("/* GENERATED %s by scripts/build-exodus-slow-heart.py from the owner's private\n"
             "   fitbit-meditation-data-analysis (analysis/outputs/polar/site/).\n"
-            "   sessions: six Polar H10 sessions, 1-6 Dec 2026: heart rate, phases, stats,\n"
+            "   sessions: eleven Polar H10 sessions, 1-11 Dec 2026: heart rate, phases, stats,\n"
             "             and two short ECG strips each (baseline, practice, 8 s).\n"
             "   overlays: real sleep traces from the wrist tracker, laid over the practice.\n"
             "   cmp:      practice minus sleep, per session.  fid: wrist against chest strap.\n"

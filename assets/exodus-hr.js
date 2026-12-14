@@ -57,7 +57,7 @@
     // stillness: deep teal at a 39 floor, dim by 62; excitation: deep ember at a 195 ceiling, dim by 160
     function stillColour(v) { return mix([79, 143, 192], [56, 64, 58], (v - 39) / 23); }
     function bikeColour(v) { return mix([224, 86, 64], [92, 58, 36], (195 - v) / 35); }
-    var NONE = "rgba(201,162,75,0.05)", LOGGED = "rgba(201,162,75,0.45)"; // a ride logged with no heart data
+    var NONE = "rgba(201,162,75,0.05)", LOGGED = "rgba(201,162,75,0.45)"; // a workout logged with no heart data
     function lowest(rs, k) { var r = rs[0]; rs.forEach(function (x) { if (x[k] < r[k]) r = x; }); return r; }
     function highest(rs, k) { var r = rs[0]; rs.forEach(function (x) { if (x[k] > r[k]) r = x; }); return r; }
 
@@ -103,7 +103,7 @@
           btn.dataset.iso = iso;
           btn.setAttribute("aria-label", fmtDate(iso) + ": " +
             (s ? "stillness floor " + lowest(s, 2)[2] : "no stillness session") + ", " +
-            (b ? (highest(b, 5)[5] ? "excitation ceiling " + highest(b, 5)[5] : "a ride logged, no heart data") : "no excitation session"));
+            (b ? (highest(b, 5)[5] ? "excitation ceiling " + highest(b, 5)[5] : "a workout logged, no heart data") : "no excitation session"));
           btn.addEventListener("click", function () { showDay(this.dataset.iso); });
           buttons[iso] = btn;
         }
@@ -120,8 +120,7 @@
         (dd[1] ? stat("", dd[1] + " ms", "HRV, the night before") : "");
       var s = still[iso] && lowest(still[iso], 2), b = bike[iso] && highest(bike[iso], 5);
       side(stillBox, "Stillness", s && { t: s[1], lo: s[2], mean: s[3], hi: s[4], c: s[5] }, TEAL, "lo");
-      side(bikeBox, "Excitation", b && { t: (b[1] ? b[1] + " &middot; " : "") + b[2] + " min" +
-        (b[7] ? " &middot; " + b[7] + " mi" : "") + (b[8] ? " &middot; " + b[8] + " kcal" : ""),
+      side(bikeBox, "Excitation", b && { t: (b[1] ? b[1] + " &middot; " : "") + b[2] + " min",
         lo: b[3], mean: b[4], hi: b[5], c: b[6] }, EMBER, "hi");
     }
 
