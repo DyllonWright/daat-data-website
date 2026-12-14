@@ -608,16 +608,50 @@ h3.ex-sh-thesis em { font-style: italic; color: var(--ex-sh-still); }
   max-width: 62ch;
 }
 
-/* one row of hairline session tabs, each with its own trace */
+/* a strip of session tabs, the chosen one centred, about five in view;
+   the rest run off either side, faded, and scroll or step into place */
+.ex-sh-pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.35rem;
+  align-items: stretch;
+  margin: 0 0 1rem;
+}
+
+.ex-sh-step {
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  width: 2rem;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  cursor: pointer;
+}
+.ex-sh-step:hover:not(:disabled) { color: var(--gold); border-color: var(--gold); }
+.ex-sh-step:disabled { opacity: 0.3; cursor: default; }
+
 .ex-sh-picker {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: calc((100% - 4px) / 5);
   gap: 1px;
   background: var(--border-soft);
   border: 1px solid var(--border-soft);
-  margin: 0 0 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  --fade-l: #000; --fade-r: #000;
+  -webkit-mask-image: linear-gradient(90deg, var(--fade-l), #000 3.5rem, #000 calc(100% - 3.5rem), var(--fade-r));
+  mask-image: linear-gradient(90deg, var(--fade-l), #000 3.5rem, #000 calc(100% - 3.5rem), var(--fade-r));
 }
+.ex-sh-picker::-webkit-scrollbar { display: none; }
+.ex-sh-picker.more-l { --fade-l: transparent; }
+.ex-sh-picker.more-r { --fade-r: transparent; }
 
 .ex-sh-picker button {
   font: inherit;
@@ -625,12 +659,15 @@ h3.ex-sh-thesis em { font-style: italic; color: var(--ex-sh-still); }
   color: var(--ink-dim);
   border: 0;
   border-radius: 0;
-  padding: 0.45rem 0.5rem 0.35rem;
+  padding: 0.45rem 0.6rem 0.35rem;
   text-align: left;
   cursor: pointer;
+  scroll-snap-align: center;
 }
 
-.ex-sh-picker button span { display: block; font-size: 0.74rem; letter-spacing: 0.04em; white-space: nowrap; }
+.ex-sh-picker button span { display: block; font-size: 0.8rem; letter-spacing: 0.04em; white-space: nowrap; }
+.ex-sh-picker button small { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-right: 0.35em; }
+.ex-sh-picker button[aria-pressed="true"] small { color: var(--gold); }
 .ex-sh-picker button svg { display: block; width: 100%; height: 26px; margin-top: 0.2rem; }
 .ex-sh .ex-sh-picker button:focus-visible { outline-offset: -2px; }
 .ex-sh-picker button[aria-pressed="true"] { background: #17130c; color: var(--ink); box-shadow: inset 0 -2px 0 var(--gold); }
@@ -763,7 +800,8 @@ h3.ex-sh-thesis em { font-style: italic; color: var(--ex-sh-still); }
 }
 
 @media (max-width: 700px) {
-  .ex-sh-picker { grid-auto-columns: 5.4rem; overflow-x: auto; overscroll-behavior-x: contain; }
+  .ex-sh-picker { grid-auto-columns: calc((100% - 2px) / 3); }
+  .ex-sh-step { width: 1.7rem; }
   h3.ex-sh-thesis { font-size: clamp(1.5rem, 6.4vw, 1.85rem); margin-bottom: 0.5rem; }
   .ex-sh-subline { font-size: 0.96rem; margin-bottom: 1rem; }
   .ex-sh-kicker { font-size: 0.95rem; }
@@ -794,4 +832,5 @@ h3.ex-sh-thesis em { font-style: italic; color: var(--ex-sh-still); }
 
 @media (prefers-reduced-motion: reduce) {
   #ex-sh-dot, .ex-sh-rate b { transition: none; }
+  .ex-sh-picker { scroll-behavior: auto; }
 }

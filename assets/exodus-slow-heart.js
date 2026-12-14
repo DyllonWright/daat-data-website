@@ -267,9 +267,10 @@
     CUR = D.sessions.filter(function (x) { return x.id === id; })[0];
     all("#ex-sh-picker button").forEach(function (b) {
       b.setAttribute("aria-pressed", +b.dataset.id === id ? "true" : "false");
-      var h = b.parentNode;   // on a narrow screen the tabs scroll sideways: keep the chosen one in view
-      if (+b.dataset.id === id && h.scrollWidth > h.clientWidth) h.scrollLeft = Math.max(0, b.offsetLeft - h.offsetLeft - (h.clientWidth - b.offsetWidth) / 2);
+      if (+b.dataset.id === id) centre(b);
     });
+    var i = D.sessions.indexOf(CUR);
+    all(".ex-sh-step").forEach(function (s) { var j = i + +s.dataset.step; s.disabled = j < 0 || j >= D.sessions.length; });
     var pn = $("ex-sh-posture"); pn.hidden = CUR.posture_consistent; pn.textContent = CUR.posture_consistent ? "" : CUR.posture_note;
     $("ex-sh-arc").setAttribute("aria-label", "Heart rate across the " + Math.round(CUR.duration_s / 60) + "-minute session on " + CUR.weekday + " " + CUR.date_local);
     if (monitorSession) monitorSession();
@@ -286,7 +287,7 @@
     D.sessions.forEach(function (x) {
       var b = document.createElement("button"); b.type = "button"; b.dataset.id = x.id; b.setAttribute("aria-pressed", "false");
       b.setAttribute("aria-label", x.weekday + " " + x.date_local);
-      b.innerHTML = "<span>" + x.weekday + " " + x.date_local + "</span>";
+      b.innerHTML = "<span><small>" + x.weekday + "</small>" + x.date_local + "</span>";
       var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 100 26"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
       function Y(v) { return 2 + (80 - Math.max(38, Math.min(80, v))) / (80 - 38) * 22; }
       var ln = document.createElementNS(NS, "line");
@@ -298,7 +299,22 @@
       pl.setAttribute("points", pts.join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#6f9ac4"); pl.setAttribute("stroke-width", "1.4"); pl.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(pl);
       b.appendChild(svg); b.addEventListener("click", function () { choose(x.id); }); host.appendChild(b);
     });
+    host.addEventListener("scroll", edges, { passive: true });
+    all(".ex-sh-step").forEach(function (s) {
+      s.addEventListener("click", function () { var x = D.sessions[D.sessions.indexOf(CUR) + +s.dataset.step]; if (x) choose(x.id); });
+    });
   })();
+  // the chosen session sits mid-strip; the first placement jumps, later ones glide
+  var placed = false;
+  function centre(b) {
+    var h = b.parentNode, left = Math.max(0, h.scrollLeft + b.getBoundingClientRect().left - h.getBoundingClientRect().left - h.clientLeft - (h.clientWidth - b.offsetWidth) / 2);
+    h.scrollTo({ left: left, behavior: placed ? "smooth" : "auto" }); placed = true; edges();
+  }
+  function edges() {   // fade a side only while more sessions wait past it
+    var h = $("ex-sh-picker");
+    h.classList.toggle("more-l", h.scrollLeft > 2);
+    h.classList.toggle("more-r", h.scrollLeft + h.clientWidth < h.scrollWidth - 2);
+  }
   choose(D.default);
   var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(drawArc, 150); });
 
