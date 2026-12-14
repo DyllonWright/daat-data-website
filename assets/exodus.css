@@ -608,10 +608,11 @@ h3.ex-sh-thesis em { font-style: italic; color: var(--ex-sh-still); }
   max-width: 62ch;
 }
 
-/* six hairline session tabs, each with its own trace */
+/* one row of hairline session tabs, each with its own trace */
 .ex-sh-picker {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 1px;
   background: var(--border-soft);
   border: 1px solid var(--border-soft);
@@ -762,7 +763,7 @@ h3.ex-sh-thesis em { font-style: italic; color: var(--ex-sh-still); }
 }
 
 @media (max-width: 700px) {
-  .ex-sh-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ex-sh-picker { grid-auto-columns: 5.4rem; overflow-x: auto; overscroll-behavior-x: contain; }
   h3.ex-sh-thesis { font-size: clamp(1.5rem, 6.4vw, 1.85rem); margin-bottom: 0.5rem; }
   .ex-sh-subline { font-size: 0.96rem; margin-bottom: 1rem; }
   .ex-sh-kicker { font-size: 0.95rem; }

@@ -1,8 +1,8 @@
-/* Project Exodus — the slow heart: six chest-strap sessions, 1–6 Dec 2026.
+/* Project Exodus — the slow heart: eleven chest-strap sessions, 1–11 Dec 2026.
    Reads window.EXODUS_SLOW_HEART from assets/exodus-slow-heart-data.js
    (built by scripts/build-exodus-slow-heart.py). Vanilla canvas and SVG.
      #ex-sh-mon    : a live ECG monitor, one real strip looped beat to beat
-     #ex-sh-picker : six sessions, each button with its own trace
+     #ex-sh-picker : eleven sessions, each button with its own trace
      #ex-sh-arc    : the chosen session against a real stretch of sleep
      #ex-sh-facts  : three facts per session
      #ex-sh-wrist  : wrist tracker against chest strap, beside the calendar
@@ -265,7 +265,11 @@
   }
   function choose(id) {
     CUR = D.sessions.filter(function (x) { return x.id === id; })[0];
-    all("#ex-sh-picker button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.id === id ? "true" : "false"); });
+    all("#ex-sh-picker button").forEach(function (b) {
+      b.setAttribute("aria-pressed", +b.dataset.id === id ? "true" : "false");
+      var h = b.parentNode;   // on a narrow screen the tabs scroll sideways: keep the chosen one in view
+      if (+b.dataset.id === id && h.scrollWidth > h.clientWidth) h.scrollLeft = Math.max(0, b.offsetLeft - h.offsetLeft - (h.clientWidth - b.offsetWidth) / 2);
+    });
     var pn = $("ex-sh-posture"); pn.hidden = CUR.posture_consistent; pn.textContent = CUR.posture_consistent ? "" : CUR.posture_note;
     $("ex-sh-arc").setAttribute("aria-label", "Heart rate across the " + Math.round(CUR.duration_s / 60) + "-minute session on " + CUR.weekday + " " + CUR.date_local);
     if (monitorSession) monitorSession();
@@ -305,7 +309,7 @@
       still: "Flat on my back, head on a pillow, start to finish. The strap’s own motion sensor logged under 4° of tilt in any ten seconds. No change of posture explains the drop.",
       awake: "Body asleep, mind awake: eyes closed and flat on my back, as the Hemi-Sync protocol asks, the state where, by Monroe’s account, journeys out of the body begin. My eyes stayed open only for the baseline minutes before and after. Attention held, and I typed the end of the session myself. The slowdown arrived mid-practice and left the moment I stopped.",
       sleep: "My wrist tracker, 60 nights, October to December 2026, asleep only: 56 bpm on average. Through stillness it reads within 1.3 bpm of the chest strap, so the gap holds.",
-      six: "1 to 6 December, same setup. Every session, practice heart rate fell 7–14 bpm below that session’s own baseline, and below my sleeping average."
+      six: "1 to 11 December, same setup. Every session, practice heart rate fell 5–14 bpm below that session’s own baseline, and below my sleeping average."
     };
     var tip = $("ex-sh-tip"), txt = $("ex-sh-tip-text"), x = tip.querySelector(".ex-sh-x"), cur = null, pinned = false, returning = false;
     var HOVER = matchMedia("(hover: hover) and (pointer: fine)");
