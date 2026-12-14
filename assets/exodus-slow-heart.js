@@ -303,7 +303,7 @@
     var T = {
       h10: "Polar H10: a single-lead ECG at the chest, 130 samples a second. Published studies use chest straps like it as the reference when they test wrist trackers. Every beat on this page comes from it.",
       still: "Flat on my back, head on a pillow, start to finish. The strap’s own motion sensor logged under 4° of tilt in any ten seconds. No change of posture explains the drop.",
-      awake: "Eyes up, attention held, and I typed the end of the session myself. The slowdown arrived mid-practice and left the moment I stopped.",
+      awake: "Eyes closed and lying flat on my back, as the Hemi-Sync protocol asks; my eyes stayed open only for the baseline minutes before and after. Attention held, still awake, and I typed the end of the session myself. The slowdown arrived mid-practice and left the moment I stopped.",
       sleep: "My wrist tracker, 60 nights, October to December 2026, asleep only: 56 bpm on average. Through stillness it reads within 1.3 bpm of the chest strap, so the gap holds.",
       six: "1 to 6 December, same setup. Every session, practice heart rate fell 7–14 bpm below that session’s own baseline, and below my sleeping average."
     };
