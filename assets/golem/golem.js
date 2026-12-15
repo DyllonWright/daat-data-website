@@ -13,7 +13,8 @@
  *
  * YOUTUBE. Nothing contacts YouTube until a visitor presses play; the iframe
  * points at youtube-nocookie.com. A .yt with an empty data-yt marks a video
- * not out yet and links to the channel instead ("Up next").
+ * not out yet and links to the channel instead ("Up next"). A data-release in
+ * the future does the same until that time passes.
  */
 (function () {
   "use strict";
@@ -46,6 +47,41 @@
   ];
   var line = -1;
 
+  // ─── PINK HAIR ────────────────────────────────────────────────────────
+  // A click sweeps her hair pink, roots to tips (the rig's shader, ~1 s), and it
+  // stays pink for PINK_HOLD ms after the last click, then washes back the same
+  // way. A click while pink only resets the clock and gets an ordinary line.
+  // With no live rig (reduced motion, Save-Data, no WebGL2) a pink still fades
+  // in instead; with reduced motion it simply appears.
+  var PINK_HOLD = 14000, SWEEP = 1.1;
+  var PINK_LINES = [
+    { s: "Pink. The script never mentioned this.", f: "smirk" },
+    { s: "Pink hair. It suits me. Don't read into it.", f: "smug" }
+  ];
+  var pinkOn = false, pinkBusy = false, pinkTimer = 0, pinkLine = 0;
+  var pinkStill = document.querySelector(".g-still-pink");
+
+  function loadPinkStill() {                // fetched on first need, never for the live rig
+    if (!pinkStill || pinkStill.getAttribute("src")) return;
+    pinkStill.srcset = pinkStill.getAttribute("data-srcset");
+    pinkStill.src = pinkStill.getAttribute("data-src");
+  }
+  function setPink(on) {
+    pinkOn = on;
+    pinkBusy = true;
+    if (on) { fig.setAttribute("data-pink", ""); loadPinkStill(); }
+    else fig.removeAttribute("data-pink");
+    var dur = calm.matches ? 0.001 : SWEEP;
+    if (rig) rig.pink(now(), on ? 1 : -1, dur);
+    setTimeout(function () { pinkBusy = false; }, rig ? dur * 1000 + 80 : 0);
+  }
+  function washBack() {
+    if (dying) { pinkTimer = setTimeout(washBack, 2000); return; }
+    setPink(false);
+    speak("Blue again. Nobody saw anything.");
+    face("neutral");
+  }
+
   function speak(text) {
     say.firstElementChild.textContent = text;
     if (calm.matches) return;
@@ -63,8 +99,16 @@
   }
 
   poke.addEventListener("click", function () {
-    line = (line + 1) % LINES.length;
-    var l = LINES[line];
+    if (dying) return;                    // she is busy being dead
+    var l;
+    if (!pinkOn && !pinkBusy) {
+      setPink(true);
+      l = PINK_LINES[pinkLine++ % PINK_LINES.length];
+    } else {
+      line = (line + 1) % LINES.length;
+      l = LINES[line];
+    }
+    if (pinkOn) { clearTimeout(pinkTimer); pinkTimer = setTimeout(washBack, PINK_HOLD); }
     speak(l.s);
     face(l.f);
     if (!rig) return;
@@ -96,19 +140,51 @@
   });
 
   // ─── VIDEOS, ON CLICK ONLY ────────────────────────────────────────────
-  document.querySelectorAll(".yt").forEach(function (box) {
+  // A .yt with data-release (an ISO time) in the future stays a link to the
+  // channel, wearing the premiere time in the visitor's own timezone; when the
+  // clock passes it, this arms the player in place. No ID: "up next".
+  var fmtWhen = function (ms) {
+    try {
+      return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(ms));
+    } catch (e) { return new Date(ms).toUTCString(); }
+  };
+
+  var fmtDay = function (ms) {
+    try { return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(ms)); }
+    catch (e) { return new Date(ms).toUTCString().slice(5, 11); }
+  };
+
+  function link(box, strong, span) {
+    var a = document.createElement("a");
+    a.className = "yt-soon";
+    a.href = CHANNEL + "?sub_confirmation=1";
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML = "<strong></strong><span></span>";
+    a.firstChild.textContent = strong;
+    a.lastChild.textContent = span;
+    box.appendChild(a);
+  }
+
+  function arm(box) {
     var id = (box.getAttribute("data-yt") || "").trim();
     var title = box.getAttribute("data-title") || "the video";
+    var rel = Date.parse(box.getAttribute("data-release") || "");
+    var when = box.parentNode.querySelector("time.g-when");
+    box.querySelectorAll(".yt-soon, .yt-play").forEach(function (n) { n.remove(); });
     if (!/^[A-Za-z0-9_-]{11}$/.test(id)) {
-      var soon = document.createElement("a");
-      soon.className = "yt-soon";
-      soon.href = CHANNEL + "?sub_confirmation=1";
-      soon.target = "_blank";
-      soon.rel = "noopener";
-      soon.innerHTML = "<strong>Up next</strong><span>Subscribe and YouTube will tell you when it lands</span>";
-      box.appendChild(soon);
+      link(box, "Up next", "Subscribe and YouTube will tell you when it lands");
       return;
     }
+    if (rel && rel > Date.now()) {
+      link(box, "Premieres " + fmtDay(rel), "Subscribe and YouTube will tell you");
+      if (when) when.textContent = "Premieres " + fmtWhen(rel);
+      var wait = rel - Date.now() + 1000;     // flips by itself, no reload
+      if (wait < 2147483000) setTimeout(function () { arm(box); }, wait);
+      return;
+    }
+    if (when) when.textContent = "Out now";
     var b = document.createElement("button");
     b.type = "button";
     b.className = "yt-play";
@@ -121,11 +197,13 @@
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
-      box.replaceChildren(f);
+      box.querySelectorAll(".yt-soon, .yt-play").forEach(function (n) { n.remove(); });
+      box.appendChild(f);
       face("starstruck");
     });
     box.appendChild(b);
-  });
+  }
+  document.querySelectorAll(".yt").forEach(arm);
 
   // ─── THE LIVE RIG ─────────────────────────────────────────────────────
   function wanted() {
@@ -217,6 +295,7 @@
       // she wakes: same smirk as the still, so the swap lands in register,
       // and the halo flares as the still dissolves into her
       rig.emote("smirk", -10);
+      if (pinkOn) rig.pink(-1, 1, 0.001);   // clicked before she woke: already pink
       rig.strike(0.12);
       rig.render(0);
       fig.setAttribute("data-state", "live");

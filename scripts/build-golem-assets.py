@@ -3,6 +3,8 @@
 
     python scripts/build-golem-assets.py PATH/TO/rig PATH/TO/brand
     python scripts/build-golem-assets.py --poses PATH/TO/art/poses
+    python scripts/build-golem-assets.py --thumbs PATH/TO/daat-data-golem
+    python scripts/build-golem-assets.py --pink          (needs only this repo)
 
 The rig (WebGL, one stitched figure moved by displacement fields) ships its
 masters at 1512x2688 per texture, about 35 textures, ~130 MB, and loads every
@@ -33,7 +35,10 @@ What it writes (everything in assets/golem/, overwriting only its own files):
              so the page draws the words as SVG and ships no Hebrew font.
 
 The --poses form builds only the cut-out poses (pose-*.webp) from the
-channel's still pose art; it leaves the rig files alone.
+channel's still pose art; --thumbs builds the four player pictures
+(thumb-*.webp) from the owner's picked thumbnails; --pink renders the pink
+posters (poster-pink-*.webp) by driving this repo's own rig. None of the three
+touches the rig files.
 
 Needs Pillow, fontTools and Playwright's Chromium.
 """
@@ -67,6 +72,48 @@ def crop_scale(src, dst, lossless=False):
     im.save(dst, "WEBP", quality=84, method=6, lossless=lossless)
 
 
+# The pink-hair click gag. The hair and bangs layers already carry the mask the
+# persona hue shift uses (hair.png red channel, the bangs' own alpha), so the
+# colour change rides it: a hue turn applied after hairShift, swept from the
+# roots (top of the figure) to the tips by two moving fronts. uPink.x paints
+# pink down the hair; uPink.y then washes it back, again roots first.
+PINK_FN = """  // pink hair: fronts uPink.x (paints) and uPink.y (washes) sweep from the roots down
+  vec3 pinkShift(vec3 rgb, float y){
+    float s = (y - 340.0) / 1080.0, e = 0.12;
+    float ka = clamp((uPink.x * (1.0 + e) - s) / e, 0.0, 1.0);
+    float kb = clamp((uPink.y * (1.0 + e) - s) / e, 0.0, 1.0);
+    float k = ka * (1.0 - kb); k = k * k * (3.0 - 2.0 * k);
+    if (k <= 0.0) return rgb;
+    vec3 h = rgb2hsv(rgb);
+    h.x = fract(h.x + 0.26 * k); h.y = clamp(h.y * (1.0 - 0.12 * k), 0.0, 1.0); h.z = clamp(h.z * (1.0 + 0.16 * k), 0.0, 1.0);
+    return hsv2rgb(h); }
+  float hash(float n){"""
+PINK_METHODS = """    /* pink hair: dir 1 sweeps pink in over dur s from t, dir -1 sweeps it back out */
+    pink(t, dir = 1, dur = 1.1) { (this.pinkEv = this.pinkEv || []).push({ t, dir, dur: Math.max(1e-3, dur) }); this.pinkEv.sort((a, b) => a.t - b.t); }
+    _pinkAt(t) {                                   // -> [paint front, wash front], each 0..1
+      let a = 0, b = 0;
+      for (const e of this.pinkEv || []) {
+        if (t < e.t) break;
+        const u = Math.min(1, (t - e.t) / e.dur);
+        if (e.dir > 0) { a = u; b = 0; } else { a = 1; b = u; }
+      }
+      return [a, b];
+    }
+    /* lightning from above hits the halo at t */"""
+PINK_PATCHES = [
+    ("uniform vec3 uHairHSL;", "uniform vec3 uHairHSL; uniform vec2 uPink;"),
+    ("  float hash(float n){", PINK_FN),
+    ("if (hm > 0.0) c.rgb = mix(c.rgb, hairShift(c.rgb), hm);",
+     "if (hm > 0.0) c.rgb = mix(c.rgb, pinkShift(hairShift(c.rgb), f.y), hm);"),
+    ("bg.rgb = hairShift(bg.rgb);", "bg.rgb = pinkShift(hairShift(bg.rgb), fh.y);"),
+    ("vec3 col = hairShift((ba.rgb * wa + bb.rgb * wb2) / w) * 0.72;",
+     "vec3 col = pinkShift(hairShift((ba.rgb * wa + bb.rgb * wb2) / w), fh.y) * 0.72;"),
+    ("    /* lightning from above hits the halo at t */", PINK_METHODS),
+    ("gl.uniform1f(u.uFaceMix, em.mix);",
+     "{ const pk = this._pinkAt(t); gl.uniform2f(u.uPink, pk[0], pk[1]); } gl.uniform1f(u.uFaceMix, em.mix);"),
+]
+
+
 def patch_rig(src):
     js = src.read_text(encoding="utf-8")
     subs = [
@@ -81,6 +128,7 @@ def patch_rig(src):
         ("    _upload(im) {",
          "    _load(src) { return load(src.replace(/\\.png$/, this.cfg.ext || '.png')); }\n\n    _upload(im) {"),
     ]
+    subs += PINK_PATCHES
     for old, new in subs:
         n = js.count(old)
         if n != 1:
@@ -159,10 +207,70 @@ def hebrew(brand_dir):
     (OUT / "hebrew.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
 
 
+# The four players' pictures: the owner's picked thumbnails, hosted here so
+# nothing loads from YouTube before play. name -> path inside the golem repo.
+THUMBS = {
+    "ep01": "DD01_Sphere_That_Doesnt_Exist/thumbs/ep01-a.jpg",
+    "tour": "DD00_Site_Tour/thumbs/st-a.jpg",
+    "ep02": "DD02_Sirius_Connection/thumbs/ep02-b.jpg",
+    "ep03": "DD03_Silence_Is_the_Signal/thumbs/ep03-c.jpg",
+}
+
+
+def thumbs(golem_dir):
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, rel in THUMBS.items():
+        im = Image.open(golem_dir / rel).convert("RGB").resize((960, 540), Image.LANCZOS)
+        im.save(OUT / f"thumb-{name}.webp", "WEBP", quality=80, method=6)
+        print(f"thumb-{name}.webp  {(OUT / f'thumb-{name}.webp').stat().st_size / 1024:.0f} KB")
+
+
+def pink_posters():
+    """Pink twin of the poster, drawn by this repo's own rig (swept fully pink,
+    same frame and moment as the blue poster) for visitors who get no live rig:
+    reduced motion, Save-Data, no WebGL2."""
+    import base64
+    from playwright.sync_api import sync_playwright
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+    h.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    x0, y0, x1, y1 = WINDOW
+    W, H = x1 - x0, y1 - y0
+    page = f"""<!doctype html><meta charset=utf-8><body style="margin:0;background:transparent">
+<canvas id=c width={W} height={H}></canvas><script src="/assets/golem/golem-rig.js"></script>"""
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        pg = b.new_page(viewport={"width": W, "height": H})
+        pg.route(f"http://127.0.0.1:{srv.server_port}/_pink.html",
+                 lambda r: r.fulfill(body=page, content_type="text/html"))
+        pg.goto(f"http://127.0.0.1:{srv.server_port}/_pink.html")
+        data = pg.evaluate(f"""async () => {{
+            const base = '/assets/golem/', cfg = await (await fetch(base + 'rig.json')).json();
+            const c = document.getElementById('c');
+            const r = await GolemRig.create(c, base, cfg);
+            r.frame({{scale: 1, offset: [{-x0}, {-y0}]}});
+            r.params.gust_auto = false;
+            r.emote('{POSTER_FACE}', -10);
+            r.pink(0, 1, 0.01);
+            r.render({POSTER_T});
+            return c.toDataURL('image/png');
+        }}""")
+        b.close()
+    srv.shutdown()
+    raw = OUT / "_pink_raw.png"
+    raw.write_bytes(base64.b64decode(data.split(",", 1)[1]))
+    im = Image.open(raw).convert("RGBA")
+    for w in (920, 600):
+        im.resize((w, round(w * H / W)), Image.LANCZOS).save(OUT / f"poster-pink-{w}.webp", "WEBP", quality=82, method=6)
+    raw.unlink()
+    print("poster-pink-920.webp, poster-pink-600.webp")
+
+
 # Still poses the page uses: name -> (output width, source file). The cut-outs
 # carry stray green key-colour specks around the edges, so green-dominant
 # pixels go transparent before the resize.
-POSES = {"blank-sign": 640, "waving": 480}
+POSES = {"blank-sign": 640}
 
 
 def poses(src_dir):
@@ -182,6 +290,10 @@ def poses(src_dir):
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--poses":
         return poses(Path(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == "--thumbs":
+        return thumbs(Path(sys.argv[2]))
+    if len(sys.argv) == 2 and sys.argv[1] == "--pink":
+        return pink_posters()
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     rig, brand = Path(sys.argv[1]), Path(sys.argv[2])

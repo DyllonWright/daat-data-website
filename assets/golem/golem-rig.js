@@ -12,7 +12,7 @@
  * emotion and crossfade on every change.
  *
  * Deterministic: render(t) depends only on t and the scheduled events, so a
- * virtual-clock capture (05 - Site Tour/vclock.js) can step it frame by frame.
+ * virtual-clock capture (DD00_Site_Tour/vclock.js) can step it frame by frame.
  *
  *   const rig = await GolemRig.create(canvas, 'assets/', cfg);
  *   rig.emote('annoyed', 3.0);        // switch emotion at t = 3 s
@@ -39,7 +39,7 @@
   uniform float uBreath; uniform vec2 uChest, uChestR;
   uniform vec2 uBustL, uBustR, uJig; uniform float uBustRad;
   uniform float uHairPhase, uHairAmp; uniform vec2 uHairBand;
-  uniform vec3 uHairHSL;
+  uniform vec3 uHairHSL; uniform vec2 uPink;
   uniform float uFaceMix; uniform vec4 uFaceBox;
   uniform float uBlinkAmt; uniform vec4 uEyeBox;
   uniform vec2 uHaloOff; uniform float uLift;
@@ -61,6 +61,16 @@
     vec3 h = rgb2hsv(rgb);
     h.x = fract(h.x + uHairHSL.x); h.y = clamp(h.y * uHairHSL.y, 0., 1.);
     h.z = clamp(h.z + uHairHSL.z * h.z, 0., 1.);
+    return hsv2rgb(h); }
+  // pink hair: fronts uPink.x (paints) and uPink.y (washes) sweep from the roots down
+  vec3 pinkShift(vec3 rgb, float y){
+    float s = (y - 340.0) / 1080.0, e = 0.12;
+    float ka = clamp((uPink.x * (1.0 + e) - s) / e, 0.0, 1.0);
+    float kb = clamp((uPink.y * (1.0 + e) - s) / e, 0.0, 1.0);
+    float k = ka * (1.0 - kb); k = k * k * (3.0 - 2.0 * k);
+    if (k <= 0.0) return rgb;
+    vec3 h = rgb2hsv(rgb);
+    h.x = fract(h.x + 0.26 * k); h.y = clamp(h.y * (1.0 - 0.12 * k), 0.0, 1.0); h.z = clamp(h.z * (1.0 + 0.16 * k), 0.0, 1.0);
     return hsv2rgb(h); }
   float hash(float n){ return fract(sin(n * 91.345) * 47453.32); }
   // sideways wander of the bolt at height y: straight runs between random kinks
@@ -115,7 +125,7 @@
     c = mix(c, tex(uMouth, ms), uMouthAmt * mb);
 
     float hm = tex(uHair, f).r;
-    if (hm > 0.0) c.rgb = mix(c.rgb, hairShift(c.rgb), hm);
+    if (hm > 0.0) c.rgb = mix(c.rgb, pinkShift(hairShift(c.rgb), f.y), hm);
 
     // the eye on her chest takes the persona's colour (rgb) at a brightness gain (a)
     if (uGemAmt > 0.0) {
@@ -144,7 +154,7 @@
     float lift = uReveal * (uBangBand.y - uBangBand.x + 12.0);
     vec4 bg = tex(uBangs, fh - vec2(dx, -wb * uGust * 0.25 - lift));
     bg *= smoothstep(uBangBand.x - 8.0, uBangBand.x + 6.0, fh.y);
-    bg.rgb = hairShift(bg.rgb);
+    bg.rgb = pinkShift(hairShift(bg.rgb), fh.y);
     c.rgb = mix(c.rgb, bg.rgb, bg.a); c.a = max(c.a, bg.a);
     c.rgb += uGlowCol * lt.g * uSpill * bg.a;      // warm light leaking onto the hair over it
 
@@ -154,7 +164,7 @@
       vec4 ba = texture(uBrowA, bu), bb = texture(uBrowB, bu);
       float wa = ba.a * (1.0 - uFaceMix), wb2 = bb.a * uFaceMix, w = wa + wb2;
       if (w > 0.0) {
-        vec3 col = hairShift((ba.rgb * wa + bb.rgb * wb2) / w) * 0.72;
+        vec3 col = pinkShift(hairShift((ba.rgb * wa + bb.rgb * wb2) / w), fh.y) * 0.72;
         // on near-black hair a darker line vanishes, so the stroke turns lighter instead
         col = mix(bg.rgb + vec3(0.30, 0.29, 0.34), col, smoothstep(0.20, 0.42, dot(bg.rgb, vec3(0.3, 0.6, 0.1))));
         c.rgb = mix(c.rgb, col, w * uBrowAmt * bg.a);
@@ -329,6 +339,17 @@
       this.events.emote.push({ t: at, name, fade, hairFade });
       this.events.emote.sort((a, b) => a.t - b.t);
       if (tell === 'strike') this.strike(at - sw.tell_ahead);
+    }
+    /* pink hair: dir 1 sweeps pink in over dur s from t, dir -1 sweeps it back out */
+    pink(t, dir = 1, dur = 1.1) { (this.pinkEv = this.pinkEv || []).push({ t, dir, dur: Math.max(1e-3, dur) }); this.pinkEv.sort((a, b) => a.t - b.t); }
+    _pinkAt(t) {                                   // -> [paint front, wash front], each 0..1
+      let a = 0, b = 0;
+      for (const e of this.pinkEv || []) {
+        if (t < e.t) break;
+        const u = Math.min(1, (t - e.t) / e.dur);
+        if (e.dir > 0) { a = u; b = 0; } else { a = 1; b = u; }
+      }
+      return [a, b];
     }
     /* lightning from above hits the halo at t */
     strike(t) { this.events.strike.push({ t }); }
@@ -556,7 +577,7 @@
       // the reveal blanches her hair white while the name shows, then the colour floods back
       const W = this.cfg.reveal_hair, rv = this._revealAt(t, true);
       gl.uniform3f(u.uHairHSL, lerp(em.hair.hue, W.hue, rv) / 360, lerp(em.hair.sat, W.sat, rv), lerp(em.hair.light, W.light, rv));
-      gl.uniform1f(u.uFaceMix, em.mix); gl.uniform4f(u.uFaceBox, ...cfg.face_box);
+      { const pk = this._pinkAt(t); gl.uniform2f(u.uPink, pk[0], pk[1]); } gl.uniform1f(u.uFaceMix, em.mix); gl.uniform4f(u.uFaceBox, ...cfg.face_box);
       gl.uniform1f(u.uBlinkAmt, (bk > 0 ? 1 : 0) * em.blink);
       const style = em.now.mouth || {};
       const openTex = (style.open && this.openMouths[style.open]) || null;
