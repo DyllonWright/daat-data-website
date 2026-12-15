@@ -147,6 +147,15 @@
 .g-fig[data-state="live"] .g-live { opacity: 1; }
 .g-fig[data-state="live"] .g-still { opacity: 0; transition: opacity .6s ease .15s; }
 
+/* the pink twin of the still: shown while her hair stands pink and no live rig
+   draws her (reduced motion, Save-Data, no WebGL2) */
+.g-still-pink { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.g-fig[data-pink]:not([data-state="live"]) .g-still-pink { opacity: 1; }
+
+/* a still pose hit by a click: covers the rig for a few seconds */
+.g-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.g-fig[data-pose] .g-pose { opacity: 1; }
+
 /* WAKING. While the rig downloads she stands grey, and her color returns
    as --wake climbs from 0 to 1. The bar under the sill fades once she lives. */
 .g-fig[data-state="loading"] .g-still {
@@ -391,7 +400,7 @@
 
 /* ─── WATCH ─────────────────────────────────────────────────────────────── */
 .g-videos { display: grid; gap: 1.8rem; }
-@media (min-width: 760px) { .g-videos { grid-template-columns: 3fr 2fr; align-items: start; } }
+@media (min-width: 760px) { .g-videos { grid-template-columns: 1fr 1fr; gap: 2.2rem 1.8rem; align-items: start; } }
 
 .yt {
   position: relative;
@@ -401,28 +410,7 @@
   background: radial-gradient(ellipse at 30% 20%, #2a3f86 0%, var(--g-navy) 70%);
   box-shadow: 0 10px 28px rgba(19, 34, 74, .22);
 }
-.yt--tour { background: var(--g-navy) url("og-golem.jpg") center / cover no-repeat; }
-.yt-word {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 34%;
-  transform: translate(-50%, -78%);
-  fill: var(--g-gold);
-  opacity: .9;
-}
-.yt-ep {
-  position: absolute;
-  left: .8rem;
-  top: .7rem;
-  font-size: .72rem;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: #fff;
-  background: rgba(19, 34, 74, .7);
-  padding: .2rem .55rem;
-  border-radius: 4px;
-}
+.yt-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* golem.js adds one of these to every .yt: a play button, or, while the
@@ -461,12 +449,42 @@
 .yt-soon strong { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
 .room .yt-soon { color: #fff; }
 
+/* a player wearing the owner's thumbnail: the thumbnail's words sit left and
+   her face right, so the button and the premiere chip take the bottom-right
+   corner, over her shoulder, and neither covers text or face */
+.yt--thumb .yt-play, .yt--thumb .yt-soon {
+  background: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 5% 6% 0;
+}
+.yt--thumb .yt-play::before { left: auto; right: 5%; top: auto; bottom: 7%; transform: none; width: 64px; height: 44px; }
+.yt--thumb .yt-play:hover::before { transform: scale(1.06); }
+.yt--thumb .yt-play span { display: none; }
+.yt--thumb .yt-soon strong {
+  font: 600 .82rem/1.2 var(--sans, system-ui, sans-serif);
+  background: var(--g-cobalt);
+  padding: .5rem .85rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.yt--thumb .yt-soon span { display: none; }
+.yt--thumb .yt-soon:hover strong { background: #1b3a99; }
+
 .g-video-t {
   font-family: var(--serif);
   font-weight: 600;
   font-size: 1.45rem;
+  line-height: 1.2;
   color: var(--g-navy);
   margin: 1rem 0 .25rem;
+}
+.g-video-k {
+  margin: 0 0 .5rem;
+  font-size: .72rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--g-ink-dim);
 }
 .g-video-d { color: var(--g-ink-dim); line-height: 1.6; margin: 0; }
 
@@ -567,9 +585,36 @@
 
 /* ─── THE ROOM'S OWN FOOT ───────────────────────────────────────────────── */
 .g-end { text-align: center; }
-.g-h2--quiet { font-style: italic; font-weight: 500; }
-.g-h2--quiet::after { margin: .7rem auto 0; }
 .g-ctas.g-ctas--center { margin: 1.5rem 0 2rem; justify-content: center; }
+
+/* the blank sign: the pose's own white board carries the call to action as
+   live text, so it stays readable, selectable and translatable */
+.g-signfig {
+  position: relative;
+  width: min(78vw, 340px);
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.g-signfig img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(19, 34, 74, .2)); }
+.g-sign {
+  position: absolute;
+  left: 16%;
+  width: 68%;
+  top: 60%;
+  height: 27%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--g-cobalt);
+}
+.g-sign span:first-child { font-size: 13.5cqw; }
+.g-sign span:last-child { font-size: 7.4cqw; font-style: italic; font-weight: 500; color: var(--g-navy); }
 .g-links {
   list-style: none;
   margin: 0;
@@ -593,6 +638,8 @@
    the still holds, and every control still works. */
 @media (prefers-reduced-motion: reduce) {
   .g-live { display: none; }
+  .g-fig[data-pink] .g-still-pink { opacity: 1; transition: none; }
+  .g-pose { transition: none; }
   .g-fig[data-state="live"] .g-still { opacity: 1; }
   .g-say.pop, .g-emet.fall .g-alef { animation: none; }
   .g-btn, .g-chambers a, .yt-play::before, .g-dock { transition: none; }

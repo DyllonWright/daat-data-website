@@ -13,7 +13,8 @@
  *
  * YOUTUBE. Nothing contacts YouTube until a visitor presses play; the iframe
  * points at youtube-nocookie.com. A .yt with an empty data-yt marks a video
- * not out yet and links to the channel instead.
+ * not out yet and links to the channel instead ("Up next"). A data-release in
+ * the future does the same until that time passes.
  */
 (function () {
   "use strict";
@@ -46,6 +47,82 @@
   ];
   var line = -1;
 
+  // ─── HAIR COLOURS AND POSES ───────────────────────────────────────────
+  // A click sweeps her hair into a new colour, roots to tips (the rig's shader,
+  // ~1 s), picked at random but never the one she wears or the last two. It
+  // holds until the next click, and goes back to blue after IDLE ms alone. Now
+  // and then a click hits a still pose instead; the poses wear blue, so her
+  // hair resets to blue under the cover. Colours are [hue turn, sat x, value x].
+  var SWEEP = 1.1, IDLE = 25000, POSE_FOR = 3400;
+  var COLOURS = [
+    { n: "pink",   c: [0.26, 0.88, 1.16], s: "Pink. The script never mentioned this." },
+    { n: "red",    c: [0.36, 1.05, 1.0],  s: "Red. Don't read into it." },
+    { n: "orange", c: [0.45, 1.0, 1.15],  s: "Orange. I contain multitudes." },
+    { n: "blonde", c: [0.50, 0.8, 1.3],   s: "Blonde. Better lighting, same opinions." },
+    { n: "green",  c: [0.70, 0.95, 1.0],  s: "Green. I'm told that means envy. Noted." },
+    { n: "teal",   c: [0.85, 0.95, 1.05], s: "Teal. The Tree has no sphere for this." },
+    { n: "purple", c: [0.14, 0.95, 1.0],  s: "Purple. Binah would approve." },
+    { n: "silver", c: [0.0, 0.1, 1.3],    s: "Silver. I aged forty years. No charge." },
+    { n: "dark",   c: [0.0, 0.35, 0.38],  s: "Dark. A phase. One minute, tops." }
+  ];
+  var POSES = [
+    { f: "waving",      s: "Hi again. Still here." },
+    { f: "shrug",       s: "Don't look at me. He wrote it." },
+    { f: "pointing-up", s: "Look up. Ten spheres. Eleven, if you ask him." },
+    { f: "arms-crossed", s: "I'm not impressed. Continue." }
+  ];
+  var cur = -1, recent = [], hairBusy = false, hairTimer = 0, clicks = 0, posing = false, poseTimer = 0;
+  var pinkStill = document.querySelector(".g-still-pink");
+  var poseImg = document.querySelector(".g-pose");
+
+  function loadPinkStill() {                // fetched on first need, never for the live rig
+    if (!pinkStill || pinkStill.getAttribute("src")) return;
+    pinkStill.srcset = pinkStill.getAttribute("data-srcset");
+    pinkStill.src = pinkStill.getAttribute("data-src");
+  }
+  // to a colour index, or -1 for her own blue
+  function setHair(i) {
+    cur = i;
+    hairBusy = true;
+    var dur = calm.matches ? 0.001 : SWEEP;
+    if (rig) rig.tint(now(), i < 0 ? [0, 1, 1] : COLOURS[i].c, dur);
+    else if (i >= 0) { fig.setAttribute("data-pink", ""); loadPinkStill(); }   // no live rig: the pink still stands in
+    if (i < 0) fig.removeAttribute("data-pink");
+    setTimeout(function () { hairBusy = false; }, rig ? dur * 1000 + 80 : 0);
+    clearTimeout(hairTimer);
+    if (i >= 0) hairTimer = setTimeout(washBack, IDLE);
+  }
+  function pickColour() {
+    if (!rig) return 0;                     // the still fallback only owns pink
+    var opts = [];
+    COLOURS.forEach(function (c, i) { if (i !== cur && recent.indexOf(i) < 0) opts.push(i); });
+    var i = opts[Math.floor(Math.random() * opts.length)];
+    recent.push(i); if (recent.length > 2) recent.shift();
+    return i;
+  }
+  function washBack() {
+    if (dying || posing) { hairTimer = setTimeout(washBack, 2000); return; }
+    setHair(-1);
+    speak("Blue again. Nobody saw anything.");
+    face("neutral");
+  }
+  function pose() {
+    var p = POSES[Math.floor(Math.random() * POSES.length)];
+    posing = true;
+    if (cur >= 0) { clearTimeout(hairTimer); cur = -1; fig.removeAttribute("data-pink"); if (rig) rig.tint(now(), [0, 1, 1], 0.001); }   // the poses wear blue: she resets under the cover
+    poseImg.src = "assets/golem/pose-" + p.f + ".webp";
+    fig.setAttribute("data-pose", "");
+    speak(p.s);
+    clearTimeout(poseTimer);
+    poseTimer = setTimeout(function () { fig.removeAttribute("data-pose"); posing = false; }, POSE_FOR);
+  }
+  // warm the pose pictures on the first click, so a hit never waits on the network
+  var warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    POSES.forEach(function (p) { new Image().src = "assets/golem/pose-" + p.f + ".webp"; });
+  }
+
   function speak(text) {
     say.firstElementChild.textContent = text;
     if (calm.matches) return;
@@ -63,8 +140,20 @@
   }
 
   poke.addEventListener("click", function () {
-    line = (line + 1) % LINES.length;
-    var l = LINES[line];
+    if (dying || posing) return;          // busy being dead, or mid-pose
+    warm();
+    clicks++;
+    var l;
+    if (!hairBusy && clicks > 1 && Math.random() < 0.25) { pose(); return; }
+    if (!hairBusy && clicks % 3 !== 0) {
+      var i = pickColour();
+      setHair(i);
+      l = { s: COLOURS[i].s, f: i === 8 ? "smug" : "smirk" };
+    } else {
+      line = (line + 1) % LINES.length;
+      l = LINES[line];
+      if (cur >= 0) { clearTimeout(hairTimer); hairTimer = setTimeout(washBack, IDLE); }
+    }
     speak(l.s);
     face(l.f);
     if (!rig) return;
@@ -96,19 +185,51 @@
   });
 
   // ─── VIDEOS, ON CLICK ONLY ────────────────────────────────────────────
-  document.querySelectorAll(".yt").forEach(function (box) {
+  // A .yt with data-release (an ISO time) in the future stays a link to the
+  // channel, wearing the premiere time in the visitor's own timezone; when the
+  // clock passes it, this arms the player in place. No ID: "up next".
+  var fmtWhen = function (ms) {
+    try {
+      return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(ms));
+    } catch (e) { return new Date(ms).toUTCString(); }
+  };
+
+  var fmtDay = function (ms) {
+    try { return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(ms)); }
+    catch (e) { return new Date(ms).toUTCString().slice(5, 11); }
+  };
+
+  function link(box, strong, span) {
+    var a = document.createElement("a");
+    a.className = "yt-soon";
+    a.href = CHANNEL + "?sub_confirmation=1";
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML = "<strong></strong><span></span>";
+    a.firstChild.textContent = strong;
+    a.lastChild.textContent = span;
+    box.appendChild(a);
+  }
+
+  function arm(box) {
     var id = (box.getAttribute("data-yt") || "").trim();
     var title = box.getAttribute("data-title") || "the video";
+    var rel = Date.parse(box.getAttribute("data-release") || "");
+    var when = box.parentNode.querySelector("time.g-when");
+    box.querySelectorAll(".yt-soon, .yt-play").forEach(function (n) { n.remove(); });
     if (!/^[A-Za-z0-9_-]{11}$/.test(id)) {
-      var soon = document.createElement("a");
-      soon.className = "yt-soon";
-      soon.href = CHANNEL + "?sub_confirmation=1";
-      soon.target = "_blank";
-      soon.rel = "noopener";
-      soon.innerHTML = "<strong>Not out yet</strong><span>Subscribe, and YouTube tells you first</span>";
-      box.appendChild(soon);
+      link(box, "Up next", "Subscribe and YouTube will tell you when it lands");
       return;
     }
+    if (rel && rel > Date.now()) {
+      link(box, "Premieres " + fmtDay(rel), "Subscribe and YouTube will tell you");
+      if (when) when.textContent = "Premieres " + fmtWhen(rel);
+      var wait = rel - Date.now() + 1000;     // flips by itself, no reload
+      if (wait < 2147483000) setTimeout(function () { arm(box); }, wait);
+      return;
+    }
+    if (when) when.textContent = "Out now";
     var b = document.createElement("button");
     b.type = "button";
     b.className = "yt-play";
@@ -121,11 +242,13 @@
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
-      box.replaceChildren(f);
+      box.querySelectorAll(".yt-soon, .yt-play").forEach(function (n) { n.remove(); });
+      box.appendChild(f);
       face("starstruck");
     });
     box.appendChild(b);
-  });
+  }
+  document.querySelectorAll(".yt").forEach(arm);
 
   // ─── THE LIVE RIG ─────────────────────────────────────────────────────
   function wanted() {
@@ -217,6 +340,7 @@
       // she wakes: same smirk as the still, so the swap lands in register,
       // and the halo flares as the still dissolves into her
       rig.emote("smirk", -10);
+      if (cur >= 0) { fig.removeAttribute("data-pink"); rig.tint(-1, COLOURS[cur].c, 0.001); }   // clicked before she woke
       rig.strike(0.12);
       rig.render(0);
       fig.setAttribute("data-state", "live");
