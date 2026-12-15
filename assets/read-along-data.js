@@ -9,6 +9,9 @@
                               count, and its shelf label (L01, M44, OO05)
      data/thoughts.json       every short: day, sefirah, YouTube id
      data/thoughts-said.json  each short's paragraphs
+     data/golem.json, data/golem-said.json   the Golem's public episodes, in
+                              the two channel files' shapes; the book opens
+                              without them if they fail to load
 
    Still to come: the house quotes (the reader's starred epigraphs and
    verses) and per-chapter loading in place of four whole files.
@@ -48,13 +51,16 @@
 
   Promise.all([get('data/channel.json'), get('data/channel-said.json'),
                get('data/thoughts.json'), get('data/thoughts-said.json'),
-               get('data/thoughts-frames.json').catch(function () { return null; })])
+               get('data/thoughts-frames.json').catch(function () { return null; }),
+               get('data/golem.json').catch(function () { return null; }),
+               get('data/golem-said.json').catch(function () { return null; })])
     .then(function (d) {
       var channel = d[0], said = d[1], thoughts = d[2], tsaid = d[3], frames = d[4];
-      var byYt = {};
-      (channel.videos || []).forEach(function (v) { byYt[v.id] = v; });
-      var shelf = said.shelf || {};
-      var videos = Object.keys(said.said || {}).filter(function (yt) { return shelf[yt] && byYt[yt]; })
+      // one channel's two files, as the reader's video rows
+      function rows(channel, said) {
+        var byYt = {}, shelf = said.shelf || {};
+        (channel.videos || []).forEach(function (v) { byYt[v.id] = v; });
+        return Object.keys(said.said || {}).filter(function (yt) { return shelf[yt] && byYt[yt]; })
         .map(function (yt) {
           var v = byYt[yt], s = shelf[yt];
           return {
@@ -67,6 +73,8 @@
           };
         })
         .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      }
+      var videos = rows(channel, said).concat(d[5] && d[6] ? rows(d[5], d[6]) : []);
       var shorts = (thoughts.thoughts || []).map(function (t) {
         var p = (tsaid.said || {})[t.id] || [];
         return {

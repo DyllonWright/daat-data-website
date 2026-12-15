@@ -8,9 +8,9 @@
    the reserve all come from the data, so a rebuild with more videos never
    needs this file edited. Anything a reader saves keys on chapter ids and
    timestamps, never on a page number or a place in the list. */
-const KNOWN=[["L","Arikh Anpin","the Long Countenance: the first talks, unhurried"],["M","The Middle Pillar","the weekly canon, held in balance"],["S","Zeir Anpin","the Short Countenance: proverbs, filed by sephira"],["OO","The Genizah","the storeroom: one-offs, specials, and the cat"]];
+const KNOWN=[["L","Arikh Anpin","the Long Countenance: the first talks, unhurried"],["M","The Middle Pillar","the weekly canon, held in balance"],["S","Zeir Anpin","the Short Countenance: proverbs, filed by sephira"],["OO","The Genizah","the storeroom: one-offs, specials, and the cat"],["DD","The Golem","her channel: the talks decoded, by the one he built to explain him"]];
 // pages of entries a book binds in at a time (a "gathering"); see build()
-const GATHER={L:2,M:4,S:4,OO:2},GATHER_NEW=2;
+const GATHER={L:2,M:4,S:4,OO:2,DD:2},GATHER_NEW=2;
 const SEPH=["Keter","Chokhmah","Binah","Da'at","Chesed","Gevurah","Tiferet","Netzach","Hod","Yesod","Malkuth"],UNFILED="Unfiled";
 const HEB={Keter:"כתר",Chokhmah:"חכמה",Binah:"בינה","Da'at":"דעת",Chesed:"חסד",Gevurah:"גבורה",Tiferet:"תפארת",Netzach:"נצח",Hod:"הוד",Yesod:"יסוד",Malkuth:"מלכות"};
 const BLANK_LINE="This page intentionally left blank,<br>for the sayings not yet spoken.";
@@ -41,7 +41,7 @@ const VIDEOS=(CAN.videos||[]).map(v=>tidy(v,false)).filter(Boolean);
 // a short with no sephira, or one the book does not list, files at the end of Book III as Unfiled
 const SH=(CAN.shorts||[]).map(v=>tidy(v,true)).filter(Boolean).map(s=>({...s,filed:SEPH.includes(s.sephira)?s.sephira:UNFILED}))
   .sort((a,b)=>sephRank(a.filed)-sephRank(b.filed)||String(a.date||"").localeCompare(String(b.date||"")));
-// a series the book has never seen becomes a book of its own, after the four it knows
+// a series the book has never seen becomes a book of its own, after the ones it knows
 const extra=[...new Set(VIDEOS.map(v=>v.series))].filter(k=>!KNOWN.some(([x])=>x===k)).sort();
 const BOOKS=[...KNOWN.map(([k,name,blurb])=>({k,name,blurb})),...extra.map(k=>({k,name:`The Book of ${k}`,blurb:"a new series; the binder has not named it yet"}))];
 const V=[];

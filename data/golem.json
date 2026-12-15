@@ -1,0 +1,26 @@
+{
+  "_README": [
+    "GENERATED — do not hand-edit. A script in the private hub repo writes this",
+    "file: every episode of the sister channel that has gone public, in order.",
+    "golem-said.json holds what each one says, keyed by id."
+  ],
+  "channel": {
+    "handle": "@DaatDataGolem",
+    "url": "https://www.youtube.com/@DaatDataGolem"
+  },
+  "count": 2,
+  "videos": [
+    {
+      "id": "7tSAE-STBzg",
+      "title": "The Esoteric, Made Exoteric | daatdata.net Site Tour",
+      "url": "https://www.youtube.com/watch?v=7tSAE-STBzg",
+      "durationSeconds": 352
+    },
+    {
+      "id": "AD1Zul3VCBA",
+      "title": "He Named His Channel After a Sphere That Doesn't Exist | Da'at Data, Decoded 01",
+      "url": "https://www.youtube.com/watch?v=AD1Zul3VCBA",
+      "durationSeconds": 830
+    }
+  ]
+}
