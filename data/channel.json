@@ -5,16 +5,18 @@
     "verified record of the channel. Re-run the script after a harvest.",
     "",
     "Order: most viewed first, the order the carousel renders. views carries",
-    "the count read on viewsAsOf below; counts move.",
+    "the count read on viewsAsOf below; counts move. A video the record had not",
+    "harvested yet carries the clip pipeline's latest count, or null when it",
+    "has none; null sorts last and nothing guesses a number.",
     "",
     "The video the owner keeps unlisted never appears here (decided 2026-10-31)."
   ],
   "channel": {
     "handle": "@DaatData",
     "url": "https://www.youtube.com/@DaatData",
-    "lastHarvested": "2026-10-31",
+    "lastHarvested": "2026-12-14",
     "viewsAsOf": "2026-10-31",
-    "count": 69
+    "count": 88
   },
   "videos": [
     {
@@ -35,6 +37,15 @@
       "thumb": "https://i.ytimg.com/vi/IDyo2CSlsGk/hqdefault.jpg",
       "views": 640,
       "durationSeconds": 858,
+      "playlists": []
+    },
+    {
+      "id": "MB_gdDvHMaE",
+      "title": "Being Nice isn't Nice",
+      "url": "https://www.youtube.com/watch?v=MB_gdDvHMaE",
+      "thumb": "https://i.ytimg.com/vi/MB_gdDvHMaE/hqdefault.jpg",
+      "views": 308,
+      "durationSeconds": 900,
       "playlists": []
     },
     {
@@ -349,6 +360,15 @@
       ]
     },
     {
+      "id": "BYSRR5jp9uQ",
+      "title": "The Myth of the Everything Partner: Why Modern Dating is Broken",
+      "url": "https://www.youtube.com/watch?v=BYSRR5jp9uQ",
+      "thumb": "https://i.ytimg.com/vi/BYSRR5jp9uQ/hqdefault.jpg",
+      "views": 37,
+      "durationSeconds": 1697,
+      "playlists": []
+    },
+    {
       "id": "JAllg4A7ER4",
       "title": "Why Lucid Dreaming Is Ruining Your Astral Projection",
       "url": "https://www.youtube.com/watch?v=JAllg4A7ER4",
@@ -391,6 +411,15 @@
       ]
     },
     {
+      "id": "RmP6jKzHVyg",
+      "title": "Growing Up High IQ: Too Smart for Your Own Good",
+      "url": "https://www.youtube.com/watch?v=RmP6jKzHVyg",
+      "thumb": "https://i.ytimg.com/vi/RmP6jKzHVyg/hqdefault.jpg",
+      "views": 33,
+      "durationSeconds": 2252,
+      "playlists": []
+    },
+    {
       "id": "w_AfitPU3Fk",
       "title": "Summoning Sickness, Dark Night of the Soul, and Why Traditional Occultism Fails",
       "url": "https://www.youtube.com/watch?v=w_AfitPU3Fk",
@@ -399,17 +428,6 @@
       "durationSeconds": 669,
       "playlists": [
         "Commute Vids"
-      ]
-    },
-    {
-      "id": "R3t9zpmu5VU",
-      "title": "AGI is here...",
-      "url": "https://www.youtube.com/watch?v=R3t9zpmu5VU",
-      "thumb": "https://i.ytimg.com/vi/R3t9zpmu5VU/hqdefault.jpg",
-      "views": 31,
-      "durationSeconds": 165,
-      "playlists": [
-        "One Offs"
       ]
     },
     {
@@ -512,6 +530,24 @@
       ]
     },
     {
+      "id": "jI9UxdTGMEg",
+      "title": "Advanced Necromancy: Crossing the River Lethe",
+      "url": "https://www.youtube.com/watch?v=jI9UxdTGMEg",
+      "thumb": "https://i.ytimg.com/vi/jI9UxdTGMEg/hqdefault.jpg",
+      "views": 23,
+      "durationSeconds": 1889,
+      "playlists": []
+    },
+    {
+      "id": "FDpfr5henQA",
+      "title": "The First Black Pill In The Garden of Eden",
+      "url": "https://www.youtube.com/watch?v=FDpfr5henQA",
+      "thumb": "https://i.ytimg.com/vi/FDpfr5henQA/hqdefault.jpg",
+      "views": 23,
+      "durationSeconds": 896,
+      "playlists": []
+    },
+    {
       "id": "pJkwALu5BIw",
       "title": "Coming Out as an Alien: The Total Absurdity of Human Life",
       "url": "https://www.youtube.com/watch?v=pJkwALu5BIw",
@@ -565,6 +601,24 @@
       "playlists": []
     },
     {
+      "id": "00pFSSydq3c",
+      "title": "Why You Probably Would Have Crucified Jesus",
+      "url": "https://www.youtube.com/watch?v=00pFSSydq3c",
+      "thumb": "https://i.ytimg.com/vi/00pFSSydq3c/hqdefault.jpg",
+      "views": 20,
+      "durationSeconds": 1913,
+      "playlists": []
+    },
+    {
+      "id": "11WReEl_WRo",
+      "title": "Knowing Cures Suffering",
+      "url": "https://www.youtube.com/watch?v=11WReEl_WRo",
+      "thumb": "https://i.ytimg.com/vi/11WReEl_WRo/hqdefault.jpg",
+      "views": 19,
+      "durationSeconds": 1871,
+      "playlists": []
+    },
+    {
       "id": "u0XlO9xeBjc",
       "title": "My Cat Went Missing, Contemplating Loss",
       "url": "https://www.youtube.com/watch?v=u0XlO9xeBjc",
@@ -574,6 +628,24 @@
       "playlists": [
         "One Offs"
       ]
+    },
+    {
+      "id": "rc8Ws29XAhg",
+      "title": "My Official Application to the Vatican: Patron Saint of Atheism",
+      "url": "https://www.youtube.com/watch?v=rc8Ws29XAhg",
+      "thumb": "https://i.ytimg.com/vi/rc8Ws29XAhg/hqdefault.jpg",
+      "views": 19,
+      "durationSeconds": 830,
+      "playlists": []
+    },
+    {
+      "id": "nikqnEllt5s",
+      "title": "Voting is a Low IQ Waste of Time",
+      "url": "https://www.youtube.com/watch?v=nikqnEllt5s",
+      "thumb": "https://i.ytimg.com/vi/nikqnEllt5s/hqdefault.jpg",
+      "views": 19,
+      "durationSeconds": 888,
+      "playlists": []
     },
     {
       "id": "eCSU8QD-lpA",
@@ -609,6 +681,15 @@
       ]
     },
     {
+      "id": "M8rJ-oyie1A",
+      "title": "One Soul of the Dead Teaches More Than a Thousand Living",
+      "url": "https://www.youtube.com/watch?v=M8rJ-oyie1A",
+      "thumb": "https://i.ytimg.com/vi/M8rJ-oyie1A/hqdefault.jpg",
+      "views": 18,
+      "durationSeconds": 884,
+      "playlists": []
+    },
+    {
       "id": "71MTLBA3BJg",
       "title": "Why I Take Caffeine Before Meditating: The Lazy Way to Become an Expert",
       "url": "https://www.youtube.com/watch?v=71MTLBA3BJg",
@@ -629,6 +710,15 @@
       "playlists": [
         "AI and Projects and Coding and Obsidian"
       ]
+    },
+    {
+      "id": "XLvAwPYPXKg",
+      "title": "Reckless Ben Documenting Postmodern Police Mafias",
+      "url": "https://www.youtube.com/watch?v=XLvAwPYPXKg",
+      "thumb": "https://i.ytimg.com/vi/XLvAwPYPXKg/hqdefault.jpg",
+      "views": 17,
+      "durationSeconds": 913,
+      "playlists": []
     },
     {
       "id": "Blvf82zzcD0",
@@ -662,6 +752,15 @@
       ]
     },
     {
+      "id": "kdN-gNIbtz4",
+      "title": "Which Came First? Body vs. Soul",
+      "url": "https://www.youtube.com/watch?v=kdN-gNIbtz4",
+      "thumb": "https://i.ytimg.com/vi/kdN-gNIbtz4/hqdefault.jpg",
+      "views": 16,
+      "durationSeconds": 2146,
+      "playlists": []
+    },
+    {
       "id": "4b31wwAD12g",
       "title": "Your Soul Is the Next Global Reserve Currency",
       "url": "https://www.youtube.com/watch?v=4b31wwAD12g",
@@ -682,6 +781,15 @@
       "playlists": [
         "Commute Vids"
       ]
+    },
+    {
+      "id": "l2WWIZyBDSg",
+      "title": "AGI is here...",
+      "url": "https://www.youtube.com/watch?v=l2WWIZyBDSg",
+      "thumb": "https://i.ytimg.com/vi/l2WWIZyBDSg/hqdefault.jpg",
+      "views": 14,
+      "durationSeconds": 164,
+      "playlists": []
     },
     {
       "id": "1TT_75jepBs",
@@ -706,6 +814,24 @@
       ]
     },
     {
+      "id": "oZzhx273Xdk",
+      "title": "Stop Trying to Be Rocky Stay Down!!!",
+      "url": "https://www.youtube.com/watch?v=oZzhx273Xdk",
+      "thumb": "https://i.ytimg.com/vi/oZzhx273Xdk/hqdefault.jpg",
+      "views": 13,
+      "durationSeconds": 1001,
+      "playlists": []
+    },
+    {
+      "id": "Hm1tDJ570ao",
+      "title": "Warlocks & Messiah Machines",
+      "url": "https://www.youtube.com/watch?v=Hm1tDJ570ao",
+      "thumb": "https://i.ytimg.com/vi/Hm1tDJ570ao/hqdefault.jpg",
+      "views": 13,
+      "durationSeconds": 2000,
+      "playlists": []
+    },
+    {
       "id": "YKxXUjQFzxY",
       "title": "Catching the Three Million Dollar Tuna in Meditation",
       "url": "https://www.youtube.com/watch?v=YKxXUjQFzxY",
@@ -726,6 +852,24 @@
       "playlists": [
         "Commute Vids"
       ]
+    },
+    {
+      "id": "eraZr2JFZNo",
+      "title": "God Speaks to Everyone: Omens, Synchronicity, & Catastrophe Theory",
+      "url": "https://www.youtube.com/watch?v=eraZr2JFZNo",
+      "thumb": "https://i.ytimg.com/vi/eraZr2JFZNo/hqdefault.jpg",
+      "views": 10,
+      "durationSeconds": 2495,
+      "playlists": []
+    },
+    {
+      "id": "MoSkVkOu98M",
+      "title": "Getting a PhD for Free: My Truth About Grad School",
+      "url": "https://www.youtube.com/watch?v=MoSkVkOu98M",
+      "thumb": "https://i.ytimg.com/vi/MoSkVkOu98M/hqdefault.jpg",
+      "views": 8,
+      "durationSeconds": 1996,
+      "playlists": []
     },
     {
       "id": "1ySP41bkGLQ",
@@ -759,6 +903,33 @@
       "playlists": [
         "Commute Vids"
       ]
+    },
+    {
+      "id": "1rsEB78t0t0",
+      "title": "A Little Bit of Knowledge is a Dangerous Thing",
+      "url": "https://www.youtube.com/watch?v=1rsEB78t0t0",
+      "thumb": "https://i.ytimg.com/vi/1rsEB78t0t0/hqdefault.jpg",
+      "views": null,
+      "durationSeconds": 2007,
+      "playlists": []
+    },
+    {
+      "id": "psQ2qBw_lVw",
+      "title": "Dream Memory Crystallization Theory",
+      "url": "https://www.youtube.com/watch?v=psQ2qBw_lVw",
+      "thumb": "https://i.ytimg.com/vi/psQ2qBw_lVw/hqdefault.jpg",
+      "views": null,
+      "durationSeconds": 988,
+      "playlists": []
+    },
+    {
+      "id": "-bp0M_n7pBU",
+      "title": "I'm Suing Apple for What They Did in My Dreams",
+      "url": "https://www.youtube.com/watch?v=-bp0M_n7pBU",
+      "thumb": "https://i.ytimg.com/vi/-bp0M_n7pBU/hqdefault.jpg",
+      "views": null,
+      "durationSeconds": 1677,
+      "playlists": []
     }
   ]
 }
