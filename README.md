@@ -10,7 +10,7 @@ python serve.py            # http://127.0.0.1:8000
 ```
 
 Use that rather than `python -m http.server`. Pages drops the `.html`
-extension, so the site's links read `href="videos"`, and the stock server
+extension, so the site's links read `href="golem"`, and the stock server
 answers 404 for every one of them. `serve.py` mirrors what Pages does,
 redirects included.
 
@@ -19,9 +19,12 @@ redirects included.
 | | |
 |---|---|
 | `index.html` | the hub page; one card per body of work |
-| `videos.html` `exodus.html` `non-nominalism.html` `exit-interview.html` `poetry.html` `horrible-ideas.html` `thoughts.html` `techne.html` `academia.html` `consulting.html` `patronage.html` | a page per project |
+| `transcripture.html` | every public video and short as a book to read: the main channel in four books, the Golem in a fifth |
+| `golem.html` | the second channel, @DaatDataGolem: her live rig and her videos |
+| `exodus.html` `non-nominalism.html` `exit-interview.html` `poetry.html` `synchromesh.html` `horrible-ideas.html` `thoughts.html` `techne.html` `eleven-days.html` `academia.html` `patronage.html` | a page per project |
+| `contact.html` `faq.html` `privacy.html` | the plain pages |
 | `assets/` | one stylesheet (`site.css`), a small script per section, images, SVG sprites |
-| `data/` | the JSON each page renders — add an entry here rather than editing markup |
+| `data/` | the JSON each page renders. `channel*.json`, `golem*.json` and `thoughts*.json` come from a weekly script and say GENERATED at the top: edit none of those by hand |
 | `_redirects` | Cloudflare's redirect table |
 
 The masthead is generated. Pages carry a `MASTHEAD:BEGIN/END` block written by
@@ -56,7 +59,9 @@ private hub repo and do not travel.
 
 Written while this folder sat inside the hub repo as `website/`, before the
 split on 2026-11-01. Paths below that read `website/...` now mean the repo
-root, and paths that read `docs/...` point into the private hub repo.
+root, and paths that read `docs/...` point into the private hub repo. Kept as
+history: several pages named below (`videos.html`, `treatise.html`,
+`consulting.html`) have since gone, and the site now serves at daatdata.net.
 
 # Deploying this page
 
