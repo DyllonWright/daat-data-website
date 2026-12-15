@@ -2,6 +2,7 @@
 """Derive the web copy of the Golem rig for /golem.
 
     python scripts/build-golem-assets.py PATH/TO/rig PATH/TO/brand
+    python scripts/build-golem-assets.py --poses PATH/TO/art/poses
 
 The rig (WebGL, one stitched figure moved by displacement fields) ships its
 masters at 1512x2688 per texture, about 35 textures, ~130 MB, and loads every
@@ -30,6 +31,9 @@ What it writes (everything in assets/golem/, overwriting only its own files):
   og-golem.jpg  1200x630 share card cut from the channel banner.
   hebrew.json  outline paths for אמת and דעת from Frank Ruhl Hofshi Bold,
              so the page draws the words as SVG and ships no Hebrew font.
+
+The --poses form builds only the cut-out poses (pose-*.webp) from the
+channel's still pose art; it leaves the rig files alone.
 
 Needs Pillow, fontTools and Playwright's Chromium.
 """
@@ -155,7 +159,29 @@ def hebrew(brand_dir):
     (OUT / "hebrew.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
 
 
+# Still poses the page uses: name -> (output width, source file). The cut-outs
+# carry stray green key-colour specks around the edges, so green-dominant
+# pixels go transparent before the resize.
+POSES = {"blank-sign": 640, "waving": 480}
+
+
+def poses(src_dir):
+    import numpy as np
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, w in POSES.items():
+        a = np.array(Image.open(src_dir / f"{name}.png").convert("RGBA"))
+        r, g, b = (a[..., i].astype(int) for i in range(3))
+        green = (g > b + 10) & (g > r + 40)
+        a[green, 3] = 0
+        im = Image.fromarray(a)
+        im = im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
+        im.save(OUT / f"pose-{name}.webp", "WEBP", quality=82, method=6)
+        print(f"pose-{name}.webp  {im.size}")
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--poses":
+        return poses(Path(sys.argv[2]))
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     rig, brand = Path(sys.argv[1]), Path(sys.argv[2])
@@ -179,7 +205,7 @@ def main():
     # every texture the rig will ask for, so golem.js can fetch them all at
     # once; the rig itself awaits them one by one, which ran ~25 round trips
     # end to end on a phone
-    cfg["files"] = sorted(f.name for f in OUT.glob("*.webp") if not f.name.startswith(("poster", "og")))
+    cfg["files"] = sorted(f.name for f in OUT.glob("*.webp") if not f.name.startswith(("poster", "og", "pose")))
     (OUT / "rig.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False), encoding="utf-8")
 
     (OUT / "golem-rig.js").write_text(patch_rig(rig / "golem-rig.js"), encoding="utf-8")

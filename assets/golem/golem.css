@@ -401,13 +401,22 @@
   background: radial-gradient(ellipse at 30% 20%, #2a3f86 0%, var(--g-navy) 70%);
   box-shadow: 0 10px 28px rgba(19, 34, 74, .22);
 }
-.yt--tour { background: var(--g-navy) url("og-golem.jpg") center / cover no-repeat; }
+/* the site tour's slot: she waves from the right until the video goes up */
+.yt--tour { background: radial-gradient(ellipse at 70% 30%, #3a58b4 0%, var(--g-navy) 72%); }
+.yt-wave {
+  position: absolute;
+  right: 6%;
+  top: 9%;
+  width: 36%;
+  height: auto;
+  pointer-events: none;
+}
 .yt-word {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 34%;
-  transform: translate(-50%, -78%);
+  width: 30%;
+  transform: translate(-50%, -150%);
   fill: var(--g-gold);
   opacity: .9;
 }
@@ -465,8 +474,16 @@
   font-family: var(--serif);
   font-weight: 600;
   font-size: 1.45rem;
+  line-height: 1.2;
   color: var(--g-navy);
   margin: 1rem 0 .25rem;
+}
+.g-video-k {
+  margin: 0 0 .5rem;
+  font-size: .72rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--g-ink-dim);
 }
 .g-video-d { color: var(--g-ink-dim); line-height: 1.6; margin: 0; }
 
@@ -567,9 +584,36 @@
 
 /* ─── THE ROOM'S OWN FOOT ───────────────────────────────────────────────── */
 .g-end { text-align: center; }
-.g-h2--quiet { font-style: italic; font-weight: 500; }
-.g-h2--quiet::after { margin: .7rem auto 0; }
 .g-ctas.g-ctas--center { margin: 1.5rem 0 2rem; justify-content: center; }
+
+/* the blank sign: the pose's own white board carries the call to action as
+   live text, so it stays readable, selectable and translatable */
+.g-signfig {
+  position: relative;
+  width: min(78vw, 340px);
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.g-signfig img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(19, 34, 74, .2)); }
+.g-sign {
+  position: absolute;
+  left: 16%;
+  width: 68%;
+  top: 60%;
+  height: 27%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--g-cobalt);
+}
+.g-sign span:first-child { font-size: 13.5cqw; }
+.g-sign span:last-child { font-size: 7.4cqw; font-style: italic; font-weight: 500; color: var(--g-navy); }
 .g-links {
   list-style: none;
   margin: 0;

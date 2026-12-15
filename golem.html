@@ -43,7 +43,14 @@
      Videos load nothing from YouTube until the visitor presses play: each
      .yt holds a local picture and a button, and golem.js writes the
      youtube-nocookie iframe on click. An empty data-yt marks a video not
-     out yet; paste the 11-character ID there when it publishes. -->
+     out yet; paste the 11-character ID there when it publishes.
+
+     2026-12-14: the channel opened and episode 01 went public on 2026-12-11,
+     so that slot carries its ID. The site tour has not gone out; its slot
+     still reads "up next". Two still poses (assets/golem/pose-*.webp, built by
+     scripts/build-golem-assets.py --poses) sit outside the rig: the blank
+     sign carries the closing call to action as real text, and the wave
+     greets from the tour slot. -->
 </head>
 <body class="golem">
 
@@ -272,17 +279,19 @@
 
       <div class="g-videos">
         <article class="g-video">
-          <div class="yt yt--ep01" data-yt="" data-title="Da&rsquo;at Data, Decoded">
+          <div class="yt yt--ep01" data-yt="AD1Zul3VCBA" data-title="He Named His Channel After a Sphere That Doesn&rsquo;t Exist | Da&rsquo;at Data, Decoded 01">
             <svg class="yt-word" viewBox="0 330 1516 760" aria-hidden="true"><path d="M509 868 493 516C490 441 468 407 386 407H154C133 407 126 396 126 374V360H107C101 374 76 431 76 495C76 553 97 573 148 573H160V574C144 601 128 632 125 666C120 704 126 754 128 796H48L17 957H180C196 932 206 902 206 873C206 821 180 738 180 677C180 622 205 580 212 573H384C427 573 439 589 439 646V882C439 933 436 942 430 951V959C437 960 445 961 453 961C496 961 512 928 509 868ZM969 413 921 406C901 403 895 393 895 374V360H876C867 382 842 453 842 505C842 537 851 560 884 566L927 575C946 578 945 594 935 614L911 666C882 727 887 781 841 802C840 767 832 727 798 694L737 636C715 618 712 596 717 578L739 581C755 583 759 586 763 596H772C788 557 792 524 792 499C792 455 780 419 737 413L689 407C665 404 661 392 661 375V360H642C630 389 607 437 607 493C607 536 621 563 667 570L688 573C673 606 663 672 701 714L764 786C773 797 780 811 781 829L622 902V1068L788 989C900 935 954 877 954 771V744C954 702 970 664 979 645L1006 589C1014 571 1026 534 1026 512V487C1026 446 1011 420 969 413ZM1441 407H1151C1130 407 1123 394 1123 378V360H1104C1098 374 1073 430 1073 495C1073 553 1094 573 1145 573H1391V575C1385 581 1337 621 1337 721V882C1337 933 1333 942 1327 951V959C1334 960 1342 961 1350 961C1386 961 1412 939 1409 882L1400 703C1396 634 1403 615 1437 573H1479V445C1479 422 1471 407 1441 407Z"/></svg>
             <span class="yt-ep">EP01</span>
           </div>
-          <h3 class="g-video-t">Da&rsquo;at Data, Decoded</h3>
-          <p class="g-video-d">Four old videos, one map. The Tree of Life drawn once, the dotted sphere called Da&rsquo;at, and the man who named a channel after it on a forty-one-minute walk.</p>
+          <h3 class="g-video-t">He Named His Channel After a Sphere That Doesn&rsquo;t Exist</h3>
+          <p class="g-video-k">Da&rsquo;at Data, Decoded 01 &middot; 13 min 50 s</p>
+          <p class="g-video-d">He named his whole channel after one Hebrew word, then spent forty-one minutes defining it. On a walk. In a tank top. So he built me to explain him.</p>
         </article>
 
         <article class="g-video">
           <div class="yt yt--tour" data-yt="" data-title="The site tour">
-            <span class="yt-ep">Trailer</span>
+            <img class="yt-wave" src="assets/golem/pose-waving.webp" width="480" height="674" alt="" loading="lazy" decoding="async">
+            <span class="yt-ep">Up next</span>
           </div>
           <h3 class="g-video-t">The site tour</h3>
           <p class="g-video-d">Seven chambers of daatdata.net: a heart that bottoms out at thirty-nine beats a minute, every word said on camera bound into one canon, three thousand years of borrowed fire. The tour guide has opinions.</p>
@@ -363,7 +372,10 @@
   <!-- ─── THE ROOM'S OWN FOOT ──────────────────────────────────────────── -->
   <section class="g-end" data-face="smug" aria-labelledby="end-h">
     <div class="g-wrap">
-      <h2 id="end-h" class="g-h2 g-h2--quiet">Subscribe. I&rsquo;ll know if you don&rsquo;t.</h2>
+      <div class="g-signfig">
+        <img src="assets/golem/pose-blank-sign.webp" width="640" height="899" alt="The Golem holds up a blank white sign, deadpan." loading="lazy" decoding="async">
+        <h2 id="end-h" class="g-sign"><span>Subscribe.</span> <span>I&rsquo;ll know if you don&rsquo;t.</span></h2>
+      </div>
       <div class="g-ctas g-ctas--center">
         <a class="g-btn g-btn--sub" href="https://www.youtube.com/@DaatDataGolem?sub_confirmation=1" target="_blank" rel="noopener">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9.5 7.5v9l7-4.5z"/></svg>Subscribe to @DaatDataGolem

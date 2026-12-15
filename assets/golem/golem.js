@@ -13,7 +13,7 @@
  *
  * YOUTUBE. Nothing contacts YouTube until a visitor presses play; the iframe
  * points at youtube-nocookie.com. A .yt with an empty data-yt marks a video
- * not out yet and links to the channel instead.
+ * not out yet and links to the channel instead ("Up next").
  */
 (function () {
   "use strict";
@@ -105,7 +105,7 @@
       soon.href = CHANNEL + "?sub_confirmation=1";
       soon.target = "_blank";
       soon.rel = "noopener";
-      soon.innerHTML = "<strong>Not out yet</strong><span>Subscribe, and YouTube tells you first</span>";
+      soon.innerHTML = "<strong>Up next</strong><span>Subscribe and YouTube will tell you when it lands</span>";
       box.appendChild(soon);
       return;
     }
