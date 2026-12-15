@@ -152,6 +152,10 @@
 .g-still-pink { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .g-fig[data-pink]:not([data-state="live"]) .g-still-pink { opacity: 1; }
 
+/* a still pose hit by a click: covers the rig for a few seconds */
+.g-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.g-fig[data-pose] .g-pose { opacity: 1; }
+
 /* WAKING. While the rig downloads she stands grey, and her color returns
    as --wake climbs from 0 to 1. The bar under the sill fades once she lives. */
 .g-fig[data-state="loading"] .g-still {
@@ -635,6 +639,7 @@
 @media (prefers-reduced-motion: reduce) {
   .g-live { display: none; }
   .g-fig[data-pink] .g-still-pink { opacity: 1; transition: none; }
+  .g-pose { transition: none; }
   .g-fig[data-state="live"] .g-still { opacity: 1; }
   .g-say.pop, .g-emet.fall .g-alef { animation: none; }
   .g-btn, .g-chambers a, .yt-play::before, .g-dock { transition: none; }

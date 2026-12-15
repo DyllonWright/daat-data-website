@@ -47,39 +47,80 @@
   ];
   var line = -1;
 
-  // ─── PINK HAIR ────────────────────────────────────────────────────────
-  // A click sweeps her hair pink, roots to tips (the rig's shader, ~1 s), and it
-  // stays pink for PINK_HOLD ms after the last click, then washes back the same
-  // way. A click while pink only resets the clock and gets an ordinary line.
-  // With no live rig (reduced motion, Save-Data, no WebGL2) a pink still fades
-  // in instead; with reduced motion it simply appears.
-  var PINK_HOLD = 14000, SWEEP = 1.1;
-  var PINK_LINES = [
-    { s: "Pink. The script never mentioned this.", f: "smirk" },
-    { s: "Pink hair. It suits me. Don't read into it.", f: "smug" }
+  // ─── HAIR COLOURS AND POSES ───────────────────────────────────────────
+  // A click sweeps her hair into a new colour, roots to tips (the rig's shader,
+  // ~1 s), picked at random but never the one she wears or the last two. It
+  // holds until the next click, and goes back to blue after IDLE ms alone. Now
+  // and then a click hits a still pose instead; the poses wear blue, so her
+  // hair resets to blue under the cover. Colours are [hue turn, sat x, value x].
+  var SWEEP = 1.1, IDLE = 25000, POSE_FOR = 3400;
+  var COLOURS = [
+    { n: "pink",   c: [0.26, 0.88, 1.16], s: "Pink. The script never mentioned this." },
+    { n: "red",    c: [0.36, 1.05, 1.0],  s: "Red. Don't read into it." },
+    { n: "orange", c: [0.45, 1.0, 1.15],  s: "Orange. I contain multitudes." },
+    { n: "blonde", c: [0.50, 0.8, 1.3],   s: "Blonde. Better lighting, same opinions." },
+    { n: "green",  c: [0.70, 0.95, 1.0],  s: "Green. I'm told that means envy. Noted." },
+    { n: "teal",   c: [0.85, 0.95, 1.05], s: "Teal. The Tree has no sphere for this." },
+    { n: "purple", c: [0.14, 0.95, 1.0],  s: "Purple. Binah would approve." },
+    { n: "silver", c: [0.0, 0.1, 1.3],    s: "Silver. I aged forty years. No charge." },
+    { n: "dark",   c: [0.0, 0.35, 0.38],  s: "Dark. A phase. One minute, tops." }
   ];
-  var pinkOn = false, pinkBusy = false, pinkTimer = 0, pinkLine = 0;
+  var POSES = [
+    { f: "waving",      s: "Hi again. Still here." },
+    { f: "shrug",       s: "Don't look at me. He wrote it." },
+    { f: "pointing-up", s: "Look up. Ten spheres. Eleven, if you ask him." },
+    { f: "arms-crossed", s: "I'm not impressed. Continue." }
+  ];
+  var cur = -1, recent = [], hairBusy = false, hairTimer = 0, clicks = 0, posing = false, poseTimer = 0;
   var pinkStill = document.querySelector(".g-still-pink");
+  var poseImg = document.querySelector(".g-pose");
 
   function loadPinkStill() {                // fetched on first need, never for the live rig
     if (!pinkStill || pinkStill.getAttribute("src")) return;
     pinkStill.srcset = pinkStill.getAttribute("data-srcset");
     pinkStill.src = pinkStill.getAttribute("data-src");
   }
-  function setPink(on) {
-    pinkOn = on;
-    pinkBusy = true;
-    if (on) { fig.setAttribute("data-pink", ""); loadPinkStill(); }
-    else fig.removeAttribute("data-pink");
+  // to a colour index, or -1 for her own blue
+  function setHair(i) {
+    cur = i;
+    hairBusy = true;
     var dur = calm.matches ? 0.001 : SWEEP;
-    if (rig) rig.pink(now(), on ? 1 : -1, dur);
-    setTimeout(function () { pinkBusy = false; }, rig ? dur * 1000 + 80 : 0);
+    if (rig) rig.tint(now(), i < 0 ? [0, 1, 1] : COLOURS[i].c, dur);
+    else if (i >= 0) { fig.setAttribute("data-pink", ""); loadPinkStill(); }   // no live rig: the pink still stands in
+    if (i < 0) fig.removeAttribute("data-pink");
+    setTimeout(function () { hairBusy = false; }, rig ? dur * 1000 + 80 : 0);
+    clearTimeout(hairTimer);
+    if (i >= 0) hairTimer = setTimeout(washBack, IDLE);
+  }
+  function pickColour() {
+    if (!rig) return 0;                     // the still fallback only owns pink
+    var opts = [];
+    COLOURS.forEach(function (c, i) { if (i !== cur && recent.indexOf(i) < 0) opts.push(i); });
+    var i = opts[Math.floor(Math.random() * opts.length)];
+    recent.push(i); if (recent.length > 2) recent.shift();
+    return i;
   }
   function washBack() {
-    if (dying) { pinkTimer = setTimeout(washBack, 2000); return; }
-    setPink(false);
+    if (dying || posing) { hairTimer = setTimeout(washBack, 2000); return; }
+    setHair(-1);
     speak("Blue again. Nobody saw anything.");
     face("neutral");
+  }
+  function pose() {
+    var p = POSES[Math.floor(Math.random() * POSES.length)];
+    posing = true;
+    if (cur >= 0) { clearTimeout(hairTimer); cur = -1; fig.removeAttribute("data-pink"); if (rig) rig.tint(now(), [0, 1, 1], 0.001); }   // the poses wear blue: she resets under the cover
+    poseImg.src = "assets/golem/pose-" + p.f + ".webp";
+    fig.setAttribute("data-pose", "");
+    speak(p.s);
+    clearTimeout(poseTimer);
+    poseTimer = setTimeout(function () { fig.removeAttribute("data-pose"); posing = false; }, POSE_FOR);
+  }
+  // warm the pose pictures on the first click, so a hit never waits on the network
+  var warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    POSES.forEach(function (p) { new Image().src = "assets/golem/pose-" + p.f + ".webp"; });
   }
 
   function speak(text) {
@@ -99,16 +140,20 @@
   }
 
   poke.addEventListener("click", function () {
-    if (dying) return;                    // she is busy being dead
+    if (dying || posing) return;          // busy being dead, or mid-pose
+    warm();
+    clicks++;
     var l;
-    if (!pinkOn && !pinkBusy) {
-      setPink(true);
-      l = PINK_LINES[pinkLine++ % PINK_LINES.length];
+    if (!hairBusy && clicks > 1 && Math.random() < 0.25) { pose(); return; }
+    if (!hairBusy && clicks % 3 !== 0) {
+      var i = pickColour();
+      setHair(i);
+      l = { s: COLOURS[i].s, f: i === 8 ? "smug" : "smirk" };
     } else {
       line = (line + 1) % LINES.length;
       l = LINES[line];
+      if (cur >= 0) { clearTimeout(hairTimer); hairTimer = setTimeout(washBack, IDLE); }
     }
-    if (pinkOn) { clearTimeout(pinkTimer); pinkTimer = setTimeout(washBack, PINK_HOLD); }
     speak(l.s);
     face(l.f);
     if (!rig) return;
@@ -295,7 +340,7 @@
       // she wakes: same smirk as the still, so the swap lands in register,
       // and the halo flares as the still dissolves into her
       rig.emote("smirk", -10);
-      if (pinkOn) rig.pink(-1, 1, 0.001);   // clicked before she woke: already pink
+      if (cur >= 0) { fig.removeAttribute("data-pink"); rig.tint(-1, COLOURS[cur].c, 0.001); }   // clicked before she woke
       rig.strike(0.12);
       rig.render(0);
       fig.setAttribute("data-state", "live");

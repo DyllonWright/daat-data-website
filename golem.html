@@ -52,9 +52,10 @@
      channel, with the premiere time in the visitor's own timezone, until the
      clock passes it; golem.js then arms the player without a reload.
 
-     Click her and her hair sweeps pink, roots to tips, then washes back; the
-     rig does it in the shader, and poster-pink-*.webp covers visitors with no
-     live rig. The blank sign carries the closing call to action as real
+     Click her and her hair sweeps into a random colour, roots to tips, and
+     goes back to blue after a while; the rig does it in the shader.
+     poster-pink-*.webp covers visitors with no live rig (pink only). Now and
+     then a click hits a still pose (assets/golem/pose-*.webp) instead. The blank sign carries the closing call to action as real
      text (assets/golem/pose-blank-sign.webp). -->
 </head>
 <body class="golem">
@@ -243,6 +244,7 @@
           <img class="g-still-pink" data-src="assets/golem/poster-pink-600.webp" data-srcset="assets/golem/poster-pink-600.webp 600w, assets/golem/poster-pink-920.webp 920w"
                sizes="(min-width: 900px) 420px, 74vw" width="600" height="750" alt="" aria-hidden="true">
           <canvas class="g-live" aria-hidden="true"></canvas>
+          <img class="g-pose" alt="" aria-hidden="true" width="640" height="900">
         </div>
         <div class="g-sill" aria-hidden="true"></div>
         <!-- the waking bar: fills right to left, as Hebrew reads, and lights

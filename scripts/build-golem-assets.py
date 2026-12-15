@@ -72,36 +72,37 @@ def crop_scale(src, dst, lossless=False):
     im.save(dst, "WEBP", quality=84, method=6, lossless=lossless)
 
 
-# The pink-hair click gag. The hair and bangs layers already carry the mask the
-# persona hue shift uses (hair.png red channel, the bangs' own alpha), so the
-# colour change rides it: a hue turn applied after hairShift, swept from the
-# roots (top of the figure) to the tips by two moving fronts. uPink.x paints
-# pink down the hair; uPink.y then washes it back, again roots first.
-PINK_FN = """  // pink hair: fronts uPink.x (paints) and uPink.y (washes) sweep from the roots down
+# The hair-colour click gag. The hair and bangs layers already carry the mask
+# the persona hue shift uses (hair.png red channel, the bangs' own alpha), so a
+# new colour rides it: a hue/saturation/value change applied after hairShift,
+# painted from the roots (top of the figure) to the tips by one moving front.
+# Pixels above the front wear uColB (the new colour), those below still wear
+# uColA. A colour is [hue turn 0..1, saturation x, value x]; [0, 1, 1] leaves
+# the blue alone.
+PINK_FN = """  // hair colour: front uPink (0..1) sweeps uColB over uColA from the roots down
   vec3 pinkShift(vec3 rgb, float y){
     float s = (y - 340.0) / 1080.0, e = 0.12;
-    float ka = clamp((uPink.x * (1.0 + e) - s) / e, 0.0, 1.0);
-    float kb = clamp((uPink.y * (1.0 + e) - s) / e, 0.0, 1.0);
-    float k = ka * (1.0 - kb); k = k * k * (3.0 - 2.0 * k);
-    if (k <= 0.0) return rgb;
+    float k = clamp((uPink * (1.0 + e) - s) / e, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);
+    vec3 t = mix(uColA, uColB, k);
+    if (t == vec3(0.0, 1.0, 1.0)) return rgb;
     vec3 h = rgb2hsv(rgb);
-    h.x = fract(h.x + 0.26 * k); h.y = clamp(h.y * (1.0 - 0.12 * k), 0.0, 1.0); h.z = clamp(h.z * (1.0 + 0.16 * k), 0.0, 1.0);
+    h.x = fract(h.x + t.x); h.y = clamp(h.y * t.y, 0.0, 1.0); h.z = clamp(h.z * t.z, 0.0, 1.0);
     return hsv2rgb(h); }
   float hash(float n){"""
-PINK_METHODS = """    /* pink hair: dir 1 sweeps pink in over dur s from t, dir -1 sweeps it back out */
-    pink(t, dir = 1, dur = 1.1) { (this.pinkEv = this.pinkEv || []).push({ t, dir, dur: Math.max(1e-3, dur) }); this.pinkEv.sort((a, b) => a.t - b.t); }
-    _pinkAt(t) {                                   // -> [paint front, wash front], each 0..1
-      let a = 0, b = 0;
-      for (const e of this.pinkEv || []) {
+PINK_METHODS = """    /* hair colour: from t, sweep `to` ([hue turn, sat x, value x]) over the hair in dur s */
+    tint(t, to, dur = 1.1) { (this.tintEv = this.tintEv || []).push({ t, to, dur: Math.max(1e-3, dur) }); this.tintEv.sort((a, b) => a.t - b.t); }
+    _tintAt(t) {                                   // -> {a: front 0..1, from, to}
+      let cur = [0, 1, 1], r = { a: 1, from: cur, to: cur };
+      for (const e of this.tintEv || []) {
         if (t < e.t) break;
         const u = Math.min(1, (t - e.t) / e.dur);
-        if (e.dir > 0) { a = u; b = 0; } else { a = 1; b = u; }
+        r = { a: u, from: cur, to: e.to }; cur = e.to;
       }
-      return [a, b];
+      return r;
     }
     /* lightning from above hits the halo at t */"""
 PINK_PATCHES = [
-    ("uniform vec3 uHairHSL;", "uniform vec3 uHairHSL; uniform vec2 uPink;"),
+    ("uniform vec3 uHairHSL;", "uniform vec3 uHairHSL; uniform float uPink; uniform vec3 uColA, uColB;"),
     ("  float hash(float n){", PINK_FN),
     ("if (hm > 0.0) c.rgb = mix(c.rgb, hairShift(c.rgb), hm);",
      "if (hm > 0.0) c.rgb = mix(c.rgb, pinkShift(hairShift(c.rgb), f.y), hm);"),
@@ -110,7 +111,7 @@ PINK_PATCHES = [
      "vec3 col = pinkShift(hairShift((ba.rgb * wa + bb.rgb * wb2) / w), fh.y) * 0.72;"),
     ("    /* lightning from above hits the halo at t */", PINK_METHODS),
     ("gl.uniform1f(u.uFaceMix, em.mix);",
-     "{ const pk = this._pinkAt(t); gl.uniform2f(u.uPink, pk[0], pk[1]); } gl.uniform1f(u.uFaceMix, em.mix);"),
+     "{ const tk = this._tintAt(t); gl.uniform1f(u.uPink, tk.a); gl.uniform3f(u.uColA, ...tk.from); gl.uniform3f(u.uColB, ...tk.to); } gl.uniform1f(u.uFaceMix, em.mix);"),
 ]
 
 
@@ -252,7 +253,7 @@ def pink_posters():
             r.frame({{scale: 1, offset: [{-x0}, {-y0}]}});
             r.params.gust_auto = false;
             r.emote('{POSTER_FACE}', -10);
-            r.pink(0, 1, 0.01);
+            r.tint(0, [0.26, 0.88, 1.16], 0.01);
             r.render({POSTER_T});
             return c.toDataURL('image/png');
         }}""")
@@ -270,7 +271,7 @@ def pink_posters():
 # Still poses the page uses: name -> (output width, source file). The cut-outs
 # carry stray green key-colour specks around the edges, so green-dominant
 # pixels go transparent before the resize.
-POSES = {"blank-sign": 640}
+POSES = {"blank-sign": 640, "waving": 640, "shrug": 640, "pointing-up": 640, "arms-crossed": 640}
 
 
 def poses(src_dir):
