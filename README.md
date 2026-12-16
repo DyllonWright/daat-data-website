@@ -18,7 +18,9 @@ redirects included.
 
 | | |
 |---|---|
-| `index.html` | the hub page; one card per body of work |
+| `index.html` | the hub: a warp-tunnel dive into a black-hole system, one planet per body of work, with an orientation section below. Carries no masthead on purpose |
+| `legacy.html` | the hub as it stood before 2026-12-16, kept as an easter egg: the black hole on the hub opens it |
+| `assets/hub/` | the twelve planet textures the hub maps onto its spheres |
 | `transcripture.html` | every public video and short as a book to read: the main channel in four books, the Golem in a fifth |
 | `golem.html` | the second channel, @DaatDataGolem: her live rig and her videos |
 | `exodus.html` `non-nominalism.html` `exit-interview.html` `poetry.html` `synchromesh.html` `horrible-ideas.html` `thoughts.html` `techne.html` `eleven-days.html` `academia.html` `patronage.html` | a page per project |
