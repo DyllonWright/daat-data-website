@@ -131,7 +131,7 @@ body.arrived #again { visibility: visible; }
 .body { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: auto; will-change: transform; }
 .body.hidden { visibility: hidden; pointer-events: none; }
 button.body { border: 0; padding: 0; background: none; cursor: pointer; }
-.foot .egg { opacity: .22; text-decoration: none; transition: opacity .3s; }
+.foot .egg { display: inline-block; padding: .8rem .9rem; margin: -.8rem -.9rem; opacity: .22; text-decoration: none; transition: opacity .3s; }
 .foot .egg:hover, .foot .egg:focus-visible { opacity: 1; }
 
 /* The visor callout: a ring on the body, a stem, a title on a hairline. One at a time. */
@@ -246,6 +246,9 @@ body.arrived .more { opacity: .55; visibility: visible; }
   .call, .more { display: none; }
   .dirs, .reach { grid-template-columns: 1fr; }
   .dir a { grid-template-columns: 6rem 1fr; gap: .1rem .9rem; }
+  .snd { width: 2.75rem; height: 2.75rem; }   /* a thumb-sized target */
+  .vol { right: calc(var(--pad) - .8rem); top: .55rem; }
+  .vol input { width: 5.5rem; height: 2rem; margin-right: .8rem; }
   .index { left: var(--pad); bottom: 1.4rem; columns: 2; column-gap: 1.2rem; border-left: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .index a { padding: .38rem 0; color: #d9efff; font-size: .7rem; letter-spacing: .12em; break-inside: avoid; background: none; }
   .index a::before, .index .dir, .index::before, .index::after { display: none; }
@@ -1167,7 +1170,8 @@ void main() {
     function press(e) { if (waiting && !(e.target.closest && e.target.closest("a, button"))) { start(); } }
     ["pointerdown", "keydown", "touchend"].forEach(function (ev) { window.addEventListener(ev, press); });
     var wait = setInterval(function () {
-      if (settled < bodies.length && performance.now() - t0 < 6000) { return; }
+      var el = performance.now() - t0;
+      if (el < 1500 || (settled < bodies.length && el < 6000)) { return; }   // the first phrase holds at least a beat and a half
       clearInterval(wait); pre = 1; kick = 0.9;
       sfx(function () {});                    // builds the audio context, so its state shows whether sound may play
       setTimeout(function () {
@@ -1176,14 +1180,18 @@ void main() {
       }, 1100);
     }, 100);
   }
-  function replay(e) {                        // the arrow replays the fall; so does the hole, unannounced
+  var replaying = false;
+  function replay(e) {                        // the arrow replays the whole opening; so does the hole, unannounced
     if (reduce.matches) { return; }
     e.stopPropagation();
-    if (diving) { return; }
+    if (diving || replaying) { return; }
+    replaying = true;
     stopAmbient(); window.scrollTo(0, 0);
-    prog = 0; lastS = 0; pre = 1; heard = false;
     document.documentElement.style.overflow = "hidden";
-    dive();                                   // inside the click, so the score plays from its first beat
+    sfx(function () {});                      // inside the click: wakes the audio, so the score may start a moment later
+    prog = 0; lastS = 0; pre = 0; heard = false;          // back to the first phrase, as on arrival
+    setTimeout(function () { pre = 1; kick = 0.9; }, 1500);   // the second phrase tears in
+    setTimeout(function () { replaying = false; dive(); }, 2600);
   }
   pit.addEventListener("click", replay); document.getElementById("again").addEventListener("click", replay);
   if (seen || reduce.matches || location.hash.length > 1) { prog = 1; lastS = 1; }   // a deep link skips the fall
