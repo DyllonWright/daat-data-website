@@ -5,7 +5,7 @@
     "published short, cropped to the camera window, packed in posting order.",
     "Tile i sits at column i % cols, row i // cols."
   ],
-  "sprite": "assets/thoughts-frames.webp?v=af8975c0",
+  "sprite": "assets/thoughts-frames.webp?v=e39d641d",
   "cols": 16,
   "w": 90,
   "h": 140,
@@ -127,6 +127,12 @@
     "2026-11-18-know-thy-limits",
     "2026-11-19-brace-or-break",
     "2026-11-20-dont-be-a-loser",
-    "2026-11-21-health-wealth-and-relationships-for-what"
+    "2026-11-21-health-wealth-and-relationships-for-what",
+    "2026-11-22-man-in-the-middle",
+    "2026-11-30-renouncing-renunciation",
+    "2026-12-01-what-are-you-looking-for",
+    "2026-12-02-you-cant-spell-synchronicity-without-sin",
+    "2026-12-03-appearance-is-reality",
+    "2026-12-04-you-lucky-devil"
   ]
 }
