@@ -1,18 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Da'at Data</title>
 <meta name="description" content="Whatever you came here to know will know you back. Videos, audio tapes, arguments, novels and tools: Da'at Data's workshop on gnosis. The esoteric, made exoteric, for you to take back in.">
 
-<!-- Brand assets live in website/assets/ (copied 2026-07-19 from the
-     "brand" folder at the repo root). All paths
-     stay relative — no public domain serves yet, so absolute URLs would break.
-     Every asset and its source: docs/fleet/PROJECTS.md → Asset provenance. -->
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/site.css?v=6ca01799">
-<link rel="stylesheet" href="assets/orrery.css?v=g0lem01a">
 <link rel="canonical" href="https://daatdata.net/">
 <meta property="og:title" content="Da'at Data">
 <meta property="og:site_name" content="Da'at Data">
@@ -28,435 +22,326 @@
 <meta name="twitter:title" content="Da'at Data">
 <meta name="twitter:description" content="Whatever you came here to know will know you back. Videos, audio tapes, arguments, novels and tools: Da'at Data's workshop on gnosis. The esoteric, made exoteric, for you to take back in.">
 <meta name="twitter:image" content="https://daatdata.net/og/card">
+<!-- The hub, rebuilt 2026-12-16: one fragment shader draws the tunnel, the fall and the system.
+     No libraries, no build step, no shared stylesheet, and no generated masthead: this page
+     carries no MASTHEAD markers on purpose, so scripts/apply-masthead.py skips it.
+     The hub it replaced lives on, whole, at legacy.html; the black hole links to it. -->
+<style>
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/fonts/cormorant-garamond-latin-italic.woff2") format("woff2");
+  font-weight: 300 700; font-style: italic; font-display: swap;
+}
+:root {
+  --void: #050403;
+  --ink: #f2ead9;
+  --ink-dim: #b8ae9a;
+  --gold: #c9a24b;
+  --gold-bright: #e8c887;
+  --cold: #a9dcff;
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
+  --g: 0;
+}
+* { box-sizing: border-box; }
+html { background: var(--void); scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { margin: 0; color: var(--ink); font-family: var(--serif); overflow-x: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--cold); outline-offset: 4px; }
 
-<!-- Restructured 2026-10-31 from one page into a hub plus a page per body of
-     work. The shared stylesheet moved to assets/site.css; this file no longer
-     carries an inline <style> block. Shelved the same day: service tiers,
-     prices, and the booking path — the strategy builds an audience on free
-     work first (CLAUDE.md → Scope). Do not re-add a booking button.
+.track { position: relative; height: 100vh; }
+.stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; cursor: default; }
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
 
-     Display brand reads "Da'at Data" — "Consulting" came off the hero on
-     2026-10-31 because the practice now shows a wider body of work than the
-     consulting line. The footer disclaimer and © line keep "Daat Data
-     Consulting" until the LLC filing settles the legal name (website/README.md).
+.mark {
+  position: absolute; left: var(--pad); top: clamp(1rem, 3vh, 2rem);
+  font-size: clamp(1.35rem, 1.9vw, 1.9rem); font-weight: 600; text-decoration: none;
+}
+.mark i { color: var(--gold-bright); font-weight: 500; }
+.snd {
+  position: absolute; right: var(--pad); top: clamp(1.1rem, 3.2vh, 2.1rem); padding: .4rem 0 .4rem .9rem; border: 0; background: none; cursor: pointer;
+  font-family: var(--mono); font-size: .58rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cold); opacity: .55; transition: opacity .15s;
+}
+.snd:hover, .snd:focus-visible { opacity: 1; }
+.snd::before { content: ""; display: inline-block; width: .34rem; height: .34rem; margin-right: .6rem; background: var(--cold); box-shadow: 0 0 6px var(--cold); vertical-align: .08em; }
+.snd[aria-pressed="false"]::before { background: none; box-shadow: inset 0 0 0 1px var(--cold); }
 
-     Self-contained: no external font request (codex review 2026-07-14).
-     Georgia serves as the display serif. -->
+/* The thesis arrives one line per stage of the fall. */
+.thesis {
+  position: absolute; left: var(--pad); bottom: clamp(3.5rem, 11vh, 7rem);
+  width: min(36rem, 44vw); margin: 0; min-height: 1px;
+  transform: translateX(calc(var(--g) * 10px)) skewX(calc(var(--g) * -5deg));
+  text-shadow: calc(var(--g) * 9px) 0 rgba(255, 70, 60, calc(var(--g) * .85)),
+               calc(var(--g) * -9px) 0 rgba(90, 210, 255, calc(var(--g) * .85)),
+               0 0 30px rgba(0, 0, 0, .9);
+}
+.thesis .line { position: absolute; left: 0; bottom: 0; opacity: 0; visibility: hidden; }
+.thesis .line.on { opacity: 1; visibility: visible; animation: tear .34s steps(1) 1; }
+.thesis b {
+  display: block; font-weight: 600; line-height: 1; letter-spacing: -.015em;
+  font-size: clamp(2.4rem, 5.4vw, 5.6rem); text-wrap: balance;
+}
+.thesis em {
+  display: block; margin-top: .9rem; color: var(--gold-bright); font-weight: 500;
+  font-size: clamp(1.3rem, 2.2vw, 2.2rem); line-height: 1.15;
+}
+@keyframes tear {
+  0%  { clip-path: inset(0 0 62% 0); transform: translateX(-14px); }
+  25% { clip-path: inset(38% 0 20% 0); transform: translateX(18px); }
+  50% { clip-path: inset(70% 0 0 0); transform: translateX(-8px); }
+  75% { clip-path: inset(12% 0 44% 0); transform: translateX(6px); }
+  100% { clip-path: none; transform: none; }
+}
+
+/* Bodies: an invisible hit target riding on each rendered sphere. */
+.bodies { position: absolute; inset: 0; pointer-events: none; }
+.body { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: auto; will-change: transform; }
+.body.hidden { visibility: hidden; pointer-events: none; }
+
+/* The visor callout: a ring on the body, a stem, a title on a hairline. One at a time. */
+.call { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; --r: 20px; --stem: 3.4rem; color: var(--ink); }
+.call.on { visibility: visible; }
+.call .ring {
+  position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1);
+  width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%;
+  border: 1px solid var(--cold); opacity: 0; transform: scale(1.5);
+}
+.call .stem { position: absolute; left: 0; bottom: var(--r); width: 1px; height: var(--stem); background: var(--cold); transform: scaleY(0); transform-origin: bottom; }
+.call .card {
+  position: absolute; left: 0; bottom: calc(var(--r) + var(--stem)); white-space: nowrap;
+  padding: 0 1.4rem .4rem .7rem; border-bottom: 1px solid var(--cold);
+  clip-path: inset(-1rem 100% -1px 0); text-shadow: 0 0 14px #000, 0 0 4px #000;
+}
+.call .card b { display: block; font-variant: small-caps; letter-spacing: .1em; font-size: 1.45rem; font-weight: 600; line-height: 1.1; }
+.call .card i { display: block; margin-top: .15rem; font-size: 1.05rem; color: var(--ink-dim); }
+.call.on .ring { opacity: 1; transform: none; transition: opacity .18s, transform .28s cubic-bezier(.2, .7, .2, 1); }
+.call.on .stem { transform: none; transition: transform .2s cubic-bezier(.2, .7, .2, 1) .08s; }
+.call.on .card { clip-path: inset(-1rem 0 -1px 0); transition: clip-path .3s cubic-bezier(.2, .7, .2, 1) .24s; }
+.call.fx .card { left: auto; right: 0; padding: 0 .7rem .4rem 1.4rem; text-align: right; clip-path: inset(-1rem 0 -1px 100%); }
+.call.fx.on .card { clip-path: inset(-1rem 0 -1px 0); }
+.call.fy .stem { bottom: auto; top: var(--r); transform-origin: top; }
+.call.fy .card { bottom: auto; top: calc(var(--r) + var(--stem)); border-bottom: 0; border-top: 1px solid var(--cold); padding-bottom: 0; padding-top: .4rem; }
+
+/* The legend: the same twelve links as an instrument readout, bottom right, once the system stands. */
+.index {
+  position: absolute; right: var(--pad); bottom: clamp(1.6rem, 6vh, 4rem); margin: 0; padding: .7rem 1rem .7rem 0; list-style: none;
+  font-family: var(--mono); text-transform: uppercase; color: rgba(169, 220, 255, .62);
+  border-left: 1px solid rgba(169, 220, 255, .35);
+  background: linear-gradient(to right, rgba(40, 110, 170, .10), rgba(4, 9, 16, .5));
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  opacity: 0; visibility: hidden; transition: opacity .7s .35s, visibility 0s 1.05s;
+}
+body.arrived .index { opacity: 1; visibility: visible; transition: opacity .7s .35s; }
+.index::before, .index::after { content: ""; position: absolute; left: -1px; width: .55rem; height: 1px; background: var(--cold); }
+.index::before { top: 0; } .index::after { bottom: 0; }
+.index .dir { padding: 0 0 .35rem 1.05rem; font-size: .56rem; letter-spacing: .3em; color: var(--cold); opacity: .55; }
+.index .dir::before { content: "// "; }
+.index .dir ~ .dir { margin-top: .75rem; }
+.index a {
+  position: relative; display: flex; align-items: center; gap: .65rem; padding: .2rem 0 .2rem 1.05rem;
+  text-decoration: none; font-size: .68rem; letter-spacing: .16em; line-height: 1.3;
+  color: inherit; text-shadow: 0 0 8px #000; transition: color .15s, background .15s;
+}
+.index a::before { content: ""; position: absolute; left: 0; top: 50%; width: .45rem; height: 1px; background: rgba(169, 220, 255, .3); transition: width .2s, background .2s; }
+.index .moon a { padding-left: 1.95rem; font-size: .62rem; }
+.index .moon a::before { width: 1.4rem; }
+.index a .dot { flex: none; width: .34rem; height: .34rem; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.index a:hover, .index a.on, .index a:focus-visible { color: #eaf6ff; background: linear-gradient(to right, rgba(169, 220, 255, .14), transparent); }
+.index a:hover::before, .index a.on::before { width: .8rem; background: var(--cold); box-shadow: 0 0 6px var(--cold); }
+
+/* A quiet pointer to what waits under the stage. */
+.more {
+  position: absolute; left: 50%; bottom: 1.3rem; transform: translateX(-50%); text-decoration: none;
+  font-family: var(--mono); font-size: .58rem; letter-spacing: .32em; text-transform: uppercase; color: var(--cold);
+  opacity: 0; visibility: hidden; transition: opacity .7s 1.2s;
+}
+.more::after { content: ""; display: block; width: 1px; height: 1.1rem; margin: .5rem auto 0; background: linear-gradient(var(--cold), transparent); }
+body.arrived .more { opacity: .55; visibility: visible; }
+.more:hover { opacity: 1; }
+
+/* Under the stage: the same place, flattened. Plain lists, plain links. */
+.below { position: relative; background: var(--void); border-top: 1px solid rgba(169, 220, 255, .14); padding: clamp(4rem, 12vh, 8rem) var(--pad) 2.5rem; }
+.below > * { max-width: 68rem; margin-left: auto; margin-right: auto; }
+.eyebrow, .below h3 {
+  margin: 0; font-family: var(--mono); font-size: .62rem; font-weight: 400; letter-spacing: .3em; text-transform: uppercase; color: var(--cold);
+}
+.eyebrow { opacity: .6; margin-bottom: 1.2rem; }
+.eyebrow::before, .below h3::before { content: "// "; }
+.lede h2 { margin: 0 0 1.5rem; max-width: 17ch; font-size: clamp(2.1rem, 4.6vw, 4.2rem); font-weight: 600; line-height: 1.03; letter-spacing: -.012em; text-wrap: balance; }
+.lede p { margin: 0 0 .9rem; max-width: 40rem; font-size: clamp(1.2rem, 1.6vw, 1.45rem); line-height: 1.5; color: var(--ink-dim); }
+.lede p em { color: var(--gold-bright); }
+.lede .fine { margin: 1.6rem 0 0; font-family: var(--mono); font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cold); opacity: .75; }
+.lede .fine + .fine { margin-top: .5rem; opacity: .5; }
+.lede .fine { line-height: 1.7; }
+.lede .fine a { color: inherit; text-decoration: none; }
+.lede .fine a:hover { color: var(--ink); }
+.dirs, .reach { display: grid; gap: clamp(2rem, 5vw, 4rem); margin-top: clamp(3.5rem, 9vh, 6rem); }
+.dirs { grid-template-columns: 1fr 1fr; }
+.reach { grid-template-columns: repeat(3, 1fr); }
+.below h3 { padding-bottom: .7rem; border-bottom: 1px solid rgba(169, 220, 255, .22); }
+.dir ul, .reach ul { list-style: none; margin: 0; padding: 0; }
+.dir a { display: grid; grid-template-columns: 11.5rem 1fr; gap: 1rem; align-items: baseline; padding: .6rem 0; border-bottom: 1px solid rgba(242, 234, 217, .07); text-decoration: none; }
+.dir a b { font-variant: small-caps; letter-spacing: .08em; font-size: 1.18rem; font-weight: 600; transition: color .15s; }
+.dir a span { font-style: italic; font-size: 1.05rem; color: var(--ink-dim); }
+.dir a:hover b, .dir a:focus-visible b { color: var(--cold); }
+.reach p { margin: .9rem 0 0; font-size: 1.1rem; line-height: 1.45; color: var(--ink-dim); }
+.reach a { color: var(--ink); text-decoration-color: rgba(169, 220, 255, .45); text-underline-offset: .22em; }
+.reach a:hover { color: var(--cold); }
+.reach li { margin-top: .55rem; font-size: 1.1rem; }
+.reach ul { margin-top: .5rem; columns: 2; }
+.foot { margin-top: clamp(4rem, 10vh, 7rem); padding-top: 1.4rem; border-top: 1px solid rgba(242, 234, 217, .08); }
+.foot nav { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-family: var(--mono); font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; }
+.foot nav a { color: var(--ink-dim); text-decoration: none; }
+.foot nav a:hover { color: var(--cold); }
+.foot p { margin: 1.3rem 0 0; max-width: 46rem; font-size: .95rem; line-height: 1.45; color: var(--ink-dim); opacity: .8; }
+
+.nogl { position: fixed; inset: auto 0 0 0; padding: 1rem; text-align: center; background: #1a0f0a; display: none; z-index: 9; }
+
+@media (max-width: 760px) {
+  .thesis { width: auto; right: var(--pad); bottom: auto; top: 5.5rem; height: 12rem; }
+  .thesis .line { bottom: auto; top: 0; }
+  .thesis b { font-size: 2.3rem; }
+  .call, .more { display: none; }
+  .dirs, .reach { grid-template-columns: 1fr; }
+  .dir a { grid-template-columns: 1fr; gap: .1rem; }
+  .index { left: var(--pad); bottom: 1.4rem; columns: 2; column-gap: 1.2rem; border-left: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .index a { padding: .38rem 0; color: #d9efff; font-size: .7rem; letter-spacing: .12em; break-inside: avoid; background: none; }
+  .index a::before, .index .dir, .index::before, .index::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thesis { transform: none; text-shadow: 0 0 30px rgba(0,0,0,.9); }
+  .thesis .line.on { animation: none; }
+  .call.on .ring, .call.on .stem, .call.on .card { transition: none; }
+}
+</style>
 </head>
 <body>
 
-<div class="stars" aria-hidden="true"></div>
+<div class="track" id="track">
+  <div class="stage">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
 
-<!-- MASTHEAD:BEGIN (generated by scripts/apply-masthead.py) -->
-<header class="masthead">
-<div class="nebula" aria-hidden="true">
-  <div class="gust">
-    <span class="neb neb-gold"></span>
-    <span class="neb neb-violet"></span>
-  </div>
-  <div class="gust gust-slow">
-    <span class="neb neb-ember"></span>
-    <span class="neb neb-teal"></span>
-  </div>
-</div>
-<div class="starfield" aria-hidden="true">
-  <div class="drift drift-near"><div><span class="mote" style="left:70%;top:12%;width:54px;height:54px;background:radial-gradient(circle,rgba(232, 200, 135, 0.34),transparent 70%)"></span><span class="mote" style="left:52%;top:74%;width:48px;height:48px;background:radial-gradient(circle,rgba(255, 150, 80, 0.26),transparent 70%)"></span><span class="mote" style="left:8%;top:66%;width:42px;height:42px;background:radial-gradient(circle,rgba(242, 234, 217, 0.22),transparent 70%)"></span><span class="star six" style="left:12.36%;top:84.61%;width:9px;height:9px;--dur:9.0s;--delay:4.6s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.77;--glow:10px;--rot:30deg"></span><span class="star round" style="left:87.44%;top:42.89%;width:1px;height:1px;--dur:4.2s;--delay:0.7s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.84;--glow:2px"></span><span class="star round" style="left:87.66%;top:55.98%;width:3px;height:3px;--dur:3.8s;--delay:2.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.70;--glow:4px"></span><span class="star four" style="left:93.14%;top:16.12%;width:9px;height:9px;--dur:3.2s;--delay:8.8s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.83;--glow:10px;--rot:180deg"></span><span class="star round" style="left:75.23%;top:3.22%;width:1px;height:1px;--dur:9.2s;--delay:3.9s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.67;--glow:2px"></span><span class="star round" style="left:12.04%;top:11.05%;width:1px;height:1px;--dur:5.4s;--delay:8.1s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.81;--glow:2px"></span><span class="star six" style="left:85.82%;top:51.70%;width:7px;height:7px;--dur:6.3s;--delay:5.5s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.55;--glow:8px;--peak:rgba(255, 112, 96, 0.95);--rot:12deg"></span><span class="star round" style="left:84.44%;top:12.05%;width:2px;height:2px;--dur:4.2s;--delay:3.3s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.63;--glow:3px"></span><span class="star round" style="left:6.66%;top:45.47%;width:2px;height:2px;--dur:5.6s;--delay:3.3s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.68;--glow:3px;--peak:rgba(255, 112, 96, 0.95)"></span><span class="star four" style="left:58.44%;top:70.99%;width:11px;height:11px;--dur:4.0s;--delay:6.7s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.97;--glow:12px;--rot:45deg"></span><span class="star round" style="left:99.92%;top:38.92%;width:2px;height:2px;--dur:5.1s;--delay:0.2s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.74;--glow:3px"></span><span class="star round" style="left:96.76%;top:5.95%;width:2px;height:2px;--dur:3.6s;--delay:7.9s;--tint:rgba(112, 168, 255, 0.95);--max-op:0.86;--glow:3px;--peak:rgba(112, 168, 255, 0.95)"></span><span class="star point" style="left:53.81%;top:34.07%;width:8px;height:8px;--dur:6.3s;--delay:3.6s;--tint:rgba(110, 224, 150, 0.9);--max-op:0.94;--glow:9px;--peak:rgba(110, 224, 150, 0.9);--rot:180deg"></span><span class="star round" style="left:69.78%;top:18.95%;width:2px;height:2px;--dur:8.9s;--delay:4.9s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.96;--glow:3px"></span><span class="star round" style="left:20.56%;top:68.43%;width:1px;height:1px;--dur:5.7s;--delay:6.4s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.85;--glow:2px;--peak:rgba(255, 112, 96, 0.95)"></span><span class="star four" style="left:19.81%;top:93.18%;width:6px;height:6px;--dur:6.0s;--delay:6.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.91;--glow:7px;--rot:180deg"></span><span class="star round" style="left:27.75%;top:6.64%;width:1px;height:1px;--dur:6.7s;--delay:6.4s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.59;--glow:2px"></span><span class="star round" style="left:93.02%;top:92.84%;width:2px;height:2px;--dur:6.7s;--delay:7.8s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.75;--glow:3px"></span></div><div><span class="mote" style="left:70%;top:12%;width:54px;height:54px;background:radial-gradient(circle,rgba(232, 200, 135, 0.34),transparent 70%)"></span><span class="mote" style="left:52%;top:74%;width:48px;height:48px;background:radial-gradient(circle,rgba(255, 150, 80, 0.26),transparent 70%)"></span><span class="mote" style="left:8%;top:66%;width:42px;height:42px;background:radial-gradient(circle,rgba(242, 234, 217, 0.22),transparent 70%)"></span><span class="star six" style="left:12.36%;top:84.61%;width:9px;height:9px;--dur:9.0s;--delay:4.6s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.77;--glow:10px;--rot:30deg"></span><span class="star round" style="left:87.44%;top:42.89%;width:1px;height:1px;--dur:4.2s;--delay:0.7s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.84;--glow:2px"></span><span class="star round" style="left:87.66%;top:55.98%;width:3px;height:3px;--dur:3.8s;--delay:2.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.70;--glow:4px"></span><span class="star four" style="left:93.14%;top:16.12%;width:9px;height:9px;--dur:3.2s;--delay:8.8s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.83;--glow:10px;--rot:180deg"></span><span class="star round" style="left:75.23%;top:3.22%;width:1px;height:1px;--dur:9.2s;--delay:3.9s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.67;--glow:2px"></span><span class="star round" style="left:12.04%;top:11.05%;width:1px;height:1px;--dur:5.4s;--delay:8.1s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.81;--glow:2px"></span><span class="star six" style="left:85.82%;top:51.70%;width:7px;height:7px;--dur:6.3s;--delay:5.5s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.55;--glow:8px;--peak:rgba(255, 112, 96, 0.95);--rot:12deg"></span><span class="star round" style="left:84.44%;top:12.05%;width:2px;height:2px;--dur:4.2s;--delay:3.3s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.63;--glow:3px"></span><span class="star round" style="left:6.66%;top:45.47%;width:2px;height:2px;--dur:5.6s;--delay:3.3s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.68;--glow:3px;--peak:rgba(255, 112, 96, 0.95)"></span><span class="star four" style="left:58.44%;top:70.99%;width:11px;height:11px;--dur:4.0s;--delay:6.7s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.97;--glow:12px;--rot:45deg"></span><span class="star round" style="left:99.92%;top:38.92%;width:2px;height:2px;--dur:5.1s;--delay:0.2s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.74;--glow:3px"></span><span class="star round" style="left:96.76%;top:5.95%;width:2px;height:2px;--dur:3.6s;--delay:7.9s;--tint:rgba(112, 168, 255, 0.95);--max-op:0.86;--glow:3px;--peak:rgba(112, 168, 255, 0.95)"></span><span class="star point" style="left:53.81%;top:34.07%;width:8px;height:8px;--dur:6.3s;--delay:3.6s;--tint:rgba(110, 224, 150, 0.9);--max-op:0.94;--glow:9px;--peak:rgba(110, 224, 150, 0.9);--rot:180deg"></span><span class="star round" style="left:69.78%;top:18.95%;width:2px;height:2px;--dur:8.9s;--delay:4.9s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.96;--glow:3px"></span><span class="star round" style="left:20.56%;top:68.43%;width:1px;height:1px;--dur:5.7s;--delay:6.4s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.85;--glow:2px;--peak:rgba(255, 112, 96, 0.95)"></span><span class="star four" style="left:19.81%;top:93.18%;width:6px;height:6px;--dur:6.0s;--delay:6.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.91;--glow:7px;--rot:180deg"></span><span class="star round" style="left:27.75%;top:6.64%;width:1px;height:1px;--dur:6.7s;--delay:6.4s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.59;--glow:2px"></span><span class="star round" style="left:93.02%;top:92.84%;width:2px;height:2px;--dur:6.7s;--delay:7.8s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.75;--glow:3px"></span></div></div>
-  <div class="drift drift-far"><div><span class="mote" style="left:24%;top:54%;width:78px;height:78px;background:radial-gradient(circle,rgba(140, 110, 200, 0.3),transparent 70%)"></span><span class="mote" style="left:84%;top:40%;width:66px;height:66px;background:radial-gradient(circle,rgba(120, 190, 255, 0.26),transparent 70%)"></span><span class="mote" style="left:38%;top:22%;width:60px;height:60px;background:radial-gradient(circle,rgba(180, 120, 210, 0.26),transparent 70%)"></span><span class="star pixel" style="left:71.20%;top:57.77%;width:3px;height:3px;--dur:5.2s;--delay:6.7s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.51;--glow:4px"></span><span class="star round" style="left:65.52%;top:23.53%;width:2px;height:2px;--dur:7.2s;--delay:2.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.59;--glow:3px"></span><span class="star tri" style="left:55.05%;top:17.74%;width:6px;height:6px;--dur:5.0s;--delay:7.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.69;--glow:7px;--rot:-15deg"></span><span class="star pixel" style="left:65.02%;top:20.05%;width:2px;height:2px;--dur:6.6s;--delay:2.6s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.61;--glow:3px"></span><span class="star four" style="left:45.96%;top:41.74%;width:11px;height:11px;--dur:8.6s;--delay:0.2s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.94;--glow:12px;--rot:0deg"></span><span class="star round" style="left:63.01%;top:7.50%;width:2px;height:2px;--dur:7.9s;--delay:8.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.71;--glow:3px"></span><span class="star six" style="left:75.10%;top:19.81%;width:6px;height:6px;--dur:4.4s;--delay:2.4s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.81;--glow:7px;--rot:-15deg"></span><span class="star round" style="left:21.38%;top:34.67%;width:3px;height:3px;--dur:8.2s;--delay:6.4s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.93;--glow:4px"></span><span class="star round" style="left:95.76%;top:29.77%;width:1px;height:1px;--dur:4.3s;--delay:6.2s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.62;--glow:2px"></span><span class="star pixel" style="left:67.56%;top:80.06%;width:2px;height:2px;--dur:6.9s;--delay:3.7s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.66;--glow:3px"></span><span class="star round" style="left:44.80%;top:2.22%;width:2px;height:2px;--dur:6.2s;--delay:3.8s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.67;--glow:3px"></span></div><div><span class="mote" style="left:24%;top:54%;width:78px;height:78px;background:radial-gradient(circle,rgba(140, 110, 200, 0.3),transparent 70%)"></span><span class="mote" style="left:84%;top:40%;width:66px;height:66px;background:radial-gradient(circle,rgba(120, 190, 255, 0.26),transparent 70%)"></span><span class="mote" style="left:38%;top:22%;width:60px;height:60px;background:radial-gradient(circle,rgba(180, 120, 210, 0.26),transparent 70%)"></span><span class="star pixel" style="left:71.20%;top:57.77%;width:3px;height:3px;--dur:5.2s;--delay:6.7s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.51;--glow:4px"></span><span class="star round" style="left:65.52%;top:23.53%;width:2px;height:2px;--dur:7.2s;--delay:2.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.59;--glow:3px"></span><span class="star tri" style="left:55.05%;top:17.74%;width:6px;height:6px;--dur:5.0s;--delay:7.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.69;--glow:7px;--rot:-15deg"></span><span class="star pixel" style="left:65.02%;top:20.05%;width:2px;height:2px;--dur:6.6s;--delay:2.6s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.61;--glow:3px"></span><span class="star four" style="left:45.96%;top:41.74%;width:11px;height:11px;--dur:8.6s;--delay:0.2s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.94;--glow:12px;--rot:0deg"></span><span class="star round" style="left:63.01%;top:7.50%;width:2px;height:2px;--dur:7.9s;--delay:8.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.71;--glow:3px"></span><span class="star six" style="left:75.10%;top:19.81%;width:6px;height:6px;--dur:4.4s;--delay:2.4s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.81;--glow:7px;--rot:-15deg"></span><span class="star round" style="left:21.38%;top:34.67%;width:3px;height:3px;--dur:8.2s;--delay:6.4s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.93;--glow:4px"></span><span class="star round" style="left:95.76%;top:29.77%;width:1px;height:1px;--dur:4.3s;--delay:6.2s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.62;--glow:2px"></span><span class="star pixel" style="left:67.56%;top:80.06%;width:2px;height:2px;--dur:6.9s;--delay:3.7s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.66;--glow:3px"></span><span class="star round" style="left:44.80%;top:2.22%;width:2px;height:2px;--dur:6.2s;--delay:3.8s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.67;--glow:3px"></span></div></div>
-  <span class="star pixel" style="left:20.77%;top:38.19%;width:3px;height:3px;--dur:5.1s;--delay:3.3s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.79;--glow:4px"></span>
-  <span class="star round" style="left:19.40%;top:84.86%;width:2px;height:2px;--dur:9.1s;--delay:0.1s;--tint:rgba(112, 168, 255, 0.95);--max-op:0.72;--glow:3px;--peak:rgba(112, 168, 255, 0.95)"></span>
-  <span class="star four" style="left:38.10%;top:49.59%;width:9px;height:9px;--dur:6.7s;--delay:7.9s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.68;--glow:10px;--rot:0deg"></span>
-  <span class="star six" style="left:40.61%;top:35.44%;width:9px;height:9px;--dur:5.0s;--delay:5.2s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.76;--glow:10px;--rot:180deg"></span>
-  <span class="star round" style="left:89.49%;top:76.58%;width:2px;height:2px;--dur:8.6s;--delay:7.9s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.78;--glow:3px;--peak:rgba(255, 112, 96, 0.95)"></span>
-  <span class="star four" style="left:4.59%;top:67.59%;width:11px;height:11px;--dur:8.4s;--delay:6.6s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.95;--glow:12px;--rot:-15deg"></span>
-  <span class="star round" style="left:82.66%;top:76.22%;width:2px;height:2px;--dur:4.7s;--delay:4.2s;--tint:rgba(112, 168, 255, 0.95);--max-op:0.76;--glow:3px;--peak:rgba(112, 168, 255, 0.95)"></span>
-  <span class="star pixel" style="left:35.80%;top:54.60%;width:1px;height:1px;--dur:7.8s;--delay:3.9s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.97;--glow:2px"></span>
-  <span class="star round" style="left:38.39%;top:26.14%;width:1px;height:1px;--dur:3.8s;--delay:4.9s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.57;--glow:2px"></span>
-  <span class="star pixel" style="left:2.37%;top:84.77%;width:2px;height:2px;--dur:5.7s;--delay:4.0s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.72;--glow:3px"></span>
-  <span class="star four" style="left:57.09%;top:38.80%;width:9px;height:9px;--dur:5.4s;--delay:6.4s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.89;--glow:10px;--rot:12deg"></span>
-  <span class="star round" style="left:64.45%;top:19.11%;width:2px;height:2px;--dur:5.8s;--delay:0.8s;--tint:rgba(110, 224, 150, 0.9);--max-op:0.55;--glow:3px;--peak:rgba(110, 224, 150, 0.9)"></span>
-  <span class="star point" style="left:81.44%;top:11.27%;width:6px;height:6px;--dur:6.1s;--delay:3.6s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.69;--glow:7px;--rot:0deg"></span>
-  <span class="star round" style="left:98.71%;top:24.02%;width:1px;height:1px;--dur:4.2s;--delay:5.3s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.89;--glow:2px"></span>
-  <span class="star round" style="left:35.86%;top:82.96%;width:1px;height:1px;--dur:4.0s;--delay:8.8s;--tint:rgba(255, 112, 96, 0.95);--max-op:0.80;--glow:2px;--peak:rgba(255, 112, 96, 0.95)"></span>
-  <span class="star round" style="left:75.55%;top:95.94%;width:1px;height:1px;--dur:3.8s;--delay:5.9s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.61;--glow:2px"></span>
-  <span class="star six" style="left:24.21%;top:31.31%;width:11px;height:11px;--dur:6.8s;--delay:5.6s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.65;--glow:12px;--rot:0deg"></span>
-  <span class="star pixel" style="left:8.03%;top:31.23%;width:3px;height:3px;--dur:5.7s;--delay:0.3s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.69;--glow:4px"></span>
-  <span class="star round" style="left:37.57%;top:18.74%;width:1px;height:1px;--dur:9.3s;--delay:4.7s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.83;--glow:2px"></span>
-  <span class="star point" style="left:99.61%;top:15.53%;width:7px;height:7px;--dur:8.1s;--delay:7.1s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.63;--glow:8px;--rot:0deg"></span>
-  <span class="star round" style="left:84.14%;top:71.08%;width:1px;height:1px;--dur:4.8s;--delay:7.3s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.71;--glow:2px"></span>
-  <span class="star pixel" style="left:45.10%;top:16.72%;width:1px;height:1px;--dur:6.7s;--delay:8.1s;--tint:rgba(110, 224, 150, 0.9);--max-op:0.83;--glow:2px;--peak:rgba(110, 224, 150, 0.9)"></span>
-  <span class="star round" style="left:69.15%;top:71.31%;width:2px;height:2px;--dur:5.4s;--delay:3.8s;--tint:rgba(112, 168, 255, 0.95);--max-op:0.80;--glow:3px;--peak:rgba(112, 168, 255, 0.95)"></span>
-  <span class="star four" style="left:46.43%;top:78.05%;width:11px;height:11px;--dur:4.0s;--delay:1.3s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.73;--glow:12px;--rot:12deg"></span>
-  <span class="star pixel" style="left:13.21%;top:97.59%;width:2px;height:2px;--dur:3.4s;--delay:4.3s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.98;--glow:3px"></span>
-  <span class="star point" style="left:67.97%;top:53.41%;width:8px;height:8px;--dur:4.1s;--delay:5.9s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.63;--glow:9px;--rot:30deg"></span>
-  <span class="star round" style="left:10.97%;top:63.49%;width:2px;height:2px;--dur:9.1s;--delay:7.8s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.56;--glow:3px"></span>
-  <span class="star round" style="left:93.94%;top:22.02%;width:2px;height:2px;--dur:6.5s;--delay:6.6s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.90;--glow:3px"></span>
-  <span class="star round" style="left:70.70%;top:53.81%;width:3px;height:3px;--dur:8.7s;--delay:2.0s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.62;--glow:4px"></span>
-  <span class="star pixel" style="left:4.08%;top:35.82%;width:3px;height:3px;--dur:8.6s;--delay:1.3s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.85;--glow:4px"></span>
-  <span class="star six" style="left:70.35%;top:48.15%;width:9px;height:9px;--dur:6.4s;--delay:2.9s;--tint:rgba(112, 168, 255, 0.95);--max-op:0.55;--glow:10px;--peak:rgba(112, 168, 255, 0.95);--rot:0deg"></span>
-  <span class="star pixel" style="left:97.82%;top:42.24%;width:3px;height:3px;--dur:7.9s;--delay:2.1s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.86;--glow:4px"></span>
-  <span class="star point" style="left:91.91%;top:42.56%;width:11px;height:11px;--dur:8.3s;--delay:1.9s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.50;--glow:12px;--rot:0deg"></span>
-  <span class="star six" style="left:55.85%;top:41.87%;width:11px;height:11px;--dur:6.6s;--delay:2.0s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.54;--glow:12px;--rot:12deg"></span>
-  <span class="star round" style="left:70.88%;top:89.94%;width:2px;height:2px;--dur:8.7s;--delay:0.9s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.71;--glow:3px"></span>
-  <span class="star round" style="left:28.41%;top:42.01%;width:2px;height:2px;--dur:5.1s;--delay:6.5s;--tint:rgba(110, 224, 150, 0.9);--max-op:0.90;--glow:3px;--peak:rgba(110, 224, 150, 0.9)"></span>
-  <span class="star pixel" style="left:98.20%;top:98.74%;width:3px;height:3px;--dur:6.7s;--delay:6.9s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.90;--glow:4px"></span>
-  <span class="star round" style="left:70.82%;top:87.04%;width:2px;height:2px;--dur:9.4s;--delay:4.7s;--tint:rgba(214, 226, 240, 0.8);--max-op:0.93;--glow:3px"></span>
-  <span class="star four" style="left:37.71%;top:90.50%;width:6px;height:6px;--dur:9.0s;--delay:8.7s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.65;--glow:7px;--rot:30deg"></span>
-  <span class="star tri" style="left:37.87%;top:85.36%;width:7px;height:7px;--dur:5.8s;--delay:4.8s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.52;--glow:8px;--rot:180deg"></span>
-  <span class="star round" style="left:21.28%;top:34.49%;width:1px;height:1px;--dur:3.9s;--delay:2.5s;--tint:rgba(242, 234, 217, 0.9);--max-op:0.79;--glow:2px"></span>
-  <span class="star six" style="left:4.57%;top:90.07%;width:6px;height:6px;--dur:7.2s;--delay:8.3s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.63;--glow:7px;--rot:0deg"></span>
-  <span class="star round" style="left:94.09%;top:40.80%;width:1px;height:1px;--dur:5.8s;--delay:3.9s;--tint:rgba(232, 200, 135, 0.95);--max-op:0.90;--glow:2px"></span>
-</div>
-  <a class="lockup" href="/" aria-label="Da’at Data, home" aria-current="page">
-    <span class="rays" aria-hidden="true"><i></i></span>
-    <span class="glow" aria-hidden="true"></span>
-    <span class="wordwrap">
-      <span class="layer halo" aria-hidden="true">Da’at</span>
-      <span class="layer mid" aria-hidden="true">Da’at</span>
-      <span class="layer rim" aria-hidden="true">Da’at</span>
-      <span class="face">Da’at</span>
-    </span>
-      <svg class="planet" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id="lockup-body" cx="34%" cy="28%" r="78%">
-            <stop offset="0%" stop-color="#f7ecd4"/>
-            <stop offset="45%" stop-color="#c9a24b"/>
-            <stop offset="100%" stop-color="#4a3310"/>
-          </radialGradient>
-          <radialGradient id="lockup-shade" cx="74%" cy="80%" r="76%">
-            <stop offset="0%" stop-color="#000000" stop-opacity="0.5"/>
-            <stop offset="55%" stop-color="#000000" stop-opacity="0.16"/>
-            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-          </radialGradient>
-          <clipPath id="lockup-body-clip">
-            <circle cx="0" cy="0" r="30"/>
-          </clipPath>
-        </defs>
-        <g class="planet-still">
-          <g class="ring ring-far" transform="translate(100 100) rotate(-14)">
-          <path d="M -52.00 0.00 A 52.00 22.80 0 0 1 52.00 0.00" fill="none" stroke="#e8c887" stroke-width="0.9" stroke-linecap="round" opacity="0.25"/>
-          <path d="M -47.00 0.00 A 47.00 20.60 0 0 1 47.00 0.00" fill="none" stroke="#c9a24b" stroke-width="0.5" stroke-linecap="round" opacity="0.13"/>
-          <path d="M -42.00 0.00 A 42.00 18.41 0 0 1 42.00 0.00" fill="none" stroke="#c9a24b" stroke-width="0.5" stroke-linecap="round" opacity="0.14"/>
-          <path d="M -37.00 0.00 A 37.00 16.22 0 0 1 37.00 0.00" fill="none" stroke="#8a6a2a" stroke-width="0.5" stroke-linecap="round" opacity="0.12"/>
-          <path d="M -33.00 0.00 A 33.00 14.47 0 0 1 33.00 0.00" fill="none" stroke="#e8c887" stroke-width="0.9" stroke-linecap="round" opacity="0.20"/>
-          </g>
+    <a class="mark" href="./">Da&rsquo;at <i>Data</i></a>
+    <button class="snd" id="snd" type="button" aria-pressed="true">Sound</button>
 
-          <circle cx="100" cy="100" r="30" fill="url(#lockup-body)" opacity="0.55"/>
-
-          <g transform="translate(100 100) rotate(-14)">
-            <g clip-path="url(#lockup-body-clip)">
-            <path d="M -30.00 -0.00 A 30.00 13.15 0 0 1 30.00 -0.00" fill="none" stroke="#f2ead9" stroke-width="0.8" opacity="0.1"/>
-            <path d="M 30.00 -0.00 A 30.00 13.15 0 0 1 -30.00 -0.00" fill="none" stroke="#f2ead9" stroke-width="0.8" opacity="0.26"/>
-            <path d="M -25.98 -13.48 A 25.98 11.39 0 0 1 25.98 -13.48" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.1"/>
-            <path d="M 25.98 -13.48 A 25.98 11.39 0 0 1 -25.98 -13.48" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.26"/>
-            <path d="M -25.98 13.48 A 25.98 11.39 0 0 1 25.98 13.48" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.1"/>
-            <path d="M 25.98 13.48 A 25.98 11.39 0 0 1 -25.98 13.48" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.26"/>
-            <path d="M -15.90 -22.87 A 15.90 6.97 0 0 1 15.90 -22.87" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.1"/>
-            <path d="M 15.90 -22.87 A 15.90 6.97 0 0 1 -15.90 -22.87" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.26"/>
-            <path d="M -15.90 22.87 A 15.90 6.97 0 0 1 15.90 22.87" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.1"/>
-            <path d="M 15.90 22.87 A 15.90 6.97 0 0 1 -15.90 22.87" fill="none" stroke="#f2ead9" stroke-width="0.7" opacity="0.26"/>
-            </g>
-            <circle cx="0" cy="-26.96" r="1.1" fill="#f7ecd4" opacity="0.5"/>
-          </g>
-
-          <circle cx="100" cy="100" r="30" fill="url(#lockup-shade)" opacity="0.7"/>
-          <circle cx="100" cy="100" r="29.6" fill="none"
-                  stroke="#f2ead9" stroke-width="0.8" opacity="0.45"/>
-
-          <g class="ring ring-near" transform="translate(100 100) rotate(-14)">
-          <path d="M 52.00 0.00 A 52.00 22.80 0 0 1 -52.00 0.00" fill="none" stroke="#e8c887" stroke-width="0.9" stroke-linecap="round" opacity="0.62"/>
-          <path d="M 47.00 0.00 A 47.00 20.60 0 0 1 -47.00 0.00" fill="none" stroke="#c9a24b" stroke-width="0.5" stroke-linecap="round" opacity="0.32"/>
-          <path d="M 42.00 0.00 A 42.00 18.41 0 0 1 -42.00 0.00" fill="none" stroke="#c9a24b" stroke-width="0.5" stroke-linecap="round" opacity="0.34"/>
-          <path d="M 37.00 0.00 A 37.00 16.22 0 0 1 -37.00 0.00" fill="none" stroke="#8a6a2a" stroke-width="0.5" stroke-linecap="round" opacity="0.30"/>
-          <path d="M 33.00 0.00 A 33.00 14.47 0 0 1 -33.00 0.00" fill="none" stroke="#e8c887" stroke-width="0.9" stroke-linecap="round" opacity="0.50"/>
-          </g>
-        </g>
-      </svg>
-    <span class="wordwrap">
-      <span class="layer halo" aria-hidden="true">Data</span>
-      <span class="layer mid" aria-hidden="true">Data</span>
-      <span class="layer rim" aria-hidden="true">Data</span>
-      <span class="face">Data</span>
-    </span>
-  </a>
-  <nav class="sitenav" aria-label="Sections">
-    <a href="transcripture">Transcripture</a>
-    <a href="golem">Golem</a>
-    <a href="exodus">Project Exodus</a>
-    <a href="non-nominalism">Non-Nominalism</a>
-    <a href="exit-interview">Between Great Works</a>
-    <a href="poetry">Poetry</a>
-    <a href="synchromesh">Synchromesh</a>
-    <a href="horrible-ideas">Horrible Ideas</a>
-    <a href="thoughts"><span class="flip">Thought of the Day</span></a>
-    <a href="techne">Techne</a>
-    <a href="eleven-days">Eleven Days</a>
-    <a href="academia">Academia</a>
-    <a href="contact">Contact</a>
-    <a href="faq">FAQ</a>
-    <a href="patronage">Patronage</a>
-  </nav>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:0s;--lane:8px;--exit:34px;--spin:-14deg"><ellipse cx="35" cy="22" rx="26" ry="7" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M22 18 A 14 11 0 0 1 48 18" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M13 25 A 24 12 0 0 0 57 25" fill="none" stroke="#c9a24b" stroke-width="1.4"/><circle cx="24" cy="22" r="1.5" fill="#e8c887"/><circle cx="30" cy="23" r="1.5" fill="#e8c887"/><circle cx="36" cy="23.4" r="1.5" fill="#e8c887"/><circle cx="42" cy="23" r="1.5" fill="#e8c887"/><circle cx="48" cy="22" r="1.5" fill="#e8c887"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-33s;--lane:21px;--exit:-60px;--spin:11deg"><path d="M35 7 L35 12" stroke="#e8c887" stroke-width="1.3"/><circle cx="35" cy="6" r="2.2" fill="#e8c887"/><path d="M27 32 C 27 18, 29 13, 35 12 C 41 13, 43 18, 43 32 Z" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="35" cy="33" rx="17" ry="4.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M21 21 Q 35 25 49 21" fill="none" stroke="#c9a24b" stroke-width="1"/><path d="M20 27 Q 35 31 50 27" fill="none" stroke="#c9a24b" stroke-width="1"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-66s;--lane:34px;--exit:34px;--spin:11deg"><ellipse cx="35" cy="24" rx="26" ry="6.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M24 20 A 13 10 0 0 1 46 20" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="33" cy="15" rx="7" ry="6" fill="#6cc46a"/><path d="M40 14 L46 10" stroke="#6cc46a" stroke-width="1.4"/><circle cx="47" cy="9" r="2.4" fill="#6cc46a"/><path d="M30 15 L34 16" stroke="#17140f" stroke-width="1.2"/><path d="M14 27 A 23 11 0 0 0 56 27" fill="none" stroke="#c9a24b" stroke-width="1.3"/><circle cx="28" cy="24" r="1.5" fill="#e8c887"/><circle cx="35" cy="25" r="1.5" fill="#e8c887"/><circle cx="42" cy="24" r="1.5" fill="#e8c887"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-99s;--lane:47px;--exit:-60px;--spin:-14deg"><circle cx="27" cy="16" r="7" fill="#b8402e"/><circle cx="44" cy="17" r="6.5" fill="#b8402e"/><path d="M33 10 L33 20 M39 10 L39 20" stroke="#f2ead9" stroke-width="1.3"/><circle cx="33" cy="8" r="2.6" fill="#f2ead9"/><circle cx="39" cy="8" r="2.6" fill="#f2ead9"/><path d="M8 23 Q 22 18 35 23 T 62 23" fill="none" stroke="#f2ead9" stroke-width="1.3"/><path d="M8 27 Q 22 22 35 27 T 62 27" fill="none" stroke="#e8dcc0" stroke-width="1.1"/><path d="M26 28 L22 36 M33 28 L31 37 M42 28 L46 36" stroke="#f2ead9" stroke-width="1"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-132s;--lane:60px;--exit:34px;--spin:11deg"><circle cx="35" cy="23" r="14" fill="#d8ab3f"/><path d="M35 9 Q 43 4 48 8 Q 43 13 36 11" fill="#6cc46a"/><path d="M31 7 L37 11 M37 7 L31 11" stroke="#f2ead9" stroke-width="1.2"/><path d="M28 12 A 14 14 0 0 0 28 34" fill="none" stroke="#9a7527" stroke-width="1"/><text x="35" y="26" font-size="5.5" font-family="Georgia,serif" fill="#5c4512" text-anchor="middle" letter-spacing=".3">KALLISTI</text></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-165s;--lane:73px;--exit:-60px;--spin:11deg"><path d="M14 14 L58 11 L56 31 L12 34 Z" fill="#e8dcc0" stroke="#c9a24b" stroke-width="1"/><path d="M13 20 L57 17 M13 25 L57 22 M12.5 29 L56.5 26" stroke="#b8402e" stroke-width="2.6"/><path d="M50 5 L57 10 M64 5 L57 10" stroke="#f2ead9" stroke-width="1.2"/></svg>
-</header>
-<script src="assets/globe.js" defer></script>
-<div class="eleven-band eleven-band--rail" data-eleven-band
-     aria-label="Today in eleven calendars"></div>
-<script src="assets/eleven/engine.js"></script>
-<script src="assets/eleven/band.js"></script>
-<!-- MASTHEAD:END -->
-
-<header class="hero hero--orrery" id="work">
-  <div class="wrap">
-    <!-- PROTECTED COPY — the hero thesis, reframed by the owner 2026-12-02.
+    <!-- The thesis, re-cut by the owner on 2026-12-16 for this hub: three lines across the fall.
          Raise any change with the owner first. -->
-    <h1>Nothing &ldquo;is&rdquo; what it seems. No word &ldquo;is&rdquo; ever what it means.<br><em>Reality &ldquo;is&rdquo; a seven-letter word, and on the seventh day He rested.</em></h1>
-    <!-- THE ORRERY. The <ol> holds every link and all the copy; assets/orrery.js
-         draws the stage from it, and without JavaScript it stands alone as an
-         index. Consulting and Patronage stay off it: nothing on the hub sells. -->
-      <div class="orr" id="orrery">
-        <figure class="orr-stage" hidden>
-          <svg class="orr-sky" viewBox="0 0 1000 560" aria-hidden="true" focusable="false">
-            <defs>
-              <radialGradient id="orr-sat-body" cx="34%" cy="28%" r="78%">
-                <stop offset="0%" stop-color="#f7ecd4"/>
-                <stop offset="45%" stop-color="#c9a24b"/>
-                <stop offset="100%" stop-color="#4a3310"/>
-              </radialGradient>
-              <radialGradient id="orr-sat-shade" cx="74%" cy="80%" r="76%">
-                <stop offset="0%" stop-color="#000" stop-opacity="0.55"/>
-                <stop offset="60%" stop-color="#000" stop-opacity="0.12"/>
-                <stop offset="100%" stop-color="#000" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="orr-halo">
-                <stop offset="0%" stop-color="#e8c887" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#e8c887" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="orr-shine" cx="34%" cy="30%" r="75%">
-                <stop offset="0%" stop-color="#fff" stop-opacity="0.6"/>
-                <stop offset="38%" stop-color="#fff" stop-opacity="0"/>
-                <stop offset="70%" stop-color="#000" stop-opacity="0.15"/>
-                <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
-              </radialGradient>
-              <radialGradient id="orr-lens">
-                <stop offset="0%" stop-color="#000" stop-opacity="0.95"/>
-                <stop offset="38%" stop-color="#000" stop-opacity="0.85"/>
-                <stop offset="45%" stop-color="#ffb35c" stop-opacity="0.16"/>
-                <stop offset="62%" stop-color="#ffb35c" stop-opacity="0.04"/>
-                <stop offset="100%" stop-color="#ffb35c" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <path class="orr-ticks" d=""/>
-            <g class="orr-orbits"></g>
-            <g class="orr-core" transform="translate(500 280)">
-              <g class="orr-hole">
-                <circle r="125" fill="url(#orr-lens)"/>
-                <g transform="rotate(-14)" fill="none">
-                  <path class="orr-disk" d="M -100 0 A 100 24 0 0 1 100 0" stroke="#ffb35c" stroke-width="7" opacity="0.32"/>
-                  <path d="M -82 0 A 82 19 0 0 1 82 0" stroke="#ffe3b3" stroke-width="1.6" opacity="0.45"/>
-                </g>
-                <path d="M -64 -6 A 64 64 0 0 1 64 -6" fill="none" stroke="#ffcf8a" stroke-width="2.2" opacity="0.4"/>
-                <circle r="54" fill="none" stroke="#ffb35c" stroke-width="7" opacity="0.18"/>
-                <circle r="50.5" fill="none" stroke="#ffe3b3" stroke-width="1.4" opacity="0.85"/>
-                <circle r="49.5" fill="#000"/>
-                <g transform="rotate(-14)" fill="none">
-                  <path class="orr-disk" d="M 100 0 A 100 24 0 0 1 -100 0" stroke="#ffb35c" stroke-width="7" opacity="0.6"/>
-                  <path d="M 82 0 A 82 19 0 0 1 -82 0" stroke="#ffe3b3" stroke-width="1.6" opacity="0.85"/>
-                </g>
-              </g>
-              <g class="orr-wire" opacity="0"></g>
-              <g class="orr-saturn" opacity="0">
-                <circle r="135" fill="url(#orr-halo)"/>
-                <g transform="rotate(-14)">
-                  <path d="M -104 0 A 104 30 0 0 1 104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.35"/>
-                  <path d="M -92 0 A 92 26.5 0 0 1 92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.2"/>
-                  <path d="M -78 0 A 78 22.5 0 0 1 78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.3"/>
-                </g>
-                <circle r="52" fill="url(#orr-sat-body)"/>
-                <g transform="rotate(-14)" opacity="0.28" fill="none" stroke="#f2ead9" stroke-width="1.2">
-                  <path d="M -50 -12 Q 0 0 50 -12"/>
-                  <path d="M -46 14 Q 0 26 46 14"/>
-                </g>
-                <circle r="52" fill="url(#orr-sat-shade)"/>
-                <circle r="51.5" fill="none" stroke="#f2ead9" stroke-width="1" opacity="0.4"/>
-                <g transform="rotate(-14)">
-                  <path d="M 104 0 A 104 30 0 0 1 -104 0" fill="none" stroke="#e8c887" stroke-width="2.2" opacity="0.8"/>
-                  <path d="M 92 0 A 92 26.5 0 0 1 -92 0" fill="none" stroke="#c9a24b" stroke-width="5" opacity="0.45"/>
-                  <path d="M 78 0 A 78 22.5 0 0 1 -78 0" fill="none" stroke="#e8c887" stroke-width="1.6" opacity="0.65"/>
-                </g>
-            
-              </g>
-            </g>
-            <g class="orr-bodies"></g>
-            <text class="orr-label" visibility="hidden"></text>
-          </svg>
-          <button class="orr-void" type="button" aria-pressed="false" aria-label="Fill the void"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.6"/><ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-14 12 12)"/></svg></button>
-          <button class="orr-pause" type="button" aria-pressed="false" aria-label="Stop the clockwork"><svg class="orr-glass orr-glass--run" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path class="orr-frame" d="M4 2h16M4 30h16M6 2c0 8 6 10 6 14s-6 6-6 14M18 2c0 8-6 10-6 14s6 6 6 14"/><path class="orr-sand" d="M8.2 7h7.6c-.8 3-3.8 5-3.8 7.5C12 12 9 10 8.2 7z"/><path class="orr-sand" d="M7.4 28.6c.6-3 2.6-4.6 4.6-5 2 .4 4 2 4.6 5z"/><path class="orr-stream" d="M12 15v12"/></svg><svg class="orr-glass orr-glass--broke" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path class="orr-frame" d="M4 2h16M4 30h16M6 2c0 8 6 10 6 14M18 2c0 8-6 10-6 13.4M12 18.6c0 2.4 6 4.6 6 11.4M6 30c0-5 2.6-7.6 4.4-9.6"/><path class="orr-frame" d="M10 15.2l2.4 1.6-1.6 1.4 2.2 1.2"/><path class="orr-sand" d="M8.6 7.5h6.8c-.8 2.4-2.6 3.6-3.4 5.4-.8-1.8-2.6-3-3.4-5.4z"/><path class="orr-sand" d="M1 30.6c2.4-1.6 5-2 8-1.4 1.6.4 2.8 1 4 1.4z"/><circle class="orr-sand" cx="15.5" cy="29.4" r=".7"/><circle class="orr-sand" cx="18.6" cy="30.2" r=".6"/><path class="orr-shard" d="M19.5 24.5l2 1.2-1.4.8zM20.6 20.4l1.8-.6-.4 1.6z"/></svg></button>
-        </figure>
-        <div class="orr-plate" hidden aria-hidden="true">
-          <span class="orr-swatch"></span>
-          <div class="orr-copy">
-            <p class="orr-tag">&nbsp;</p>
-            <p class="orr-title">Da&rsquo;at</p>
-            <p class="orr-line">(Intentionally left blank. Defining Da&rsquo;at makes a better exercise for the viewer than a job for impotent words.)</p>
-          </div>
-          <a class="orr-go" href="#work" tabindex="-1" hidden>Go there</a>
-        </div>
-        <ol class="orr-index">
-          <li class="orr-has-also" data-c="#e8c887" data-s="19" data-look="reel" data-more="The series" style="--orr-c:#e8c887">
-            <a href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener"><span class="orr-name">Videos</span> <span class="orr-sub"><span class="orr-kind">Sixty-nine cuts.</span> <span class="orr-line-i">Esoteric machinery, carried to a layperson in three minutes.</span></span></a>
-            <!-- A moon of Videos, not a body of its own (2026-12-10): the second
-                 channel's page. orrery.js reads only the first link in each
-                 li, so this one rides along without a planet. -->
-            <a class="orr-also" href="golem" style="--orr-c:#9db8ff"><span class="orr-name">Golem</span> <span class="orr-sub"><span class="orr-kind">The second channel.</span> <span class="orr-line-i">An android golem reads the scripts aloud. She has opinions about them.</span></span></a>
-          </li>
-          <li data-c="#6f9ac4" data-s="15" data-look="pulse" data-more="The measurements" style="--orr-c:#6f9ac4">
-            <a href="exodus"><span class="orr-name">Project Exodus</span> <span class="orr-sub"><span class="orr-kind">In the studio.</span> <span class="orr-line-i">Tapes and exercises toward gnosis.</span></span></a>
-          </li>
-          <li data-c="#c9a24b" data-s="17" data-look="strata" data-more="The argument" style="--orr-c:#c9a24b">
-            <a href="non-nominalism"><span class="orr-name">Non-Nominalism</span> <span class="orr-sub"><span class="orr-kind">An argument.</span> <span class="orr-line-i">Dig under the names. Then climb past them.</span></span></a>
-          </li>
-          <li data-c="#b8402e" data-s="14" data-look="redacted" data-more="The folders" style="--orr-c:#b8402e">
-            <a href="exit-interview"><span class="orr-name">Between Great Works</span> <span class="orr-sub"><span class="orr-kind">Two novels.</span> <span class="orr-line-i">Two folders, mostly redacted.</span></span></a>
-          </li>
-          <li data-c="#7fae55" data-s="12" data-look="crescent" data-more="The poems" style="--orr-c:#7fae55">
-            <a href="poetry"><span class="orr-name">Poetry</span> <span class="orr-sub"><span class="orr-kind">Seventy-two poems.</span> <span class="orr-line-i">Written before Da&rsquo;at, left as written.</span></span></a>
-          </li>
-          <li data-c="#c9703f" data-s="13" data-look="spiral" data-more="The orbits" style="--orr-c:#c9703f">
-            <a href="synchromesh"><span class="orr-name">Synchromesh</span> <span class="orr-sub"><span class="orr-kind">An intellectual ancestry.</span> <span class="orr-line-i">Every link in the chain, and every book on the shelf.</span></span></a>
-          </li>
-          <li data-c="#ff7060" data-s="11" data-look="lumpy" data-more="The quotes" style="--orr-c:#ff7060">
-            <a href="horrible-ideas"><span class="orr-name">Horrible Ideas</span> <span class="orr-sub"><span class="orr-kind">Free to reuse.</span> <span class="orr-line-i">Real lines. Pin the blame on Da&rsquo;at Data.</span></span></a>
-          </li>
-          <li data-c="#a58bd6" data-s="9" data-look="flipped" data-more="Draw one" style="--orr-c:#a58bd6">
-            <a href="thoughts"><span class="orr-name">Thought of the Day</span> <span class="orr-sub"><span class="orr-kind">One a day.</span> <span class="orr-line-i">Down the Tree, one sefirah at a time.</span></span></a>
-          </li>
-          <li data-c="#5fb3a8" data-s="12" data-look="gear" data-more="The plugins" style="--orr-c:#5fb3a8">
-            <a href="techne"><span class="orr-name">Techne</span> <span class="orr-sub"><span class="orr-kind">Obsidian plugins.</span> <span class="orr-line-i">Free tools, open sourcing heaven.</span></span></a>
-          </li>
-          <li data-c="#d8ab3f" data-s="11" data-look="eleven" data-more="The converter" style="--orr-c:#d8ab3f">
-            <a href="eleven-days"><span class="orr-name">Eleven Days</span> <span class="orr-sub"><span class="orr-kind">One date, eleven calendars.</span> <span class="orr-line-i">Today, eleven ways.</span></span></a>
-          </li>
-          <li data-c="#d6e2f0" data-s="10" data-look="ice" data-more="The papers" style="--orr-c:#d6e2f0">
-            <a href="academia"><span class="orr-name">Academia</span> <span class="orr-sub"><span class="orr-kind">Papers.</span> <span class="orr-line-i">Explainable AI and human-AI teaming.</span></span></a>
-          </li>
-        </ol>
-      </div>
+    <h1 class="thesis" id="thesis">
+      <span class="line on"><b>Nothing &ldquo;is&rdquo; what it seems.</b></span>
+      <span class="line"><b>No word &ldquo;is&rdquo; ever what it means.</b></span>
+      <span class="line"><b>Reality &ldquo;is&rdquo; a seven-letter word,</b><em>and on the seventh, a day for rest and contemplation.</em></span>
+    </h1>
+
+    <div class="bodies" id="bodies"><a class="body hidden" id="pit" href="legacy" aria-label="Da&rsquo;at: the old hub"></a></div>
+    <div class="call" id="call" aria-hidden="true"><span class="ring"></span><span class="stem"></span><span class="card"><b></b><i></i></span></div>
+
+    <a class="more" href="#orientation">Orientation</a>
+
+    <ol class="index" id="index">
+      <li class="dir">Satire</li>
+      <li><a href="transcripture" data-slug="transcripture" data-c="#e0c98a" data-s="1.0" data-kind="Every word, bound.">Transcripture</a></li>
+      <li class="moon"><a href="golem" data-slug="golem" data-c="#5f7fe6" data-s=".42" data-moon="transcripture" data-kind="A second channel. She has opinions.">Golem</a></li>
+      <li><a href="poetry" data-slug="poetry" data-c="#7fae55" data-s=".9" data-kind="Written before Da&rsquo;at, left as written.">Poetry</a></li>
+      <li><a href="exit-interview" data-slug="exit-interview" data-c="#b8402e" data-s="1.05" data-kind="Two folders, mostly redacted.">Between Great Works</a></li>
+      <li><a href="horrible-ideas" data-slug="horrible-ideas" data-c="#ff7060" data-s=".8" data-kind="Real lines. Pin the blame on Da&rsquo;at Data.">Horrible Ideas</a></li>
+      <li><a href="thoughts" data-slug="thoughts" data-c="#a58bd6" data-s=".7" data-kind="Down the Tree, one sefirah at a time.">Thought of the Day</a></li>
+      <li class="dir">Serious</li>
+      <li><a href="academia" data-slug="academia" data-c="#d6e2f0" data-s=".75" data-kind="Explainable AI and human-AI teaming.">Academia</a></li>
+      <li><a href="techne" data-slug="techne" data-c="#5fb3a8" data-s=".9" data-kind="Free tools, open sourcing heaven.">Techne</a></li>
+      <li><a href="non-nominalism" data-slug="non-nominalism" data-c="#c9a24b" data-s="1.3" data-kind="Dig under the names. Then climb past them.">Non-Nominalism</a></li>
+      <li><a href="exodus" data-slug="exodus" data-c="#6f9ac4" data-s="1.15" data-kind="Tapes and exercises toward gnosis.">Project Exodus</a></li>
+      <li><a href="eleven-days" data-slug="eleven-days" data-c="#d8ab3f" data-s=".85" data-kind="Today, eleven ways.">Eleven Days</a></li>
+      <li><a href="synchromesh" data-slug="synchromesh" data-c="#c9703f" data-s="1.0" data-kind="Every link in the chain.">Synchromesh</a></li>
+    </ol>
+
   </div>
-</header>
+</div>
 
-<div class="wrap">
+<section class="below" id="orientation">
+  <div class="lede">
+    <p class="eyebrow">Orientation</p>
+    <h2>Whatever you came here to know will know you back.</h2>
+    <p>Da&rsquo;at Data runs a workshop on gnosis: videos, audio tapes, arguments, novels and tools. The esoteric, made exoteric, for you to take back in.</p>
+    <p>Satire on the surface; load-bearing ideas underneath. <em>Nothing here sells anything other than your loosh. Yet.</em></p>
+    <p class="fine">Products under development.<a href="exodus" aria-label="See Project Exodus">*</a> Open to consulting and job offers.<a href="academia" aria-label="See Academia">**</a></p>
+    <p class="fine"><a href="exodus">* Audio tapes, in the works: see Project Exodus.</a></p>
+    <p class="fine"><a href="academia">** See Academia.</a></p>
+  </div>
 
-  <!-- THE MAP, as a file explorer: serious vs satire, then career vs hobby.
-       Native <details>, so the folders open and close with no script. -->
-  <section id="map" class="fx" aria-label="How the work sorts">
-    <div class="fx-window">
-      <div class="fx-bar"><button class="fx-dots" type="button" aria-pressed="false" aria-label="Show hidden files"><i></i><i></i><i></i></button><span class="fx-path">Da&rsquo;at Data Dot Net /</span></div>
-      <div class="fx-head" aria-hidden="true"><span>Name</span><span>Kind</span></div>
-      <div class="fx-body">
-        <ul class="fx-files"><li class="fx-dotfile" hidden><a href="https://discord.gg/JY2Zbk7RyS" target="_blank" rel="noopener" style="--orr-c:#d8ab3f"><span class="fx-name">.kallisti</span><span class="fx-kind">Golden apple</span></a></li></ul>
-        <details open><summary><span class="fx-ico" aria-hidden="true"></span>Serious</summary>
-          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Career</summary>
-            <ul class="fx-files"><li><a href="academia" style="--orr-c:#d6e2f0"><span class="fx-name">Academia</span><span class="fx-kind">Papers</span></a></li><li><a href="techne" style="--orr-c:#5fb3a8"><span class="fx-name">Techne</span><span class="fx-kind">Plugins</span></a></li></ul>
-          </details>
-          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Hobby</summary>
-            <ul class="fx-files"><li><a href="non-nominalism" style="--orr-c:#c9a24b"><span class="fx-name">Non-Nominalism</span><span class="fx-kind">Argument</span></a></li><li><a href="exodus" style="--orr-c:#6f9ac4"><span class="fx-name">Project Exodus</span><span class="fx-kind">Audio</span></a></li><li><a href="eleven-days" style="--orr-c:#d8ab3f"><span class="fx-name">Eleven Days</span><span class="fx-kind">Calendars</span></a></li><li><a href="poetry" style="--orr-c:#7fae55"><span class="fx-name">Poetry</span><span class="fx-kind">Poems</span></a></li><li><a href="synchromesh" style="--orr-c:#c9703f"><span class="fx-name">Synchromesh</span><span class="fx-kind">Ancestry</span></a></li></ul>
-          </details>
-        </details>
-        <details open><summary><span class="fx-ico" aria-hidden="true"></span>Satire</summary>
-          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Long cons</summary>
-            <ul class="fx-files"><li><a href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener" style="--orr-c:#e8c887"><span class="fx-name">Videos</span><span class="fx-kind">Video</span></a></li><li><a href="golem" style="--orr-c:#9db8ff"><span class="fx-name">Golem</span><span class="fx-kind">Video</span></a></li><li><a href="exit-interview" style="--orr-c:#b8402e"><span class="fx-name">Between Great Works</span><span class="fx-kind">Novels</span></a></li></ul>
-          </details>
-          <details open><summary><span class="fx-ico" aria-hidden="true"></span>Short cons</summary>
-            <ul class="fx-files"><li><a href="horrible-ideas" style="--orr-c:#ff7060"><span class="fx-name">Horrible Ideas</span><span class="fx-kind">Quotes</span></a></li><li><a href="thoughts" style="--orr-c:#a58bd6"><span class="fx-name">Thought of the Day</span><span class="fx-kind">Daily</span></a></li></ul>
-          </details>
-        </details>
-      </div>
-      <div class="fx-status"><span class="fx-count" aria-live="polite">11 items</span><span class="fx-hunt" role="img" aria-label="Hidden things found: 0 of 3"><i data-slot="saturn">&middot;</i><i data-slot="rogue">&middot;</i><i data-slot="kallisti">&middot;</i></span></div>
+  <!-- How the work sorts: satire leads, serious follows; the legend above carries the same split. -->
+  <div class="dirs">
+    <div class="dir">
+      <h3>Satire</h3>
+      <ul>
+        <li><a href="transcripture"><b>Transcripture</b><span>Every word, bound.</span></a></li>
+        <li><a href="golem"><b>Golem</b><span>A second channel. She has opinions.</span></a></li>
+        <li><a href="poetry"><b>Poetry</b><span>Written before Da&rsquo;at, left as written.</span></a></li>
+        <li><a href="exit-interview"><b>Between Great Works</b><span>Two folders, mostly redacted.</span></a></li>
+        <li><a href="horrible-ideas"><b>Horrible Ideas</b><span>Real lines. Pin the blame on Da&rsquo;at Data.</span></a></li>
+        <li><a href="thoughts"><b>Thought of the Day</b><span>Down the Tree, one sefirah at a time.</span></a></li>
+      </ul>
     </div>
-    <p class="fx-hint" aria-live="polite"></p>
-  </section>
+    <div class="dir">
+      <h3>Serious</h3>
+      <ul>
+        <li><a href="academia"><b>Academia</b><span>Explainable AI and human-AI teaming.</span></a></li>
+        <li><a href="techne"><b>Techne</b><span>Free tools, open sourcing heaven.</span></a></li>
+        <li><a href="non-nominalism"><b>Non-Nominalism</b><span>Dig under the names. Then climb past them.</span></a></li>
+        <li><a href="exodus"><b>Project Exodus</b><span>Tapes and exercises toward gnosis.</span></a></li>
+        <li><a href="eleven-days"><b>Eleven Days</b><span>Today, eleven ways.</span></a></li>
+        <li><a href="synchromesh"><b>Synchromesh</b><span>Every link in the chain.</span></a></li>
+      </ul>
+    </div>
+  </div>
 
-  <section id="follow">
-    <div class="section-heading">
-      <h2>Catch the next one</h2>
-      <p>Nothing here sells anything other than your loosh. Two ways to see what lands when it lands.</p>
+  <div class="reach">
+    <div>
+      <h3>The Discord</h3>
+      <p>Research threads and working notes, in one low-noise server. No debate arena, no crisis line.</p>
+      <p><a href="https://discord.gg/JY2Zbk7RyS" target="_blank" rel="noopener">Da&rsquo;at Data on Discord</a></p>
     </div>
-    <div class="panel-grid">
-      <div class="panel">
-        <h3>The Discord</h3>
-        <p>Research threads and working notes, in one low-noise server. No debate arena, no
-          crisis line.</p>
-        <!-- An 88×31 button in our own palette, the one piece of net-art
-             furniture the early web never did without. Ours carries our own
-             planet rather than a borrowed badge. -->
-        <div class="badge-row">
-          <a class="button88" href="https://discord.gg/JY2Zbk7RyS" target="_blank" rel="noopener">
-            <svg class="sat" aria-hidden="true"><use href="assets/planet-sprite.svg#sat-smile"/></svg><span>Da&rsquo;at Data<br>on Discord</span>
-          </a>
-        </div>
-      </div>
-      <div class="panel">
-        <h3>By email</h3>
-        <!--
-          NO SIGNUP FORM HERE, ON PURPOSE (2026-10-31).
-          The page previously carried a form posting to mailto:hello@example.com.
-          That address never existed, and a mailto form action fails silently in
-          most browsers — the visitor sees a submit, and nothing stores the
-          address. A plain mailto: link tells the truth about what happens.
-          Wire a real provider before showing a form again: docs/funnel/NEWSLETTER-PIPELINE.md
-          holds the comparison, and its working lean reads Buttondown.
-          Canonical address: docs/website/INFRASTRUCTURE.md → Canonical links.
-        -->
-        <p>No list exists yet. Write to the address below and I add you to the first one.</p>
-        <p><a class="address" href="mailto:contact@daatdata.net">contact@daatdata.net</a></p>
-      </div>
+    <div>
+      <h3>By email</h3>
+      <!-- No signup form, on purpose: no list provider stands behind one yet. A plain
+           mailto link tells the truth about what happens. -->
+      <p>No list exists yet. Write to the address below and I add you to the first one.</p>
+      <p><a href="mailto:contact@daatdata.net">contact@daatdata.net</a></p>
     </div>
-  </section>
+    <div>
+      <h3>Elsewhere</h3>
+      <ul>
+        <li><a href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href="golem">Golem</a></li>
+        <li><a href="https://www.tiktok.com/@DaatData" target="_blank" rel="noopener">TikTok</a></li>
+        <li><a href="https://www.instagram.com/DaatData" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://x.com/DaatData" target="_blank" rel="noopener">X</a></li>
+        <li><a href="https://www.threads.com/@DaatData" target="_blank" rel="noopener">Threads</a></li>
+      </ul>
+    </div>
+  </div>
 
-  <section id="connect">
-    <div class="section-heading">
-      <h2>Elsewhere</h2>
-      <p>Satire on the surface; load-bearing ideas underneath.</p>
-    </div>
-    <!-- Handles originally sourced from the ClipPipeline repo (pipeline/analysis_engine.py
-         and assembly/titles.py, updated 2026-07-14). On 2026-07-19 the owner's live
-         YouTube bio confirmed: TikTok @DaatData, Instagram DaatData, X x.com/DaatData
-         (no "h" — corrected here from the earlier DaathData guess), YouTube @DaatData.
-         Threads corrected 2026-07-25: the owner changed that handle, so it now reads
-         threads.com/@daatdata — no "h", and the .com TLD. The old threads.net/@daathdata
-         only 301s to a dead handle. Linktree (linktr.ee/DaathData) and the destination
-         Gmail keep the "h" and are the last two that do; neither gets linked here, since
-         the Discord funnel stays primary.
-         Canonical table for all of these: docs/website/INFRASTRUCTURE.md → Canonical links. -->
-    <div class="social-row">
-      <a class="social-link" href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>YouTube</span></a>
-      <a class="social-link" href="golem"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>Golem</span></a>
-      <a class="social-link" href="https://www.tiktok.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-tiktok"/></svg><span>TikTok</span></a>
-      <a class="social-link" href="https://www.instagram.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-instagram"/></svg><span>Instagram</span></a>
-      <a class="social-link" href="https://x.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-x"/></svg><span>X</span></a>
-      <a class="social-link" href="https://www.threads.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-threads"/></svg><span>Threads</span></a>
-    </div>
-  </section>
-
-  <footer>
-    <div class="social-row">
-      <a class="social-link" href="https://www.youtube.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>YouTube</span></a>
-      <a class="social-link" href="golem"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-youtube"/></svg><span>Golem</span></a>
-      <a class="social-link" href="https://www.tiktok.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-tiktok"/></svg><span>TikTok</span></a>
-      <a class="social-link" href="https://www.instagram.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-instagram"/></svg><span>Instagram</span></a>
-      <a class="social-link" href="https://x.com/DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-x"/></svg><span>X</span></a>
-      <a class="social-link" href="https://www.threads.com/@DaatData" target="_blank" rel="noopener"><svg class="social-ico" aria-hidden="true"><use href="assets/social-sprite.svg#soc-threads"/></svg><span>Threads</span></a>
-    </div>
+  <footer class="foot">
+    <nav aria-label="More">
+      <a href="contact">Contact</a>
+      <a href="faq">FAQ</a>
+      <a href="patronage">Patronage</a>
+      <a href="privacy">Privacy</a>
+    </nav>
     <!-- PROTECTED COPY. Do not edit, reword, shorten or remove this
          disclaimer. Any change to it goes through the owner, and through
-         counsel; the standing note on its status lives in this repository's
-         business docs, which stay private, rather than here in a comment
-         that ships to the public web directly above the wording it
-         describes. -->
+         counsel. -->
     <p class="disclaimer">
       Da&rsquo;at Data offers coaching and consulting services only. It does not provide therapy,
       counseling, or medical or mental-health treatment, and it does not diagnose or treat any
@@ -465,10 +350,770 @@
     </p>
     <p class="copyline">&copy; 2026 Da&rsquo;at Data.</p>
   </footer>
+</section>
 
-</div>
+<div class="nogl" id="nogl">This prototype needs WebGL, and this browser declined to start it.</div>
 
-<script src="assets/orrery.js?v=6b3af562"></script>
-<script src="assets/chime.js"></script>
+<script id="vs" type="x-shader/x-vertex">
+attribute vec2 p;
+void main() { gl_Position = vec4(p, 0.0, 1.0); }
+</script>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+
+uniform vec2  uRes;
+uniform float uTime, uNow, uFlow, uGlitch, uFade, uFlare;
+uniform int   uMode;            // 0 fibre, 1 system
+uniform vec3  uRo, uFwd, uRight, uUp;
+uniform float uTanF, uShift, uShiftY;
+uniform float uHole, uCore, uSat;
+uniform vec4  uPl[13];          // system: xyz centre, w radius.  fibre: xy screen, w radius
+uniform vec3  uPlCol[13];
+uniform float uHasMap[13];
+uniform float uHover;
+uniform sampler2D uSky, uMap;
+uniform float uHasSky;
+uniform vec2  uMouse;
+
+const float RIN = 2.8;
+const float ROUT = 8.6;
+const float PI = 3.14159265;
+
+float hash(vec3 p) {
+  p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x),
+                 mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                 mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) {
+  float a = 0.5, s = 0.0;
+  for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; }
+  return s;
+}
+
+/* One surface for both scales: an electron in the fibre, a planet in the system. */
+vec3 surface(vec3 n, float idx, vec3 base, float has) {
+  if (has > 0.5) {
+    float lon = fract(atan(n.z, n.x) / (2.0 * PI) + 0.5 + uTime * 0.01 * (1.0 + idx * 0.13));
+    float lat = acos(clamp(n.y, -1.0, 1.0)) / PI;
+    vec2 cell = vec2(mod(idx, 4.0), floor(idx / 4.0));
+    vec2 st = (cell + clamp(vec2(lon, lat), 0.006, 0.994)) / vec2(4.0, 4.0);
+    return texture2D(uMap, st).rgb;
+  }
+  float bands = fbm(vec3(n.x * 1.3, n.y * 7.0 + idx * 3.7, n.z * 1.3) + idx);
+  float spots = noise(n * 5.0 + idx * 9.0);
+  return base * (0.55 + 0.75 * bands) * (0.85 + 0.3 * spots);
+}
+
+vec3 stars(vec3 d) {
+  vec3 c = vec3(0.0);
+  for (int l = 0; l < 3; l++) {
+    float sc = 60.0 + 70.0 * float(l);
+    vec3 q = d * sc;
+    vec3 id = floor(q);
+    vec3 f = fract(q) - 0.5;
+    float h = hash(id + float(l) * 13.0);
+    vec3 off = vec3(hash(id + 3.1), hash(id + 7.7), hash(id + 11.3)) - 0.5;
+    float dist = length(f - off * 0.6);
+    float b = step(0.86, h) * smoothstep(0.12, 0.0, dist) * (0.4 + 2.2 * fract(h * 53.0));
+    c += b * mix(vec3(1.0, 0.86, 0.66), vec3(0.72, 0.84, 1.0), fract(h * 91.0));
+  }
+  return c;
+}
+
+vec3 sky(vec3 d) {
+  if (uHasSky > 0.5) {
+    vec2 st = vec2(atan(d.z, d.x) / (2.0 * PI) + 0.5, acos(clamp(d.y, -1.0, 1.0)) / PI);
+    return texture2D(uSky, st).rgb;
+  }
+  vec3 ax = normalize(vec3(0.35, 0.86, 0.2));
+  float band = exp(-pow(dot(d, ax) * 2.6, 2.0));
+  float n = fbm(d * 2.2 + 4.0);
+  float n2 = fbm(d * 5.0 + n * 2.0);
+  vec3 neb = vec3(0.13, 0.17, 0.25) * pow(n, 3.0) * 2.4 * (0.25 + band)
+           + vec3(0.10, 0.20, 0.26) * pow(n2, 4.0) * 1.6 * band
+           + vec3(0.12, 0.09, 0.19) * pow(fbm(d * 3.1 - 2.0), 5.0) * 2.0;
+  neb *= 1.0 - 0.4 * smoothstep(0.42, 0.62, n2) * band;
+  return neb * 0.3 + stars(d) * (0.6 + band * 0.7);
+}
+
+/* Gas, not grooves: soft filaments sheared by the spin. Differential rotation would wind any
+   pattern into rings within seconds, so two copies run half a cycle apart and cross-fade. */
+float gas(float rr, float ang, float ph, float seed) {
+  float a2 = ang + ph * 3.4 * pow(rr, -1.5);
+  float n = fbm(vec3(rr * 1.5, cos(a2) * 1.7, sin(a2) * 1.7) + seed);
+  return n;
+}
+vec4 disk(vec3 q, vec3 v) {
+  float rr = length(q.xz);
+  float ang = atan(q.z, q.x) + uTime * 0.22;
+  const float P = 7.0;
+  float c1 = fract(uTime / P), c2 = fract(uTime / P + 0.5);
+  float n = mix(gas(rr, ang, (c1 - 0.5) * P, 0.0), gas(rr, ang, (c2 - 0.5) * P, 31.0), abs(2.0 * c1 - 1.0));
+  float fil = pow(1.0 - abs(2.0 * n - 1.0), 2.5);                // bright threads along the flow
+  float u = (rr - RIN) / (ROUT - RIN);
+  float temp = pow(RIN / rr, 1.1);
+  float edge = smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.45, u);
+  vec3 vel = normalize(vec3(-q.z, 0.0, q.x));
+  float dop = 1.0 / (1.0 - 0.5 * sqrt(RIN / rr) * dot(vel, -normalize(v)));
+  float I = temp * edge * (0.10 + 0.45 * n * n + 0.8 * fil * fil) * pow(dop, 2.2);
+  vec3 hot = mix(vec3(0.25, 0.55, 1.0), vec3(1.0, 0.98, 0.95), smoothstep(0.0, 0.2, u));
+  hot = mix(hot, vec3(1.0, 0.80, 0.52), smoothstep(0.18, 0.5, u));          // a pale gold eases white into orange
+  hot = mix(hot, vec3(1.0, 0.36, 0.07) * 1.5, smoothstep(0.36, 0.85, u));
+  return vec4(hot * I * (1.0 + 2.2 * smoothstep(0.12, 0.0, u)), clamp(I * 2.2, 0.0, 0.96));
+}
+
+vec3 planet(vec3 hit, vec3 c, float rad, vec3 base, vec3 d, float idx, float has) {
+  vec3 n = (hit - c) / rad;
+  vec3 ld = normalize(-c + vec3(0.0, 1.2, 0.0));
+  float diff = max(dot(n, ld), 0.0);
+  vec3 alb = surface(n, idx, base, has);
+  float rim = pow(1.0 - max(dot(n, -d), 0.0), 3.0);
+  float fill = 0.5 + 0.5 * dot(n, normalize(-d + vec3(0.0, 0.5, 0.0)));
+  vec3 lit = alb * (0.03 + 0.2 * fill * fill + 1.45 * diff * vec3(1.0, 0.93, 0.84));
+  lit += mix(base, vec3(0.8, 0.9, 1.0), 0.5) * rim * (0.1 + 0.7 * diff);
+  // each body breathes on its own clock: mostly steady, now and then a slow swell, like one bulb on a string
+  float slot = uNow * 0.45 + idx * 0.37;
+  float swell = step(0.78, hash(vec3(floor(slot), idx, 5.0))) * pow(sin(PI * fract(slot)), 2.0);
+  lit *= 1.0 + 0.03 * sin(uNow * 1.3 + idx * 2.1) + 0.4 * swell;
+  lit += mix(base, vec3(1.0), 0.3) * (0.25 * rim + 0.05) * swell;
+  lit = mix(vec3(dot(lit, vec3(0.3, 0.59, 0.11))) * 1.15, lit, uSat);
+  if (abs(uHover - idx) < 0.5) lit += vec3(0.9, 0.95, 1.0) * rim * 0.55;
+  return lit;
+}
+
+/* Faint streaks running out from the hole: the same mapping as the fibre, so the fall never quite stops. */
+vec3 drift(vec2 uv) {
+  vec2 c = uv - vec2(uShift, uShiftY);
+  float r = length(c) + 0.001, a = atan(c.y, c.x);
+  float o = 0.0;
+  for (int l = 0; l < 2; l++) {
+    float fl = float(l);
+    vec2 g = vec2(a / (2.0 * PI) * (64.0 + 40.0 * fl), log(r) * (3.2 + fl) - uTime * (1.5 + 0.8 * fl));
+    vec2 f = fract(g);
+    float h = hash(vec3(floor(g), fl + 4.0));
+    float head = smoothstep(0.35, 0.92, f.y) * smoothstep(1.0, 0.94, f.y);
+    o += step(0.94, h) * smoothstep(0.03, 0.0, abs(f.x - 0.2 - fract(h * 91.0) * 0.6)) * head * head * (0.4 + 0.6 * fract(h * 37.0));
+  }
+  return vec3(0.6, 0.82, 1.0) * o * 0.55 * smoothstep(0.22, 0.7, r);
+}
+
+vec3 systemScene(vec2 uv) {
+  vec3 rd = normalize(uFwd + (uv.x - uShift) * uTanF * uRight + (uv.y - uShiftY) * uTanF * uUp);
+  vec3 p = uRo, v = rd;
+  vec3 hv = cross(p, v);
+  float h2 = dot(hv, hv);
+  vec3 col = vec3(0.0);
+  float crossings = 0.0;
+  float trans = 1.0, b = sqrt(h2);   // impact parameter: light inside 2.6 never comes back
+  float bc = 2.6 * (1.0 + 0.007 * sin(uNow * 3.1) + 0.003 * sin(uNow * 8.3));
+  float graze = smoothstep(bc + 0.04, bc + 0.5, b);   // light that skims the hole samples the disk as noise: fade it out
+
+  for (int i = 0; i < 80; i++) {
+    float r2 = dot(p, p);
+    float r = sqrt(r2);
+    if (r < 1.0) { trans = 0.0; break; }
+    float dt = clamp(0.13 * r, 0.04, 4.0);
+    vec3 a = -1.5 * h2 * p / (r2 * r2 * r);
+    vec3 v2 = v + a * dt;
+    vec3 p2 = p + v2 * dt;
+    if (p.y * p2.y < 0.0) {
+      vec3 q = mix(p, p2, p.y / (p.y - p2.y));
+      float rr = length(q.xz);
+      if (rr > RIN && rr < ROUT && crossings < 1.5) {   // two images of the disk; later ones only alias
+        crossings += 1.0;
+        vec4 dc = disk(q, v2);
+        if (dot(p, v) > 0.0) dc *= graze;   // only light that has already swung past the hole
+        col += trans * dc.rgb;
+        trans *= 1.0 - dc.a;
+      }
+    }
+    if (trans < 0.01) break;
+    p = p2; v = v2;
+    if (r > 75.0 && dot(p, v) > 0.0) break;
+  }
+
+  float thrum = 0.85 + 0.15 * sin(uNow * 3.1 + 1.0);
+  if (b < bc) trans = 0.0;
+  col += trans * (sky(normalize(v)) * smoothstep(bc, bc + 0.25, b) + drift(uv));
+  col += smoothstep(0.6, 1.0, trans) * vec3(0.55, 0.78, 1.0) * thrum * (exp(-pow((b - bc - 0.13) / 0.12, 2.0)) * 0.8 + 0.06 * exp(-(b - bc) / 0.9));
+
+  // the twelve: straight rays, so each one stays a true, sharp sphere. In front of the hole they
+  // cover it; behind it, the disk and the shadow cover them.
+  float tHole = max(dot(-uRo, rd), 0.0);
+  float px = 3.0 * uTanF / uRes.y;
+  float best = 1e9;
+  for (int k = 0; k < 12; k++) {
+    vec3 oc = uRo - uPl[k].xyz;
+    float bq = dot(oc, rd);
+    float d2 = dot(oc, oc) - bq * bq;
+    float rad = uPl[k].w;
+    if (d2 < rad * rad && -bq > 0.0) {
+      float t = -bq - sqrt(rad * rad - d2);
+      if (t < best) {
+        best = t;
+        float aa = smoothstep(rad, rad - px * t, sqrt(d2));
+        vec3 pc = planet(uRo + rd * t, uPl[k].xyz, rad, uPlCol[k], rd, float(k), uHasMap[k]);
+        col = mix(col, pc, aa * (t < tHole ? 1.0 : trans));
+      }
+    }
+  }
+  return col;
+}
+
+vec3 fibre(vec2 uv) {
+  vec2 cen = vec2(uShift, uShiftY) + uMouse * 0.06;
+  vec2 c = uv - cen;
+  float r = length(c);
+  float a = atan(c.y, c.x);
+  float k = uCore / 0.74;
+  float rl = max(r - 0.7 * uHole * uHole / max(r, 0.002), 0.002);   // the pit bends the tunnel around itself
+  float z = 0.42 / rl * k + uFlow;
+  vec3 q = vec3(cos(a) * 1.35, sin(a) * 1.35, z * 0.55);
+  float n = fbm(q);
+  float n2 = fbm(q * 2.3 + n * 1.5 + 7.0);
+  float fil = pow(1.0 - abs(2.0 * n2 - 1.0), 6.0);
+  float depth = smoothstep(0.02, 0.5, r / k);
+  vec3 cool = vec3(0.16, 0.42, 0.85), white = vec3(0.82, 0.93, 1.0), gold = vec3(0.92, 0.68, 0.30);
+  vec3 col = cool * pow(n, 2.2) * 0.9 * depth;
+  col += mix(white, gold, smoothstep(0.35, 0.7, n)) * fil * (0.25 + 0.9 * depth);
+  col += vec3(0.30, 0.12, 0.42) * pow(n2, 3.0) * 1.1 * depth;
+
+  // glass: the core wall
+  float wall = smoothstep(uCore - 0.02, uCore, r);
+  col *= 1.0 - 0.9 * wall;
+  col += white * 0.5 * exp(-pow((r - uCore) / 0.006, 2.0)) * (0.5 + 0.5 * sin(a * 3.0 + uNow * 0.4));
+
+  // hints of the twelve: motes, nothing more
+  for (int m = 0; m < 12; m++) {
+    vec2 d = uv - uPl[m].xy;
+    col += white * (0.35 + 0.65 * fract(float(m) * 0.618)) * 0.0005 / (dot(d, d) + 0.0003) * (1.0 - wall);
+  }
+
+  // the far end: a light with a hole in it. Scrolling brings the hole to you.
+  float ringW = 0.012 + uHole * 0.06;
+  col += white * 0.4 / (1.0 + 1.5 * r * r / (uHole * uHole));
+  col += vec3(0.62, 0.84, 1.0) * exp(-pow((r - uHole * 1.2) / ringW, 2.0)) * 2.0;
+  col += vec3(0.16, 0.42, 1.0) * exp(-pow((r - uHole * 1.55) / (ringW * 5.0), 2.0)) * 0.6 * (0.7 + 0.3 * sin(a * 2.0 - uNow));
+  col *= smoothstep(uHole * 0.99, uHole * 1.04, r);
+  return col;
+}
+
+vec3 scene(vec2 uv) { return uMode == 0 ? fibre(uv) : systemScene(uv); }
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec2 uv = (frag * 2.0 - uRes) / uRes.y;
+  float g = uGlitch;
+  float tq = floor(uNow * 22.0);
+  vec2 guv = uv;
+  if (g > 0.02) {
+    float band = floor(uv.y * 11.0 + hash(vec3(tq, 1.0, 2.0)) * 11.0);
+    float on = step(1.0 - g * 0.55, hash(vec3(band, tq, 9.0)));
+    guv.x += (hash(vec3(band, tq, 3.0)) - 0.5) * 0.45 * g * on;
+    guv.y += (hash(vec3(tq, 5.0, 1.0)) - 0.5) * 0.02 * g;
+  }
+  vec3 col = scene(guv);
+  if (g > 0.02 && uMode == 0) {
+    vec2 off = vec2(0.02 * g, 0.0);
+    col.r = scene(guv + off).r;
+    col.b = scene(guv - off).b;
+  }
+  col = 1.0 - exp(-col * 1.25);
+  col = pow(col, vec3(0.86));
+  if (g > 0.02) {
+    vec2 blk = floor(frag / (uRes.y / 46.0) / vec2(5.0, 1.0));
+    float hit = step(1.0 - g * 0.035, hash(vec3(blk, tq)));
+    col = mix(col, col.brg * 0.9 + vec3(0.02, 0.07, 0.10), hit);
+    col *= 1.0 - g * 0.22 * step(0.5, fract(frag.y * 0.5));
+    if (uMode == 1) col += vec3(0.25, -0.05, -0.2) * g * 0.25 * (hash(vec3(floor(uv.y * 90.0), tq, 2.0)) - 0.3);
+  }
+  float vig = smoothstep(1.9, 0.5, length(uv));
+  col *= mix(uMode == 1 ? 0.3 : 0.55, 1.0, vig) * uFade;
+  if (uFlare > 0.001) {                       // drawn after the fade, so it crosses the blackout itself
+    vec2 fc = uv - vec2(uShift, uShiftY);
+    float e = sin(PI * uFlare), rad = uFlare * uFlare * 2.4;
+    float streak = exp(-abs(fc.y) * 110.0) * exp(-abs(fc.x) / (0.12 + rad));
+    float ring = exp(-pow((length(fc) - rad) / (0.015 + 0.06 * uFlare), 2.0));
+    float core = 0.010 / (dot(fc, fc) + 0.003) * (1.0 - uFlare);
+    col += vec3(0.55, 0.78, 1.0) * e * (streak * 1.5 + ring * 0.3) + vec3(0.9, 0.95, 1.0) * core * e;
+  }
+  gl_FragColor = vec4(max(col, 0.0), 1.0);
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("sky");
+  var gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
+  if (!gl) { document.getElementById("nogl").style.display = "block"; return; }
+
+  function compile(type, id) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, document.getElementById(id).textContent);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error("SHADER " + gl.getShaderInfoLog(s)); }
+    return s;
+  }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, "vs"));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, "fs"));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.error("SHADER " + gl.getProgramInfoLog(prog));
+    document.getElementById("nogl").style.display = "block";
+    return;
+  }
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var U = {};
+  ["uRes", "uTime", "uNow", "uFlow", "uGlitch", "uFade", "uFlare", "uMode", "uRo", "uFwd", "uRight", "uUp", "uTanF",
+   "uShift", "uShiftY", "uHole", "uCore", "uSat", "uPl", "uPlCol", "uHasMap", "uHover", "uSky", "uMap",
+   "uHasSky", "uMouse"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+  /* ── the twelve bodies, read from the plain list ── */
+  var links = Array.prototype.slice.call(document.querySelectorAll("#index a"));
+  var bodiesRoot = document.getElementById("bodies");
+  var call = document.getElementById("call");
+  var callName = call.querySelector("b"), callKind = call.querySelector("i");
+  var GOLDEN = 2.39996323;
+  var hover = -1, shown = -1, fromBody = false;
+  var pit = document.getElementById("pit"), pitHover = false, PIT = 99;
+  pit.addEventListener("pointerenter", function () { pitHover = true; sfx(function (c) { tick(c, 196); }); });
+  pit.addEventListener("pointerleave", function () { pitHover = false; });
+  function rgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
+  }
+  var orbitN = 0, bySlug = {};
+  var bodies = links.map(function (a, i) {
+    var moonOf = a.dataset.moon ? bySlug[a.dataset.moon] : -1;   // a moon rides its parent, listed just above it
+    var R = 11.0 + (moonOf >= 0 ? 0 : orbitN++) * 1.28;
+    bySlug[a.dataset.slug] = i;
+    var name = a.textContent;
+    var hit = document.createElement("a");
+    hit.className = "body";
+    hit.href = a.getAttribute("href");
+    if (a.target) { hit.target = a.target; hit.rel = a.rel; }
+    hit.setAttribute("aria-hidden", "true");
+    hit.tabIndex = -1;
+    bodiesRoot.appendChild(hit);
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.setProperty("--c", a.dataset.c);
+    a.insertBefore(dot, a.firstChild);
+    var b = {
+      a: a, hit: hit, R: R, name: name, size: parseFloat(a.dataset.s), rad: 0.62 * parseFloat(a.dataset.s),
+      phase: i * GOLDEN, w: 0.9 * Math.pow(R, -1.5) * 2.6, tilt: (i * 1.7) % 6.28,
+      col: rgb(a.dataset.c), kind: a.dataset.kind, moonOf: moonOf
+    };
+    function on(body) { return function () { if (hover !== i) { sfx(function (c) { tick(c, 620 + i * 46); }); } hover = i; fromBody = body; a.classList.add("on"); }; }
+    function off() { if (hover === i) { hover = -1; } a.classList.remove("on"); }
+    hit.addEventListener("pointerenter", on(true)); hit.addEventListener("pointerleave", off);
+    a.addEventListener("pointerenter", on(false)); a.addEventListener("pointerleave", off);
+    a.addEventListener("focus", on(false)); a.addEventListener("blur", off);
+    return b;
+  });
+
+  /* ── optional art: a sky, and one surface map per body, packed into one texture ── */
+  var skyTex = null, mapTex = gl.createTexture(), hasMap = new Float32Array(13);
+  function texParams() {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  var atlas = document.createElement("canvas");
+  atlas.width = 2048; atlas.height = 1024;
+  var actx = atlas.getContext("2d");
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mapTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
+  texParams();
+  bodies.forEach(function (b, i) {
+    var img = new Image();
+    img.onload = function () {
+      actx.drawImage(img, (i % 4) * 512, Math.floor(i / 4) * 256, 512, 256);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mapTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, atlas);
+      texParams();
+      hasMap[i] = 1;
+    };
+    img.src = "assets/hub/planet-" + b.a.dataset.slug + ".jpg";
+  });
+
+  /* ── state ── */
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var mouse = [0, 0], mouseT = [0, 0];
+  var prog = 0, diving = false, DIVE = 2.8;
+  var clock = 0, spin = 0, flow = 0, glitch = 0, lastS = 0, last = performance.now(), scale = 1, slow = 0;
+  var W = 1, H = 1;
+  var track = document.getElementById("track"), thesis = document.getElementById("thesis");
+  var lines = Array.prototype.slice.call(thesis.querySelectorAll(".line"));
+  var shownLine = 0, pre = 0, kick = 0;
+
+  window.addEventListener("pointermove", function (e) {
+    mouseT[0] = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseT[1] = (e.clientY / window.innerHeight) * 2 - 1;
+  });
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * scale;
+    canvas.width = Math.max(2, Math.round(W * dpr));
+    canvas.height = Math.max(2, Math.round(H * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function norm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function mix(a, b, t) { return a + (b - a) * t; }
+  function clamp01(t) { return Math.max(0, Math.min(1, t)); }
+  function ease(t) { return t * t * (3 - 2 * t); }
+
+  var pl = new Float32Array(52), plc = new Float32Array(39);
+  var S_FIBRE = 0.5, S_SWAP = 0.54, S_OUT = 0.58;
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) { last = now; return; }
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (dt > 0.034) { slow++; } else if (slow > 0) { slow--; }
+    if (slow > 40 && scale > 0.5) { scale *= 0.8; slow = 0; resize(); }
+
+    var still = reduce.matches;
+    // bodies keep moving under a callout; a pointer resting on one slows the orbit so it stays catchable
+    if (!still) { clock += dt * (hover >= 0 && fromBody ? 0.2 : 1); spin += dt; }
+    mouse[0] += (mouseT[0] - mouse[0]) * 0.05;
+    mouse[1] += (mouseT[1] - mouse[1]) * 0.05;
+
+    if (diving) { prog = Math.min(1, prog + dt / DIVE); if (prog >= 1) { land(); } }
+    var s = prog;
+    var ds = Math.abs(s - lastS); lastS = s;
+    var sf = clamp01(s / S_FIBRE), sh = ease(clamp01((s - S_OUT) / (1 - S_OUT)));
+    var system = s >= S_SWAP;
+    var narrow = W < 760;
+
+    // the fall: scrolling pushes the stream, and the stream tears while it moves
+    if (!still) { flow += dt * (0.7 + 3.0 * sf * sf) + ds * 26.0; }
+    var cx0 = 0, cy0 = 0, cr0 = 0, cOn = false;
+    var vel = ds / Math.max(dt, 0.001);
+    var horizon = Math.exp(-Math.pow((s - S_SWAP) / 0.04, 2));
+    var gT = still ? 0 : Math.min(1, vel * 0.9 + horizon * vel * 3.0);
+    gT = Math.max(gT, kick); kick *= 0.86;
+    glitch += (gT - glitch) * (gT > glitch ? 0.5 : 0.12);
+    document.documentElement.style.setProperty("--g", glitch.toFixed(3));
+
+    var tanF = 0.44, shift, shiftY, ro = [0, 0, -40], fwd = [0, 0, 1], right = [1, 0, 0], up = [0, 1, 0];
+    var hole = 0.05 * Math.pow(60, Math.pow(sf, 2.0));
+    var core = (narrow ? 0.62 : 1.3) * (1 + 0.6 * sf * sf);
+    var dist = 40;
+
+    if (!system) {
+      var e = ease(sf);
+      shift = narrow ? 0 : mix(0.22, 0, e);
+      shiftY = narrow ? mix(-0.1, 0, e) : mix(0.04, 0, e);
+    } else {
+      dist = 4 + ((narrow ? 58 : 40) - 4) * Math.pow(sh, 1.5);
+      var el = mix(0.045, 0.24, sh) - mouse[1] * 0.08;
+      var yaw = 2.0 - sh * 1.5 + mouse[0] * 0.2 + spin * 0.012;
+      var roll = mix(0.05, -0.2, sh);
+      ro = [dist * Math.sin(yaw) * Math.cos(el), dist * Math.sin(el), -dist * Math.cos(yaw) * Math.cos(el)];
+      fwd = norm([-ro[0], -ro[1], -ro[2]]);
+      var r0 = norm(cross([0, 1, 0], fwd)), u0 = cross(fwd, r0);
+      var cr = Math.cos(roll), sr = Math.sin(roll);
+      right = [r0[0] * cr + u0[0] * sr, r0[1] * cr + u0[1] * sr, r0[2] * cr + u0[2] * sr];
+      up = [u0[0] * cr - r0[0] * sr, u0[1] * cr - r0[1] * sr, u0[2] * cr - r0[2] * sr];
+      shift = narrow ? 0 : mix(0, 0.38, sh);
+      shiftY = narrow ? mix(0, -0.12, sh) : mix(0, 0.06, sh);
+    }
+    var fade = system ? clamp01((s - S_SWAP - 0.01) / 0.06) : 1;
+
+    bodies.forEach(function (b, i) {
+      var sx, sy, pr, hidden = false;
+      if (!system) {
+        var th = b.phase + clock * (0.5 / (1 + i * 0.22));
+        var Rr = (0.21 + i * 0.047) * (1 + sf * 1.3);
+        var ex = Rr * Math.cos(th), ey = Rr * Math.sin(th) * 0.55;
+        var ct = Math.cos(b.tilt), st = Math.sin(b.tilt);
+        var cx = shift + mouse[0] * 0.06, cy = shiftY - mouse[1] * 0.06;
+        var ux = ex * ct - ey * st + cx, uy = ex * st + ey * ct + cy;
+        var rad = (0.02 + 0.017 * b.size) * (1 + sf * 0.8);
+        pl[i * 4] = ux; pl[i * 4 + 1] = uy; pl[i * 4 + 2] = 0; pl[i * 4 + 3] = rad;
+        sx = W / 2 + ux * H / 2; sy = H / 2 - uy * H / 2; pr = Math.max(14, rad * H / 2);
+        hidden = true;
+      } else {
+        var ang = b.phase + clock * b.w;
+        var turn = Math.floor(ang / Math.PI);
+        if (b.turn !== undefined && turn !== b.turn && b.moonOf < 0 && sh > 0.95) { chime(i); }
+        b.turn = turn;
+        var p = [b.R * Math.cos(ang), b.R * 0.05 * Math.sin(ang + b.tilt), b.R * Math.sin(ang)];
+        if (b.moonOf >= 0) {
+          var q = b.moonOf * 4, ma = b.phase + clock * 0.9;
+          p = [pl[q] + 1.9 * Math.cos(ma), pl[q + 1] + 0.55 * Math.sin(ma), pl[q + 2] + 1.9 * Math.sin(ma)];
+        }
+        pl[i * 4] = p[0]; pl[i * 4 + 1] = p[1]; pl[i * 4 + 2] = p[2]; pl[i * 4 + 3] = b.rad;
+        var rel = [p[0] - ro[0], p[1] - ro[1], p[2] - ro[2]];
+        var z = dot(rel, fwd);
+        if (z < 0.5) { hidden = true; z = 0.5; }
+        var ox = dot(rel, right) / (z * tanF), oy = dot(rel, up) / (z * tanF);
+        var lens = 1;
+        var nx = ox * lens + shift, ny = oy * lens + shiftY;
+        sx = W / 2 + nx * H / 2; sy = H / 2 - ny * H / 2;
+        pr = Math.max(16, b.rad / (z * tanF) * H / 2);
+        var hx = W / 2 + shift * H / 2, hy = H / 2 - shiftY * H / 2;
+        if (z > dist && Math.hypot(sx - hx, sy - hy) < (4.2 / (dist * tanF)) * H / 2) { hidden = true; }
+        if (fade < 0.9 || sh < 0.35) { hidden = true; }
+        if (hover === i && !hidden && sx > 0 && sx < W && sy > 0 && sy < H) { cx0 = sx; cy0 = sy; cr0 = Math.max(6, b.rad / (z * tanF) * H / 2) + 6; cOn = true; }
+      }
+      plc[i * 3] = b.col[0]; plc[i * 3 + 1] = b.col[1]; plc[i * 3 + 2] = b.col[2];
+      b.hit.classList.toggle("hidden", hidden);
+      b.hit.style.width = b.hit.style.height = (pr * 2) + "px";
+      b.hit.style.transform = "translate(" + (sx - pr) + "px," + (sy - pr) + "px)";
+    });
+
+    var key = hover, pitOn = system && sh > 0.35 && fade >= 0.9;
+    if (pitOn) {
+      var phx = W / 2 + shift * H / 2, phy = H / 2 - shiftY * H / 2, ppr = 2.5 / (dist * tanF) * H / 2;
+      pit.style.width = pit.style.height = (ppr * 2) + "px";
+      pit.style.transform = "translate(" + (phx - ppr) + "px," + (phy - ppr) + "px)";
+      if (pitHover && !cOn) { cx0 = phx; cy0 = phy; cr0 = ppr + 6; cOn = true; key = PIT; }
+    }
+    pit.classList.toggle("hidden", !pitOn);
+    if (cOn) {
+      if (shown !== key) {
+        shown = key;
+        callName.textContent = key === PIT ? "Da\u2019at" : bodies[key].name;
+        callKind.textContent = key === PIT ? "(Intentionally left blank.)" : bodies[key].kind;
+        call.classList.remove("on"); void call.offsetWidth;
+        call.classList.toggle("fx", cx0 > W - 340);
+        call.classList.toggle("fy", cy0 < 190);
+      }
+      call.style.setProperty("--r", cr0.toFixed(1) + "px");
+      call.style.transform = "translate(" + cx0.toFixed(1) + "px," + cy0.toFixed(1) + "px)";
+      call.classList.add("on");
+    } else if (shown !== -1) { shown = -1; call.classList.remove("on"); }
+
+    document.body.classList.toggle("arrived", system && sh > 0.35);
+    var want = s < S_SWAP ? pre : 2;
+    if (want !== shownLine) {
+      lines[shownLine].classList.remove("on"); lines[want].classList.add("on"); shownLine = want;
+    }
+
+    gl.uniform2f(U.uRes, canvas.width, canvas.height);
+    gl.uniform1f(U.uTime, spin); gl.uniform1f(U.uNow, now / 1000 % 1000); gl.uniform1f(U.uFlow, flow);
+    gl.uniform1f(U.uGlitch, glitch); gl.uniform1f(U.uFade, fade);
+    var fl = (s - 0.41) / 0.22; gl.uniform1f(U.uFlare, still || fl <= 0 || fl >= 1 ? 0 : fl);
+    gl.uniform1i(U.uMode, system ? 1 : 0);
+    gl.uniform3fv(U.uRo, ro); gl.uniform3fv(U.uFwd, fwd); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up);
+    gl.uniform1f(U.uTanF, tanF); gl.uniform1f(U.uShift, shift); gl.uniform1f(U.uShiftY, shiftY);
+    gl.uniform1f(U.uHole, hole); gl.uniform1f(U.uCore, core);
+    gl.uniform1f(U.uSat, clamp01((sh - 0.4) / 0.6));
+    gl.uniform4fv(U.uPl, pl); gl.uniform3fv(U.uPlCol, plc);
+    gl.uniform1fv(U.uHasMap, hasMap);
+    gl.uniform1f(U.uHover, hover);
+    gl.uniform2f(U.uMouse, mouse[0], -mouse[1]);
+    gl.uniform1f(U.uHasSky, skyTex ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, skyTex || mapTex); gl.uniform1i(U.uSky, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mapTex); gl.uniform1i(U.uMap, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  requestAnimationFrame(frame);
+
+  /* ── sound ──
+     The house rules from assets/chime.js hold here too: nothing plays on load, a quarter volume
+     or less, one mute remembered per browser (the same key, so muting here mutes the Saturns),
+     and silence under reduced motion. Every sound gets synthesised: no audio files load.
+     A browser only lets audio start inside a visitor's own gesture, so a dive that the timer
+     starts runs silent; sfx() drops any sound that could not start within a moment of its cue. */
+  var SND_KEY = "daat-gong", muted = false, aud = null, bus = null, verb = null, lastTick = 0, ambientOn = false;
+  try { muted = localStorage.getItem(SND_KEY) === "off"; } catch (e) {}
+  var sndBtn = document.getElementById("snd");
+  function sndPaint() { sndBtn.setAttribute("aria-pressed", muted ? "false" : "true"); sndBtn.textContent = muted ? "Sound off" : "Sound on"; }
+  sndPaint();
+  if (reduce.matches) { sndBtn.hidden = true; }
+  function sfx(fn) {
+    if (muted || reduce.matches) { return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { return; }
+    if (!aud) {
+      try { aud = new AC(); } catch (e) { return; }
+      bus = aud.createGain(); bus.gain.value = 1; bus.connect(aud.destination);
+      var irLen = Math.floor(aud.sampleRate * 3.6), ir = aud.createBuffer(2, irLen, aud.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var id = ir.getChannelData(ch);
+        for (var n = 0; n < irLen; n++) { id[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / irLen, 3.2); }
+      }
+      verb = aud.createConvolver(); verb.buffer = ir;
+      var wet = aud.createGain(); wet.gain.value = 0.5; verb.connect(wet); wet.connect(aud.destination);
+    }
+    if (aud.state === "running") { fn(aud); return; }
+    var asked = performance.now();
+    aud.resume().then(function () { if (performance.now() - asked < 250 && aud.state === "running") { fn(aud); } }, function () {});
+  }
+  function env(c, peak, t, a, hold, r, send) {   // a gain with attack, hold, release; `send` feeds the reverb
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + r);
+    g.connect(bus);
+    if (send) { var sg = c.createGain(); sg.gain.value = send; g.connect(sg); sg.connect(verb); }
+    return g;
+  }
+  function tone(c, type, f, t, dur, dest) {
+    var o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+    o.connect(dest); o.start(t); o.stop(t + dur); return o;
+  }
+  function tick(c, f) {                       // a callout opening: one soft, short blip
+    var now = performance.now(); if (now - lastTick < 90) { return; } lastTick = now;
+    var t = c.currentTime, o = tone(c, "sine", f, t, 0.13, env(c, 0.025, t, 0.008, 0, 0.1, 0.5));
+    o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.07);
+  }
+
+  /* ── voices ── */
+  function thump(c, t, f, level) {            // one soft, round drum
+    var o = tone(c, "sine", f, t, 0.3, env(c, level, t, 0.006, 0, 0.24, 0.25));
+    o.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.2);
+  }
+  function lubdub(c, t, level) { thump(c, t, 64, level); thump(c, t + 0.17, 74, level * 0.62); }
+  function keys(c, f, t, level) {             // a felt-piano note: soft attack, long tail, mostly reverb
+    var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.connect(env(c, level, t, 0.012, 0, 3.6, 0.9));
+    [[1, 1, "triangle"], [2, 0.22, "sine"], [3, 0.07, "sine"]].forEach(function (h) {
+      var g = c.createGain(); g.gain.value = h[1]; g.connect(lp); tone(c, h[2], f * h[0], t, 3.8, g);
+    });
+  }
+  function wash(c, t) {                       // the crossing as an exhale: a deep boom and a breath of air
+    tone(c, "sine", 58, t, 2.2, env(c, 0.2, t, 0.02, 0.08, 1.9, 0.9)).frequency.exponentialRampToValueAtTime(30, t + 1.4);
+    var len = Math.floor(c.sampleRate * 2.6), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (var q = 0; q < len; q++) { d[q] = Math.random() * 2 - 1; }
+    var src = c.createBufferSource(); src.buffer = buf;
+    var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.6;
+    lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(260, t + 2.2);
+    src.connect(lp); lp.connect(env(c, 0.07, t, 0.12, 0.1, 2.2, 0.8)); src.start(t);
+  }
+  function drums(c, t, cross, level) {        // the lead-up: a drum that quickens
+    var at = 0, gap = 0.4;
+    while (at < cross - 0.05) { var k = at / cross; thump(c, t + at, 74 + 16 * k, level * (0.35 + 0.65 * k)); at += gap; gap = Math.max(0.085, gap * 0.82); }
+  }
+  function racing(c, t, cross, level) {       // the lead-up: a heart that speeds
+    var at = 0, gap = 0.5;
+    while (at < cross - 0.1) { lubdub(c, t + at, level * (0.5 + 0.5 * at / cross)); at += gap; gap = Math.max(0.27, gap * 0.74); }
+  }
+  function hold(c, freqs, level, fadeIn) {    // a sustained bed of sines; returns nothing, stops with stopAmbient
+    var t = c.currentTime, g = c.createGain(); ambNodes.push(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + fadeIn); g.connect(bus);
+    var sg = c.createGain(); sg.gain.value = 0.5; g.connect(sg); sg.connect(verb);
+    var lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.05; lg.gain.value = level * 0.25;
+    lfo.connect(lg); lg.connect(g.gain); lfo.start(t); ambOsc.push(lfo);
+    freqs.forEach(function (fr) {
+      var o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.value = fr[0]; og.gain.value = fr[1];
+      if (fr[2]) { var l2 = c.createOscillator(), l2g = c.createGain(); l2.frequency.value = fr[2]; l2g.gain.value = fr[1]; og.gain.value = 0; l2.connect(l2g); l2g.connect(og.gain); l2.start(t); ambOsc.push(l2); }
+      o.connect(og); og.connect(g); o.start(t); ambOsc.push(o);
+    });
+  }
+  function every(ms, fn) { timers.push(setInterval(function () { if (aud && aud.state === "running" && !muted) { fn(aud, aud.currentTime); } }, ms)); }
+
+  /* ── the score, settled by ear with the owner on 2026-12-16 ──
+     The fall: quickening drum over the 216 swell. In the dark: the exhale. After: a low hum, soft
+     tones on the orbits and now and then between them, and a pulse that follows a real heart.
+     RR holds 28 beat-to-beat intervals, in seconds, measured from the R peaks of the six "low" ECG
+     strips the Exodus page already publishes (assets/exodus-slow-heart-data.js, Polar H10,
+     1-6 Dec 2026, about 42 beats a minute). No timer: each beat waits as long as the heart did. */
+  var RR = [1.354,1.223,1.269,1.369,1.308,1.415,1.438,1.392,1.462,1.477,1.354,1.454,1.523,1.431,1.431,1.377,1.469,1.462,1.4,1.385,1.577,1.6,1.546,1.454,1.546,1.523,1.615,1.546];
+  var ambNodes = [], ambOsc = [], timers = [], beatAt = 0, beatN = 0;
+  function swell216(c, t, dur) {
+    var g = env(c, 0.07, t, dur, 0.05, 1.0, 0.5);
+    tone(c, "sine", 216, t, dur + 1.2, g); tone(c, "sine", 218, t, dur + 1.2, g);
+    var sub = c.createGain(); sub.gain.value = 0.9; sub.connect(g); tone(c, "sine", 108, t, dur + 1.2, sub);
+  }
+  function rise(c) {
+    var t = c.currentTime, dark = DIVE * 0.42;
+    drums(c, t, dark, 0.12); swell216(c, t, dark); wash(c, t + dark);
+  }
+  function beats() {                          // schedule the heart a little ahead of the clock, beat by beat
+    if (!ambientOn || !aud || aud.state !== "running" || muted) { return; }
+    var now = aud.currentTime;
+    if (beatAt < now) { beatAt = now + 0.3; }
+    while (beatAt < now + 1.5) {
+      thump(aud, beatAt, 62, 0.05);
+      beatAt += RR[beatN++ % RR.length];
+    }
+  }
+  var FAMILY = [432, 324, 288, 216, 162, 144, 216, 324, 288, 432, 162, 144];   // 432 and below, simple ratios only
+  function soft(c, f, t) {                    // one damped, pure tone with a long tail
+    var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; lp.connect(env(c, 0.024, t, 0.08, 0, 4.4, 1.0));
+    tone(c, "sine", f, t, 4.8, lp);
+  }
+  function ambient(c) {
+    if (ambientOn) { return; } ambientOn = true;
+    beatAt = 0; timers.push(setInterval(beats, 400));
+    hold(c, [[54, 1], [108, 0.5]], 0.015, 5);
+    var k = 0; every(8700, function (a, n) { soft(a, FAMILY[(k += 5) % FAMILY.length], n + 0.6); });
+  }
+  function stopAmbient() {
+    timers.forEach(clearInterval); timers = []; ambientOn = false;
+    ambNodes.forEach(function (g) { try { g.gain.cancelScheduledValues(aud.currentTime); g.gain.setTargetAtTime(0, aud.currentTime, 0.15); } catch (e) {} });
+    var old = ambOsc, oldG = ambNodes; ambOsc = []; ambNodes = [];
+    setTimeout(function () { old.forEach(function (o) { try { o.stop(); } catch (e) {} }); oldG.forEach(function (g) { try { g.disconnect(); } catch (e) {} }); }, 1200);
+  }
+  function chime(i) {                         // a body crossing its half-turn answers with one soft tone
+    if (!ambientOn || !aud || aud.state !== "running" || muted) { return; }
+    soft(aud, FAMILY[i % FAMILY.length], aud.currentTime);
+  }
+  function wake() { if (prog >= 1) { sfx(ambient); } }
+  window.addEventListener("pointerdown", wake); window.addEventListener("keydown", wake);
+  document.addEventListener("visibilitychange", function () {
+    if (!aud) { return; }
+    if (document.hidden) { aud.suspend(); } else if (!muted) { aud.resume(); }
+  });
+  sndBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    muted = !muted;
+    try { if (muted) { localStorage.setItem(SND_KEY, "off"); } else { localStorage.removeItem(SND_KEY); } } catch (err) {}
+    sndPaint();
+    if (aud) { if (muted) { aud.suspend(); } else { aud.resume(); } }
+    sfx(function (c) { tick(c, 880); if (prog >= 1) { ambient(c); } });
+  });
+
+  /* One gesture starts the dive; waiting a few seconds starts it too. */
+  function land() {
+    if (diving && heard) { sfx(ambient); }
+    diving = false; prog = 1;
+    document.documentElement.style.overflow = "";
+    try { sessionStorage.setItem("hub-arrived", "1"); } catch (e) {}
+  }
+  function dive() {
+    if (diving || prog >= 1) { return; }
+    diving = true;
+    sfx(function (c) { heard = true; rise(c); });
+  }
+  var seen = false, heard = false;
+  try { seen = sessionStorage.getItem("hub-arrived") === "1"; } catch (e) {}
+  if (location.search.indexOf("replay") >= 0) { seen = false; }
+  if (seen || reduce.matches || location.hash.length > 1) { prog = 1; lastS = 1; }   // a deep link skips the fall
+  else {
+    document.documentElement.style.overflow = "hidden";
+    window.addEventListener("wheel", dive, { passive: true });
+    window.addEventListener("touchmove", dive, { passive: true });
+    window.addEventListener("keydown", dive);
+    document.querySelector(".stage").addEventListener("click", function (e) { if (!e.target.closest("a")) { dive(); } });
+    setTimeout(function () { if (prog < S_SWAP) { pre = 1; if (!reduce.matches) { kick = 0.9; } } }, 1500);
+    setTimeout(dive, 3800);
+  }
+})();
+</script>
 </body>
 </html>
