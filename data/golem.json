@@ -8,7 +8,7 @@
     "handle": "@DaatDataGolem",
     "url": "https://www.youtube.com/@DaatDataGolem"
   },
-  "count": 2,
+  "count": 3,
   "videos": [
     {
       "id": "7tSAE-STBzg",
@@ -21,6 +21,12 @@
       "title": "He Named His Channel After a Sphere That Doesn't Exist | Da'at Data, Decoded 01",
       "url": "https://www.youtube.com/watch?v=AD1Zul3VCBA",
       "durationSeconds": 830
+    },
+    {
+      "id": "hm-JEdvsTCc",
+      "title": "Are Aliens From Sirius Hiding in Books? | Da'at Data, Decoded 02",
+      "url": "https://www.youtube.com/watch?v=hm-JEdvsTCc",
+      "durationSeconds": 721
     }
   ]
 }
