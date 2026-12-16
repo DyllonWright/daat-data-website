@@ -25,7 +25,7 @@
 <!-- The hub, rebuilt 2026-12-16: one fragment shader draws the tunnel, the fall and the system.
      No libraries, no build step, no shared stylesheet, and no generated masthead: this page
      carries no MASTHEAD markers on purpose, so scripts/apply-masthead.py skips it.
-     The hub it replaced lives on, whole, at legacy.html; the black hole links to it. -->
+     The hub it replaced lives on, whole, at legacy.html; a faint ring in the footer links to it. The black hole replays the fall. -->
 <style>
 @font-face {
   font-family: "Cormorant Garamond";
@@ -70,12 +70,34 @@ a { color: inherit; }
 }
 .mark i { color: var(--gold-bright); font-weight: 500; }
 .snd {
-  position: absolute; right: var(--pad); top: clamp(1.1rem, 3.2vh, 2.1rem); padding: .4rem 0 .4rem .9rem; border: 0; background: none; cursor: pointer;
-  font-family: var(--mono); font-size: .58rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cold); opacity: .55; transition: opacity .15s;
+  display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--cold); opacity: .55; transition: opacity .15s;
 }
+.snd svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.snd .cut { opacity: 0; }
+.snd[aria-pressed="false"] .cut { opacity: 1; }
+.snd[aria-pressed="false"] .wave { opacity: .25; }
+#again { visibility: hidden; }
+body.arrived #again { visibility: visible; }
+#again:active svg { transform: rotate(-90deg); }
+#again svg { transition: transform .3s; }
 .snd:hover, .snd:focus-visible { opacity: 1; }
-.snd::before { content: ""; display: inline-block; width: .34rem; height: .34rem; margin-right: .6rem; background: var(--cold); box-shadow: 0 0 6px var(--cold); vertical-align: .08em; }
-.snd[aria-pressed="false"]::before { background: none; box-shadow: inset 0 0 0 1px var(--cold); }
+/* The volume slider drops out under the sound toggle on hover or focus. */
+.vol { position: absolute; right: var(--pad); top: clamp(1.1rem, 3.2vh, 2.1rem); z-index: 6; text-align: right; }
+.vol input { display: block; width: 4rem; height: 1.4rem; margin: .1rem 0 0 auto; padding: 0; background: none; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s;
+  -webkit-appearance: none; appearance: none; }
+.vol:hover input, .vol:focus-within input { opacity: 1; visibility: visible; }
+.vol input::-webkit-slider-runnable-track { height: 1px; background: rgba(169, 220, 255, .5); }
+.vol input::-moz-range-track { height: 1px; background: rgba(169, 220, 255, .5); }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: .5rem; height: .5rem; margin-top: -.25rem; border: 0; border-radius: 0; background: var(--cold); box-shadow: 0 0 6px var(--cold); }
+.vol input::-moz-range-thumb { width: .5rem; height: .5rem; border: 0; border-radius: 0; background: var(--cold); box-shadow: 0 0 6px var(--cold); }
+/* Shown only while the browser holds sound back: it allows none until a click, tap or key. */
+.hint {
+  position: absolute; left: 50%; bottom: clamp(2.2rem, 9vh, 5rem); transform: translateX(-50%); z-index: 4; margin: 0; white-space: nowrap; pointer-events: none;
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .36em; text-transform: uppercase; color: var(--cold); opacity: 0; transition: opacity .5s;
+}
+.hint.on { opacity: .7; }
+
 
 /* The thesis arrives one line per stage of the fall. */
 .thesis {
@@ -108,6 +130,9 @@ a { color: inherit; }
 .bodies { position: absolute; inset: 0; pointer-events: none; }
 .body { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: auto; will-change: transform; }
 .body.hidden { visibility: hidden; pointer-events: none; }
+button.body { border: 0; padding: 0; background: none; cursor: pointer; }
+.foot .egg { opacity: .22; text-decoration: none; transition: opacity .3s; }
+.foot .egg:hover, .foot .egg:focus-visible { opacity: 1; }
 
 /* The visor callout: a ring on the body, a stem, a title on a hairline. One at a time. */
 .call { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; --r: 20px; --stem: 3.4rem; color: var(--ink); }
@@ -124,7 +149,7 @@ a { color: inherit; }
   clip-path: inset(-1rem 100% -1px 0); text-shadow: 0 0 14px #000, 0 0 4px #000;
 }
 .call .card b { display: block; font-variant: small-caps; letter-spacing: .1em; font-size: 1.45rem; font-weight: 600; line-height: 1.1; }
-.call .card i { display: block; margin-top: .15rem; font-size: 1.05rem; color: var(--ink-dim); }
+.call .card i { display: block; white-space: pre; margin-top: .15rem; font-size: 1.05rem; color: var(--ink-dim); }
 .call.on .ring { opacity: 1; transform: none; transition: opacity .18s, transform .28s cubic-bezier(.2, .7, .2, 1); }
 .call.on .stem { transform: none; transition: transform .2s cubic-bezier(.2, .7, .2, 1) .08s; }
 .call.on .card { clip-path: inset(-1rem 0 -1px 0); transition: clip-path .3s cubic-bezier(.2, .7, .2, 1) .24s; }
@@ -191,10 +216,16 @@ body.arrived .more { opacity: .55; visibility: visible; }
 .reach { grid-template-columns: repeat(3, 1fr); }
 .below h3 { padding-bottom: .7rem; border-bottom: 1px solid rgba(169, 220, 255, .22); }
 .dir ul, .reach ul { list-style: none; margin: 0; padding: 0; }
-.dir a { display: grid; grid-template-columns: 11.5rem 1fr; gap: 1rem; align-items: baseline; padding: .6rem 0; border-bottom: 1px solid rgba(242, 234, 217, .07); text-decoration: none; }
+.dir a { display: grid; grid-template-columns: 7.5rem 1fr; gap: .15rem 1.2rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid rgba(242, 234, 217, .07); text-decoration: none; }
 .dir a b { font-variant: small-caps; letter-spacing: .08em; font-size: 1.18rem; font-weight: 600; transition: color .15s; }
 .dir a span { font-style: italic; font-size: 1.05rem; color: var(--ink-dim); }
 .dir a:hover b, .dir a:focus-visible b { color: var(--cold); }
+/* each row shows a small capture of its page, taken 2026-12-16; the name sits over its one-line gloss */
+.dir a .thumb { grid-row: span 2; }
+.dir a b { align-self: end; }
+.dir a span { align-self: start; }
+.thumb { display: block; width: 100%; height: auto; border: 1px solid rgba(169, 220, 255, .16); filter: saturate(.8) brightness(.85); transition: filter .25s, border-color .25s, box-shadow .25s; }
+.dir a:hover .thumb, .dir a:focus-visible .thumb { filter: none; border-color: var(--cold); box-shadow: 0 0 16px rgba(169, 220, 255, .22); }
 .reach p { margin: .9rem 0 0; font-size: 1.1rem; line-height: 1.45; color: var(--ink-dim); }
 .reach a { color: var(--ink); text-decoration-color: rgba(169, 220, 255, .45); text-underline-offset: .22em; }
 .reach a:hover { color: var(--cold); }
@@ -214,7 +245,7 @@ body.arrived .more { opacity: .55; visibility: visible; }
   .thesis b { font-size: 2.3rem; }
   .call, .more { display: none; }
   .dirs, .reach { grid-template-columns: 1fr; }
-  .dir a { grid-template-columns: 1fr; gap: .1rem; }
+  .dir a { grid-template-columns: 6rem 1fr; gap: .1rem .9rem; }
   .index { left: var(--pad); bottom: 1.4rem; columns: 2; column-gap: 1.2rem; border-left: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .index a { padding: .38rem 0; color: #d9efff; font-size: .7rem; letter-spacing: .12em; break-inside: avoid; background: none; }
   .index a::before, .index .dir, .index::before, .index::after { display: none; }
@@ -234,7 +265,8 @@ body.arrived .more { opacity: .55; visibility: visible; }
     <div class="grain" aria-hidden="true"></div>
 
     <a class="mark" href="./">Da&rsquo;at <i>Data</i></a>
-    <button class="snd" id="snd" type="button" aria-pressed="true">Sound</button>
+    <div class="vol" id="vol"><button class="snd" id="again" type="button" aria-label="Replay the intro" title="Replay the intro"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.2 2.6v3.6h-3.6"/></svg></button><button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h2.6L9.5 4.6v10.8L5.6 12H3z"/><path class="wave" d="M12.4 7.6a3.4 3.4 0 0 1 0 4.8"/><path class="wave" d="M14.6 5.4a6.5 6.5 0 0 1 0 9.2"/><path class="cut" d="M2.5 17.5l15-15"/></svg></button><input id="volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volume"></div>
+    <p class="hint" id="hint" aria-hidden="true">Click anywhere for sound</p>
 
     <!-- The thesis, re-cut by the owner on 2026-12-16 for this hub: three lines across the fall.
          Raise any change with the owner first. -->
@@ -244,7 +276,7 @@ body.arrived .more { opacity: .55; visibility: visible; }
       <span class="line"><b>Reality &ldquo;is&rdquo; a seven-letter word,</b><em>and on the seventh, a day for rest and contemplation.</em></span>
     </h1>
 
-    <div class="bodies" id="bodies"><a class="body hidden" id="pit" href="legacy" aria-label="Da&rsquo;at: the old hub"></a></div>
+    <div class="bodies" id="bodies"><button class="body hidden" id="pit" type="button" aria-label="Da&rsquo;at"></button></div>
     <div class="call" id="call" aria-hidden="true"><span class="ring"></span><span class="stem"></span><span class="card"><b></b><i></i></span></div>
 
     <a class="more" href="#orientation">Orientation</a>
@@ -285,23 +317,23 @@ body.arrived .more { opacity: .55; visibility: visible; }
     <div class="dir">
       <h3>Satire</h3>
       <ul>
-        <li><a href="transcripture"><b>Transcripture</b><span>Every word, bound.</span></a></li>
-        <li><a href="golem"><b>Golem</b><span>A second channel. She has opinions.</span></a></li>
-        <li><a href="poetry"><b>Poetry</b><span>Written before Da&rsquo;at, left as written.</span></a></li>
-        <li><a href="exit-interview"><b>Between Great Works</b><span>Two folders, mostly redacted.</span></a></li>
-        <li><a href="horrible-ideas"><b>Horrible Ideas</b><span>Real lines. Pin the blame on Da&rsquo;at Data.</span></a></li>
-        <li><a href="thoughts"><b>Thought of the Day</b><span>Down the Tree, one sefirah at a time.</span></a></li>
+        <li><a href="transcripture"><img class="thumb" src="assets/hub/thumb-transcripture.jpg" alt="" width="480" height="300" loading="lazy"><b>Transcripture</b><span>Every word, bound.</span></a></li>
+        <li><a href="golem"><img class="thumb" src="assets/hub/thumb-golem.jpg" alt="" width="480" height="300" loading="lazy"><b>Golem</b><span>A second channel. She has opinions.</span></a></li>
+        <li><a href="poetry"><img class="thumb" src="assets/hub/thumb-poetry.jpg" alt="" width="480" height="300" loading="lazy"><b>Poetry</b><span>Written before Da&rsquo;at, left as written.</span></a></li>
+        <li><a href="exit-interview"><img class="thumb" src="assets/hub/thumb-exit-interview.jpg" alt="" width="480" height="300" loading="lazy"><b>Between Great Works</b><span>Two folders, mostly redacted.</span></a></li>
+        <li><a href="horrible-ideas"><img class="thumb" src="assets/hub/thumb-horrible-ideas.jpg" alt="" width="480" height="300" loading="lazy"><b>Horrible Ideas</b><span>Real lines. Pin the blame on Da&rsquo;at Data.</span></a></li>
+        <li><a href="thoughts"><img class="thumb" src="assets/hub/thumb-thoughts.jpg" alt="" width="480" height="300" loading="lazy"><b>Thought of the Day</b><span>Down the Tree, one sefirah at a time.</span></a></li>
       </ul>
     </div>
     <div class="dir">
       <h3>Serious</h3>
       <ul>
-        <li><a href="academia"><b>Academia</b><span>Explainable AI and human-AI teaming.</span></a></li>
-        <li><a href="techne"><b>Techne</b><span>Free tools, open sourcing heaven.</span></a></li>
-        <li><a href="non-nominalism"><b>Non-Nominalism</b><span>Dig under the names. Then climb past them.</span></a></li>
-        <li><a href="exodus"><b>Project Exodus</b><span>Tapes and exercises toward gnosis.</span></a></li>
-        <li><a href="eleven-days"><b>Eleven Days</b><span>Today, eleven ways.</span></a></li>
-        <li><a href="synchromesh"><b>Synchromesh</b><span>Every link in the chain.</span></a></li>
+        <li><a href="academia"><img class="thumb" src="assets/hub/thumb-academia.jpg" alt="" width="480" height="300" loading="lazy"><b>Academia</b><span>Explainable AI and human-AI teaming.</span></a></li>
+        <li><a href="techne"><img class="thumb" src="assets/hub/thumb-techne.jpg" alt="" width="480" height="300" loading="lazy"><b>Techne</b><span>Free tools, open sourcing heaven.</span></a></li>
+        <li><a href="non-nominalism"><img class="thumb" src="assets/hub/thumb-non-nominalism.jpg" alt="" width="480" height="300" loading="lazy"><b>Non-Nominalism</b><span>Dig under the names. Then climb past them.</span></a></li>
+        <li><a href="exodus"><img class="thumb" src="assets/hub/thumb-exodus.jpg" alt="" width="480" height="300" loading="lazy"><b>Project Exodus</b><span>Tapes and exercises toward gnosis.</span></a></li>
+        <li><a href="eleven-days"><img class="thumb" src="assets/hub/thumb-eleven-days.jpg" alt="" width="480" height="300" loading="lazy"><b>Eleven Days</b><span>Today, eleven ways.</span></a></li>
+        <li><a href="synchromesh"><img class="thumb" src="assets/hub/thumb-synchromesh.jpg" alt="" width="480" height="300" loading="lazy"><b>Synchromesh</b><span>Every link in the chain.</span></a></li>
       </ul>
     </div>
   </div>
@@ -338,6 +370,7 @@ body.arrived .more { opacity: .55; visibility: visible; }
       <a href="faq">FAQ</a>
       <a href="patronage">Patronage</a>
       <a href="privacy">Privacy</a>
+      <a class="egg" href="legacy" title="The old hub" aria-label="The old hub">&#9675;</a>
     </nav>
     <!-- PROTECTED COPY. Do not edit, reword, shorten or remove this
          disclaimer. Any change to it goes through the owner, and through
@@ -736,13 +769,15 @@ void main() {
   }
   var atlas = document.createElement("canvas");
   atlas.width = 2048; atlas.height = 1024;
-  var actx = atlas.getContext("2d");
+  var actx = atlas.getContext("2d"), settled = 0;
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mapTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
   texParams();
   bodies.forEach(function (b, i) {
     var img = new Image();
+    img.onerror = function () { settled++; };
     img.onload = function () {
+      settled++;
       actx.drawImage(img, (i % 4) * 512, Math.floor(i / 4) * 256, 512, 256);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mapTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, atlas);
@@ -898,7 +933,7 @@ void main() {
       if (shown !== key) {
         shown = key;
         callName.textContent = key === PIT ? "Da\u2019at" : bodies[key].name;
-        callKind.textContent = key === PIT ? "(Intentionally left blank.)" : bodies[key].kind;
+        callKind.textContent = key === PIT ? "(Intentionally left blank.)\n((Click to know.))" : bodies[key].kind;
         call.classList.remove("on"); void call.offsetWidth;
         call.classList.toggle("fx", cx0 > W - 340);
         call.classList.toggle("fy", cy0 < 190);
@@ -940,26 +975,30 @@ void main() {
      and silence under reduced motion. Every sound gets synthesised: no audio files load.
      A browser only lets audio start inside a visitor's own gesture, so a dive that the timer
      starts runs silent; sfx() drops any sound that could not start within a moment of its cue. */
-  var SND_KEY = "daat-gong", muted = false, aud = null, bus = null, verb = null, lastTick = 0, ambientOn = false;
+  var SND_KEY = "daat-gong", VOL_KEY = "daat-volume", muted = false, level = 0.85, aud = null, master = null, bus = null, verb = null, lastTick = 0, ambientOn = false;
   try { muted = localStorage.getItem(SND_KEY) === "off"; } catch (e) {}
-  var sndBtn = document.getElementById("snd");
-  function sndPaint() { sndBtn.setAttribute("aria-pressed", muted ? "false" : "true"); sndBtn.textContent = muted ? "Sound off" : "Sound on"; }
+  try { var lv = parseFloat(localStorage.getItem(VOL_KEY)); if (lv >= 0 && lv <= 1) { level = lv; } } catch (e) {}
+  var sndBtn = document.getElementById("snd"), volIn = document.getElementById("volume");
+  volIn.value = Math.round(level * 100);
+  function gainFor(v) { return v * v * 1.4; }   // squared, so the slider tracks loudness as heard; the default, 85, matches the level settled by ear on 2026-12-16
+  function sndPaint() { sndBtn.setAttribute("aria-pressed", muted ? "false" : "true"); sndBtn.setAttribute("aria-label", muted ? "Sound off: switch on" : "Sound on: switch off"); }
   sndPaint();
-  if (reduce.matches) { sndBtn.hidden = true; }
+  if (reduce.matches) { document.getElementById("vol").hidden = true; }
   function sfx(fn) {
     if (muted || reduce.matches) { return; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { return; }
     if (!aud) {
       try { aud = new AC(); } catch (e) { return; }
-      bus = aud.createGain(); bus.gain.value = 1; bus.connect(aud.destination);
+      master = aud.createGain(); master.gain.value = gainFor(level); master.connect(aud.destination);
+      bus = aud.createGain(); bus.gain.value = 1; bus.connect(master);
       var irLen = Math.floor(aud.sampleRate * 3.6), ir = aud.createBuffer(2, irLen, aud.sampleRate);
       for (var ch = 0; ch < 2; ch++) {
         var id = ir.getChannelData(ch);
         for (var n = 0; n < irLen; n++) { id[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / irLen, 3.2); }
       }
       verb = aud.createConvolver(); verb.buffer = ir;
-      var wet = aud.createGain(); wet.gain.value = 0.5; verb.connect(wet); wet.connect(aud.destination);
+      var wet = aud.createGain(); wet.gain.value = 0.5; verb.connect(wet); wet.connect(master);
     }
     if (aud.state === "running") { fn(aud); return; }
     var asked = performance.now();
@@ -1079,16 +1118,30 @@ void main() {
     if (!aud) { return; }
     if (document.hidden) { aud.suspend(); } else if (!muted) { aud.resume(); }
   });
+  ["click", "pointerdown"].forEach(function (ev) { volIn.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+  volIn.addEventListener("input", function () {
+    level = volIn.value / 100;
+    try { localStorage.setItem(VOL_KEY, String(level)); } catch (err) {}
+    if (master) { master.gain.setTargetAtTime(gainFor(level), aud.currentTime, 0.03); }
+    var was = muted; muted = level === 0;
+    if (was !== muted) {
+      try { if (muted) { localStorage.setItem(SND_KEY, "off"); } else { localStorage.removeItem(SND_KEY); } } catch (err) {}
+      sndPaint();
+      if (aud) { if (muted) { aud.suspend(); } else { aud.resume(); } }
+      if (!muted) { sfx(function (c) { if (prog >= 1) { ambient(c); } }); }
+    }
+  });
   sndBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     muted = !muted;
+    if (!muted && level === 0) { level = 0.6; volIn.value = 60; if (master) { master.gain.value = gainFor(level); } try { localStorage.setItem(VOL_KEY, "0.6"); } catch (err) {} }
     try { if (muted) { localStorage.setItem(SND_KEY, "off"); } else { localStorage.removeItem(SND_KEY); } } catch (err) {}
     sndPaint();
     if (aud) { if (muted) { aud.suspend(); } else { aud.resume(); } }
     sfx(function (c) { tick(c, 880); if (prog >= 1) { ambient(c); } });
   });
 
-  /* One gesture starts the dive; waiting a few seconds starts it too. */
+  /* One press starts the dive. Nothing else does, so the score always has a gesture to start from. */
   function land() {
     if (diving && heard) { sfx(ambient); }
     diving = false; prog = 1;
@@ -1100,19 +1153,41 @@ void main() {
     diving = true;
     sfx(function (c) { heard = true; rise(c); });
   }
-  var seen = false, heard = false;
+  var seen = false, heard = false, hint = document.getElementById("hint");
   try { seen = sessionStorage.getItem("hub-arrived") === "1"; } catch (e) {}
-  if (location.search.indexOf("replay") >= 0) { seen = false; }
-  if (seen || reduce.matches || location.hash.length > 1) { prog = 1; lastS = 1; }   // a deep link skips the fall
-  else {
+  // a reload asks for the fall again; coming back from another page does not
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  if (location.search.indexOf("replay") >= 0 || (nav && nav.type === "reload" && location.hash.length < 2)) { seen = false; }
+  function arm() {
+    // The fall starts by itself once the planet images have loaded. Browsers allow no sound before a
+    // click, tap or key, so when sound sits blocked the page waits a few seconds for one, then goes anyway.
     document.documentElement.style.overflow = "hidden";
-    window.addEventListener("wheel", dive, { passive: true });
-    window.addEventListener("touchmove", dive, { passive: true });
-    window.addEventListener("keydown", dive);
-    document.querySelector(".stage").addEventListener("click", function (e) { if (!e.target.closest("a")) { dive(); } });
-    setTimeout(function () { if (prog < S_SWAP) { pre = 1; if (!reduce.matches) { kick = 0.9; } } }, 1500);
-    setTimeout(dive, 3800);
+    var t0 = performance.now(), waiting = false, done = false, giveUp = 0;
+    function start() { if (done) { return; } done = true; clearTimeout(giveUp); hint.classList.remove("on"); dive(); }
+    function press(e) { if (waiting && !(e.target.closest && e.target.closest("a, button"))) { start(); } }
+    ["pointerdown", "keydown", "touchend"].forEach(function (ev) { window.addEventListener(ev, press); });
+    var wait = setInterval(function () {
+      if (settled < bodies.length && performance.now() - t0 < 6000) { return; }
+      clearInterval(wait); pre = 1; kick = 0.9;
+      sfx(function () {});                    // builds the audio context, so its state shows whether sound may play
+      setTimeout(function () {
+        if (muted || reduce.matches || !aud || aud.state === "running") { start(); return; }
+        waiting = true; hint.classList.add("on"); giveUp = setTimeout(start, 5000);
+      }, 1100);
+    }, 100);
   }
+  function replay(e) {                        // the arrow replays the fall; so does the hole, unannounced
+    if (reduce.matches) { return; }
+    e.stopPropagation();
+    if (diving) { return; }
+    stopAmbient(); window.scrollTo(0, 0);
+    prog = 0; lastS = 0; pre = 1; heard = false;
+    document.documentElement.style.overflow = "hidden";
+    dive();                                   // inside the click, so the score plays from its first beat
+  }
+  pit.addEventListener("click", replay); document.getElementById("again").addEventListener("click", replay);
+  if (seen || reduce.matches || location.hash.length > 1) { prog = 1; lastS = 1; }   // a deep link skips the fall
+  else { arm(); }
 })();
 </script>
 </body>
