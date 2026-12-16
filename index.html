@@ -91,12 +91,6 @@ body.arrived #again { visibility: visible; }
 .vol input::-moz-range-track { height: 1px; background: rgba(169, 220, 255, .5); }
 .vol input::-webkit-slider-thumb { -webkit-appearance: none; width: .5rem; height: .5rem; margin-top: -.25rem; border: 0; border-radius: 0; background: var(--cold); box-shadow: 0 0 6px var(--cold); }
 .vol input::-moz-range-thumb { width: .5rem; height: .5rem; border: 0; border-radius: 0; background: var(--cold); box-shadow: 0 0 6px var(--cold); }
-/* Shown only while the browser holds sound back: it allows none until a click, tap or key. */
-.hint {
-  position: absolute; left: 50%; bottom: clamp(2.2rem, 9vh, 5rem); transform: translateX(-50%); z-index: 4; margin: 0; white-space: nowrap; pointer-events: none;
-  font-family: var(--mono); font-size: .6rem; letter-spacing: .36em; text-transform: uppercase; color: var(--cold); opacity: 0; transition: opacity .5s;
-}
-.hint.on { opacity: .7; }
 
 
 /* The thesis arrives one line per stage of the fall. */
@@ -269,7 +263,6 @@ body.arrived .more { opacity: .55; visibility: visible; }
 
     <a class="mark" href="./">Da&rsquo;at <i>Data</i></a>
     <div class="vol" id="vol"><button class="snd" id="again" type="button" aria-label="Replay the intro" title="Replay the intro"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.2 2.6v3.6h-3.6"/></svg></button><button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h2.6L9.5 4.6v10.8L5.6 12H3z"/><path class="wave" d="M12.4 7.6a3.4 3.4 0 0 1 0 4.8"/><path class="wave" d="M14.6 5.4a6.5 6.5 0 0 1 0 9.2"/><path class="cut" d="M2.5 17.5l15-15"/></svg></button><input id="volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volume"></div>
-    <p class="hint" id="hint" aria-hidden="true">Click anywhere for sound</p>
 
     <!-- The thesis, re-cut by the owner on 2026-12-16 for this hub: three lines across the fall.
          Raise any change with the owner first. -->
@@ -1146,40 +1139,45 @@ void main() {
 
   /* One press starts the dive. Nothing else does, so the score always has a gesture to start from. */
   function land() {
-    if (diving && heard) { sfx(ambient); }
+    if (diving) { sfx(ambient); }           // dropped by sfx when the browser still holds sound back; wake() picks it up at the first press
     diving = false; prog = 1;
     document.documentElement.style.overflow = "";
     try { sessionStorage.setItem("hub-arrived", "1"); } catch (e) {}
   }
   function dive() {
     if (diving || prog >= 1) { return; }
-    diving = true;
+    diving = true; diveAt = performance.now();
     sfx(function (c) { heard = true; rise(c); });
   }
-  var seen = false, heard = false, hint = document.getElementById("hint");
+  var seen = false, heard = false, diveAt = 0;
   try { seen = sessionStorage.getItem("hub-arrived") === "1"; } catch (e) {}
   // a reload asks for the fall again; coming back from another page does not
   var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
   if (location.search.indexOf("replay") >= 0 || (nav && nav.type === "reload" && location.hash.length < 2)) { seen = false; }
   function arm() {
-    // The fall starts by itself once the planet images have loaded. Browsers allow no sound before a
-    // click, tap or key, so when sound sits blocked the page waits a few seconds for one, then goes anyway.
+    // The fall starts by itself once the planet images have loaded, sound on. A browser that holds
+    // sound back until the first click, tap or key gets a silent fall; the page never waits or asks.
     document.documentElement.style.overflow = "hidden";
-    var t0 = performance.now(), waiting = false, done = false, giveUp = 0;
-    function start() { if (done) { return; } done = true; clearTimeout(giveUp); hint.classList.remove("on"); dive(); }
-    function press(e) { if (waiting && !(e.target.closest && e.target.closest("a, button"))) { start(); } }
-    ["pointerdown", "keydown", "touchend"].forEach(function (ev) { window.addEventListener(ev, press); });
+    var t0 = performance.now();
     var wait = setInterval(function () {
       var el = performance.now() - t0;
       if (el < 1500 || (settled < bodies.length && el < 6000)) { return; }   // the first phrase holds at least a beat and a half
       clearInterval(wait); pre = 1; kick = 0.9;
-      sfx(function () {});                    // builds the audio context, so its state shows whether sound may play
-      setTimeout(function () {
-        if (muted || reduce.matches || !aud || aud.state === "running") { start(); return; }
-        waiting = true; hint.classList.add("on"); giveUp = setTimeout(start, 5000);
-      }, 1100);
+      sfx(function () {});                    // builds the audio context ahead of the fall
+      setTimeout(dive, 1100);
     }, 100);
   }
+  // A press during a silent fall lets the sound in from there: the exhale, when the dark still lies ahead.
+  function join() {
+    if (!diving || heard) { return; }
+    sfx(function (c) {
+      if (!diving || heard) { return; }
+      heard = true;
+      var left = DIVE * 0.42 - (performance.now() - diveAt) / 1000;
+      if (left > 0.05) { wash(c, c.currentTime + left); }
+    });
+  }
+  window.addEventListener("pointerdown", join); window.addEventListener("keydown", join);
   var replaying = false;
   function replay(e) {                        // the arrow replays the whole opening; so does the hole, unannounced
     if (reduce.matches) { return; }
