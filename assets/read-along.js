@@ -17,7 +17,7 @@ const BLANK_LINE="This page intentionally left blank,<br>for the sayings not yet
 // page geometry in page units (--u, 1% of a page's width), measured from the CSS:
 // a page's entry area runs 110u; a video entry takes 21.8u, a proverb 14.8u, a
 // contents row 3.4u at the narrowest spread. The counts follow the layout, not the data.
-const ROOM=110,PER_V=2*Math.floor(ROOM/21.8),PER_S=2*Math.floor(ROOM/14.8),ROWS=Math.floor(ROOM/3.4),HEADW=1.5,RIB_PER=14;
+const ROOM=110,PER_V=2*Math.floor(ROOM/21.8),PER_S=2*Math.floor(ROOM/14.8),ROWS=Math.floor(ROOM/4.5),HEADW=1.5,RIB_PER=14;
 const TONES={papyrus:{bg:"#0a0907",ink:"#2b1d0e",dim:"#8c8476"},ink:{bg:"#0c0b09",ink:"#d9d1bf",dim:"#8c8476"},ash:{bg:"#1c1c1b",ink:"#dcd9d2",dim:"#8e8a83"},lamp:{bg:"#221b12",ink:"#e6d8bb",dim:"#9a8b70"}};
 const roman=n=>{let r="";for(const [v,s] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])while(n>=v){r+=s;n-=v}return r};
 const mmss=s=>s>=3600?`${s/3600|0}:${String((s%3600)/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:`${s/60|0}:${String(s%60).padStart(2,"0")}`;
@@ -62,6 +62,8 @@ const still=v=>ST&&ST.at[v.id]?`<i class="still" style="background-image:url(${S
 const art=(v,q,num,eager)=>v.short?`<span class="sigil${still(v)?" has-still":""}">${still(v)}<span class="sg">${num?`<i>${roman(v.n)}</i>`:""}<b>${HEB[v.sephira]||"✶"}</b><small>${esc(v.sephira||"unfiled")}</small></span></span>`
   :v.yt?`<img${eager?"":' loading="lazy"'} src="${thumb(v.yt,q)}" width="320" height="180" alt="">`
   :`<span class="sigil">${num?`<i>${roman(v.n)}</i>`:""}<b>✶</b><small>no plate yet</small></span>`;
+// a still that will not load gives way to a plain plate, never a broken icon
+addEventListener("error",e=>{const i=e.target;if(i&&i.tagName==="IMG"&&/ytimg/.test(i.src)){const s=document.createElement("span");s.className="sigil lost";s.innerHTML="<b>✶</b>";i.replaceWith(s)}},true);
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const BP="(max-width:960px)";
 const single=()=>matchMedia(BP).matches;
@@ -110,9 +112,11 @@ const MOTTOS=["This isn't our first time reading.","Your future self is watching
   // the tilt measures from where the pointer came in, so the tome starts from its resting angle
   // instead of snapping to wherever the pointer happens to sit
   let o=null;const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  st.addEventListener("pointermove",e=>{if(calm()||t.classList.contains("opening")||e.pointerType==="touch")return;const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  st.addEventListener("pointermove",e=>{if(t.classList.contains("gl")||calm()||t.classList.contains("opening")||e.pointerType==="touch")return;const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     if(!o)o={x,y};t.classList.add("live");t.style.setProperty("--ry",clamp(30+(x-o.x)*90,-15,75)+"deg");t.style.setProperty("--rx",clamp(9-(y-o.y)*26,-6,22)+"deg")});
   st.addEventListener("pointerleave",()=>{o=null;t.classList.remove("live");t.style.removeProperty("--ry");t.style.removeProperty("--rx")});})();
+// the tome in the round paints over the CSS one, once the counts it letters exist
+{const g=document.createElement("script");g.src="assets/tome.js?v=e20f5a94";document.body.append(g)}
 $("cover").onclick=()=>openBook();
 $("skip").onclick=()=>openBook(true,marksAt.C);
 let book="all";
@@ -123,8 +127,8 @@ function shelf(){
   $("books").innerHTML=BOOKS.filter(b=>book==="all"||b.k===book).map(b=>{const vs=b.vs.filter(v=>!q||v.title.toLowerCase().includes(q));if(!vs.length)return"";
     return `<section class="book"><div class="book-head"><h3>Book ${b.rn} · ${esc(b.name)}</h3><p>${esc(b.blurb)} · ${vs.length}</p></div><div class="plates">${vs.map(v=>{const m=marks[v.id]||0;return `
       <button type="button" class="plate" data-id="${esc(v.id)}">${m>.95?'<span class="flag" title="finished"></span>':""}${isNew(v.id)?'<span class="nw">new</span>':""}
-        <div class="img">${art(v)}<span class="num">${roman(v.n)}</span></div>
-        <p class="t">${esc(v.title)}</p><p class="meta"><span>${v.short?esc(v.sephira||"unfiled"):(v.duration?esc(v.duration)+" spoken":"")}</span><span>${m>.02&&m<.95?Math.round(m*100)+"% read":mins(v)+" min read"}</span></p>
+        <div class="img">${art(v)}</div>
+        <p class="t"><span class="num">${roman(v.n)}</span>${esc(v.title)}</p><p class="meta"><span>${v.short?esc(v.sephira||"unfiled"):(v.duration?esc(v.duration)+" spoken":"")}</span><span>${m>.02&&m<.95?Math.round(m*100)+"% read":mins(v)+" min read"}</span></p>
         ${m>.02&&m<.95?`<span class="bar" style="--p:${m*100}%"></span>`:""}</button>`}).join("")}</div></section>`}).join("");
   document.querySelectorAll(".plate").forEach(p=>p.onclick=()=>read(p.dataset.id));
   const lv=last&&VID[last],pl=lv&&place[lv.id];
@@ -154,10 +158,10 @@ function build(){
     else{b.vs.forEach(v=>rows.push({v}));need+=b.cap}}
   rows.push({end:"Colophon",mk:"Z"},{end:"Marked passages",mk:"R"});need+=2*HEADW;
   const cols=[[]];let used=0;
-  for(const r of rows){const w=r.v||r.seph?1:HEADW;if(used+w>ROWS){cols.push([]);used=0}cols[cols.length-1].push(r);used+=w}
-  const np=Math.max(Math.ceil(need/(2*ROWS)),Math.ceil(cols.length/2));
+  for(const r of rows){const w=r.v?(r.v.title.length>54?1.65:1):r.seph?1:HEADW;if(used+w>ROWS){cols.push([]);used=0}cols[cols.length-1].push(r);used+=w}
+  const np=Math.max(Math.ceil(need/ROWS),cols.length);
   marksAt.C=pages.length;
-  for(let i=0;i<np;i++)pages.push({k:"contents",cols:[cols[2*i]||[],cols[2*i+1]||[]],first:i===0});
+  for(let i=0;i<np;i++)pages.push({k:"contents",cols:[cols[i]||[]],first:i===0});
   pages.push({k:"epigraph"});
   for(const b of BOOKS){recto();marksAt[b.k]=pages.length;pages.push({k:"half",b});
     for(let i=0;i<b.cap;i+=b.per){const items=b.vs.slice(i,i+b.per);
@@ -211,7 +215,7 @@ function pageHTML(i){
       // a later contents page heads itself with the books it lists, not the same line again
       const bs=[...new Set(pg.cols.flat().map(r=>r.b||(r.v&&BK[r.v.series])||(r.seph&&BK.S)).filter(Boolean))];
       const head=pg.first||!bs.length?"Contents":bs.length===1?`Book ${bs[0].rn} · ${esc(bs[0].name)}`:`Books ${bs[0].rn}–${bs[bs.length-1].rn}`;
-      return `<div class="in"><div class="rh"><span>${head}</span>${pg.first?`<small>${BOOKS.length} books · ${V.length} chapters</small>`:""}</div><div class="cols" style="--nw:${NW}"><div class="col">${pg.cols[0].map(crow).join("")}</div><div class="col">${pg.cols[1].map(crow).join("")}</div></div>${folio}</div>`}
+      return `<div class="in"><div class="rh"><span>${head}</span>${pg.first?`<small>${BOOKS.length} books · ${V.length} chapters</small>`:""}</div><div class="cols" style="--nw:${NW}"><div class="col">${pg.cols[0].map(crow).join("")}</div></div>${folio}</div>`}
     case"epigraph":{const q=star.length?star[Math.floor(Date.now()/864e5)%star.length]:null; // a new epigraph each day
       return `<div class="in">${pageDoodle(i,"br")}<div class="epi">${q?`“${esc(q.q)}”<small>— ${citeLong(q.v).toUpperCase()}, AT ${mmss(q.t)}</small>`:"“Every line got spoken first and transcribed second.”<small>— THE COLOPHON</small>"}</div>${folio}</div>`}
     case"half":{const b=pg.b,n=b.vs.length,w=b.vs.reduce((a,v)=>a+v.words,0),sp=new Set(b.vs.map(v=>v.filed).filter(s=>s&&s!==UNFILED)).size;
@@ -425,7 +429,7 @@ matchMedia(BP).addEventListener("change",()=>{if(!$("openbook").hidden){at=norm(
 addEventListener("resize",()=>{clearTimeout(window._rb);window._rb=setTimeout(()=>{if(!$("openbook").hidden&&!turning)paintBook()},160)});
 matchMedia("(max-width:760px)").addEventListener("change",e=>{if(cur)$("topbar").classList.toggle("tucked",e.matches)});
 // the closed tome scales to fit the screen it lands on, leaving room for the hint and Resume
-const fitTome=()=>{const sc=Math.min(1,(innerHeight-250)/560,(innerWidth-40)/640);$("cover").style.setProperty("--sc",sc.toFixed(3));$("cover").style.margin=`${-(1-sc)*270}px ${-(1-sc)*200}px`};
+const fitTome=()=>{const sc=Math.min(1.25,(innerHeight-372)/600,(innerWidth-40)/560);$("cover").style.setProperty("--sc",sc.toFixed(3));$("cover").style.margin=`${-(1-sc)*270}px ${-(1-sc)*200}px`};
 fitTome();addEventListener("resize",fitTome);
 
 

@@ -145,7 +145,33 @@
     }
   }
 
+  /* ── the gear train under the list: choosing a plugin turns it ─────────── */
+  // One rendered train, thirty frames to a turn. Every wheel moves six teeth, a
+  // whole number of its own spokes, so the last frame meets the first.
+  var train = null, reel = null, spinning = 0, FRAMES = 30;
+  (function () {
+    var side = win.querySelector('.tk-side');
+    if (!side) { return; }
+    train = el('div', 'tk-train'); train.setAttribute('aria-hidden', 'true');
+    train.appendChild(document.createElement('i')); side.appendChild(train);
+    // the turning frames load the first time a pointer or the keyboard nears the window
+    function fetchReel() { if (!reel && train.offsetWidth) { reel = new Image(); reel.src = 'assets/props/techne-train-turn.webp'; } }
+    win.addEventListener('pointerenter', fetchReel); win.addEventListener('focusin', fetchReel);
+  })();
+  function turnTrain() {
+    if (!train || !reel || !reel.complete || !reel.naturalWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    var cell = train.firstChild, t0 = performance.now(), mine = ++spinning;
+    train.classList.add('turning');
+    (function step(now) {
+      if (mine !== spinning) { return; }
+      var t = Math.min(1, Math.max(0, (now - t0) / 1500)), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, f = Math.round(e * FRAMES) % FRAMES;
+      cell.style.backgroundPosition = (f % 5) * 25 + '% ' + Math.floor(f / 5) * 20 + '%';
+      if (t < 1) { requestAnimationFrame(step); } else { train.classList.remove('turning'); }
+    })(t0);
+  }
+
   function select(item, fromUser) {
+    if (fromUser && item !== current) { turnTrain(); }
     items.forEach(function (it) {
       var sel = it === item;
       it.tab.setAttribute('aria-selected', sel ? 'true' : 'false');

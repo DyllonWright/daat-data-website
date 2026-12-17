@@ -343,7 +343,7 @@ header.hero--orrery h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom:
 /* Running: sand falls. Stopped: the glass lies broken. */
 .orr-pause[aria-pressed="true"] .orr-glass--run,
 .orr-pause[aria-pressed="false"] .orr-glass--broke { display: none; }
-.orr-pause[aria-pressed="false"]:hover .orr-glass--run { transform: rotate(-8deg); transition: transform 0.2s ease; }
+@media (hover: hover) and (pointer: fine) { .orr-pause[aria-pressed="false"]:hover .orr-glass--run { transform: rotate(-8deg); transition: transform 0.2s ease; } }
 
 @media (max-width: 640px) {
   header.hero--orrery { padding: 2rem 0 1.5rem; }
