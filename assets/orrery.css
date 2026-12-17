@@ -340,6 +340,7 @@ header.hero--orrery h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom:
 .orr-glass .orr-shard { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
 .orr-glass .orr-stream { stroke: var(--gold-bright); stroke-width: 1.2; stroke-dasharray: 1.5 2.5; animation: orr-fall 0.7s linear infinite; }
 @keyframes orr-fall { to { stroke-dashoffset: -4; } }
+@media (prefers-reduced-motion: reduce) { .orr-glass .orr-stream { animation: none; } }   /* after the rule above, or it loses to it */
 /* Running: sand falls. Stopped: the glass lies broken. */
 .orr-pause[aria-pressed="true"] .orr-glass--run,
 .orr-pause[aria-pressed="false"] .orr-glass--broke { display: none; }

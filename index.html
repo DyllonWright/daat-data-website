@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Da'at Data</title>
 <meta name="description" content="Whatever you came here to know will know you back. Videos, audio tapes, arguments, novels and tools: Da'at Data's workshop on gnosis. The esoteric, made exoteric, for you to take back in.">
 
@@ -694,6 +695,10 @@ void main() {
   var canvas = document.getElementById("sky");
   var gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
   if (!gl) { document.getElementById("nogl").style.display = "block"; return; }
+  // A phone may take the graphics card back while the tab sleeps. When it hands
+  // it over again, start afresh instead of leaving a frozen or black sky.
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
+  canvas.addEventListener("webglcontextrestored", function () { location.reload(); });
 
   function compile(type, id) {
     var s = gl.createShader(type);

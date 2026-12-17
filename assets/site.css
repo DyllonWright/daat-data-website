@@ -47,6 +47,11 @@
 }
 
 :root {
+  /* This site draws its own dark. Saying so stops Edge and Chrome on Android
+     from "darkening" it again, which turned dark ink white on every light
+     surface (2026-12-17). A light island (.win98, the academia sheet, the
+     Golem's room) says `only light`, so its fields keep their light defaults. */
+  color-scheme: dark;
   --bg-deep: #060504;
   --bg-panel: #0d0b08;
   --border-soft: rgba(201, 162, 75, 0.22);
@@ -2224,6 +2229,7 @@ ul.gloss li::before {
   .gust,
   .drift,
   .craft,
+  .rays,
   .rays i,
   .glow,
   .wordwrap .layer { animation: none; }
@@ -2476,8 +2482,10 @@ body {
    ─────────────────────────────────────────────────────────────────────────── */
 .eleven-band--inflow {
   /* Tall enough for three lines AND for the drawn motif behind them to read
-     as a drawing rather than as a smudge. At 2.6rem it was neither. */
-  height: 6.5rem;
+     as a drawing rather than as a smudge. At 2.6rem it was neither.
+     band.js sets the same height again: keep the two equal, or the page
+     below jumps the moment that script lands. */
+  height: 8.5rem;
   align-items: stretch;
   background: #0a0806;
   border-top: 1px solid var(--border-soft);
@@ -2583,7 +2591,7 @@ body {
 }
 
 @media (max-width: 560px) {
-  .eleven-band--inflow { height: 5.6rem; }
+  .eleven-band--inflow { height: 6.5rem; }   /* band.js asks for the same; a different figure here makes the page jump when it loads */
   .eleven-band--inflow .eleven-l3 { font-size: 16px; }
   .eleven-band--inflow .eleven-oneline { font-size: 14px; }
   .eleven-band--inflow .eleven-cell { min-width: 7.5rem; padding: 0 0.8rem; }
