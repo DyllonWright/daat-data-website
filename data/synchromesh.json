@@ -1179,6 +1179,33 @@
    "kind": "person"
   },
   {
+   "id": "vedas",
+   "name": "The Vedas",
+   "short": "Vedas",
+   "glyph": "ऋ",
+   "when": "c. 1500–900 BCE",
+   "year": -1199,
+   "approx": true,
+   "worlds": [
+    "fire",
+    "air"
+   ],
+   "tier": "contributor",
+   "spark": "Hymns, chants and fire rites carried by voice for centuries before ink. The Upanishads close them, and the Gita draws on both.",
+   "read": [
+    {
+     "label": "Vedas",
+     "href": "https://en.wikipedia.org/wiki/Vedas"
+    },
+    {
+     "label": "Rigveda",
+     "href": "https://en.wikipedia.org/wiki/Rigveda"
+    }
+   ],
+   "links": [],
+   "kind": "text"
+  },
+  {
    "id": "upanishads",
    "name": "The Upanishads",
    "short": "Upanishads",
@@ -1337,6 +1364,33 @@
    "books": [
     "Bhagavad Gita"
    ],
+   "kind": "text"
+  },
+  {
+   "id": "vedanta",
+   "name": "Vedanta",
+   "short": "Vedanta",
+   "glyph": "अ",
+   "when": "Shankara, c. 800",
+   "year": 800,
+   "approx": true,
+   "worlds": [
+    "air",
+    "fire"
+   ],
+   "tier": "contributor",
+   "spark": "“The end of the Vedas.” It reads the Upanishads, the Gita and the Brahma Sutras as one teaching; in Shankara’s Advaita, self and absolute make not two.",
+   "read": [
+    {
+     "label": "Vedanta",
+     "href": "https://en.wikipedia.org/wiki/Vedanta"
+    },
+    {
+     "label": "Advaita Vedanta",
+     "href": "https://en.wikipedia.org/wiki/Advaita_Vedanta"
+    }
+   ],
+   "links": [],
    "kind": "text"
   },
   {
@@ -4623,6 +4677,51 @@
   ],
   [
    "pgm",
+   "you",
+   "record"
+  ],
+  [
+   "vedas",
+   "upanishads",
+   "record"
+  ],
+  [
+   "vedas",
+   "epics",
+   "record"
+  ],
+  [
+   "vedas",
+   "gita",
+   "record"
+  ],
+  [
+   "vedas",
+   "you",
+   "record"
+  ],
+  [
+   "upanishads",
+   "vedanta",
+   "record"
+  ],
+  [
+   "gita",
+   "vedanta",
+   "record"
+  ],
+  [
+   "vedanta",
+   "yogananda",
+   "record"
+  ],
+  [
+   "upanishads",
+   "schopenhauer",
+   "record"
+  ],
+  [
+   "vedanta",
    "you",
    "record"
   ]

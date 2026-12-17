@@ -64,7 +64,7 @@
   function fmt(y, approx) { return (approx ? "c. " : "") + calYear(cal, y); }
 
   Promise.all([
-    fetch("data/synchromesh.json?v=9").then(function (r) { return r.json(); }),
+    fetch("data/synchromesh.json?v=10").then(function (r) { return r.json(); }),
     fetch("data/reading.json").then(function (r) { return r.json(); }).catch(function () { return { books: [] }; })
   ]).then(function (res) { build(absorb(res[0], res[1])); });
 
@@ -804,14 +804,24 @@
     // Sound only ever answers a visitor's own click, at a quarter volume; it
     // keeps the site's gong mute and stays silent under reduced motion.
     var sounds = {};
-    function strike(name) {
+    function strike(name, rate, loud) {
       if (still) return;
       try { if (localStorage.getItem("daat-gong") === "off") return; } catch (err) {}
       var a = sounds[name] || (sounds[name] = new Audio("assets/" + name + ".mp3"));
-      a.volume = .25; a.currentTime = 0;
+      a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false;
+      a.playbackRate = rate || 1; a.volume = loud || .25; a.currentTime = 0;
       var played = a.play();
       if (played && played.catch) played.catch(function () {});
     }
+
+    // Each gear rings at its own weight: the hub answers with the gong, the
+    // great wheels low, the small ones high, and a name keeps its note.
+    function ring(id) {
+      if (id === "you") return strike("gong");
+      var t = byId[id].tier, step = [0, 2, 4, 7, 9][id.length % 5];
+      strike("chime", (t === "major" ? .72 : t === "contributor" ? .95 : 1.3) * Math.pow(2, step / 12), .2);
+    }
+    function tick() { strike("chime", 2.1, .09); }
 
     var selected = null;
     function restore() { if (selected) line(selected, false); else { clearLit(); both(function (x) { x.classList.remove("tracing"); }); tracing = false; names(); kick(); } }
@@ -877,7 +887,7 @@
     card.addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-go]");
       if (!b) return;
-      select(b.dataset.go, true);
+      ring(b.dataset.go); select(b.dataset.go, true);
       nodeEls[b.dataset.go].focus({ preventScroll: true });
     });
 
@@ -891,10 +901,10 @@
       g.addEventListener("mouseleave", function () { hot = null; restore(); });
       g.addEventListener("focus", function () { neighbours(n.id); });
       g.addEventListener("blur", restore);
-      g.addEventListener("click", function () { if (dragged) return; if (selected === n.id) release(); else select(n.id, true); });
+      g.addEventListener("click", function () { if (dragged) return; ring(n.id); if (selected === n.id) release(); else select(n.id, true); });
       g.addEventListener("dblclick", function () { chime(n.id); strike("chime"); });
       g.addEventListener("keydown", function (ev) {
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(n.id, true); }
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ring(n.id); select(n.id, true); }
         var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
         if (step && order[i + step]) { ev.preventDefault(); var nx = order[i + step]; nodeEls[nx.id].focus({ preventScroll: true }); select(nx.id, true); }
       });
@@ -943,9 +953,9 @@
     }
     root.querySelectorAll("[data-world]").forEach(function (b) {
       var w = b.dataset.world;
-      b.addEventListener("click", function () { release(); turn(worldOn, WORLDS, w); applyFilters(); });
+      b.addEventListener("click", function () { tick(); release(); turn(worldOn, WORLDS, w); applyFilters(); });
     });
-    root.querySelector("[data-world-all]").addEventListener("click", function () { release(); WORLDS.forEach(function (w) { worldOn[w] = true; }); applyFilters(); });
+    root.querySelector("[data-world-all]").addEventListener("click", function () { tick(); release(); WORLDS.forEach(function (w) { worldOn[w] = true; }); applyFilters(); });
 
     // the cabinet of specimens: the same dials, one per silhouette
     var cabinet = root.querySelector(".chain-kinds");
@@ -955,16 +965,16 @@
       b.dataset.kind = kd[0];
       b.innerHTML = '<span class="knob-cap"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="' + silhouette(kd[0], 11) + '"/></svg></span><b>' + kd[1] + "</b>";
       cabinet.appendChild(b);
-      b.addEventListener("click", function () { release(); turn(kindOn, KINDS, kd[0]); applyFilters(); });
+      b.addEventListener("click", function () { tick(); release(); turn(kindOn, KINDS, kd[0]); applyFilters(); });
     });
-    root.querySelector("[data-kind-all]").addEventListener("click", function () { release(); KINDS.forEach(function (k) { kindOn[k] = true; }); applyFilters(); });
+    root.querySelector("[data-kind-all]").addEventListener("click", function () { tick(); release(); KINDS.forEach(function (k) { kindOn[k] = true; }); applyFilters(); });
     applyFilters();
 
     // orbits <-> timeline
     var flatBtn = root.querySelector("[data-flat]"), morph = null;
     function target(id) { return layout === "mesh" ? meshAt(id) : chainPos[id]; }
     flatBtn.addEventListener("click", function () {
-      var toChain = layout === "mesh";
+      var toChain = layout === "mesh"; strike("gong", 1.35, .14);
       flatBtn.setAttribute("aria-pressed", toChain);
       both(function (x) { x.classList.add("fading"); });
       setTimeout(function () {
