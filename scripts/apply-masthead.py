@@ -57,6 +57,7 @@ page — see THE CALENDAR RAIL further down.
 import math
 import random
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -603,6 +604,8 @@ def main():
             print(f"  wrote {path.name}")
         else:
             print(f"  unchanged {path.name}")
+    # the block above links its scripts bare; this puts their fingerprints back
+    subprocess.run([sys.executable, str(Path(__file__).with_name("stamp-assets.py"))], check=True)
 
 
 if __name__ == "__main__":
