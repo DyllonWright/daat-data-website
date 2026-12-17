@@ -10,14 +10,15 @@ def outline(neck):
     # tag: 1 sewn, 0 open
     L=[];T=[]
     def add(p,t):L.append(p);T.append(np.full(len(p),t))
-    add(bz((142,20),(118,29),(92,37),(68,48),26),1);add(bz((68,48),(44,62),(22,108),(8,146),34),1)
-    add(lin((8,146),(72,176),20),0);add(bz((72,176),(80,160),(88,148),(98,140),12),1);add(bz((98,140),(101,226),(99,322),(95,408),80),1)
-    add(bz((95,408),(158,418),(242,418),(305,408),64),0);add(bz((305,408),(301,322),(299,226),(302,140),80),1);add(bz((302,140),(312,148),(320,160),(328,176),12),1)
-    add(lin((328,176),(392,146),20),0);add(bz((392,146),(378,108),(356,62),(332,48),34),1);add(bz((332,48),(308,37),(282,29),(258,20),26),1)
-    add(bz((258,20),(236,neck),(164,neck),(142,20),40),0);return np.concatenate(L),np.concatenate(T)
+    # an adult unisex tee, drawn from its left neck point round to the right
+    Lh=[(bz((152,20),(134,27),(114,33),(94,42),30),1),(bz((94,42),(68,56),(40,100),(22,140),36),1),(lin((22,140),(72,168),20),0),(bz((72,168),(76,156),(80,146),(84,136),8),1),(lin((84,136),(86,352),76),1)]
+    for p,t in Lh:add(p,t)
+    add(bz((86,352),(150,360),(250,360),(314,352),64),0);add(lin((314,352),(316,136),76),1);add(bz((316,136),(320,146),(324,156),(328,168),8),1)
+    add(lin((328,168),(378,140),20),0);add(bz((378,140),(360,100),(332,56),(306,42),36),1);add(bz((306,42),(286,33),(266,27),(248,20),30),1)
+    add(bz((248,20),(230,neck),(170,neck),(152,20),40),0);return np.concatenate(L),np.concatenate(T)
 V=[];FC=[];att=[];sew=[];base=0;bidx=[]
 rg=np.random.default_rng(4)
-for side,neck in((0,88),(1,40)):
+for side,neck in((0,84),(1,40)):
     o,t=outline(neck);n=len(o);st=3.1
     gx,gy=np.meshgrid(np.arange(0,400,st),np.arange(10,425,st*.866));gx=gx+((np.arange(gx.shape[0])%2)*st/2)[:,None];q=np.stack([gx.ravel(),gy.ravel()],1)+rg.normal(0,.25,(gx.size,2))
     a,b=o,np.roll(o,-1,0);ins=np.zeros(len(q),bool)
@@ -26,10 +27,10 @@ for side,neck in((0,88),(1,40)):
     d=np.sqrt(((q[:,None]-o[None])**2).sum(2)).min(1);q=q[ins&(d>1.7)]
     pts=np.concatenate([o,q]);r=delaunay_2d_cdt([Vector(p) for p in pts],[(i,(i+1)%n) for i in range(n)],[],1,1e-6)
     vv=np.array([tuple(p) for p in r[0]]);assert len(vv)==len(pts),(len(vv),len(pts))
-    nk=o[-40:];dn=np.sqrt(((vv[:,None]-np.concatenate([nk,[[142,20],[258,20]]])[None])**2).sum(2)).min(1)
-    hem=408+7.5*(1-((vv[:,0]-200)/105)**2)-vv[:,1]
-    cuff=np.minimum(np.abs((vv[:,0]-8)*-30+(vv[:,1]-146)*64)/70.7+(vv[:,0]>100)*99,np.abs((vv[:,0]-392)*30+(vv[:,1]-146)*64)/70.7+(vv[:,0]<300)*99)
-    yv=np.where(vv[:,1]<180,vv[:,1],180+(vv[:,1]-180)*.80);xx=vv[:,0]-200;xx=np.sign(xx)*(np.minimum(np.abs(xx),58)*.98+np.maximum(np.abs(xx)-58,0)*1.36);w=np.stack([xx*K,np.full(len(vv),(-.012 if side==0 else .012)),-(yv-210)*K],1)
+    nk=o[-40:];dn=np.sqrt(((vv[:,None]-np.concatenate([nk,[[152,20],[248,20]]])[None])**2).sum(2)).min(1)
+    hem=352+6*(1-((vv[:,0]-200)/105)**2)-vv[:,1]
+    cuff=np.minimum(np.abs((vv[:,0]-22)*-28+(vv[:,1]-140)*50)/57.3+(vv[:,0]>76)*99,np.abs((vv[:,0]-378)*28+(vv[:,1]-140)*50)/57.3+(vv[:,0]<324)*99)
+    yv=vv[:,1];xx=vv[:,0]-200;w=np.stack([xx*K,np.full(len(vv),(-.012 if side==0 else .012)),-(yv-210)*K],1)
     V.append(w);att.append(np.stack([dn,np.minimum(hem,cuff)],1))
     FC+=[tuple(base+i for i in (f if side==0 else f[::-1])) for f in r[2]];bidx.append((base,t));base+=len(vv)
 n=len(bidx[0][1]);sew=[(i,bidx[1][0]+i) for i in range(n) if bidx[0][1][i]==1 or bidx[0][1][i-1]==1]
@@ -39,12 +40,12 @@ g=o.vertex_groups.new(name='pin')
 for i,(x,y,z) in enumerate(V):
     sx=abs(x/K);w=1. if 59<sx<110 and z/K>210-58 and att[i,0]>0 and any(0 for _ in ()) else 0
 # the shoulder line alone holds it, like a hanger
-sh=[i for i in range(n) if bidx[0][1][i]==1 and V[i,2]/K>150 and abs(V[i,0]/K)<140]
+sh=[i for i in range(n) if bidx[0][1][i]==1 and V[i,2]/K>158 and abs(V[i,0]/K)<112]
 g.add(sh+[bidx[1][0]+i for i in sh],1.,'REPLACE')
-c=o.modifiers.new('c','CLOTH');s=c.settings;s.quality=10;s.mass=.18;s.tension_stiffness=s.compression_stiffness=45;s.shear_stiffness=8;s.bending_stiffness=.12;s.tension_damping=s.compression_damping=6;s.air_damping=2
-s.use_sewing_springs=True;s.sewing_force_max=6;s.vertex_group_mass='pin';s.use_pressure=True;s.uniform_pressure_force=1.0;s.shrink_min=-.035
+c=o.modifiers.new('c','CLOTH');s=c.settings;s.quality=10;s.mass=.18;s.tension_stiffness=s.compression_stiffness=45;s.shear_stiffness=8;s.bending_stiffness=.3;s.tension_damping=s.compression_damping=6;s.air_damping=2
+s.use_sewing_springs=True;s.sewing_force_max=6;s.vertex_group_mass='pin';s.use_pressure=True;s.uniform_pressure_force=.35;s.shrink_min=-.035
 c.collision_settings.use_collision=True;c.collision_settings.use_self_collision=True;c.collision_settings.self_distance_min=.0025;c.collision_settings.distance_min=.002
-bpy.ops.object.effector_add(type='TURBULENCE');w=bpy.context.object;w.field.type='TURBULENCE';w.field.strength=.9;w.field.size=.14;w.field.noise=.4;bpy.context.view_layer.objects.active=o;w.location=(.1,-.3,0)
+bpy.ops.object.effector_add(type='TURBULENCE');w=bpy.context.object;w.field.type='TURBULENCE';w.field.strength=.4;w.field.size=.14;w.field.noise=.4;bpy.context.view_layer.objects.active=o;w.location=(.1,-.3,0)
 S.frame_end=70;c.point_cache.frame_end=70
 for f in range(1,71):S.frame_set(f);bpy.context.view_layer.update()
 ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get());P=np.array([tuple(v.co) for v in ev.data.vertices])

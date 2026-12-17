@@ -18,28 +18,26 @@ if w=='key':
     for x,l in((.50,.24),(.41,.17),(.32,.24)): st(q([(x,0),(x,-l)]),.036)
     st(q([(.50,-.23),(.44,-.23)]),.034)
 elif w=='saucer':
-    # the visitor banks as it turns; the beam and the question mark stay live on the page
-    R=Matrix.Translation((0,.10,.20))@Matrix.Rotation(math.radians(-14),4,'Z')@Matrix.Rotation(math.radians(-64),4,'X')@Matrix.Scale(1.12,4)
-    h=bpy.data.materials.new('hull');h.use_nodes=True;b=h.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(1,.60,.16,1);b.inputs['Metallic'].default_value=.75;b.inputs['Roughness'].default_value=.34
-    o=lathe([(0,-.15),(.17,-.15),(.24,-.10),(.50,-.05),(.61,0),(.59,.035),(.42,.085),(.31,.12),(.27,.125),(0,.125)],h,(0,0,0),(0,0,1),240);o.matrix_world=R@o.matrix_world
-    g=bpy.data.materials.new('g');g.use_nodes=True;b=g.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(.16,.62,.78,1);b.inputs['Roughness'].default_value=.12;b.inputs['Coat Weight'].default_value=1
-    o=lathe([(.275,.11)]+[(.265*math.cos(k/16*math.pi/2),.12+.27*math.sin(k/16*math.pi/2)) for k in range(16)]+[(0,.39)],g,(0,0,0),(0,0,1),160,smooth=180);o.matrix_world=R@o.matrix_world
-    for x in(-.25,0,.25):
-        d=bpy.data.lights.new('u','POINT');d.energy=5 if x==0 else 1.6;d.color=(1,.80,.46);d.shadow_soft_size=.16;q=bpy.data.objects.new('u',d);q.location=(x*.9-.05,-.30-x*.2,.30);S.collection.objects.link(q)
+    # the visitor in low relief: the key's own metal, round bar and turned collars, half sunk in the wax
+    R=Matrix.Translation((0,.10,Z-.02))@Matrix.Rotation(math.radians(-12),4,'Z')@Matrix.Diagonal((1,1,.36,1))@Matrix.Rotation(math.radians(-82),4,'X')
+    P=[(0,-.17),(.15,-.17),(.18,-.14),(.20,-.10),(.40,-.07),(.60,-.025),(.625,0),(.60,.03),(.45,.065),(.335,.10),(.345,.125),(.33,.15),(.30,.155)]+[(.285*math.cos(k/18*math.pi/2),.155+.275*math.sin(k/18*math.pi/2)) for k in range(18)]+[(0,.43)]
+    o=lathe(P,H,(0,0,0),(0,0,1),240,smooth=40);o.matrix_world=R@o.matrix_world
+    r=Matrix.Rotation(math.radians(-12),4,'Z');q=lambda L:[tuple((r@Vector((x,y,0))).xy+Vector((0,.10))) for x,y in L]
+    for x in(-.44,-.22,0,.22,.44):
+        p=q([(x,-.005)])[0];bpy.ops.mesh.primitive_uv_sphere_add(radius=.040,segments=32,ring_count=16,location=(*p,Z+.215*math.sqrt(max(.05,1-(x/.62)**2))-.02));o=bpy.context.object;bpy.ops.object.shade_smooth();o.data.materials.append(H)
+    for x,l in((-.16,.27),(0,.33),(.16,.27)): st(q([(x*.7,-.235),(x*1.75,-.235-l)]),.027)
 else:
-    def bub(x0,y0,x1,y1,r,tail):
-        P=[]
-        for cx,cy,a in((x1-r,y1-r,0),(x0+r,y1-r,90),(x0+r,y0+r,180),(x1-r,y0+r,270)):
-            P+=[(cx+r*math.cos(math.radians(a+k*9)),cy+r*math.sin(math.radians(a+k*9))) for k in range(11)]
-            if a==180: P+=tail
-        return P
-    A=bub(-.56,-.02,.22,.46,.12,[(-.40,-.02),(-.46,-.24),(-.22,-.02)]);B=bub(-.16,-.44,.56,-.0,.12,[(.18,-.44),(.40,-.62),(.36,-.44)])
-    def slab(P,z0,z1,m):
-        bm=bmesh.new();lo=[bm.verts.new((*p,z0)) for p in P];hi=[bm.verts.new((*p,z1)) for p in P];n=len(P);bm.faces.new(hi)
-        for i in range(n): bm.faces.new((lo[i],lo[(i+1)%n],hi[(i+1)%n],hi[i]))
-        bmesh.ops.recalc_face_normals(bm,faces=bm.faces);me=bpy.data.meshes.new('s');bm.to_mesh(me);bm.free();return obj(me,m,40,.022)
-    slab(B,0,.075,H);Z=.075;st(B,.016,True);slab(A,0,.16,H);Z=.165
-    for x in(-.36,-.17,.02): ball(x,.22,.052,M,.5)
+    # two voices: bent round bar with a curled tail, the near loop laid over the far one
+    def loop(cx,cy,rx,ry,tip,at,z):
+        c=math.radians(at);g=.20;L=[(cx+rx*math.cos(c+g+(math.tau-2*g)*k/90),cy+ry*math.sin(c+g+(math.tau-2*g)*k/90)) for k in range(91)]
+        e0,e1=Vector(L[-1]),Vector(L[0]);T_=Vector(tip);m=Vector((cx,cy))
+        f=lambda p,k:(1-k)**2*p+2*k*(1-k)*(p+(T_-p)*.55+(m-p)*.10)+k*k*T_
+        L=L+[tuple(f(e0,k/10)) for k in range(1,11)]+[tuple(f(e1,1-k/10)) for k in range(1,10)]
+        return tube([(x,y,z) for x,y in L],.040,H,True)
+    loop(.20,-.16,.35,.255,(.46,-.60),-52,Z)
+    loop(-.16,.17,.40,.285,(-.50,-.32),-128,Z+.075)
+    for x in(-.35,-.16,.03):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.058,segments=40,ring_count=20,location=(x,.17,Z+.03));o=bpy.context.object;o.scale.z=.7;bpy.ops.object.shade_smooth();o.data.materials.append(H)
 world((.9,.8,.65),.04)
 area((-3,3.2,3.0),300,1.1,(1,.80,.54));area((2.6,3.4,4.6),110,2.2,(1,.88,.70));area((3.6,-2.4,1.2),70,1.2,(.45,.68,1.))
 camera((-1.1,-1.9,7.2),(0,0,0),112)
