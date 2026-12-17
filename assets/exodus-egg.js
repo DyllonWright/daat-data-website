@@ -20,17 +20,17 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".xo-cups{position:absolute;right:max(1rem,calc((100% - 960px)/2));bottom:.7rem;z-index:2;" +
-    "width:26px;height:26px;padding:3px;border:0;border-radius:50%;background:none;color:var(--gold,#c9a24b);" +
-    "opacity:.32;cursor:pointer;transition:opacity .3s ease}" +
+    ".xo-cups{position:absolute;right:1rem;bottom:.7rem;z-index:2;" +
+    "width:44px;height:44px;padding:11px;border:0;border-radius:50%;background:none;color:var(--world,#9cc3ea);" +
+    "opacity:.5;cursor:pointer;transition:opacity .3s ease}" +
     ".xo-cups:hover,.xo-cups:focus-visible,.xo-cups[aria-pressed=true]{opacity:.9}" +
-    ".xo-cups:focus-visible{outline:1px solid var(--gold,#c9a24b);outline-offset:2px}" +
+    ".xo-cups:focus-visible{outline:2px solid #fff;outline-offset:-2px}" +
     ".xo-cups svg{display:block;width:100%;height:100%}" +
     ".xo-beat{position:absolute;left:0;right:0;bottom:0;height:40px;width:100%;pointer-events:none;" +
     "opacity:0;transition:opacity .8s ease}" +
     ".xo-beat.xo-on{opacity:1}" +
     ".xo-beat path{fill:none;stroke-linecap:round}" +
-    "@media (max-width:760px){.xo-beat{height:24px}.xo-cups{bottom:.2rem;width:24px;height:24px}}" +
+    "@media (max-width:760px){.xo-beat{height:24px}.xo-cups{bottom:0}}" +
     "@media (prefers-reduced-motion:reduce){.xo-cups,.xo-beat{transition:none}}";
   document.head.appendChild(css);
 
@@ -60,9 +60,9 @@
     band.appendChild(p);
     return p;
   }
-  var swell = path("#e8c887", 7, 0.24);
-  var left = path("#c9a24b", 1, 0.75);
-  var right = path("#6f9ac4", 1, 0.75);
+  var swell = path("#7fb8f2", 7, 0.28);
+  var left = path("#f4f3f1", 1, 0.75);
+  var right = path("#7fb8f2", 1, 0.85);
   hero.appendChild(band);
 
   var W = 1000, H = 64, MID = 32, A = 11;
@@ -92,6 +92,55 @@
     // The right ear's phase creeps on, so the swell walks slowly across.
     draw(((now - start) / 1000) * 0.6);
     raf = requestAnimationFrame(tick);
+  }
+
+  /* The cassette leans toward the pointer. A press sets its reels running;
+     they coast back to an idle turn the way a deck does when let go. */
+  var tape = hero.querySelector(".ex-tape"), shown = true;
+  if (tape && !calm) (function () {
+    var lean = tape.querySelector(".ex-tape-lean"), reels = tape.querySelectorAll(".ex-well img");
+    var tx = 0, ty = 0, x = 0, y = 0, push = 0, speed = 1, last = 0, move = 0;
+    function step(now) {
+      var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+      x += (tx - x) * 0.06; y += (ty - y) * 0.06;
+      push *= Math.exp(-dt * 5);
+      speed = 1 + (speed - 1) * Math.exp(-dt * 0.9);
+      if (speed < 1.02) speed = 1;
+      lean.style.setProperty("--ry", (x * 6).toFixed(2) + "deg");
+      lean.style.setProperty("--rx", (-y * 5 + push * 6).toFixed(2) + "deg");
+      lean.style.setProperty("--gl", (12 - x * 16 + y * 5).toFixed(1) + "%");
+      for (var i = 0; i < reels.length; i++) {
+        var run = reels[i].getAnimations ? reels[i].getAnimations()[0] : null;
+        if (run && run.playbackRate !== speed) run.updatePlaybackRate(speed);
+      }
+      var busy = Math.abs(tx - x) + Math.abs(ty - y) > 0.004 || push > 0.01 || speed !== 1;
+      move = busy && shown ? requestAnimationFrame(step) : 0;
+      if (!move) last = 0;
+    }
+    function go() { if (!move) move = requestAnimationFrame(step); }
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      hero.addEventListener("pointermove", function (e) {
+        tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; go();
+      }, { passive: true });
+      hero.addEventListener("pointerleave", function () { tx = ty = 0; go(); });
+    }
+    // the page's own scroll winds the tape, the faster the quicker
+    var was = window.scrollY;
+    window.addEventListener("scroll", function () {
+      var by = Math.abs(window.scrollY - was); was = window.scrollY;
+      if (shown && by > 2) { speed = Math.min(16, speed + by * 0.02); go(); }
+    }, { passive: true });
+    tape.addEventListener("click", function () { speed = Math.min(26, speed + 13); push = 1; go(); });
+  })();
+
+  // Off screen the reels rest, and the waves with them.
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (es) {
+      shown = es[es.length - 1].isIntersecting;
+      hero.classList.toggle("ex-rest", !shown);
+      cancelAnimationFrame(raf);
+      raf = shown && !calm && cups.getAttribute("aria-pressed") === "true" ? requestAnimationFrame(tick) : 0;
+    }).observe(hero);
   }
 
   cups.addEventListener("click", function () {

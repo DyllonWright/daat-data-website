@@ -11,9 +11,13 @@
    purpose. Every colour inside a folder reads as literal manila, paper,
    typewriter ribbon, stamp ink or pencil, not as a site token.
 
-   TEXTURE COSTS. Grain and crinkle come from small SVG tiles in data URIs:
-   the browser rasterises each tile once and repeats it. No filter runs over
-   a large element; the one live SVG filter sits on the small seal. */
+   THE MATERIALS come out of Blender, path-traced under one warm lamp that
+   stands up and to the left: the walnut desk and its tooled leather blotter,
+   the manila, the folded paper, the brass clip, the tape, the rubber stamp.
+   Every shadow drawn here falls down and to the right to agree with it.
+   No filter runs over a large element; the one live SVG filter sits on the
+   small seal. This sheet loads after voice.css, so the prop keeps its own
+   faces. */
 
 @font-face {
   font-family: "Caveat";
@@ -35,23 +39,22 @@
 .ei-cabinet {
   --ei-paper: #efe8d6;
   --ei-ink: #232126;
-  --ei-print: #5b4e3a;
+  --ei-print: #453822;
   --ei-rule: #ab9d83;
-  --ei-red: #a8281f;
+  --ei-red: #8e1811;
   --ei-blue: #233c8c;
   --ei-manila: #d3b26f;
   --ei-type: "Special Elite", "Courier Prime", "Courier New", Courier, monospace;
   --ei-printed: "Arial Narrow", "Helvetica Neue", Arial, Helvetica, sans-serif;
   --ei-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 
-  /* long fibres: stretched noise, browned */
-  --ei-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .45' numOctaves='2' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.55 0 0 0 .22 .38 0 0 0 .13 .16 0 0 0 .04 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --ei-board: url("props/exit-manila.webp");
+  --ei-sheetpic: url("props/exit-paper.webp");
+
   /* speckle: short flecks in the pulp */
   --ei-fleck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='1' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 -30 9.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
   /* stamp misses: blotches where the rubber did not meet the paper */
   --ei-miss: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 18 -11.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  /* crinkle: low-frequency relief, lit from the top left */
-  --ei-crinkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .013' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4' diffuseConstant='1.05'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
 }
 
 .ei-sr {
@@ -64,14 +67,90 @@
   white-space: nowrap;
 }
 
-/* A stamp waiting to land hangs scaled up, and the folders behind lean past
-   the front one; neither may push the page sideways on a phone. clip, unlike
-   hidden, makes no scroll box, and the margin leaves the folders' edges. */
+/* ─── THE DESK ────────────────────────────────────────────────────────────
+   The section runs the full width of the window. clip, unlike hidden, makes
+   no scroll box, so nothing leaning past the edge can push the page. */
 section.ei-cabinet {
-  padding-top: 3.4rem;
-  overflow-x: clip;
-  overflow-clip-margin: 1.25rem;
+  position: relative;
+  isolation: isolate;
+  margin: 0 calc(50% - var(--ei-vw, 100vw) / 2);
+  padding: clamp(5.5rem, 12vw, 10.5rem) 1.25rem clamp(6rem, 12vw, 10rem);
+  border: 0;
+  overflow: clip;
 }
+body[data-world="exit-interview"] { overflow-x: clip; }
+body[data-world="exit-interview"] footer { border-top: 0; }
+
+/* the desk climbs out of the dark under the planet and sinks back into it */
+.ei-desk {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0a0403 url("props/exit-desk.webp") 50% 0 / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 9rem, #000 calc(100% - 22rem), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 9rem, #000 calc(100% - 22rem), transparent);
+}
+
+/* the planet's red light catches the desk's back edge, out of deep shadow */
+.ei-desk::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46rem;
+  background:
+    radial-gradient(60% 13rem at 64% 11rem, rgba(255, 74, 30, 0.2), transparent),
+    linear-gradient(180deg, #050303 5rem, rgba(5, 3, 3, 0.72) 13rem, transparent);
+}
+
+/* the lamp leans after a pointer, slowly */
+.ei-lamp {
+  position: absolute;
+  top: -26rem;
+  left: -32rem;
+  width: 64rem;
+  height: 52rem;
+  background: radial-gradient(closest-side, rgba(255, 170, 92, 0.12), rgba(255, 150, 80, 0.04) 55%, transparent);
+  transform: translate3d(var(--lx, 30vw), var(--ly, 18rem), 0);
+}
+
+/* dust, crossing the light */
+.ei-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 220, 176, 0.9);
+  opacity: 0;
+  animation: ei-drift var(--d, 40s) linear var(--w, 0s) infinite;
+}
+@keyframes ei-drift {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  18% { opacity: var(--o, 0.4); }
+  50% { transform: translate3d(calc(var(--x) * 0.65), calc(var(--y) * 0.4), 0); }
+  80% { opacity: var(--o, 0.4); }
+  100% { opacity: 0; transform: translate3d(var(--x), var(--y), 0); }
+}
+.ei-dim .ei-mote { animation-play-state: paused; }
+
+/* the stamp stands on the leather, turned a little away from the file */
+.ei-tool {
+  position: absolute;
+  z-index: 6;
+  top: 25rem;
+  left: calc(100% - 3.5rem);
+  display: none;
+  width: clamp(300px, 25vw, 430px);
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent 97%), linear-gradient(180deg, #000 76%, transparent 98%);
+  mask-image: linear-gradient(90deg, #000 72%, transparent 97%), linear-gradient(180deg, #000 76%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (min-width: 1240px) { .ei-tool { display: block; } }
 
 /* ─── THE FOLDERS ─────────────────────────────────────────────────────────
    Tabs along the top, one folder in front, two folder backs filed further
@@ -79,7 +158,7 @@ section.ei-cabinet {
 .ei-drawer {
   position: relative;
   isolation: isolate;
-  max-width: 860px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
@@ -87,67 +166,76 @@ section.ei-cabinet {
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 0.3rem;
-  padding-left: 1rem;
+  gap: 0.35rem;
+  padding-left: 1.5rem;
 }
 
 .ei-ftab {
-  display: inline-block;
-  padding: 0.55rem 1.2rem 0.5rem;
-  border-radius: 9px 11px 0 0 / 9px 8px 0 0;
-  background: var(--ei-fibre), var(--ei-fleck), #b9975a;
-  box-shadow: inset 0 -8px 9px -6px rgba(60, 40, 10, 0.5), inset 1px 1px 0 rgba(255, 236, 180, 0.25);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(6.3rem, 20vw, 12rem);
+  min-height: 3.9rem;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border-radius: 14px 15px 0 0 / 17px 15px 0 0;
+  background: linear-gradient(180deg, rgba(40, 20, 4, 0.36), rgba(30, 14, 2, 0.66)), var(--ei-board) 20% 30% / 900px;
+  box-shadow: inset 1px 1px 0 rgba(255, 232, 180, 0.24), inset -1px 0 0 rgba(40, 20, 0, 0.4), 5px 2px 9px rgba(0, 0, 0, 0.4);
   font-family: var(--ei-type);
-  font-size: 1rem;
+  font-size: 1.3rem;
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   color: var(--ei-ink);
   text-decoration: none;
-  transform: translateY(0.35rem);
-  transition: transform 0.15s ease;
+  transform: translateY(0.55rem);
+  transform-origin: 50% 100%;
+  transition: transform 0.32s var(--ease);
 }
 
-.ei-ftab:nth-child(2) { transform: translateY(0.35rem) rotate(-0.6deg); }
-.ei-ftab:nth-child(3) { transform: translateY(0.35rem) rotate(0.5deg); }
+.ei-ftab:nth-child(2) { background-position: 0 0, 70% 60%; }
+.ei-ftab:nth-child(3) { background-position: 0 0, 45% 90%; }
 
 /* the typed label, stuck on a little crooked */
 .ei-ftab span {
   display: block;
-  padding: 0.08rem 0.55rem 0;
-  background: var(--ei-fleck), #f4eedc;
-  box-shadow: 0 1px 1px rgba(60, 40, 10, 0.3);
+  min-width: 62%;
+  padding: 0.42rem 0.7rem 0.24rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), transparent), var(--ei-sheetpic) 30% 10% / 700px;
+  box-shadow: 1px 2px 3px rgba(40, 22, 4, 0.5);
+  line-height: 1.2;
+  text-align: center;
   transform: rotate(-0.8deg);
 }
+.ei-ftab:nth-child(2) span { transform: rotate(0.7deg); }
 
-.ei-ftab:hover { transform: translateY(0.12rem); }
+@media (hover: hover) and (pointer: fine) { .ei-ftab:hover:not([aria-selected="true"]) { transform: translateY(0.15rem); } }
 
+.ei-ftab:active { transform: translateY(0.3rem) scale(0.985); }
 .ei-ftab[aria-selected="true"] {
-  background: var(--ei-fibre), var(--ei-fleck), var(--ei-manila);
-  box-shadow: inset 1px 1px 0 rgba(255, 236, 180, 0.3);
-  transform: none;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(255, 224, 160, 0.16), transparent 60%), var(--ei-board) 0 0 / 1000px;
+  box-shadow: inset 1px 1px 0 rgba(255, 240, 200, 0.5), 5px -2px 10px rgba(0, 0, 0, 0.3);
+  transform: translateY(2px);
 }
 
 .ei-ftab:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
+  outline: 3px solid #fff;
+  outline-offset: -5px;
 }
 
-/* the front folder: fibres, flecks, darker worn edges, a few scuffs */
+/* the front folder: board with a lit top edge, darker where hands wore it */
 .ei-jacket {
   position: relative;
-  padding: 1rem 1rem 1.6rem;
-  border-radius: 2px 7px 5px 6px;
-  background:
-    radial-gradient(38% 9% at 78% 96%, rgba(255, 238, 190, 0.22), transparent 70%),
-    radial-gradient(22% 14% at 6% 30%, rgba(90, 58, 20, 0.12), transparent 70%),
-    radial-gradient(140% 100% at 50% 45%, transparent 62%, rgba(72, 43, 12, 0.34) 100%),
-    var(--ei-fibre), var(--ei-fleck),
-    var(--ei-manila);
+  padding: 1.7rem 1.7rem 2.6rem;
+  border-radius: 4px 10px 7px 8px;
+  background: var(--ei-board) 50% 0 / cover;
   box-shadow:
-    inset 0 0 0 1px rgba(90, 58, 20, 0.25),
-    inset 0 0 18px rgba(80, 50, 15, 0.28),
-    0 2px 3px rgba(0, 0, 0, 0.5),
-    0 22px 44px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 rgba(255, 238, 196, 0.6),
+    inset 1px 0 0 rgba(255, 232, 180, 0.3),
+    inset -2px -3px 2px rgba(60, 32, 6, 0.5),
+    inset -26px -30px 60px rgba(54, 26, 4, 0.5),
+    2px 4px 3px rgba(0, 0, 0, 0.55),
+    16px 22px 26px rgba(0, 0, 0, 0.55),
+    46px 64px 90px rgba(0, 0, 0, 0.7);
 }
 
 /* the fold along the bottom, where the folder has opened a thousand times */
@@ -155,40 +243,38 @@ section.ei-cabinet {
   content: "";
   position: absolute;
   z-index: 0;
-  left: 0;
   right: 0;
-  bottom: 0.55rem;
-  height: 6px;
+  bottom: 1.1rem;
+  left: 0;
+  height: 7px;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(76, 45, 12, 0.22), rgba(255, 240, 195, 0.28) 55%, transparent);
+  background: linear-gradient(180deg, rgba(60, 32, 6, 0.34), rgba(255, 236, 190, 0.34) 55%, transparent);
 }
 
 .ei-back {
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: 3px 8px 5px 5px;
-  background:
-    radial-gradient(140% 100% at 50% 45%, transparent 60%, rgba(60, 36, 10, 0.4) 100%),
-    var(--ei-fibre), var(--ei-fleck), #c3a161;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  border-radius: 4px 10px 8px 6px;
+  background: linear-gradient(rgba(44, 22, 4, 0.34), rgba(44, 22, 4, 0.34)), var(--ei-board) 100% 100% / cover;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.35), inset -2px -2px 2px rgba(40, 20, 0, 0.5), 8px 12px 18px rgba(0, 0, 0, 0.55);
 }
 
-.ei-back-1 { transform: translate(11px, -10px) rotate(0.5deg); }
-.ei-back-2 { transform: translate(21px, -19px) rotate(-0.4deg); background-color: #b39253; }
+.ei-back-1 { transform: translate(13px, 5px) rotate(0.8deg); }
+.ei-back-2 { transform: translate(5px, 14px) rotate(-1.15deg); filter: brightness(0.8); }
 
 /* ── the seal: red ink pressed onto the form, top right ────────────────── */
 .ei-sheet > .ei-seal {
   position: absolute;
   z-index: 4;
-  top: 0.9rem;
-  right: 2.6rem;
-  width: clamp(5rem, 13vw, 6.6rem);
+  top: 4.6rem;
+  right: 2.4rem;
+  width: clamp(5rem, 15vw, 9rem);
   height: auto;
   overflow: visible;
   pointer-events: none;
   mix-blend-mode: multiply;
-  opacity: 0.86;
+  opacity: 0.94;
   --tilt: 14deg;
   transform: rotate(var(--tilt));
 }
@@ -214,6 +300,17 @@ html.ei-tabbed .ei-panel > .ei-sheet,
 html.ei-tabbed .ei-panel > .ei-dossier { flex: 1 1 auto; }
 html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 
+/* a picked file swings up out of the drawer; the last one drops back in */
+html.ei-tabbed .ei-panel.ei-in { transform-origin: 50% 0; animation: ei-file-in 0.62s var(--ease) both; }
+html.ei-tabbed .ei-panel.ei-out { visibility: visible; transform-origin: 50% 100%; animation: ei-file-out 0.26s cubic-bezier(0.5, 0, 0.9, 0.5) both; pointer-events: none; }
+@keyframes ei-file-in {
+  from { opacity: 0; transform: perspective(1500px) translateY(-70px) rotateX(-34deg) rotateZ(-0.8deg); }
+  35% { opacity: 1; }
+}
+@keyframes ei-file-out {
+  to { opacity: 0; transform: perspective(1500px) translateY(60px) rotateX(16deg) rotateZ(0.6deg); }
+}
+
 .ei-pile {
   position: absolute;
   inset: 0;
@@ -224,14 +321,14 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   position: absolute;
   inset: 0;
   display: block;
-  background: var(--ei-fleck), #e6ddc6;
-  box-shadow: 1px 2px 4px rgba(42, 28, 12, 0.28);
+  background: linear-gradient(rgba(112, 78, 34, 0.2), rgba(112, 78, 34, 0.2)), var(--ei-sheetpic) 100% 100% / cover;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 2px 3px 5px rgba(42, 22, 6, 0.5);
 }
 
-.ei-pile i:nth-child(1) { transform: translate(9px, 12px) rotate(1.4deg); background-color: #d9ceb3; }
-.ei-pile i:nth-child(2) { transform: translate(-5px, 9px) rotate(-1deg); background-color: #ebe3cd; }
-.ei-pile i:nth-child(3) { transform: translate(6px, 5px) rotate(0.7deg); background-color: #e1d7bf; }
-.ei-pile i:nth-child(4) { transform: translate(1px, 2px) rotate(-0.35deg); background-color: #ede5d1; }
+.ei-pile i:nth-child(1) { transform: translate(11px, 14px) rotate(1.5deg); }
+.ei-pile i:nth-child(2) { transform: translate(-7px, 10px) rotate(-1.1deg); }
+.ei-pile i:nth-child(3) { transform: translate(7px, 6px) rotate(0.7deg); }
+.ei-pile i:nth-child(4) { transform: translate(1px, 3px) rotate(-0.35deg); }
 .ei-pile-thin i:nth-child(1) { transform: translate(7px, 9px) rotate(1deg); }
 .ei-pile-thin i:nth-child(2) { transform: translate(-3px, 5px) rotate(-0.6deg); }
 
@@ -242,32 +339,17 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   z-index: 1;
   color: var(--ei-ink);
   font-family: var(--ei-printed);
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   line-height: 1.5;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.05), transparent 2.2rem),
-    radial-gradient(120% 90% at 50% 10%, transparent 62%, rgba(120, 92, 45, 0.13) 100%),
-    var(--ei-fleck),
-    var(--ei-paper);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  /* an edge cut a hair off true */
-  clip-path: polygon(0.3% 0.2%, 99.7% 0, 100% 31%, 99.6% 63%, 100% 99.6%, 71% 100%, 33% 99.7%, 0.2% 100%, 0 52%, 0.4% 21%);
+  background: linear-gradient(112deg, rgba(255, 249, 234, 0.62), rgba(255, 246, 226, 0.3) 50%, rgba(90, 50, 12, 0.1)), var(--ei-sheetpic) 50% 0 / cover;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset -1px -1px 0 rgba(90, 60, 20, 0.35),
+    1px 2px 2px rgba(40, 20, 4, 0.5),
+    7px 11px 20px rgba(40, 20, 4, 0.42);
 }
 
-.ei-sheet { padding: 2.2rem 2.4rem 1.4rem; }
-
-/* crinkle: the paper got crushed once and smoothed out again */
-.ei-sheet::after,
-.ei-dossier::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  background: var(--ei-crinkle);
-  mix-blend-mode: soft-light;
-  opacity: 0.85;
-}
+.ei-sheet { padding: 3.2rem 3.4rem 2rem; }
 
 .ei-sheet > *,
 .ei-dossier > * { position: relative; z-index: 1; }
@@ -278,8 +360,8 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   z-index: 0;
   right: 6%;
   bottom: 5%;
-  width: 9rem;
-  height: 9rem;
+  width: 13rem;
+  height: 13rem;
   border-radius: 50%;
   pointer-events: none;
   background:
@@ -296,11 +378,11 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  margin: 0 0 0.9rem;
-  padding-bottom: 0.25rem;
+  margin: 0 0 1.4rem;
+  padding-bottom: 0.4rem;
   border-bottom: 2px solid var(--ei-ink);
   font-family: var(--ei-printed);
-  font-size: 0.68rem;
+  font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -308,12 +390,14 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 }
 
 .ei-head h2 {
-  margin: 0 0 2rem;
+  max-width: none;
+  margin: 0 0 2.8rem;
   font-family: var(--ei-printed);
-  font-size: clamp(1.45rem, 4.6vw, 2rem);
+  font-size: clamp(2.5rem, 8vw, 5.2rem);
+  font-stretch: 75%;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.05;
+  letter-spacing: -0.005em;
+  line-height: 0.92;
   text-transform: uppercase;
   color: var(--ei-ink);
 }
@@ -322,7 +406,7 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 .ei-dtitle::after { display: none; }
 
 /* ── parts and fields ───────────────────────────────────────────────── */
-.ei-part { margin-top: 1.75rem; }
+.ei-part { margin-top: 2.75rem; }
 .ei-top .ei-part { margin-top: 0; }
 
 .ei-part h3 {
@@ -330,11 +414,11 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   align-items: baseline;
   gap: 0.55rem;
   margin: 0 0 0.55rem;
-  padding: 0.18rem 0.45rem;
+  padding: 0.38rem 0.75rem;
   background: var(--ei-ink);
   color: var(--ei-paper);
   font-family: var(--ei-printed);
-  font-size: 0.74rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.11em;
   line-height: 1.3;
@@ -350,10 +434,10 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 
 .ei-fields > div {
   display: grid;
-  grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr);
+  grid-template-columns: minmax(5.5rem, 8.5rem) minmax(0, 1fr);
   gap: 0.75rem;
   align-items: baseline;
-  padding: 0.5rem 0 0.36rem;
+  padding: 0.95rem 0 0.6rem;
   border-bottom: 1px solid var(--ei-rule);
 }
 
@@ -361,7 +445,7 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 
 .ei-fields dt {
   font-family: var(--ei-printed);
-  font-size: 0.68rem;
+  font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -380,14 +464,14 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 
 .ei-fields dd {
   margin: 0;
-  font-size: 1rem;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
   line-height: 1.35;
 }
 
 .ei-typed {
   margin: 0;
-  font-size: 0.96rem;
-  line-height: 1.62;
+  font-size: clamp(1.08rem, 2vw, 1.3rem);
+  line-height: 1.7;
 }
 
 /* a typed word holds together; each struck letter, nudged by the script */
@@ -402,35 +486,31 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 /* ── the top block: attachment beside Part 1 ─────────────────────────── */
 .ei-top {
   display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
-  gap: 1.8rem;
+  grid-template-columns: minmax(0, 310px) minmax(0, 1fr);
+  gap: 3rem;
   align-items: start;
 }
 
 .ei-attach {
   position: relative;
-  margin: 0.2rem 0 0;
-  padding: 0.4rem 0.4rem 0.3rem;
-  background: var(--ei-fleck), #f8f5ec;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.3);
-  transform: rotate(-1.6deg);
+  margin: 0.4rem 0 0;
+  padding: 0.65rem 0.65rem 0.5rem;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1)), var(--ei-sheetpic) 60% 30% / 1100px;
+  box-shadow: inset 0 1px 0 #fff, 1px 2px 2px rgba(30, 14, 2, 0.5), 9px 14px 22px rgba(30, 14, 2, 0.5);
+  transform: rotate(-2.2deg);
 }
 
-/* two strips of old tape, gone yellow */
+/* a brass clip bites the top edge, and one strip of old tape holds the far corner */
 .ei-attach::before,
 .ei-attach::after {
   content: "";
   position: absolute;
   z-index: 1;
-  width: 3.4rem;
-  height: 1.1rem;
-  background: rgba(236, 222, 170, 0.62);
-  box-shadow: 0 0 1px rgba(90, 70, 30, 0.35);
-  mix-blend-mode: multiply;
+  background: url("props/exit-clip.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
 }
-
-.ei-attach::before { top: -0.45rem; left: -0.8rem; transform: rotate(-38deg); }
-.ei-attach::after { top: -0.45rem; right: -0.8rem; transform: rotate(34deg); }
+.ei-attach::before { top: -3.1rem; left: 0.9rem; width: 5.6rem; height: 7.84rem; transform: rotate(5deg); }
+.ei-attach::after { right: -2.6rem; bottom: 0.7rem; width: 7.4rem; height: 2.65rem; background-image: url("props/exit-tape.webp"); transform: rotate(-41deg); }
 
 .ei-attach img {
   display: block;
@@ -441,7 +521,7 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 .ei-attach figcaption {
   margin-top: 0.3rem;
   font-family: var(--ei-type);
-  font-size: 0.74rem;
+  font-size: 0.95rem;
   font-weight: 400;
   color: var(--ei-print);
 }
@@ -451,13 +531,13 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   position: relative;
   display: block;
   width: 100%;
-  min-height: 7rem;
+  min-height: 10.2rem;
   margin: 0;
   padding: 0;
   border: 1.5px solid var(--ei-ink);
   border-radius: 0;
   background:
-    repeating-linear-gradient(180deg, transparent 0 1.85rem, rgba(90, 120, 170, 0.24) 1.85rem calc(1.85rem + 1px));
+    repeating-linear-gradient(180deg, transparent 0 2.5rem, rgba(90, 120, 170, 0.24) 2.5rem calc(2.5rem + 1px));
   font: inherit;
   color: inherit;
   text-align: left;
@@ -472,10 +552,10 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 /* the ballpoint answer from the cover, written once the box gets pressed */
 .ei-pen {
   position: absolute;
-  left: 1.4rem;
-  top: 0.55rem;
+  left: 2rem;
+  top: 2.1rem;
   font-family: var(--ei-hand);
-  font-size: clamp(2.1rem, 7vw, 2.8rem);
+  font-size: clamp(3.2rem, 9vw, 5.2rem);
   font-weight: 600;
   line-height: 1;
   color: var(--ei-blue);
@@ -502,7 +582,7 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 .ei-checks legend {
   padding: 0;
   margin-bottom: 0.2rem;
-  font-size: 0.68rem;
+  font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -516,8 +596,9 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   gap: 0.75rem;
   min-height: 44px;
   cursor: pointer;
+  color: var(--ei-ink);
   font-family: var(--ei-type);
-  font-size: 0.95rem;
+  font-size: clamp(1.08rem, 2vw, 1.3rem);
   line-height: 1.3;
 }
 
@@ -535,10 +616,11 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 .ei-mark {
   position: relative;
   flex: 0 0 auto;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 1.5px solid var(--ei-ink);
-  background: #f8f5ec;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 2px solid var(--ei-ink);
+  background: rgba(255, 252, 240, 0.45);
+  box-shadow: inset 1px 2px 3px rgba(60, 36, 8, 0.3);
 }
 
 /* struck with the X key, the way a typed form gets ticked */
@@ -550,9 +632,9 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
   align-items: center;
   justify-content: center;
   font-family: var(--ei-type);
-  font-size: 1.15rem;
+  font-size: 1.7rem;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.15;
   color: var(--ei-ink);
   opacity: 0;
   transform: scale(1.4);
@@ -568,29 +650,29 @@ html.ei-tabbed .ei-panel[hidden] { display: flex; visibility: hidden; }
 
 /* the interviewer's pencil, which only speaks when provoked */
 .ei-pencil {
-  min-height: 1.6rem;
-  margin: 0.2rem 0 0;
-  padding-left: 2rem;
+  min-height: 2.5rem;
+  margin: 0.4rem 0 0;
+  padding-left: 2.4rem;
   font-family: var(--ei-hand);
-  font-size: 1.45rem;
+  font-size: 2.1rem;
   line-height: 1.1;
-  color: #4b4b4b;
+  color: #3f3d3c;
   transform: rotate(-2deg);
   transform-origin: left center;
 }
 
-.ei-remarks { max-width: 40em; }
+.ei-remarks { max-width: none; }
 
 /* the printed foot of the form */
 .ei-foot {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  margin: 1.8rem 0 0;
-  padding-top: 0.3rem;
+  margin: 3rem 0 0;
+  padding-top: 0.6rem;
   border-top: 1px solid var(--ei-rule);
   font-family: var(--ei-printed);
-  font-size: 0.66rem;
+  font-size: 0.84rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ei-print);
@@ -676,12 +758,12 @@ html.ei-scratchable .ei-scratch {
   line-height: 1.1;
   text-transform: uppercase;
   color: var(--ei-red);
-  opacity: 0.86;
+  opacity: 0.94;
   mix-blend-mode: multiply;
   pointer-events: none;
   transform: rotate(var(--tilt, -8deg));
-  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 0 50%, rgba(0, 0, 0, 0.6) 85%, #000 100%), var(--ei-miss);
-  mask-image: radial-gradient(circle at 30% 40%, #000 0 50%, rgba(0, 0, 0, 0.6) 85%, #000 100%), var(--ei-miss);
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 0 50%, rgba(0, 0, 0, 0.84) 85%, #000 100%), var(--ei-miss);
+  mask-image: radial-gradient(circle at 30% 40%, #000 0 50%, rgba(0, 0, 0, 0.84) 85%, #000 100%), var(--ei-miss);
   -webkit-mask-composite: source-out;
   mask-composite: subtract;
 }
@@ -689,8 +771,8 @@ html.ei-scratchable .ei-scratch {
 .ei-stamp-incomplete {
   right: 6%;
   top: 50%;
-  margin-top: -1.2rem;
-  font-size: clamp(1.1rem, 4.2vw, 1.7rem);
+  margin-top: -2rem;
+  font-size: clamp(1.3rem, 5.4vw, 3rem);
   --tilt: -9deg;
 }
 
@@ -701,15 +783,19 @@ html.ei-scratchable .ei-scratch {
   right: 0;
   width: max-content;
   margin: 0 auto;
-  font-size: clamp(1.05rem, 3.4vw, 1.35rem);
+  font-size: clamp(1.3rem, 3.6vw, 2rem);
   --tilt: -24deg;
 }
 
-.ei-stamp-norec {
-  right: 8%;
-  bottom: 1.4rem;
-  font-size: clamp(1rem, 3.5vw, 1.4rem);
-  --tilt: -6deg;
+.ei-sheet > .ei-stamp-extra,
+.ei-dossier > .ei-stamp-extra { position: absolute; width: max-content; margin: -1.3rem 0 0 -7.2rem; font-size: 2.1rem; }
+
+.ei-dossier > .ei-stamp-norec {
+  position: absolute;
+  right: 7%;
+  bottom: 2.2rem;
+  font-size: clamp(1.4rem, 4.4vw, 2.6rem);
+  --tilt: -8deg;
 }
 
 html.ei-armed .ei-stamp,
@@ -726,23 +812,33 @@ html.ei-armed .ei-seal.landed {
 @keyframes ei-thump {
   0% { opacity: 0; transform: rotate(var(--tilt, -8deg)) scale(1.4); }
   70% { opacity: 0.9; transform: rotate(var(--tilt, -8deg)) scale(0.96); }
-  100% { opacity: 0.86; transform: rotate(var(--tilt, -8deg)) scale(1); }
+  100% { opacity: 0.94; transform: rotate(var(--tilt, -8deg)) scale(1); }
 }
 
 /* ─── THE SEALED FILE AND THE INDEX CARD ──────────────────────────────── */
-.ei-dossier { padding: 1.8rem 2.2rem 1.6rem; }
+.ei-dossier { padding: 3.2rem 3.4rem 2.4rem; }
 
-.ei-dtitle {
-  margin: 0 0 1.1rem;
+h2.ei-dtitle {
+  margin: 0 0 2rem;
   font-family: var(--ei-type);
-  font-size: clamp(1.5rem, 4.5vw, 2rem);
+  font-size: clamp(3.4rem, 11vw, 7.5rem);
   font-weight: 400;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.02em;
+  line-height: 0.95;
   color: var(--ei-ink);
 }
 
-.ei-null { min-height: 14rem; }
-.ei-null .ei-fields { max-width: 34rem; }
+/* one index card, alone in a folder made for more */
+.ei-null {
+  --r: 3.05rem;
+  background:
+    linear-gradient(112deg, rgba(255, 240, 210, 0.32), transparent 45%, rgba(70, 36, 6, 0.2)),
+    linear-gradient(180deg, transparent 5.2rem, rgba(176, 44, 34, 0.5) 5.2rem calc(5.2rem + 2px), transparent calc(5.2rem + 2px)),
+    var(--ei-sheetpic) 20% 40% / 1500px;
+}
+html.ei-tabbed #file-null { justify-content: flex-start; padding-top: clamp(2rem, 9vw, 8rem); }
+html.ei-tabbed #file-null > .ei-null { flex: 0 0 auto; margin: 0 clamp(0px, 3vw, 2.5rem) 14%; padding-bottom: 9rem; }
+.ei-null .ei-fields { max-width: none; }
 
 /* the empty photograph slot where a cover will go */
 .ei-photo {
@@ -756,14 +852,15 @@ html.ei-armed .ei-seal.landed {
   background:
     linear-gradient(to top right, transparent calc(50% - 0.6px), rgba(91, 78, 58, 0.35) 50%, transparent calc(50% + 0.6px)),
     linear-gradient(to top left, transparent calc(50% - 0.6px), rgba(91, 78, 58, 0.35) 50%, transparent calc(50% + 0.6px)),
-    #e3dbc5;
+    rgba(120, 88, 44, 0.16);
+  box-shadow: inset 3px 5px 14px rgba(60, 34, 6, 0.34);
   text-align: center;
 }
 
 .ei-photo > span:first-child {
   padding: 0.3rem 0.5rem;
-  background: #e3dbc5;
-  font-size: 0.68rem;
+  background: #d3c3a0;
+  font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -771,48 +868,49 @@ html.ei-armed .ei-seal.landed {
 }
 
 /* ─── TABLET AND PHONE ──────────────────────────────────────────────────── */
-@media (max-width: 719px) {
-  .ei-sheet { padding: 1.9rem 1.4rem 1.3rem; }
-  .ei-top {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-  .ei-attach { width: min(210px, 66%); margin: 0.6rem auto 0.2rem; }
-  .ei-photo { width: min(190px, 60%); margin: 0 auto; }
-  .ei-dossier { padding: 1.6rem 1.4rem 1.4rem; }
+@media (max-width: 820px) {
+  .ei-sheet { padding: 2.4rem 1.9rem 1.6rem; }
+  .ei-dossier { padding: 2.4rem 1.9rem 2rem; }
+  .ei-top { gap: 2rem; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); }
 }
 
-@media (max-width: 520px) {
-  section.ei-cabinet { padding-top: 2.6rem; }
-  .ei-tabs { padding-left: 0.4rem; gap: 0.2rem; }
-  .ei-ftab { padding: 0.45rem 0.55rem 0.4rem; font-size: 0.88rem; letter-spacing: 0.08em; }
-  .ei-jacket { padding: 0.6rem 0.6rem 1.3rem; }
-  .ei-back-1 { transform: translate(6px, -7px) rotate(0.5deg); }
-  .ei-back-2 { transform: translate(12px, -14px) rotate(-0.4deg); }
-  .ei-sheet > .ei-seal { top: 0.7rem; right: 1rem; width: 4.6rem; }
-  .ei-sheet { padding: 1.6rem 1rem 1.1rem; }
-  .ei-dossier { padding: 1.4rem 0.95rem 1.2rem; }
-  .ei-fields > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.1rem;
-  }
+@media (max-width: 640px) {
+  section.ei-cabinet { padding: 4.5rem 0.6rem 5rem; }
+  .ei-desk { background-image: url("props/exit-desk-small.webp"); }
+  .ei-tabs { padding-left: 0.5rem; gap: 0.2rem; }
+  .ei-ftab { min-height: 3.4rem; padding: 0.6rem 0.5rem 0.75rem; font-size: 1.1rem; letter-spacing: 0.05em; }
+  .ei-jacket { padding: 0.7rem 0.7rem 1.9rem; }
+  .ei-back-1 { transform: translate(4px, 4px) rotate(0.4deg); }
+  .ei-back-2 { transform: translate(2px, 9px) rotate(-0.5deg); }
+  .ei-sheet { padding: 1.5rem 1.1rem 1.2rem; }
+  .ei-dossier { padding: 1.5rem 1.1rem 1.4rem; }
+  .ei-head h2 { margin-bottom: 4rem; font-size: 3.3rem; }
+  .ei-sheet > .ei-seal { top: 4.1rem; right: 0.6rem; width: 5.6rem; }
+  .ei-top { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
+  .ei-attach { width: min(270px, 82%); margin: 0 auto; }
+  .ei-photo { width: min(230px, 72%); margin: 0 auto; }
+  .ei-fields > div { grid-template-columns: 6rem minmax(0, 1fr); gap: 0.6rem; }
+  .ei-null .ei-fields > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .ei-scratch { white-space: normal; }
-  .ei-sheet > .ei-ring { width: 6.5rem; height: 6.5rem; right: 3%; }
-  .ei-stamp-incomplete { right: 5%; font-size: 1rem; letter-spacing: 0.1em; }
-  .ei-pen { left: 0.9rem; }
+  .ei-sheet > .ei-ring { right: 3%; width: 9rem; height: 9rem; }
+  .ei-stamp-incomplete { right: 5%; top: 62%; }
+  .ei-pen { left: 1.1rem; top: 1.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ei-mark::after,
   .ei-ftab,
   .ei-scratch canvas { transition: none; }
+  .ei-mote { display: none; }
+  html.ei-tabbed .ei-panel.ei-in { animation: none; }
+  html.ei-tabbed .ei-panel.ei-out { visibility: hidden; animation: none; }
   .ei-box.answered .ei-pen { animation: none; clip-path: none; }
   html.ei-armed .ei-stamp,
   html.ei-armed .ei-stamp.landed,
   html.ei-armed .ei-seal,
   html.ei-armed .ei-seal.landed {
     animation: none;
-    opacity: 0.86;
+    opacity: 0.94;
     transform: rotate(var(--tilt, -8deg));
   }
 }

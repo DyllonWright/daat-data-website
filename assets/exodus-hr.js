@@ -11,7 +11,7 @@
   var D = window.EXODUS_HR;
   if (!D) return;
   var NS = "http://www.w3.org/2000/svg";
-  var GOLD = "#c9a24b", BRIGHT = "#e8c887", INK = "#f2ead9", DIM = "#b8ae9a", FAINT = "#8a8171", EMBER = "#ff7060", TEAL = "#6f9ac4";
+  var INK = "#f4f3f1", DIM = "#c2cbd5", FAINT = "#93a1b0", EMBER = "#ff8069", BLUE = "#7fb8f2", GRID = "rgba(176,208,240,0.11)";
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -22,7 +22,7 @@
     return n;
   }
   function txt(parent, x, y, s, attrs) {
-    var a = { x: x, y: y, fill: FAINT, "font-size": 11, "font-family": "system-ui, sans-serif" };
+    var a = { x: x, y: y, fill: FAINT, "font-size": 13, "font-family": "Archivo, system-ui, sans-serif" };
     for (var k in attrs) a[k] = attrs[k];
     var t = el("text", a, parent);
     t.textContent = s;
@@ -54,10 +54,10 @@
       t = Math.max(0, Math.min(1, t));
       return "rgb(" + a.map(function (c, i) { return Math.round(c + (b[i] - c) * t); }).join(",") + ")";
     }
-    // stillness: deep teal at a 39 floor, dim by 62; excitation: deep ember at a 195 ceiling, dim by 160
-    function stillColour(v) { return mix([79, 143, 192], [56, 64, 58], (v - 39) / 23); }
-    function bikeColour(v) { return mix([224, 86, 64], [92, 58, 36], (195 - v) / 35); }
-    var NONE = "rgba(201,162,75,0.05)", LOGGED = "rgba(201,162,75,0.45)"; // a workout logged with no heart data
+    // stillness: full blue at a 39 floor, dim by 62; excitation: full ember at a 195 ceiling, dim by 160
+    function stillColour(v) { return mix([58, 128, 210], [30, 46, 64], (v - 39) / 23); }
+    function bikeColour(v) { return mix([226, 78, 56], [84, 36, 32], (195 - v) / 35); }
+    var NONE = "rgba(255,255,255,0.09)", LOGGED = "rgba(226,170,80,0.55)"; // a workout logged with no heart data
     function lowest(rs, k) { var r = rs[0]; rs.forEach(function (x) { if (x[k] < r[k]) r = x; }); return r; }
     function highest(rs, k) { var r = rs[0]; rs.forEach(function (x) { if (x[k] > r[k]) r = x; }); return r; }
 
@@ -119,7 +119,7 @@
         (dd[0] ? stat("", dd[0], "resting, that day") : "") +
         (dd[1] ? stat("", dd[1] + " ms", "HRV, the night before") : "");
       var s = still[iso] && lowest(still[iso], 2), b = bike[iso] && highest(bike[iso], 5);
-      side(stillBox, "Stillness", s && { t: s[1], lo: s[2], mean: s[3], hi: s[4], c: s[5] }, TEAL, "lo");
+      side(stillBox, "Stillness", s && { t: s[1], lo: s[2], mean: s[3], hi: s[4], c: s[5] }, BLUE, "lo");
       side(bikeBox, "Excitation", b && { t: (b[1] ? b[1] + " &middot; " : "") + b[2] + " min",
         lo: b[3], mean: b[4], hi: b[5], c: b[6] }, EMBER, "hi");
     }
@@ -136,7 +136,7 @@
 
     function curve(plot, r, colour, mark) {
       var c = r.c.filter(function (v) { return v != null; });
-      var W = Math.max(280, Math.min(560, plot.clientWidth || 360)), H = 170, L = 32, R = 10, T = 16, B = 20;
+      var W = Math.max(280, Math.min(560, plot.clientWidth || 360)), H = 200, L = 34, R = 14, T = 24, B = 24;
       var lo = Math.min(r.lo, Math.min.apply(null, c)), hi = Math.max(r.hi, Math.max.apply(null, c));
       var Y0 = Math.floor((lo - 6) / 10) * 10, Y1 = Math.ceil((hi + 6) / 10) * 10;
       function X(k) { return L + k / (c.length - 1) * (W - L - R); }
@@ -145,19 +145,19 @@
         "aria-label": "Heart rate across the session in twelve slices: " + c.join(", ") + " bpm" }, plot);
       var stepV = Y1 - Y0 > 80 ? 40 : 20;
       for (var v = Y0; v <= Y1; v += stepV) {
-        el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "rgba(201,162,75,0.10)" }, svg);
-        txt(svg, L - 5, Y(v) + 4, v, { "text-anchor": "end" });
+        el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: GRID }, svg);
+        txt(svg, L - 7, Y(v) + 4, v, { "text-anchor": "end" });
       }
       var edge = mark === "lo" ? r.lo : r.hi;
       el("line", { x1: L, x2: W - R, y1: Y(edge), y2: Y(edge), stroke: colour, "stroke-dasharray": "3 4", opacity: 0.8 }, svg);
       txt(svg, L, H - 5, "start", {});
       txt(svg, W - R, H - 5, "end", { "text-anchor": "end" });
       var pts = c.map(function (v, k) { return X(k).toFixed(1) + "," + Y(v).toFixed(1); });
-      el("polygon", { points: X(0) + "," + Y(Y0) + " " + pts.join(" ") + " " + X(c.length - 1) + "," + Y(Y0), fill: "rgba(232,200,135,0.08)" }, svg);
-      el("polyline", { points: pts.join(" "), fill: "none", stroke: colour, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+      el("polygon", { points: X(0) + "," + Y(Y0) + " " + pts.join(" ") + " " + X(c.length - 1) + "," + Y(Y0), fill: colour, opacity: 0.13 }, svg);
+      el("polyline", { points: pts.join(" "), fill: "none", stroke: colour, "stroke-width": 3, "stroke-linejoin": "round" }, svg);
       c.forEach(function (v, k) {
-        el("circle", { cx: X(k), cy: Y(v), r: 2.8, fill: INK }, svg);
-        if (k % 2 === 0 || c.length < 8) txt(svg, X(k), Y(v) - 7, v, { "text-anchor": "middle", fill: DIM, "font-size": 10 });
+        el("circle", { cx: X(k), cy: Y(v), r: 3.4, fill: INK }, svg);
+        if (k % 2 === 0 || c.length < 8) txt(svg, X(k) + (k ? 0 : 5), Y(v) - 11, v, { "text-anchor": k ? "middle" : "start", fill: DIM, class: "halo" });   // the first one clears the axis
       });
     }
 
@@ -212,55 +212,72 @@
     });
     keys = keys.filter(function (k) { return months[k].length >= 20; }); // drop partial months
     var mean = keys.map(function (k) { return months[k].reduce(function (a, b) { return a + b; }, 0) / months[k].length; });
-    var W = 720, H = 250, L = 40, R = 12, T = 16, B = 26, Y0 = 40, Y1 = 130;
-    function X(i) { return L + i / (keys.length - 1) * (W - L - R); }
-    function Y(v) { return T + (Y1 - v) / (Y1 - Y0) * (H - T - B); }
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "ex-chart", role: "img", tabindex: "0",
-      "aria-label": "Overnight heart-rate variability, monthly mean, " + keys[0] + " to " + keys[keys.length - 1] + ". Arrow keys step through months." }, host);
-    [40, 60, 80, 100, 120].forEach(function (v) {
-      el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "rgba(201,162,75,0.10)" }, svg);
-      txt(svg, L - 6, Y(v) + 4, v, { "text-anchor": "end" });
-    });
-    // reference: the median overnight HRV for men aged 20-29 (Ultrahuman, ~189,000 men, 2026)
-    el("line", { x1: L, x2: W - R, y1: Y(52), y2: Y(52), stroke: TEAL, "stroke-dasharray": "6 5", opacity: 0.9 }, svg);
-    txt(svg, W - R - 4, Y(52) - 6, "52 ms · median, men 20–29", { "text-anchor": "end", fill: TEAL });
-    keys.forEach(function (k, i) {
-      if (k.slice(5) === "01") {
-        el("line", { x1: X(i), x2: X(i), y1: T, y2: H - B, stroke: "rgba(201,162,75,0.18)", "stroke-dasharray": "2 4" }, svg);
-        txt(svg, X(i) + 4, H - 8, k.slice(0, 4), {});
-      }
-      // every night as a faint dot, so the spread stays visible behind the mean
-      months[k].forEach(function (v, j) {
-        if (v < Y0 || v > Y1) return;
-        el("circle", { cx: X(i) + (j / months[k].length - 0.5) * (W - L - R) / keys.length, cy: Y(v), r: 1.1, fill: GOLD, opacity: 0.22 }, svg);
-      });
-    });
-    el("polyline", { points: mean.map(function (v, i) { return X(i).toFixed(1) + "," + Y(v).toFixed(1); }).join(" "),
-      fill: "none", stroke: BRIGHT, "stroke-width": 2.2, "stroke-linejoin": "round" }, svg);
-    var cross = el("line", { y1: T, y2: H - B, stroke: INK, "stroke-width": 1, opacity: 0.5 }, svg);
-    var dot = el("circle", { r: 4, fill: INK }, svg);
     var readout = host.parentNode.querySelector("[data-ex-readout=hrv]");
-    var k = 0;
-    function show(i) {
-      k = i;
-      cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i));
-      dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(mean[i]));
-      var vs = months[keys[i]];
-      readout.innerHTML = "<span class=\"ex-when\">" + MONTH[+keys[i].slice(5) - 1] + " " + keys[i].slice(0, 4) + "</span>" +
-        stat("", Math.round(mean[i]) + " ms", "monthly mean") +
-        stat("lo", Math.min.apply(null, vs), "lowest night") + stat("hi", Math.max.apply(null, vs), "highest night");
+    var k = 0, show = function () {};
+    mean.forEach(function (v, i) { if (v > mean[k]) k = i; });   // opens on the highest month
+
+    function draw() {
+      var W = Math.max(300, Math.round(host.clientWidth || 720)), narrow = W < 600, H = narrow ? 300 : Math.round(Math.min(520, W * 0.36));
+      var L = narrow ? 30 : 40, R = 8, T = 12, B = 30, Y0 = 40, Y1 = 130, FS = narrow ? 13 : 15;
+      function X(i) { return L + i / (keys.length - 1) * (W - L - R); }
+      function Y(v) { return T + (Y1 - v) / (Y1 - Y0) * (H - T - B); }
+      host.innerHTML = "";
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "ex-chart", role: "img", tabindex: "0",
+        "aria-label": "Overnight heart-rate variability, monthly mean, " + keys[0] + " to " + keys[keys.length - 1] + ". Arrow keys step through months." }, host);
+      var fade = el("linearGradient", { id: "ex-hrv-fade", x1: 0, y1: 0, x2: 0, y2: 1 }, el("defs", {}, svg));
+      el("stop", { offset: 0, "stop-color": BLUE, "stop-opacity": 0.34 }, fade);
+      el("stop", { offset: 1, "stop-color": BLUE, "stop-opacity": 0 }, fade);
+      [40, 60, 80, 100, 120].forEach(function (v) {
+        el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: GRID }, svg);
+        txt(svg, L - 8, Y(v) + 5, v, { "text-anchor": "end", "font-size": FS });
+      });
+      var dots = "";
+      keys.forEach(function (key, i) {
+        if (key.slice(5) === "01") {
+          el("line", { x1: X(i), x2: X(i), y1: T, y2: H - B, stroke: "rgba(176,208,240,0.22)", "stroke-dasharray": "2 5" }, svg);
+          txt(svg, X(i) + (narrow ? 0 : 4), H - 6, key.slice(0, 4), { "font-size": FS });
+        }
+        // every night as a faint dot, so the spread stays visible behind the mean; one path holds them all
+        months[key].forEach(function (v, j) {
+          if (v < Y0 || v > Y1) return;
+          dots += "M" + (X(i) + (j / months[key].length - 0.5) * (W - L - R) / keys.length).toFixed(1) + " " + Y(v).toFixed(1) + "h0";
+        });
+      });
+      el("path", { d: dots, fill: "none", stroke: "#a9d2fb", "stroke-width": narrow ? 2 : 3, "stroke-linecap": "round", opacity: 0.3 }, svg);
+      var pts = mean.map(function (v, i) { return X(i).toFixed(1) + "," + Y(v).toFixed(1); }).join(" ");
+      el("polygon", { points: X(0) + "," + Y(Y0) + " " + pts + " " + X(keys.length - 1) + "," + Y(Y0), fill: "url(#ex-hrv-fade)" }, svg);
+      el("polyline", { points: pts, fill: "none", stroke: BLUE, "stroke-width": 12, "stroke-linejoin": "round", opacity: 0.14 }, svg);
+      el("polyline", { points: pts, fill: "none", stroke: "#d6eaff", "stroke-width": narrow ? 2.4 : 3.2, "stroke-linejoin": "round" }, svg);
+      // reference: the median overnight HRV for men aged 20-29 (Ultrahuman, ~189,000 men, 2026)
+      el("line", { x1: L, x2: W - R, y1: Y(52), y2: Y(52), stroke: INK, "stroke-width": 1.5, "stroke-dasharray": "6 5", opacity: 0.85 }, svg);
+      txt(svg, W - R - 4, Y(52) - 9, "52 ms \u00b7 median, men 20\u201329", { "text-anchor": "end", fill: INK, "font-size": FS, class: "halo" });
+      var cross = el("line", { y1: T, y2: H - B, stroke: INK, "stroke-width": 1, opacity: 0.6 }, svg);
+      var dot = el("circle", { r: 7, fill: "#050506", stroke: "#fff", "stroke-width": 3 }, svg);
+      show = function (i) {
+        k = i;
+        cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i));
+        dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(mean[i]));
+        var vs = months[keys[i]];
+        readout.innerHTML = "<span class=\"ex-when\">" + MONTH[+keys[i].slice(5) - 1] + " " + keys[i].slice(0, 4) + "</span>" +
+          stat("", Math.round(mean[i]) + " ms", "monthly mean") +
+          stat("lo", Math.min.apply(null, vs), "lowest night") + stat("hi", Math.max.apply(null, vs), "highest night");
+      };
+      svg.addEventListener("pointermove", function (e) {
+        var r = svg.getBoundingClientRect();
+        var i = Math.max(0, Math.min(keys.length - 1, Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (keys.length - 1))));
+        if (i !== k) show(i);
+      });
+      svg.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") { show(Math.min(keys.length - 1, k + 1)); e.preventDefault(); }
+        if (e.key === "ArrowLeft") { show(Math.max(0, k - 1)); e.preventDefault(); }
+      });
+      show(k);
     }
-    svg.addEventListener("pointermove", function (e) {
-      var r = svg.getBoundingClientRect();
-      var i = Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (keys.length - 1));
-      show(Math.max(0, Math.min(keys.length - 1, i)));
+    draw();
+    var wide = innerWidth, rz;
+    addEventListener("resize", function () {
+      if (innerWidth === wide) return;   // a phone's address bar changes the height alone
+      wide = innerWidth; clearTimeout(rz); rz = setTimeout(draw, 150);
     });
-    svg.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { show(Math.min(keys.length - 1, k + 1)); e.preventDefault(); }
-      if (e.key === "ArrowLeft") { show(Math.max(0, k - 1)); e.preventDefault(); }
-    });
-    var peak = 0;
-    mean.forEach(function (v, i) { if (v > mean[peak]) peak = i; });
-    show(peak);
   })();
 })();
