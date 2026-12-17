@@ -273,7 +273,7 @@
   var TIERS = [
     " ",
     "The Monad. Climbers who set out from rival camps stand on the same step.",
-    "God, Allah, Brahman, Tao, Ein Sof: five words, one gesture. Every hand points up.",
+    "God, Allah, Brahman, Tao, Ein Sof: five words, five hats, one line of joined hands.",
     "Traditions. The arguing goes on, but some neighbours have started to stand together.",
     "Denominations. Each camp guards its banner and fights the next camp over a word."
   ];

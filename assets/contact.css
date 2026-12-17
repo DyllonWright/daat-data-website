@@ -228,11 +228,11 @@
   .offer--collab .scene img { -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
   .offer--site {
     justify-content: flex-end;
-    min-height: 32rem;
+    min-height: 42rem;
     --at: 74% 50%;
     --veil: linear-gradient(to top, rgba(5, 6, 12, 0.97) 34%, rgba(5, 6, 12, 0.7) 50%, transparent 66%);
   }
-  .offer--site .scene { bottom: 42%; }
+  .offer--site .scene { bottom: 24.5rem; }   /* clears the words, which grow downward */
   .also-row { grid-template-columns: 5rem minmax(0, 1fr); }
   .also-row .chip-ico { width: 88px; height: 88px; margin: 0 0 0 -0.5rem; }
   .also-row .btn { grid-column: 2; grid-row: auto; justify-self: start; margin-top: 0.8rem; }
