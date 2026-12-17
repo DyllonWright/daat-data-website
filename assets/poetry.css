@@ -42,7 +42,7 @@
 .pp-cover .pp-cover-title { font-size: 15.5px; letter-spacing: -0.02em; fill: #f6dc9c; }
 .pp-cover .pp-cover-foot { font-size: 8.5px; letter-spacing: 0.08em; }
 .pp-cover-spin { transform-box: view-box; transform-origin: 150px 200px; }
-@media (prefers-reduced-motion: no-preference) { .pp-cover-spin { animation: pp-turn 300s steps(1800) infinite; } }
+@media (prefers-reduced-motion: no-preference) { .pp-cover-spin { animation: pp-turn 300s linear infinite; will-change: transform; } }
 
 [data-world] header.page-hero .pp-invocation { max-width: 35rem; margin: 0; font-size: 1.08rem; color: #dfe3da; }
 [data-world] .pp-invocation p { margin: 0 0 1.05rem; line-height: 1.62; }
