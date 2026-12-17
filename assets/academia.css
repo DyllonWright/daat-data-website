@@ -244,6 +244,18 @@ header.page-hero.campus .standfirst { max-width: none; color: #fff; font-size: c
   .refs > li.has-cover > .ref-at { grid-row: 2; }
   .refs > li.has-cover > .hand { grid-row: 3; }
 }
+/* The papers: first pages for what a reader can open, drawn covers for what
+   has yet to appear. Their entries open with the authors, one row more. */
+.cover-print.drawn { display: block; cursor: default; }
+.cover-print.paper img, .cover-print.drawn img { width: 15rem; }
+@media (min-width: 860px) {
+  .refs > li.has-cover:has(> .ref-by) { grid-template-columns: 4.25rem minmax(0, 1fr) 16rem; column-gap: 0; }
+  .refs > li.has-cover:has(> .ref-by) > .cover-print { grid-row: 1 / span 5; }
+  .refs > li.has-cover > .ref-by { grid-row: 1; padding-right: 2rem; }
+  .refs > li.has-cover:has(> .ref-by) > .ref-t { grid-row: 2; padding-right: 2rem; }
+  .refs > li.has-cover:has(> .ref-by) > .ref-at:not(.ref-t) { grid-row: 3; padding-right: 2rem; }
+  .refs > li.has-cover:has(> .ref-by) > .hand { grid-row: 4; }
+}
 @media (max-width: 640px) {
   .clipboard { margin-inline: -0.75rem; }
   .refs > li { grid-template-columns: minmax(0, 1fr); }
