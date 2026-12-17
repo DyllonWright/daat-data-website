@@ -104,7 +104,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   transition: filter 0.2s ease, transform 0.15s ease;
 }
-.eleven-fieldrow button:hover { filter: brightness(1.1); }
+@media (hover: hover) { .eleven-fieldrow button:hover { filter: brightness(1.1); } }
 .eleven-fieldrow button:active { transform: scale(0.97); }
 
 @media (max-width: 64rem) {
@@ -197,7 +197,7 @@
   cursor: pointer;
 }
 .eleven-spanout .crossed li:first-child button { padding-left: 0; }
-.eleven-spanout .crossed button:hover { background: linear-gradient(180deg, rgba(232, 200, 135, 0.13), transparent); }
+@media (hover: hover) { .eleven-spanout .crossed button:hover { background: linear-gradient(180deg, rgba(232, 200, 135, 0.13), transparent); } }
 .eleven-spanout .val {
   display: flex;
   flex-direction: column;
@@ -265,7 +265,7 @@
 .eleven-moonnext .mrow { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.1rem; padding: 0.4rem 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1rem; text-align: left; }
 .eleven-moonnext button.mrow { cursor: pointer; }
 .eleven-moonnext .mn { flex: 1 1 auto; transition: color 0.2s ease; }
-.eleven-moonnext button.mrow:hover .mn { color: var(--gold-bright); }
+@media (hover: hover) { .eleven-moonnext button.mrow:hover .mn { color: var(--gold-bright); } }
 .eleven-moonnext .md { color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .eleven-moonnext svg.mphase { flex: none; width: 1.6rem; height: 1.6rem; transform: rotate(-11deg); transition: transform 0.4s var(--ease); }
 @media (hover: hover) and (pointer: fine) { .eleven-moonnext button.mrow:hover svg.mphase { transform: rotate(-11deg) scale(1.2); } }
@@ -334,7 +334,7 @@
 .eleven-back .hand { position: absolute; width: 17.5%; height: 2%; transform-origin: 16.07% 50%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.8)); }
 .eleven-back .dusk { position: absolute; inset: 1.5%; border-radius: 50%; background: radial-gradient(circle at 74% 22%, rgba(255, 214, 150, 0.1), transparent 34%), radial-gradient(circle at 78% 18%, transparent 30%, rgba(2, 3, 6, 0.36) 72%, rgba(2, 3, 6, 0.74) 108%); pointer-events: none; }
 .eleven-flip { display: block; min-height: 2.75rem; margin: 1.25rem auto 0; padding: 0.5rem 1.4rem; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: 560; cursor: pointer; position: relative; transition: background 0.2s ease, border-color 0.2s ease; }
-.eleven-flip:hover { border-color: var(--gold); background: rgba(232, 200, 135, 0.14); }
+@media (hover: hover) { .eleven-flip:hover { border-color: var(--gold); background: rgba(232, 200, 135, 0.14); } }
 
 /* THE LABEL: a board on the wall beside the exhibit, caught by the same lamp */
 .eleven-label {
@@ -355,7 +355,7 @@
 .eleven-page .eleven-label .punch { font-family: var(--display); font-size: clamp(1.4rem, 2.35vw, 1.85rem); font-stretch: 108%; font-weight: 600; line-height: 1.22; letter-spacing: -0.032em; color: #15110d; text-wrap: pretty; }
 .eleven-page .eleven-label .small { margin-top: 1.1rem; font-size: 1rem; line-height: 1.5; color: #3d352a; }
 .eleven-label a { color: #15110d; text-decoration: underline; text-underline-offset: 0.18em; }
-.eleven-label a:hover { color: #7a3d08; }
+@media (hover: hover) { .eleven-label a:hover { color: #7a3d08; } }
 .eleven-label a:focus-visible { outline: 2px solid #15110d; outline-offset: 3px; }
 .eleven-plate .glint {
   position: absolute;
@@ -453,9 +453,8 @@
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
-.eleven-ledger .row:hover::before,
-.eleven-ledger .row.is-hot::before,
-.eleven-ledger .row[aria-expanded="true"]::before { opacity: 1; }
+.eleven-ledger .row.is-hot::before, .eleven-ledger .row[aria-expanded="true"]::before { opacity: 1; }
+@media (hover: hover) { .eleven-ledger .row:hover::before { opacity: 1; } }
 .eleven-ledger .row > * { position: relative; }
 .eleven-ledger .coin { grid-row: 1 / 3; width: 4rem; height: 4rem; perspective: 500px; color: color-mix(in srgb, var(--accent) 60%, #fff); }
 .eleven-ledger .coin > * {
@@ -466,13 +465,12 @@
   transform: rotate3d(0.4, -1, 0, 22deg);
   transition: transform 0.6s var(--ease);
 }
-.eleven-ledger .row:hover .coin > *,
-.eleven-ledger .row.is-hot .coin > *,
-.eleven-ledger .row[aria-expanded="true"] .coin > * { transform: rotate3d(0.4, -1, 0, -6deg) scale(1.08); }
+.eleven-ledger .row.is-hot .coin > *, .eleven-ledger .row[aria-expanded="true"] .coin > * { transform: rotate3d(0.4, -1, 0, -6deg) scale(1.08); }
+@media (hover: hover) { .eleven-ledger .row:hover .coin > * { transform: rotate3d(0.4, -1, 0, -6deg) scale(1.08); } }
 .eleven-ledger .rk { align-self: end; font-size: 1.0625rem; font-weight: 560; line-height: 1.3; color: color-mix(in srgb, var(--accent) 45%, #fff); }
 .eleven-ledger .rv { grid-column: 2; align-self: start; font-family: var(--display); font-size: clamp(1.2rem, 1.9vw, 1.35rem); font-weight: 560; line-height: 1.25; letter-spacing: -0.025em; text-wrap: balance; color: #fff; font-variant-numeric: tabular-nums; }
 .eleven-ledger .rd { grid-column: 3; grid-row: 1 / 3; padding: 0.4rem 0.95rem 0.45rem; border: 1px solid var(--hair-lit); border-radius: 999px; font-size: 0.9375rem; line-height: 1.2; color: var(--ink-dim); transition: color 0.2s ease, border-color 0.2s ease; }
-.eleven-ledger .row:hover .rd { border-color: color-mix(in srgb, var(--accent) 70%, #fff); color: #fff; }
+@media (hover: hover) { .eleven-ledger .row:hover .rd { border-color: color-mix(in srgb, var(--accent) 70%, #fff); color: #fff; } }
 
 .eleven-ledger .gl { padding: 0.4rem 0 2rem 5.1rem; }
 .eleven-ledger .gl .why { margin: 0; font-size: 1.125rem; line-height: 1.65; color: #dddcd9; }
@@ -500,8 +498,7 @@
   text-decoration: none;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
-.eleven-ledger .wiki:hover,
-.eleven-essay .out a:hover { border-color: var(--gold); background: rgba(232, 200, 135, 0.12); }
+@media (hover: hover) { .eleven-ledger .wiki:hover, .eleven-essay .out a:hover { border-color: var(--gold); background: rgba(232, 200, 135, 0.12); } }
 
 @media (max-width: 64rem) {
   .eleven-same { grid-template-columns: minmax(0, 1fr); }
@@ -530,14 +527,14 @@
 /* the day count leads; the two tests that stand behind it follow */
 .eleven-proof { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); }
 .eleven-proof > a { display: flex; flex-direction: column; align-items: flex-start; padding: 1.75rem 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; transition: border-color 0.25s ease; }
-.eleven-proof > a:hover { border-color: var(--gold); }
+@media (hover: hover) { .eleven-proof > a:hover { border-color: var(--gold); } }
 .eleven-proof > a:first-child { grid-row: 1 / 3; }
 .eleven-proof .pv { margin-top: 0.35rem; font-family: var(--display); font-size: clamp(1.8rem, 3vw, 2.5rem); font-stretch: 112%; font-weight: 560; line-height: 1.02; letter-spacing: -0.045em; color: #fff; font-variant-numeric: tabular-nums; }
 .eleven-proof > a:first-child .pv { margin-top: 0.9rem; font-size: clamp(3.2rem, 9.4vw, 7.4rem); line-height: 0.9; letter-spacing: -0.06em; }
 .eleven-proof .pn { max-width: 34rem; margin: 0.9rem 0 1.1rem; font-size: 1.0625rem; color: var(--ink-dim); }
 .eleven-proof > a:first-child .pn { margin-top: 1.5rem; font-size: 1.1875rem; }
 .eleven-proof .pl { font-size: 1rem; font-weight: 560; color: var(--gold); }
-.eleven-proof > a:hover .pl { color: var(--gold-bright); }
+@media (hover: hover) { .eleven-proof > a:hover .pl { color: var(--gold-bright); } }
 .eleven-page .eleven-proof + .note { max-width: 46rem; margin: 2.5rem 0 0; padding: 0; border: 0; background: none; font-size: 1.0625rem; line-height: 1.7; color: var(--ink-dim); }
 .eleven-page .eleven-proof + .note a { color: var(--gold-bright); }
 @media (max-width: 52rem) { .eleven-proof { grid-template-columns: minmax(0, 1fr); } }
@@ -557,7 +554,7 @@
 /* the licence asks for this line: it stays legible and stays put */
 .eleven-card .credit { display: block; margin-top: 0.4rem; font-size: 0.9rem; color: #9c9b99; }
 .eleven-card .credit a { color: inherit; }
-.eleven-card .credit a:hover { color: var(--gold-bright); }
+@media (hover: hover) { .eleven-card .credit a:hover { color: var(--gold-bright); } }
 @media (max-width: 60rem) { .eleven-essay { grid-template-columns: minmax(0, 1fr); } .eleven-card { max-width: 25rem; } }
 
 /* ─── THE PLUGIN ─────────────────────────────────────────────────────────── */
@@ -587,7 +584,7 @@
 .eleven-next p { max-width: 32rem; margin: 0.8rem 0 1.5rem; font-size: 1.0625rem; color: var(--ink-dim); }
 .eleven-next p:last-child { margin-bottom: 0; }
 .eleven-next .address { font-family: var(--display); font-size: clamp(1.45rem, 3.4vw, 2.5rem); font-weight: 560; letter-spacing: -0.04em; line-height: 1.1; color: var(--gold-bright); }
-.eleven-next .address:hover { color: #fff; }
+@media (hover: hover) { .eleven-next .address:hover { color: #fff; } }
 @media (max-width: 52rem) {
   .eleven-next { grid-template-columns: minmax(0, 1fr); }
   .eleven-next > div + div { padding-left: 0; border-left: 0; }
@@ -799,8 +796,8 @@
 .win98 .cal td.other { color: #808080; }
 .win98 .cal td.today { box-shadow: inset 0 0 0 1px #a00; }
 .win98 .cal td.pick { background: #000080; color: #fff; }
-.win98 .cal td:hover { background: #dfdfdf; }
-.win98 .cal td.pick:hover { background: #000080; }
+@media (hover: hover) { .win98 .cal td:hover { background: #dfdfdf; } }
+@media (hover: hover) { .win98 .cal td.pick:hover { background: #000080; } }
 
 .win98 .cal .cft {
   text-align: center;
@@ -946,12 +943,16 @@
   padding: 2px 6px;
 }
 
-.win98 .menu button:hover,
 .win98 .menu button:focus-visible {
   background: #000080;
   color: #fff;
   outline: 0;
 }
+@media (hover: hover) { .win98 .menu button:hover {
+  background: #000080;
+  color: #fff;
+  outline: 0;
+} }
 
 .win98 .menu button:active { box-shadow: none; }
 
@@ -971,14 +972,14 @@
 .win98 .dlg { width: min(24rem, 94%); }
 
 /* every row of the grid presses, so it says so */
-.win98 table.list tbody tr:hover td { background: #dfe6f5; }
-.win98 table.list tbody tr.sel:hover td { background: #000080; }
+@media (hover: hover) { .win98 table.list tbody tr:hover td { background: #dfe6f5; } }
+@media (hover: hover) { .win98 table.list tbody tr.sel:hover td { background: #000080; } }
 
 /* ─── THE WINDOW, SET ON THE PAGE ────────────────────────────────────────── */
 /* It hangs in front of the planet with real weight, throwing a long soft
    shadow away from the sun. */
 .win98 {
-  color-scheme: light;
+  color-scheme: only light;
   filter: drop-shadow(-22px 34px 34px rgba(0, 0, 0, 0.75)) drop-shadow(-3px 4px 3px rgba(0, 0, 0, 0.5));
 }
 .win98 .inner { padding: 10px; }
@@ -1012,7 +1013,7 @@ canvas.eleven-rings.is-up { opacity: 1; }
 /* ─── THE ORDER OF THE PAGE, 2026-12 ─────────────────────────────────────── */
 
 .eleven-get { display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.1rem; padding: 0.35rem 0; color: #d9ccff; font-size: 1.0625rem; font-weight: 560; text-decoration: underline; text-decoration-color: rgba(217, 204, 255, 0.35); text-underline-offset: 0.3em; }
-.eleven-get:hover { color: #fff; text-decoration-color: currentColor; }
+@media (hover: hover) { .eleven-get:hover { color: #fff; text-decoration-color: currentColor; } }
 .eleven-get .eleven-ico { width: 1.35rem; height: 1.35rem; }
 @media (max-width: 64rem) { .eleven-get { order: 4; align-self: flex-start; } }
 
@@ -1028,11 +1029,11 @@ canvas.eleven-rings.is-up { opacity: 1; }
 .ew-date[aria-expanded="true"] svg { transform: rotate(180deg); }
 .ew-today { padding: 0 1.1rem; color: var(--gold-bright); }
 .ew-today:disabled { color: var(--ink-dim); opacity: 0.55; cursor: default; }
-.ew-go:hover, .ew-date:hover, .ew-today:not(:disabled):hover { background: #2a2a2f; border-color: rgba(255, 255, 255, 0.4); }
+@media (hover: hover) { .ew-go:hover, .ew-date:hover, .ew-today:not(:disabled):hover { background: #2a2a2f; border-color: rgba(255, 255, 255, 0.4); } }
 .eleven-when :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .ew-steps { display: inline-flex; padding: 0.2rem; border: 1px solid var(--hair-lit); border-radius: 999px; background: rgba(12, 12, 14, 0.9); }
 .ew-step { min-height: 2.25rem; padding: 0 0.85rem; border: 0; border-radius: 999px; background: none; color: #cfcdc9; font-size: 0.9375rem; font-weight: 540; white-space: nowrap; }
-.ew-step:hover { color: #fff; }
+@media (hover: hover) { .ew-step:hover { color: #fff; } }
 .eleven-when .ew-step[aria-pressed="true"] { background: var(--gold-bright); color: #1a1206; }
 
 .ew-panel { position: absolute; z-index: 20; top: calc(100% + 0.6rem); right: 0; width: min(33rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--hair-lit); border-radius: 1.25rem; background: #141417; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8); text-align: left; }
@@ -1050,7 +1051,7 @@ canvas.eleven-rings.is-up { opacity: 1; }
 .ew-signs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
 .ew-sign { display: flex; align-items: center; gap: 0.4rem; min-height: 2.6rem; padding: 0 0.55rem; border: 1px solid var(--line); border-radius: 0.8rem; background: none; color: #fff; font-size: 0.875rem; }
 .ew-sign.is-here { border-color: var(--gold); }
-.ew-moon:hover, .ew-sign:hover { background: #26262b; }
+@media (hover: hover) { .ew-moon:hover, .ew-sign:hover { background: #26262b; } }
 
 /* In the sky section the bar rides along, so the moon and the chart both
    answer to a control that stays on screen. */

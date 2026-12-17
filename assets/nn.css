@@ -189,13 +189,15 @@ body[data-world="non-nominalism"] { overflow-x: clip; }   /* the stone's glow ru
 
 .nn-daat-sphere { fill: #050506; stroke: #fff6dc; stroke-width: 1.1; opacity: 0.07; transition: opacity 1.4s ease; }
 .nn-daat-core { fill: #050506; opacity: 0; }
-.nn-daat:hover .nn-daat-sphere, .nn-holding .nn-daat-sphere { opacity: 0.3; }
+.nn-holding .nn-daat-sphere { opacity: 0.3; }
+@media (hover: hover) { .nn-daat:hover .nn-daat-sphere { opacity: 0.3; } }
 .nn-daat-found .nn-daat-sphere { opacity: 0.95; filter: drop-shadow(0 0 6px rgba(255, 246, 220, 0.5)); }
 .nn-daat-found .nn-halo { opacity: 0.35; }
 
 .nn-saturn-hint { fill: #ffe2b8; opacity: 0.9; }
 .nn-saturn-planet { opacity: 0.42; transition: opacity 1.2s ease; }
-.nn-saturn:hover .nn-saturn-planet, .nn-saturn.nn-holding .nn-saturn-planet { opacity: 0.8; }
+.nn-saturn.nn-holding .nn-saturn-planet { opacity: 0.8; }
+@media (hover: hover) { .nn-saturn:hover .nn-saturn-planet { opacity: 0.8; } }
 .nn-saturn, .nn-3d .nn-saturn { cursor: pointer; }
 .nn-saturn-found .nn-saturn-planet { opacity: 1; }
 .nn-saturn-found .nn-saturn-hint { opacity: 0; }
@@ -240,7 +242,7 @@ body[data-world="non-nominalism"] { overflow-x: clip; }   /* the stone's glow ru
 .nn-hunt-count { color: var(--ink); font-weight: 560; }
 .nn-hunt-hint { color: var(--ink-dim); }
 .nn-hunt-hint.nn-denial { cursor: pointer; text-decoration: underline dotted color-mix(in srgb, var(--world) 60%, transparent); text-underline-offset: 4px; }
-.nn-hunt-hint.nn-denial:hover { color: #fff; }
+@media (hover: hover) { .nn-hunt-hint.nn-denial:hover { color: #fff; } }
 .nn-hunt-hint.nn-lesson { cursor: default; color: var(--gold-bright); text-decoration: none; }
 
 /* ─── THE DIG ───────────────────────────────────────────────────────────
@@ -503,7 +505,7 @@ body[data-world="non-nominalism"] { overflow-x: clip; }   /* the stone's glow ru
   cursor: inherit;
 }
 .nn-spade svg { width: 25px; height: 25px; }
-.nn-spade:hover { background: var(--gold-bright); }
+@media (hover: hover) { .nn-spade:hover { background: var(--gold-bright); } }
 .nn-spade:focus-visible { outline: 2px solid #fff; }
 
 /* Forks: where the sources split, the shaft splits. */
@@ -522,7 +524,7 @@ body[data-world="non-nominalism"] { overflow-x: clip; }   /* the stone's glow ru
 [data-world] .nn-src { margin: 1.75rem 0 0; font-size: 0.95rem; color: var(--ink-faint); }
 .nn-src > span:first-child { margin-right: 0.5rem; font-weight: 600; color: var(--ink); }
 .nn-src a { color: var(--ink-dim); text-decoration-color: color-mix(in srgb, var(--world) 55%, transparent); text-underline-offset: 3px; }
-.nn-src a:hover { color: var(--gold-bright); }
+@media (hover: hover) { .nn-src a:hover { color: var(--gold-bright); } }
 
 .nn-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

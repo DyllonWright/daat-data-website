@@ -42,7 +42,7 @@
   white-space: nowrap;
   transition: color 0.2s, background-color 0.3s;
 }
-.faq-jump a:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+@media (hover: hover) { .faq-jump a:hover { color: #fff; background: rgba(255, 255, 255, 0.07); } }
 .faq-jump a[aria-current] { color: #14100a; background: var(--world); }
 .faq-jump a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 
@@ -177,7 +177,7 @@
   text-decoration: none;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
-.faq .see a:hover { background: var(--world); border-color: var(--world); color: #14100a; }
+@media (hover: hover) { .faq .see a:hover { background: var(--world); border-color: var(--world); color: #14100a; } }
 
 /* A reframed question crosses itself out once opened, and steps back. */
 .faq summary { transition: color 0.35s; }

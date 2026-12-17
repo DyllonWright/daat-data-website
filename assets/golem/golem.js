@@ -16,6 +16,7 @@
  * cheek, hair, the eye at her collar, or anywhere else. Each place runs through
  * its own short list in order, so nobody meets the same line twice in a row.
  * A poke always interrupts: she never goes deaf while a move plays out.
+ * Pokes in quick succession bounce her (hop.js), higher as they pile up.
  *
  * YOUTUBE. Nothing contacts YouTube until a visitor presses play; the iframe
  * points at youtube-nocookie.com. A .yt with an empty data-yt marks a video
@@ -25,7 +26,10 @@
 (function () {
   "use strict";
 
-  var REST = [356, 75, 800], NEAR = [541, 258, 430];      // left, top, width in master px; height follows 4:5
+  var STAMP = (/\?v=\w+$/.exec((document.currentScript || {}).src || "") || [""])[0];
+  var REST = [356, 75, 800], NEAR = [466, 84, 580],      // left, top, width in master px; height follows 4:5
+      AIR = [306, 0, 900];                                  // room over her head while she hops
+  // NEAR holds the whole halo (499 to 1014 across, 98 at the top) plus its float: any tighter and the arch cuts it.
   var CHANNEL = "https://www.youtube.com/@DaatDataGolem";
   var fig = document.querySelector(".g-fig");
   var say = document.querySelector(".g-say");
@@ -153,7 +157,37 @@
     return "else";
   }
 
+  // ─── A FLURRY ─────────────────────────────────────────────────────────
+  // Three pokes inside a moment and she leaves the ground; each one after that
+  // sends her higher, up to a ceiling. She comments on the way, then sums up.
+  var QUICK = 650, flurry = 0, pokedAt = 0, landTimer = 0, sums = 0;
+  var MID = { 3: ["Hey.", "half"], 7: ["I have a spine. Probably.", "laugh"], 13: ["This counts as cardio.", "laugh"], 21: ["Put. Me. Down.", "half"], 34: ["I can see his house from here.", "laugh"] };
+  var AFTER = ["Finished? Good.", "Noted. All of it.", "My halo has motion sickness."];
+  function bounced() {
+    var ms = performance.now();
+    flurry = ms - pokedAt < QUICK ? flurry + 1 : 1;
+    pokedAt = ms;
+    if (flurry < 3 || !rig) return false;
+    var t = now();
+    if (flurry === 3) { rig.hush(t); clearTimeout(dropTimer); asleep = false; fig.setAttribute("data-poked", ""); }
+    rested();
+    rig.hop(t, 16 + Math.min(10, flurry - 3) * 4);
+    near(false); goal = AIR;
+    if (MID[flurry]) { speak(MID[flurry][0]); face(MID[flurry][1]); }
+    if (cur >= 0) { clearTimeout(hairTimer); hairTimer = setTimeout(washBack, IDLE); }
+    clearTimeout(landTimer);
+    landTimer = setTimeout(function () {
+      if (dying) return;
+      near(false); face("neutral");
+      speak(AFTER[sums++ % AFTER.length]);
+      rig.act("eyeroll", now() + 0.1);
+    }, 1300);
+    return true;
+  }
+
   function poke(place) {
+    if (bounced()) return;
+    clearTimeout(landTimer);
     var t = now();
     if (rig) rig.hush(t);                  // she drops whatever she was doing
     clearTimeout(dropTimer);
@@ -348,6 +382,21 @@
     rig.frame({ scale: s, offset: [-cam[0] * s, -cam[1] * s] });
   }
 
+  // The phone took the graphics card back (a long spell in the background does
+  // it): the still steps in, and a fresh start follows if the card returns.
+  var gone = false;
+  function watchCard(canvas) {
+    canvas.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      gone = true; running = false; rig = null;
+      near(false); cam = REST.slice(); pace = [0, 0, 0];
+      clearTimeout(landTimer); clearTimeout(dropTimer);
+      fig.setAttribute("data-state", "still");
+    });
+    canvas.addEventListener("webglcontextrestored", function () { gone = false; boot(); });
+  }
+  watchCard(fig.querySelector(".g-live"));
+
   var lastT = 0;
   function loop() {
     if (!running) return;
@@ -359,7 +408,7 @@
     requestAnimationFrame(loop);
   }
   function wake() {
-    var go = rig && onscreen && !document.hidden && !calm.matches;
+    var go = rig && !gone && onscreen && !document.hidden && !calm.matches;
     if (go && !running) { running = true; lastT = now(); if (rig) rested(); requestAnimationFrame(loop); }
     if (!go) running = false;
   }
@@ -368,7 +417,9 @@
   // texture the settings list, in parallel. The rig then asks for each texture
   // in turn and finds it already here. Waiting on them one by one took ~25
   // round trips end to end on a phone.
-  var BASE = "assets/golem/";
+  // Her files carry this script's own ?v= stamp, so a new push never mixes an
+  // old rig with new settings out of a visitor's cache.
+  var BASE = "assets/golem/", V = STAMP;
   var keep = [];
   // how awake she looks, 0 to 1: drives the bar, the letters and her color
   var letters = fig.querySelectorAll(".g-wake b");
@@ -386,7 +437,7 @@
           progress(0.15 + 0.75 * ++here / files.length);
           ok();
         };
-        im.src = BASE + f;
+        im.src = BASE + f + V;
         keep.push(im);
       });
     }));
@@ -394,7 +445,7 @@
   function script(name) {
     return new Promise(function (ok, no) {
       var s = document.createElement("script");
-      s.src = BASE + name;
+      s.src = BASE + name + V;
       s.onload = ok; s.onerror = no;
       document.head.appendChild(s);
     });
@@ -408,12 +459,13 @@
     var giveUp = setTimeout(function () {
       if (!rig) fig.setAttribute("data-state", "still");
     }, 15000);
-    var cfgP = fetch(BASE + "rig.json").then(function (r) { return r.json(); });
-    Promise.all([script("golem-rig.js").then(function () { return script("sharp.js"); }), cfgP, cfgP.then(fetchAll)]).then(function (got) {
+    var cfgP = fetch(BASE + "rig.json" + V).then(function (r) { return r.json(); })
+      .then(function (c) { c.ext += V; return c; });      // the rig asks for the same stamped addresses fetchAll did
+    Promise.all([script("golem-rig.js").then(function () { return Promise.all([script("sharp.js"), script("hop.js")]); }), cfgP, cfgP.then(fetchAll)]).then(function (got) {
       size();
       return window.GolemRig.create(fig.querySelector(".g-live"), BASE, got[1]);
     }).then(function (r) {
-      return r.use("sharp").then(function () { return r.use("eyes"); }).then(function () { return r; });
+      return r.use("sharp").then(function () { return r.use("eyes"); }).then(function () { return r.use("hop"); }).then(function () { return r; });
     }).then(function (r) {
       // let the bar finish and her color land before the swap
       progress(1);

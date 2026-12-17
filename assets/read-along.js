@@ -581,7 +581,7 @@ function read(id,o={}){
     <div class="sheet-wrap" id="text"><div class="sheet" id="sheet"><header class="chap-head"><div class="frame-g">${art(v,"hqdefault")}</div>
       <div><div class="k">${citeLong(v)} · ${esc(BK[v.series].name.replace(/^The /,""))}${v.short?" · "+esc(v.sephira||"unfiled"):""} · ${mins(v)} min read</div><h1 tabindex="-1">${esc(v.title)}</h1>
       <p class="print-cite">The Next Testament, ${citeLong(v)} · ${esc(location.origin+location.pathname)}#${esc(id)}</p>
-      <div class="acts">${v.yt?`<a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Watch on YouTube${v.duration?" · "+esc(v.duration):""} ↗</a>`:`<span class="said">${v.short?"spoken "+esc(v.date||""):"not on the channel yet"}</span>`}${v.yt&&n?`<button type="button" id="followBtn" aria-pressed="false">Follow along</button>`:""}${resumeBtn}</div></div></header>
+      <div class="acts">${v.yt?`<a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Watch on YouTube${v.duration?" · "+esc(v.duration):""} ↗\uFE0E</a>`:`<span class="said">${v.short?"spoken "+esc(v.date||""):"not on the channel yet"}</span>`}${v.yt&&n?`<button type="button" id="followBtn" aria-pressed="false">Follow along</button>`:""}${resumeBtn}</div></div></header>
     <div class="text">${body[0]}</div></div>${body.slice(1).map(b=>`<div class="sheet"><div class="text">${b}</div></div>`).join("")}
     <nav class="next" aria-label="Neighbouring chapters">${prev?nav(prev,-1):"<span></span>"}${next?nav(next,1):""}</nav></div>
     ${hs.length>1?`<aside class="rail"><span class="label">In this chapter</span><ol>${hs.map(h=>`<li><a href="#s${h.si}" data-s="${h.si}">${esc(h.h)}<small>${mmss(h.t)}</small></a></li>`).join("")}</ol></aside>`:""}`;

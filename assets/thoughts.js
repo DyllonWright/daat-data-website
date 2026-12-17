@@ -1737,7 +1737,7 @@
         li.classList.toggle('is-open', !was);
         if (!was && !open.childNodes.length) {
           var acts = el('p', 'tt-openacts');
-          var w = el('a', null, 'Watch the short ↗');
+          var w = el('a', null, 'Watch the short ↗\uFE0E');
           w.href = watchUrl(t); w.target = '_blank'; w.rel = 'noopener';
           acts.appendChild(w);
           var up = el('button', 'tt-linkbtn', 'Show it on the Tree ↑');

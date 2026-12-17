@@ -304,7 +304,7 @@ def posters():
 # Still poses the page uses: name -> (output width, source file). The cut-outs
 # carry stray green key-colour specks around the edges, so green-dominant
 # pixels go transparent before the resize.
-POSES = {"blank-sign": 640, "waving": 640, "shrug": 640, "pointing-up": 640, "arms-crossed": 640}
+POSES = {"blank-sign": 640}   # the other four retired 2026-12-17; the golem repo keeps them in art/archive
 
 
 def poses(src_dir):
@@ -354,7 +354,9 @@ def main():
     figure = ["master", "halo", "hair", "bangs", "letters", "face_blink", "face_eyes_half", "face_dead"]
     small = ["alef", "brows_base", "brows_dead"]
     for f in figure:
-        crop_scale(a / f"{f}.png", OUT / f"{f}.webp")
+        # the halo came off the master as a horseshoe; tools/build_halo_ring.py in the rig closes it
+        src = a / "halo_ring.png" if f == "halo" and (a / "halo_ring.png").exists() else a / f"{f}.png"
+        crop_scale(src, OUT / f"{f}.webp")
     for f in small:
         Image.open(a / f"{f}.png").save(OUT / f"{f}.webp", "WEBP", lossless=True)
     for name, f in SHARP.items():

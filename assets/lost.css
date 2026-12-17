@@ -323,13 +323,13 @@
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease);
 }
-.lost-again:hover { background: #f0c878; color: #1a1003; }
+@media (hover: hover) { .lost-again:hover { background: #f0c878; color: #1a1003; } }
 .lost-again:active { transform: scale(0.94); }
 .lost-again:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .lost footer { border-top: 0; }
 .lost footer .social-link { padding: 0.7rem 1.3rem; border-color: rgba(120, 255, 160, 0.25); background: rgba(0, 0, 0, 0.78); font-size: 0.95rem; }
-.lost footer .social-link:hover { border-color: var(--mx); color: var(--mx); }
+@media (hover: hover) { .lost footer .social-link:hover { border-color: var(--mx); color: var(--mx); } }
 .lost footer .copyline { width: max-content; margin-inline: auto; padding: 0.1rem 0.8rem; border-radius: 99px; background: rgba(0, 0, 0, 0.78); color: #9db5a4; }
 
 /* ── motion: the tube warms up once, and leans a little toward the pointer ── */

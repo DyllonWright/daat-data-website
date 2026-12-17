@@ -11,9 +11,8 @@ export. The chest-strap sessions come from scripts/build-exodus-slow-heart.py.
 Inputs (relative to this repo's parent folder):
   fitbit-meditation-data-analysis/meditation_fitbit_sync.json   stillness sessions
   fitbit-meditation-data-analysis/Fitbit/Physical Activity_GoogleData/
-      heart_rate_YYYY-MM-DD.csv           intraday heart rate (stamped "Z", but
-                                          local time: it matches the old JSON
-                                          export sample for sample)
+      heart_rate_YYYY-MM-DD.csv           intraday heart rate, stamped "Z", and
+                                          true UTC (checked 2026-12-17, see CLOCK)
       daily_resting_heart_rate.csv        resting HR per day
       daily_heart_rate_variability.csv    overnight HRV per day
   (a Google Health takeout, merged flat into those folders)
@@ -26,8 +25,19 @@ as "16.59 mile, 1032 cal, 45 min, 13" marks a ride; the builder finds that
 ride's window in the day's raw heart rate. The tracker's own exercise labels
 proved unreliable (rides logged as Treadmill, Weights, Walk, or nothing).
 Needs openpyxl.
+
+CLOCK. The journal, the training log and the page all speak Huntsville time;
+the heart-rate files speak UTC. heart() converts, and nothing else should.
+Until 2026-12-17 this script read the files as local time, so every stillness
+curve showed the hours 5 or 6 before the session, many of them asleep. The
+test that settled it: in every month from 2023-09 to 2026-12 the drop from
+before a session to during it peaks at +5 h in summer and +6 h in winter, and
+vanishes at +0. The sibling repo's meditation_fitbit_sync.json carries the
+same error, so only its dates and start times get used here, never its heart
+numbers.
 """
 import datetime as dt, glob, json, os, re, sys
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -49,6 +59,7 @@ SRC = _find_src()
 PAG = os.path.join(SRC, "Fitbit", "Physical Activity_GoogleData")
 OUT = os.path.join(REPO, "assets", "exodus-hr-data.js")
 SLICES = 12
+LOCAL = ZoneInfo("America/Chicago")
 
 
 def slices(vals, n=SLICES):
@@ -60,27 +71,37 @@ def slices(vals, n=SLICES):
 
 
 def stillness():
+    """The journal's sessions, dates and start times from the sibling repo;
+    the heart numbers come fresh from the raw files."""
     rows = []
     for x in json.load(open(os.path.join(SRC, "meditation_fitbit_sync.json"))):
-        if not x.get("min_hr") or not x.get("curve"):
-            continue
-        t = x.get("start_time") or ""
-        rows.append([x["date"], t if ":" in t else "", x["min_hr"], round(x["avg_hr"]),
-                     x["max_hr"], [round(c) for c in x["curve"]]])
-    return sorted(rows)
+        if ":" in (x.get("start_time") or ""):
+            rows.append(window(x["date"], x["start_time"]))
+    return sorted(r for r in rows if r)
 
 
 SAMPLE = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d):\d\dZ,([\d.]+)", re.M)
+_days = {}
 
 
 def heart(day):
-    """Minute -> list of bpm for one day of the intraday CSV, or {}."""
-    path = os.path.join(PAG, "heart_rate_%s.csv" % day)
-    mins = {}
-    if os.path.exists(path):
-        for stamp, bpm in SAMPLE.findall(open(path).read()):
-            mins.setdefault(stamp, []).append(round(float(bpm)))
-    return mins
+    """Local minute -> list of bpm for one local day, or {}. A local day spans
+    two of the UTC files."""
+    if day not in _days:
+        mins, nxt = {}, (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat()
+        for d in (day, nxt):
+            path = os.path.join(PAG, "heart_rate_%s.csv" % d)
+            if not os.path.exists(path):
+                continue
+            local = {}
+            for stamp, bpm in SAMPLE.findall(open(path).read()):
+                if stamp not in local:
+                    utc = dt.datetime.fromisoformat(stamp).replace(tzinfo=dt.timezone.utc)
+                    local[stamp] = utc.astimezone(LOCAL).strftime("%Y-%m-%dT%H:%M")
+                if local[stamp][:10] == day:
+                    mins.setdefault(local[stamp], []).append(round(float(bpm)))
+        _days[day] = mins
+    return _days[day]
 
 
 def _find_sheet():
@@ -142,34 +163,32 @@ def stillness_from_journal(after):
             continue
         nxt = re.search(r"^###\s", text[m.end():], re.M)
         block = text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
-        mins = heart(day)
         for hh, mm, ap in START.findall(block):
             h = int(hh) % 12 + (12 if ap and ap.lower().startswith("p") else 0) if ap else int(hh)
             if h > 23 or int(mm) > 59:
                 continue
-            start = dt.datetime.strptime("%s %02d:%s" % (day, h, mm), "%Y-%m-%d %H:%M")
-            keys = [(start + dt.timedelta(minutes=k)).strftime("%Y-%m-%dT%H:%M") for k in range(61)]
-            raw = [b for k in keys for b in mins.get(k, [])]
-            if len(raw) < 60:
-                continue
-            rows.append([day, start.strftime("%H:%M"), min(raw), round(sum(raw) / len(raw)), max(raw), slices(raw)])
+            row = window(day, "%02d:%s" % (h, mm))
+            if row:
+                rows.append(row)
     return sorted(rows)
 
 
 def window(day, start):
     """One hour of raw wrist heart rate from a start time, as a stillness row."""
-    mins = heart(day)
     t0 = dt.datetime.strptime(day + " " + start, "%Y-%m-%d %H:%M")
-    raw = [b for k in range(61) for b in mins.get((t0 + dt.timedelta(minutes=k)).strftime("%Y-%m-%dT%H:%M"), [])]
+    raw = []
+    for k in range(61):
+        key = (t0 + dt.timedelta(minutes=k)).strftime("%Y-%m-%dT%H:%M")
+        raw += heart(key[:10]).get(key, [])
     return [day, start, min(raw), round(sum(raw) / len(raw)), max(raw), slices(raw)] if len(raw) >= 60 else None
 
 
 def stillness_without_journal(after):
-    """--no-journal: keep the sessions the page already publishes, then add the
-    later ones from the chest strap's own start times. The vault stays shut."""
+    """--no-journal: keep the start times the page already publishes, then add the
+    later sessions from the chest strap's own start times. The vault stays shut."""
     text = open(OUT, encoding="utf-8").read()
     old = json.loads(text[text.index("EXODUS_HR=") + 10:].rstrip().rstrip(";"))["wrist"]
-    rows = [r for r in old if r[0] > after]
+    rows = [r for r in (window(x[0], x[1]) for x in old if x[0] > after and x[1]) if r]
     last = max(r[0] for r in old)
     strap = json.load(open(os.path.join(SRC, "analysis", "outputs", "polar", "site", "six_sessions.json"), encoding="utf-8"))
     strap = strap["sessions"] if isinstance(strap, dict) else strap

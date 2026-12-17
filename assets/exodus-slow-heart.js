@@ -31,9 +31,10 @@
     function unlock() {
       if (!on) return;
       if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
-      if (ac && ac.state === "suspended") ac.resume();
+      if (ac && ac.state !== "running") ac.resume().catch(function () {});   // an iPhone also says "interrupted", after a call
     }
-    ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, unlock, { capture: true, passive: true }); });
+    // a mouse press counts as permission on the way down, a finger only once it lifts
+    ["pointerdown", "pointerup", "touchend", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlock, { capture: true, passive: true }); });
     btn.addEventListener("click", function () {
       on = !on; btn.setAttribute("aria-pressed", on ? "true" : "false");
       unlock();

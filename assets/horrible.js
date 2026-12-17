@@ -426,7 +426,7 @@
       if (q.back) { p.appendChild(document.createTextNode(' ')); p.appendChild(el('span', 'back', q.back)); }
       var meta = el('div', 'q-meta');
       if (q.url) {
-        var a = el('a', null, (q.src || 'Source') + ' ↗');
+        var a = el('a', null, (q.src || 'Source') + ' ↗\uFE0E');
         a.href = q.url; a.target = '_blank'; a.rel = 'noopener';
         meta.appendChild(a);
       } else if (q.src) { meta.appendChild(el('span', null, q.src)); }

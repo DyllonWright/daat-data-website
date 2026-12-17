@@ -33,6 +33,10 @@ The masthead is generated. Pages carry a `MASTHEAD:BEGIN/END` block written by
 a script in the private hub repo, so **edit one page's masthead and the next
 run overwrites it** — say what you want changed instead.
 
+**Touched a script or a style? Stamp before you commit:** `python scripts/stamp-assets.py`.
+Browsers keep `assets/` for four hours while the pages arrive fresh, so without a
+new `?v=` a returning visitor runs the old script against the new page.
+
 ## Contributing
 
 Open a pull request. `main` takes no direct pushes; every change lands through

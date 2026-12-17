@@ -27,6 +27,31 @@
  *   · the planets stay aria-hidden decoration: no tab stop, nothing announced,
  *     nothing lost by never hearing it
  */
+/* An iPhone ignores an audio element's volume and plays every strike at full
+   blast. There the file goes through a Web Audio gain instead, which iOS does
+   obey. Call this from inside a visitor's tap: it answers false where the plain
+   element already does as told, and the caller plays that. */
+window.DaatQuiet = (function () {
+  var probe = new Audio(), ctx = null, kept = {};
+  probe.volume = 0.5;
+  var deaf = probe.volume !== 0.5;
+  return function (src, volume, rate) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!deaf || !AC) { return false; }
+    try { ctx = ctx || new AC(); } catch (e) { return false; }
+    if (ctx.state !== 'running') { ctx.resume().catch(function () {}); }
+    kept[src] = kept[src] || fetch(src)
+      .then(function (r) { return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); });
+    kept[src].then(function (buffer) {
+      var s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = buffer; s.playbackRate.value = rate || 1; g.gain.value = volume;
+      s.connect(g); g.connect(ctx.destination); s.start();
+    }).catch(function () { delete kept[src]; });
+    return true;
+  };
+}());
+
 (function () {
   var SOUND = 'assets/gong.mp3';
   var GAP_MS = 4000;
@@ -57,6 +82,7 @@
     var now = Date.now();
     if (now - last < GAP_MS) { return; }
     last = now;
+    if (window.DaatQuiet(SOUND, VOLUME)) { return; }
     if (!audio) {
       audio = new Audio(SOUND);
       audio.volume = VOLUME;

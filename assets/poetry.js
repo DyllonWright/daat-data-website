@@ -430,6 +430,7 @@
     var HOLE = PLACE + '\nattribute vec2 a;varying vec2 q;varying float k;void main(){vec4 p=place(vec2(0.),40.);k=p.w;q=a*175.;gl_Position=clip(p.xy+q*p.w);}';
     var HOLEF = [
       'precision highp float;varying vec2 q;uniform float uTime,uSq,uRoll,uPx;',
+      'float sq(float x){return x*x;}',
       'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
       'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
       'void main(){float c=cos(uRoll),s=sin(uRoll);vec2 p=vec2(q.x*c+q.y*s,-q.x*s+q.y*c)/27.;float d=length(p);',
@@ -440,14 +441,15 @@
       ' vec3 hotc=mix(vec3(1.,.86,.60),vec3(.62,.90,.44),smoothstep(1.5,3.4,r));hotc=mix(hotc,vec3(.16,.42,.24),smoothstep(2.8,5.2,r));',
       ' vec3 col=hotc*body*st*dop*1.25;',
       /* light from the far side of the disc, lifted over the top */
-      ' float arc=exp(-pow((d-1.22)/.10,2.))*(.35+.65*smoothstep(.4,-1.,p.y));col+=vec3(1.,.88,.62)*arc*dop*.75;',
-      ' col+=vec3(1.,.96,.86)*exp(-pow((d-1.05)/(.022+uPx*.03),2.))*.95;',
+      ' float arc=exp(-sq((d-1.22)/.10))*(.35+.65*smoothstep(.4,-1.,p.y));col+=vec3(1.,.88,.62)*arc*dop*.75;',
+      ' col+=vec3(1.,.96,.86)*exp(-sq((d-1.05)/(.022+uPx*.03)))*.95;',
       ' float dark=smoothstep(1.04,.99,d);col*=1.-dark;float haze=exp(-d*1.05)*.10;col+=vec3(.5,.9,.5)*haze*(1.-dark);',
       ' col*=smoothstep(6.4,4.,d);gl_FragColor=vec4(col,max(dark,clamp(body*.5,0.,.5)*smoothstep(5.,2.,r)));}'].join('\n');
     /* a poem: a small sun, white at heart, its season around it */
     var STAR = PLACE + '\nattribute vec4 a;attribute vec4 b;uniform vec4 uLit;varying vec4 c;varying float k;void main(){vec4 p=place(a.xy,0.);c=vec4(b.rgb,b.a);k=a.w;gl_Position=clip(p.xy);gl_PointSize=a.z*p.w*9./uPx;}';
     var STARF = [
       'precision highp float;varying vec4 c;varying float k;uniform float uTime;',
+      'float sq(float x){return x*x;}',
       'void main(){vec2 p=(gl_PointCoord*2.-1.)*4.5;float d=length(p);if(d>4.5)discard;',
       ' float live=c.a;vec3 s=c.rgb;float z=sqrt(max(1.-d*d,0.));vec3 n=vec3(p.x,-p.y,z);float l=.35+.65*max(dot(n,normalize(vec3(.62,.60,.5))),0.);',
       ' float body=smoothstep(1.02,.86,d);float gran=.92+.08*sin(p.x*7.+k*9.)*sin(p.y*8.-k*5.);',
@@ -456,7 +458,7 @@
       ' vec3 col=mix(s*halo*step(0.,1.)*(.4+.6*live),core,body*1.);',
       /* the chosen one throws long thin rays and keeps a ring about itself */
       ' float pick=step(1.5,live);float ray=exp(-abs(p.x)*7.)*exp(-abs(p.y)*.62)+exp(-abs(p.y)*7.)*exp(-abs(p.x)*.62);ray*=smoothstep(4.5,1.5,d);',
-      ' col+=pick*(vec3(1.,.97,.9)*ray*.8+mix(s,vec3(1.),.5)*exp(-pow((d-1.75)/.09,2.))*.9);',
+      ' col+=pick*(vec3(1.,.97,.9)*ray*.8+mix(s,vec3(1.),.5)*exp(-sq((d-1.75)/.09))*.9);',
       ' float f=min(live,1.);gl_FragColor=vec4(col*f,body*f);}'].join('\n');
 
     brew(gl, [[DUST, DUSTF, ['a', 'b']], [THREAD, THREADF, ['a', 'b']], [HOLE, HOLEF, ['a']], [STAR, STARF, ['a', 'b']]], function (made) { if (made) { light(made[0], made[1], made[2], made[3]); } });

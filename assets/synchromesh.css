@@ -25,7 +25,7 @@
 }
 .chain-scroller.dragging { cursor: grabbing; }
 .chain-track { display: inline-block; vertical-align: top; }
-.chain-svg { display: block; width: 3320px; height: 560px; max-width: none; user-select: none; transition: opacity .35s ease; }
+.chain-svg { display: block; width: 3320px; height: 560px; max-width: none; -webkit-user-select: none; user-select: none; transition: opacity .35s ease; }
 .chain-svg.fading { opacity: 0; }
 .chain-page.mesh .chain-scroller { overflow: hidden; cursor: default; -webkit-mask-image: none; mask-image: none; }
 .chain-page.mesh .chain-track { display: block; padding: 0 !important; }
@@ -57,8 +57,10 @@
 .chain-svg .edge.claimed .bore { display: none; }
 .chain-svg .seal { fill: var(--gold); stroke: #0d0b08; stroke-width: 1; }
 .chain-svg .witness { fill: #0d0b08; stroke: var(--smoke); stroke-width: 1; stroke-opacity: .7; }
-.chain-svg .edge:hover .rail, .chain-svg .edge.hot .rail { opacity: 1; stroke-opacity: .95; }
-.chain-svg .edge.claimed:hover .rail, .chain-svg .edge.claimed.hot .rail { stroke-width: 1.8; }
+.chain-svg .edge.hot .rail { opacity: 1; stroke-opacity: .95; }
+@media (hover: hover) { .chain-svg .edge:hover .rail { opacity: 1; stroke-opacity: .95; } }
+.chain-svg .edge.claimed.hot .rail { stroke-width: 1.8; }
+@media (hover: hover) { .chain-svg .edge.claimed:hover .rail { stroke-width: 1.8; } }
 
 .chain-svg .chime {
   pointer-events: none; fill: none; stroke: var(--gold-bright); stroke-width: 1.4;
@@ -80,7 +82,8 @@
 .chain-svg .node .glyph.num { font-family: var(--serif); font-size: 18px; font-weight: 600; }
 .chain-svg .node .label { font-family: var(--serif); font-size: 14px; fill: var(--ink-dim); text-anchor: middle; }
 .chain-svg .node .yr { font-family: var(--serif); font-style: italic; font-size: 11.5px; fill: var(--gold-deep); text-anchor: middle; }
-.chain-svg .node:hover .disc, .chain-svg .node:focus-visible .disc { stroke: var(--gold-bright); fill: #1d170e; }
+.chain-svg .node:focus-visible .disc { stroke: var(--gold-bright); fill: #1d170e; }
+@media (hover: hover) { .chain-svg .node:hover .disc { stroke: var(--gold-bright); fill: #1d170e; } }
 .chain-svg .node:focus-visible .ring { stroke: var(--gold-bright); stroke-dasharray: none; }
 .chain-svg .node.selected .disc { fill: #2a2010; stroke: var(--gold-bright); stroke-width: 2.4; }
 .chain-svg .node.selected .label { fill: var(--ink); }
@@ -94,7 +97,8 @@
 .chain-svg .node.faint .glyph { font-size: 10px; fill: var(--ink-faint); }
 .chain-svg .node.faint .label { font-size: 11px; fill: var(--ink-faint); }
 .chain-svg .node.faint .yr { font-size: 9.5px; }
-.chain-svg .node.faint:hover, .chain-svg .node.faint:focus-visible, .chain-svg .node.faint.selected { opacity: 1; }
+.chain-svg .node.faint:focus-visible, .chain-svg .node.faint.selected { opacity: 1; }
+@media (hover: hover) { .chain-svg .node.faint:hover { opacity: 1; } }
 .chain-svg .edge.faint { opacity: .35; }
 .chain-svg .node.core .disc { stroke-width: 2; fill: #1a140b; filter: drop-shadow(0 0 14px rgba(255,205,170,.35)); }
 .chain-svg .node.core .glyph { font-size: 28px; }
@@ -143,7 +147,8 @@
 .chain-ring .fine { stroke-dasharray: 1 4; }
 .chain-ring .cal { cursor: pointer; }
 .chain-ring .cal text { font-family: var(--serif); font-size: 15px; fill: var(--ink-dim); text-anchor: middle; dominant-baseline: central; transition: fill .2s; }
-.chain-ring .cal:hover text, .chain-ring .cal:focus-visible text { fill: var(--gold-bright); }
+.chain-ring .cal:focus-visible text { fill: var(--gold-bright); }
+@media (hover: hover) { .chain-ring .cal:hover text { fill: var(--gold-bright); } }
 .chain-ring .cal.on text { fill: var(--gold-bright); font-weight: 600; }
 .chain-ring .cal { outline: none; }
 .chain-ring .core-name { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; fill: var(--gold); text-anchor: middle; }
@@ -172,9 +177,9 @@
   border: 1px solid var(--border-soft); border-radius: 999px; padding: .15rem .7rem;
 }
 .chain-card .c-row button.claimed { border-style: dashed; border-color: rgba(183,176,196,.45); }
-.chain-card .c-row button:hover { color: var(--gold-bright); border-color: var(--gold); }
+@media (hover: hover) { .chain-card .c-row button:hover { color: var(--gold-bright); border-color: var(--gold); } }
 .chain-card .c-row a { font-size: .9rem; text-decoration: none; }
-.chain-card .c-row a.out::after { content: " ↗"; color: var(--ink-faint); font-size: .8em; }
+.chain-card .c-row a.out::after { content: " ↗\FE0E"; color: var(--ink-faint); font-size: .8em; }
 .chain-card .c-row a.in::before { content: "↳ "; color: var(--ink-faint); }
 .chain-card > .c-body { grid-column: 2; }
 
@@ -190,14 +195,13 @@
 
 /* at rest the orbits lead; a traced line takes the light back */
 .chain-page.mesh .edge.attested .rail { opacity: .42; }
-.chain-page.mesh .edge:hover .rail, .chain-page.mesh .edge.hot .rail,
-.chain-page.mesh .chain-svg.tracing .edge.lit .rail { opacity: 1; }
+.chain-page.mesh .edge.hot .rail, .chain-page.mesh .chain-svg.tracing .edge.lit .rail { opacity: 1; }
+@media (hover: hover) { .chain-page.mesh .edge:hover .rail { opacity: 1; } }
 
 /* the margins whisper until asked */
 .chain-svg .node.faint .label, .chain-svg .node.faint .yr { opacity: 0; transition: opacity .2s; }
-.chain-svg .node.faint:hover .label, .chain-svg .node.faint:hover .yr,
-.chain-svg .node.faint:focus-visible .label, .chain-svg .node.faint.selected .label, .chain-svg .node.faint.selected .yr,
-.chain-svg.tracing .node.faint.lit .label { opacity: 1; }
+.chain-svg .node.faint:focus-visible .label, .chain-svg .node.faint.selected .label, .chain-svg .node.faint.selected .yr, .chain-svg.tracing .node.faint.lit .label { opacity: 1; }
+@media (hover: hover) { .chain-svg .node.faint:hover .label, .chain-svg .node.faint:hover .yr { opacity: 1; } }
 .chain-svg .node.t-read .disc { stroke: var(--smoke); stroke-dasharray: 2 2; }
 .chain-svg .node.t-noted .disc { stroke-dasharray: 1 2; }
 .chain-svg .node.t-contributor .label { font-size: 12.5px; }
@@ -226,7 +230,7 @@
 .chain-svg .node .ring { display: none; }
 .chain-svg .node:focus-visible .ring, .chain-svg .node.selected .ring { display: block; stroke: var(--gold-bright); stroke-dasharray: none; }
 .chain-svg .node.selected .disc { stroke: var(--gold-bright); fill: #241a0d; }
-.chain-svg .node:hover .disc { stroke: var(--gold-bright); }
+@media (hover: hover) { .chain-svg .node:hover .disc { stroke: var(--gold-bright); } }
 .chain-svg .node .echo { fill: none; stroke: var(--k-myth); stroke-width: .8; stroke-dasharray: 3 3; opacity: .55; }
 .chain-svg .node.t-read .disc { stroke: var(--k-text); stroke-dasharray: 2 2; }
 .chain-svg .node.unkind { opacity: .12; }
@@ -269,7 +273,7 @@
   font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", serif;
   font-size: 26px; fill: var(--gold); text-anchor: middle; dominant-baseline: central; opacity: .8;
 }
-.chain-svg .sign:hover text { fill: var(--gold-bright); opacity: 1; }
+@media (hover: hover) { .chain-svg .sign:hover text { fill: var(--gold-bright); opacity: 1; } }
 .chain-svg .sun-mark line { stroke: var(--gold-bright); stroke-width: 1.2; }
 .chain-svg .sun-mark circle { fill: var(--gold-bright); filter: drop-shadow(0 0 6px rgba(255,205,170,.7)); }
 @media (prefers-reduced-motion: reduce) { .chain-svg .gear { animation: none; } }
@@ -374,7 +378,8 @@
   transition: transform .5s cubic-bezier(.3,1.35,.5,1);
 }
 .chain-flat[aria-pressed="true"]::before { transform: translateX(100%); }
-.chain-flat:hover, .chain-flat:focus-visible { border-color: var(--gold-bright); outline: none; }
+.chain-flat:focus-visible { border-color: var(--gold-bright); outline: none; }
+@media (hover: hover) { .chain-flat:hover { border-color: var(--gold-bright); outline: none; } }
 /* the ring sits past the dark collar and its faint gold halo */
 .chain-flat:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 6px; }
 .sel-face {
@@ -384,15 +389,16 @@
 }
 .sel-face svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .chain-flat:not([aria-pressed="true"]) .sel-orbit, .chain-flat[aria-pressed="true"] .sel-line { color: #1a1209; }
-.chain-flat:hover .sel-face { color: var(--ink-dim); }
-.chain-flat:not([aria-pressed="true"]):hover .sel-orbit, .chain-flat[aria-pressed="true"]:hover .sel-line { color: #000; }
+@media (hover: hover) { .chain-flat:hover .sel-face { color: var(--ink-dim); } }
+@media (hover: hover) { .chain-flat:not([aria-pressed="true"]):hover .sel-orbit, .chain-flat[aria-pressed="true"]:hover .sel-line { color: #000; } }
 
 .chain-cal {
   font: inherit; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem;
   padding: .15rem .9rem; color: var(--ink-faint); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
 }
 .chain-cal svg { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
-.chain-cal:hover, .chain-cal:focus-visible { color: var(--ink); outline: none; }
+.chain-cal:focus-visible { color: var(--ink); outline: none; }
+@media (hover: hover) { .chain-cal:hover { color: var(--ink); outline: none; } }
 .chain-cal:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; border-radius: 3px; }
 
 .knob {
@@ -422,8 +428,9 @@
 .knob-cap svg { width: 18px; height: 18px; color: var(--wc); opacity: .5; transition: opacity .3s, filter .3s; }
 .knob b { font-weight: 400; font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; }
 .knob small { margin-top: -.35rem; font-size: .58rem; font-style: italic; letter-spacing: .08em; opacity: .65; }
-.knob:hover, .knob:focus-visible { color: var(--ink-dim); outline: none; }
-.knob:hover .knob-cap svg { opacity: .85; }
+.knob:focus-visible { color: var(--ink-dim); outline: none; }
+@media (hover: hover) { .knob:hover { color: var(--ink-dim); outline: none; } }
+@media (hover: hover) { .knob:hover .knob-cap svg { opacity: .85; } }
 /* focus: a ring just outside the engraved bezel (inset -8px); an outline takes no room, and the
    pressed glow lives in box-shadow, so on and off dials show the same ring */
 .knob:focus-visible .knob-cap { outline: 2px solid var(--gold-bright); outline-offset: 9px; }
@@ -628,7 +635,8 @@
 .chain-svg .cast { fill: rgba(0,0,0,.62); }
 .chain-svg .medal { overflow: hidden; pointer-events: none; }
 .chain-svg .node:not(.faint) .disc { fill: transparent; stroke: transparent; stroke-width: 2.6; }
-.chain-svg .node:not(.faint):hover .disc, .chain-svg .node:not(.faint):focus-visible .disc, .chain-svg .node.selected .disc { stroke: #ffe3bd; fill: rgba(255,215,170,.16); }
+.chain-svg .node:not(.faint):focus-visible .disc, .chain-svg .node.selected .disc { stroke: #ffe3bd; fill: rgba(255,215,170,.16); }
+@media (hover: hover) { .chain-svg .node:not(.faint):hover .disc { stroke: #ffe3bd; fill: rgba(255,215,170,.16); } }
 .chain-svg .node.core .disc { filter: none; }
 .chain-svg .node .glyph { font-size: 21px; fill: #ffe9cf; }
 .chain-svg .node.t-contributor .glyph { font-size: 16px; }
@@ -734,7 +742,8 @@ footer, .chain-page { background: none; }
 @media (max-width: 359px) { .chain-tools { flex-wrap: wrap; gap: .6rem; } }
 /* the whole map at rest: chains all but hidden until touched, unnamed pieces set back */
 .chain-page.mesh .chain-svg:not(.tracing):not(.tinted) .edge .rail { opacity: .13; }
-.chain-page.mesh .chain-svg:not(.tracing):not(.tinted) .edge:hover .rail, .chain-page.mesh .chain-svg:not(.tracing):not(.tinted) .edge.hot .rail { opacity: 1; }
+.chain-page.mesh .chain-svg:not(.tracing):not(.tinted) .edge.hot .rail { opacity: 1; }
+@media (hover: hover) { .chain-page.mesh .chain-svg:not(.tracing):not(.tinted) .edge:hover .rail { opacity: 1; } }
 .chain-page.mesh .chain-svg:not(.tracing) .node:not(.lab):not(:hover):not(:focus-visible) { opacity: .5; }
 .chain-page.mesh .chain-svg.tracing .edge:not(.lit) { opacity: .025; }
 .chain-page.mesh .chain-svg.tracing .edge.lit.far { opacity: .035; }

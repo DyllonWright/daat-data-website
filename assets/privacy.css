@@ -69,7 +69,7 @@
   overflow-wrap: anywhere;
 }
 .part a { color: var(--gold-bright); text-decoration-color: color-mix(in srgb, var(--world) 45%, transparent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-.part a:hover { color: #fff; text-decoration-color: currentColor; }
+@media (hover: hover) { .part a:hover { color: #fff; text-decoration-color: currentColor; } }
 
 /* the last word: a letter closed under wax, melting into the dark around it */
 .part--write { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 40rem; }

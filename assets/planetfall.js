@@ -66,7 +66,7 @@
   var img = fetched(slug), sky = world.sky ? fetched(slug + "-sky") : null;
   var unpacked = Promise.all([img.ready, sky && sky.ready]);
   /* waking the graphics card can stall a fresh browser, so the page paints first */
-  var begun = false;
+  var begun = false, landed = false;
   function begin() { if (!begun) { begun = true; setTimeout(boot, 0); } }
   try {
     new PerformanceObserver(begin).observe({ type: "paint", buffered: true });
@@ -84,11 +84,13 @@
   /* With derivatives the maps can shrink cleanly toward the limb instead of
      breaking into a weave; without them they stay merely sharp. */
   var deriv = gl.getExtension("OES_standard_derivatives");
+  var grad = deriv && gl.getExtension("EXT_shader_texture_lod");
   var aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   /* ask before compiling: any question asked afterwards waits for the answer */
   var later = gl.getExtension("KHR_parallel_shader_compile");
   var FS = [
     (deriv ? "#extension GL_OES_standard_derivatives : enable\n#define SMOOTH 1" : ""),
+    (grad ? "#extension GL_EXT_shader_texture_lod : enable\n#define GRAD 1" : ""),
     /* each world builds only the weather it owns: one shader holding all of it
        took a cold browser several seconds */
     "#define LIFE " + (world.life || 0),
@@ -136,13 +138,30 @@
     " vec2 q=uv-a-d*t*.95;float al=dot(q,-d);float ac=abs(q.x*d.y-q.y*d.x);",
     " return vec3(.95,.93,1.)*smoothstep(.0035,.0,ac)*step(0.,al)*exp(-al*9.)*smoothstep(0.,.15,t)*smoothstep(1.1,.5,t)*.8;}",
 
-    "vec2 ll(vec3 n){float u=atan(n.x,n.z)/(2.*PI)+.5;float a=fract(u)+uSpin;",
-    "#ifdef SMOOTH",
-    /* two ways to count round the globe, each with its seam on the far side of the other */
-    " float b=fract(u+.5)-.5+uSpin;if(fwidth(b)<fwidth(a)){a=b;}",
+    /* Longitude jumps a full turn at its seam, and a map read across that jump
+       comes back as one blurred colour. So count round the globe two ways, each
+       with its seam on the far side of the other, and take the slope from
+       whichever runs smooth here. Only the slope may come from that contest:
+       over half the globe the two tie, and rounding picks a winner pixel by
+       pixel (iPhones showed it as speckle down the planet's right side). */
+    "vec2 gX=vec2(0.),gY=vec2(0.);",
+    "vec2 ll(vec3 n){float u=atan(n.x,n.z)/(2.*PI)+.5;float a=fract(u);vec2 st=vec2(a+uSpin,acos(clamp(n.y,-1.,1.))/PI);",
+    "#ifdef GRAD",
+    " float b=fract(u+.5);float ax=dFdx(a),bx=dFdx(b),ay=dFdy(a),by=dFdy(b);",
+    " gX=vec2(abs(bx)<abs(ax)?bx:ax,dFdx(st.y));gY=vec2(abs(by)<abs(ay)?by:ay,dFdy(st.y));",
+    "#elif defined(SMOOTH)",
+    /* no say over the slope: swap counts only where the first one truly jumps */
+    " if(fwidth(a)>.5){st.x=fract(u+.5)-.5+uSpin;}",
     "#endif",
-    " return vec2(a,acos(clamp(n.y,-1.,1.))/PI);}",
-    "float lum(vec2 st){return dot(texture2D(uMap,st).rgb,vec3(.35,.5,.15));}",
+    " return st;}",
+    "vec3 map(sampler2D t,vec2 st){",
+    "#ifdef GRAD",
+    " return texture2DGradEXT(t,st,gX,gY).rgb;",
+    "#else",
+    " return texture2D(t,st).rgb;",
+    "#endif",
+    "}",
+    "float lum(vec2 st){return dot(map(uMap,st),vec3(.35,.5,.15));}",
 
     "void main(){",
     " vec2 uv=(gl_FragCoord.xy*2.-uRes)/uRes.y;",
@@ -162,7 +181,7 @@
     " float z=sqrt(max(1.-d*d,0.));vec3 n=vec3(p,z);",
     " vec3 m=n;m.xy=rot(uTilt+uFlip*PI)*m.xy;m.yz=rot(uPitch)*m.yz;vec2 st=ll(m);",
     " if(d<1.+px){",
-        "  vec3 alb=texture2D(uMap,st).rgb;",
+    "  vec3 alb=map(uMap,st);",
     /* relief: the map's own light and dark, read as height and lit from the sun */
     "  vec2 e=uTexel*.7;float coslat=max(sin(st.y*PI),.2);",
     "  float gx=lum(st+vec2(e.x,0.))-lum(st-vec2(e.x,0.));float gy=lum(st+vec2(0.,e.y))-lum(st-vec2(0.,e.y));",
@@ -188,8 +207,8 @@
     "  vec3 s=pow(alb,vec3(1.35))*(diff*1.9*warm+mix(vec3(.010,.016,.034),uAir*.03,.5)*(.4+z));",
     "#if CLOUD == 1 && LIFE == 1",
     /* home's weather comes ready painted: drawn live, it took seconds to start */
-    "  vec2 cs=st+vec2(uTime*.00045+.6,0.);float big=texture2D(uSky,cs).r;",
-    "  vec2 toSun=vec2(dot(L,east)/max(coslat,.3),-dot(L,north)*2.)*.0016;float kl=texture2D(uSky,cs+toSun).r;",
+    "  vec2 cs=st+vec2(uTime*.00045+.6,0.);float big=map(uSky,cs).r;",
+    "  vec2 toSun=vec2(dot(L,east)/max(coslat,.3),-dot(L,north)*2.)*.0016;float kl=map(uSky,cs+toSun).r;",
     "  veil=smoothstep(.06,.92,big);s*=1.-.45*kl*(1.-veil);",
     "  s=mix(s,vec3(.93,.96,1.)*(max(day,0.)*1.5*warm*clamp(1.-(kl-big)*.9,.5,1.2)+vec3(.006,.010,.020)),veil*.95);",
     "#elif CLOUD == 1",
@@ -292,7 +311,7 @@
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   var W = 1, H = 1, scale = 1, slow = 0;
-  var raf = 0, last = 0, clock = 0, fall = 0, onscreen = true, ready = false, lost = false;
+  var raf = 0, last = 0, clock = 0, fall = landed ? 1 : 0, onscreen = true, ready = false, lost = false;
   var mx = 0, my = 0, tx = 0, ty = 0;
   var FALL = 1.9;
 
@@ -402,7 +421,10 @@
     }, { passive: true });
   }
   document.addEventListener("visibilitychange", wake);
-  canvas.addEventListener("webglcontextlost", function () { lost = true; canvas.style.display = "none"; });
+  /* a phone may take the graphics card back while the tab sleeps; when it hands
+     it over again a fresh planet takes this one's place, already landed */
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; ready = false; canvas.style.display = "none"; });
+  canvas.addEventListener("webglcontextrestored", function () { canvas.remove(); landed = fall >= 1; boot(); });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) {
       onscreen = es[es.length - 1].isIntersecting;

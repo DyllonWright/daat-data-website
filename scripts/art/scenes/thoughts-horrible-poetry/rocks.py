@@ -3,23 +3,23 @@ def tex(n,ty,sz,**k):
     t=bpy.data.textures.new(n,ty);t.noise_scale=sz
     for a,b in k.items():setattr(t,a,b)
     return t
-def rock(seed,sc,layers):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=8,radius=1);o=bpy.context.object;o.scale=sc;bpy.ops.object.transform_apply(scale=True)
+def rock(seed,sc,layers,sub=8):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub,radius=1);o=bpy.context.object;o.scale=sc;bpy.ops.object.transform_apply(scale=True)
     em=bpy.data.objects.new('e',None);S.collection.objects.link(em);em.location=(seed*3.1,seed*1.7,seed)
     for i,(t,st,mid) in enumerate(layers):m=o.modifiers.new('d%d'%i,'DISPLACE');m.texture=t;m.strength=st;m.mid_level=mid;m.texture_coords='OBJECT';m.texture_coords_object=em
     bpy.ops.object.shade_smooth();return o
-big=tex('b','CLOUDS',1.1,noise_depth=2);thumb=tex('v','VORONOI',.42,distance_metric='DISTANCE',weight_1=1.,noise_intensity=1.1);fine=tex('f','CLOUDS',.11,noise_depth=5);pits=tex('p','VORONOI',.13,weight_1=1.)
+big=tex('b','CLOUDS',1.1,noise_depth=2);thumb=tex('v','VORONOI',.42,distance_metric='DISTANCE',weight_1=1.,noise_intensity=1.1);fine=tex('f','CLOUDS',.11,noise_depth=5);pits=tex('p','VORONOI',.13,weight_1=1.);grit=tex('g','CLOUDS',.032,noise_depth=6)
 def crust(hot):
     m=G('crust%d'%hot);c=m.R(m.N(1.6,12,.72,.4),[(.3,(.012,.008,.008)),(.5,(.05,.028,.022)),(.68,(.16,.085,.055)),(.8,(.30,.17,.10))])
     geo=m.t.nodes.new('ShaderNodeNewGeometry');ed=m.R(geo.outputs['Pointiness'],[(.49,0.),(.56,1.)]);me_=m.O('MULTIPLY',ed,m.R(m.N(5,8,.7),[(.35,.2),(.6,1.)]))
-    c=m.X(me_,c,(.62,.54,.50));ca=m.R(geo.outputs['Pointiness'],[(.40,.15),(.5,1.)]);c=m.X(1.,c,ca,'MULTIPLY');m.put('Base Color',c);m.put('Metallic',m.O('ADD',.35,m.O('MULTIPLY',me_,.6)));m.put('Roughness',m.R(m.N(4,9,.7),[(.3,.32),(.7,.62)]));m.bump(m.N(16,12,.72),.45,.04);return m
+    c=m.X(me_,c,(.62,.54,.50));ca=m.R(geo.outputs['Pointiness'],[(.40,.15),(.5,1.)]);c=m.X(1.,c,ca,'MULTIPLY');m.put('Base Color',c);m.put('Metallic',m.O('ADD',.35,m.O('MULTIPLY',me_,.6)));m.put('Roughness',m.R(m.N(4,9,.7),[(.3,.32),(.7,.62)]));m.bump(m.O('ADD',m.N(16,12,.72),m.O('MULTIPLY',m.N(95,14,.8),.55)) if hot==1 else m.N(16,12,.72),.6 if hot==1 else .45,.04);return m   # rock 1 fills the page, so its crust carries grain the others skip
 W_=stage(1200,1000,.15);W_[0].default_value=(.5,.2,.2,1);W_[1].default_value=.05
 area((-6,6,6),1500,(1,.90,.80),1.6);area((7,-1.5,-4),900,(1,.16,.10),3);area((3,5,-7),260,(1,.35,.25),2);cam((0,0,14),100)
 def only(os_):
     for o in bpy.data.objects:
         if o.type=='MESH':o.hide_render=o not in os_
 ONLY=os.environ.get('ONLY','123')
-if '1' in ONLY:A=rock(1,(1.75,1.2,1.2),[(big,.75,.5),(thumb,.40,.35),(pits,-.05,.35),(fine,.085,.5)]);A.data.materials.append(crust(1).m);A.rotation_euler=(.5,.35,.42);only([A]);shoot('rock-1')
+if '1' in ONLY:A=rock(1,(1.75,1.2,1.2),[(big,.75,.5),(thumb,.40,.35),(pits,-.05,.35),(fine,.085,.5),(grit,.026,.5)],sub=9);A.data.materials.append(crust(1).m);A.rotation_euler=(.5,.35,.42);only([A]);S.cycles.use_denoising=False;shoot('rock-1');S.cycles.use_denoising=True   # the denoiser smears grain: use ~700 samples at 1.6x and let ship.py shrink it
 B=rock(2.3,(1.55,1.35,1.1),[(big,.7,.5),(thumb,.34,.35),(pits,-.04,.35),(fine,.07,.5)]);B.data.materials.append(crust(2).m)
 p=G('pallasite')
 # the slice: crystals of every size packed into a thin web of metal
