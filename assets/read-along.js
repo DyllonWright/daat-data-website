@@ -116,7 +116,7 @@ const MOTTOS=["This isn't our first time reading.","Your future self is watching
     if(!o)o={x,y};t.classList.add("live");t.style.setProperty("--ry",clamp(30+(x-o.x)*90,-15,75)+"deg");t.style.setProperty("--rx",clamp(9-(y-o.y)*26,-6,22)+"deg")});
   st.addEventListener("pointerleave",()=>{o=null;t.classList.remove("live");t.style.removeProperty("--ry");t.style.removeProperty("--rx")});})();
 // the tome in the round paints over the CSS one, once the counts it letters exist
-{const g=document.createElement("script");g.src="assets/tome.js?v=e20f5a94";document.body.append(g)}
+{const g=document.createElement("script");g.src="assets/tome.js?v=0e59d7fd";document.body.append(g)}
 $("cover").onclick=()=>openBook();
 $("skip").onclick=()=>openBook(true,marksAt.C);
 let book="all";

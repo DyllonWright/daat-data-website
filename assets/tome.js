@@ -29,7 +29,8 @@
   var calm = matchMedia("(prefers-reduced-motion: reduce)");
   // the still holds the place while the real one loads, but never for long
   cover.classList.add("wait"); setTimeout(give, 12000);
-  function give() { cover.classList.remove("wait"); }
+  // taking off a class that already left still wakes the watcher below, forever
+  function give() { if (cover.classList.contains("wait")) { cover.classList.remove("wait"); } }
   // work in short turns: each runs when the page has nothing better to do
   var turns = [], turning = false;
   function pump(d) {
