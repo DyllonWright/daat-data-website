@@ -51,13 +51,13 @@
      channel, with the premiere time in the visitor's own timezone, until the
      clock passes it; golem.js then arms the player without a reload.
 
-     Click her and her hair sweeps into a random colour, roots to tips, and
-     goes back to blue after a while; the rig does it in the shader.
-     poster-pink-*.webp covers visitors with no live rig (pink only). Now and
-     then a click hits a still pose (assets/golem/pose-*.webp) instead. The blank sign carries the closing call to action as real
+     Poke her and the place decides the answer: halo, forehead, glasses, mouth,
+     cheek, hair (it sweeps into a new colour, roots to tips) or the eye at her
+     collar. She leans in for the face ones, and her eyes follow the pointer.
+     poster-pink-*.webp covers visitors with no live rig (pink only). The blank sign carries the closing call to action as real
      text (assets/golem/pose-blank-sign.webp). -->
 <link rel="stylesheet" href="assets/voice.css">
-<link rel="stylesheet" href="assets/golem/golem.css?v=90137e08">
+<link rel="stylesheet" href="assets/golem/golem.css?v=0208b73f">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="golem">
@@ -246,7 +246,6 @@
           <img class="g-still-pink" data-src="assets/golem/poster-pink-600.webp" data-srcset="assets/golem/poster-pink-600.webp 600w, assets/golem/poster-pink-920.webp 920w"
                sizes="(min-width: 900px) 560px, 70vw" width="600" height="750" alt="" aria-hidden="true">
           <canvas class="g-live" aria-hidden="true"></canvas>
-          <img class="g-pose" alt="" aria-hidden="true" width="640" height="900">
         </div>
         <div class="g-sill" aria-hidden="true"></div>
         <!-- the waking bar: fills right to left, as Hebrew reads, and lights
@@ -257,6 +256,7 @@
         </div>
         <button class="g-poke" type="button" aria-label="Poke the Golem"></button>
         <p class="g-say" role="status" aria-live="polite"><span>Hi. Golem here.</span></p>
+        <p class="g-hint">Poke her. Where you poke matters.</p>
       </div>
 
       <div class="g-intro">
@@ -283,7 +283,7 @@
   </section>
 
   <!-- ─── WATCH ────────────────────────────────────────────────────────── -->
-  <section id="watch" class="g-watch" data-face="starstruck" aria-labelledby="watch-h">
+  <section id="watch" class="g-watch" aria-labelledby="watch-h">
     <div class="g-wrap">
       <h2 id="watch-h" class="g-h2">Watch</h2>
       <p class="g-sub">Nothing loads from YouTube until you press play.</p>
@@ -329,7 +329,7 @@
   </section>
 
   <!-- ─── WHO SHE IS ───────────────────────────────────────────────────── -->
-  <section class="g-who" data-face="smirk" aria-labelledby="who-h">
+  <section class="g-who" aria-labelledby="who-h">
     <div class="g-wrap g-who-grid">
       <div class="g-bio">
         <h2 id="who-h" class="g-h2">Who she is</h2>
@@ -352,7 +352,7 @@
   </section>
 
   <!-- ─── WHAT THE CHANNEL COVERS ──────────────────────────────────────── -->
-  <section class="g-covers" data-face="skeptical" aria-labelledby="covers-h">
+  <section class="g-covers" aria-labelledby="covers-h">
     <div class="g-wrap">
       <h2 id="covers-h" class="g-h2">What the channel covers</h2>
       <p class="g-lede">Kabbalah, hermeticism, gnosis and the rest of the hidden library, held up against data. Each episode draws on a chamber of daatdata.net, where the numbers wait for you to check them yourself.</p>
@@ -398,7 +398,7 @@
   </section>
 
   <!-- ─── THE ROOM'S OWN FOOT ──────────────────────────────────────────── -->
-  <section class="g-end" data-face="smug" aria-labelledby="end-h">
+  <section class="g-end" aria-labelledby="end-h">
     <div class="g-wrap">
       <div class="g-signfig">
         <img src="assets/golem/pose-blank-sign.webp" width="640" height="899" alt="The Golem holds up a blank white sign, deadpan." loading="lazy" decoding="async">
@@ -439,7 +439,7 @@
   </footer>
 </div>
 
-<script src="assets/golem/golem.js?v=90137e02" defer></script>
+<script src="assets/golem/golem.js?v=9ec89467" defer></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

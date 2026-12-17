@@ -19,6 +19,9 @@
  *   rig.emote('smug', 7.6);           // aside face: halo strike, then it snaps in ahead of 7.6 s
  *   rig.bounce(5.2);                  // small hop at t = 5.2 s (jiggle!)
  *   rig.render(t);                    // draw frame at t seconds
+ *
+ * Modules (2026-12-16): opt-in upgrades live in modules/<name>.js. With none switched on, the shader and every
+ * number in it match the 2026-12-15 rig. Contract: modules/README.md.
  */
 (() => {
   const VS = `#version 300 es
@@ -46,6 +49,7 @@
   uniform float uFlash, uBolt, uBoltSeed; uniform vec2 uBoltHit;
   out vec4 o;
 
+  //@slot decl
   vec2 rot(vec2 q, vec2 c, float a){ float s = sin(a), k = cos(a); q -= c; return c + vec2(k*q.x - s*q.y, s*q.x + k*q.y); }
   float box(vec2 q, vec4 b, float f){
     vec2 a = smoothstep(b.xy - f, b.xy + f, q) * (1.0 - smoothstep(b.zw - f, b.zw + f, q));
@@ -88,13 +92,17 @@
     if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return vec4(0.);
     return texture(s, uv); }
 
+  //@slot functions
   void main(){
     vec2 f = (vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y) - uOffset) / uScale;
+    //@slot place
     f.y += uLift;                                  // hop: the whole figure rises
     f = rot(f, uFeet, -uLean);                     // lean about the feet
+    //@slot body
     vec2 fl = f;
     float wh = 1.0 - smoothstep(uHeadBand.x, uHeadBand.y, f.y);
     f = rot(f, uNeck, -uHead * wh);                // head bends, veil follows
+    //@slot head
     vec2 fh = f;                                   // head space: bangs and letters live here
     float wc = exp(-dot((f - uChest) / uChestR, (f - uChest) / uChestR));
     f.y += uBreath * wc;                           // chest rises on the in-breath
@@ -104,6 +112,7 @@
     float sway = tex(uHair, f).g * smoothstep(uHairBand.x, uHairBand.y, f.y);
     f.x -= sway * uHairAmp * sin(uHairPhase - f.y * 0.006);
 
+    //@slot warp
     // jaw drop on stressed vowels: lower lip and chin slide down, fading into the neck
     f.y -= uJaw * smoothstep(uMouthC.y + 2.0, uMouthC.y + 16.0, f.y)
                 * (1.0 - smoothstep(uMouthC.y + 48.0, uMouthC.y + 86.0, f.y))
@@ -114,6 +123,7 @@
     float fm = box(f, uFaceBox, 14.0);
     c = mix(c, mix(fa, fb, uFaceMix), fm);
     c = mix(c, tex(uBlink, f), uBlinkAmt * box(f, uEyeBox, 8.0));
+    //@slot eyes
     float mb = box(f, uMouthBox, 6.0);
     // persona accent: bend the talking mouth (x: corner lift, y: right-corner tilt, z: width, w: height)
     vec2 d = f - uMouthC;
@@ -123,6 +133,7 @@
     ms.y += near * (uMouthWarp.x * (n * n - 0.3) + uMouthWarp.y * n);
     c = mix(c, tex(uMouth, ms), uMouthAmt * mb);
 
+    //@slot face
     float hm = tex(uHair, f).r;
     if (hm > 0.0) c.rgb = mix(c.rgb, pinkShift(hairShift(c.rgb), f.y), hm);
 
@@ -170,6 +181,7 @@
       }
     }
 
+    //@slot shade
     // the מת gag: the alef falls off her forehead, tumbling
     if (uAlefAmt > 0.0) {
       vec2 ctr = uAlefRect.xy + uAlefRect.zw * 0.5 + uAlefOff;
@@ -185,6 +197,7 @@
     vec4 halo = tex(uHalo, hf);
     // the strike: the halo surges to white-gold and blooms
     halo.rgb = mix(halo.rgb, vec3(1.0, 0.96, 0.74), uFlash * 0.85);
+    //@slot halo
     vec3 rgb = c.rgb * c.a + halo.rgb * halo.a * (1.0 - c.a);
     float a = c.a + halo.a * (1.0 - c.a);
     if (uFlash > 0.0) {
@@ -216,6 +229,7 @@
       vec3 col = mix(vec3(0.98, 0.72, 0.18), vec3(1.0, 0.99, 0.92), max(core, exp(-hit / 16.0)));
       rgb = col * k + rgb * (1.0 - k); a = k + a * (1.0 - k);
     }
+    //@slot final
     o = vec4(rgb, a);                              // premultiplied
   }`;
 
@@ -239,7 +253,7 @@
 
     constructor(canvas, base, cfg) {
       this.c = canvas; this.base = base; this.cfg = cfg;
-      this.events = { emote: [{ t: -1e9, name: 'neutral', fade: 1, hairFade: 1 }], strike: [], bounce: [], gust: [], reveal: [], talk: [], die: [] };
+      this.events = { emote: [{ t: -1e9, name: 'neutral', fade: 1, hairFade: 1 }], strike: [], bounce: [], gust: [], reveal: [], talk: [], die: [], tilt: [] };
       this.voiceTrack = null;                          // {levels, fps, t0}: narration loudness
       this.params = Object.assign({}, cfg.motion);   // live-tweakable (preview sliders)
       this.hairOverride = null;                        // {hue,sat,light} pins the colour
@@ -251,13 +265,10 @@
       if (!gl) throw new Error('WebGL2 unavailable');
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-      const pr = this.pr = gl.createProgram();
-      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-      gl.linkProgram(pr); gl.useProgram(pr);
-      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      const b = this.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      this.u = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(pr, k))) });
+      this.mods = [];                                  // switched-on modules, in order
+      this._sh = sh; this._build();
 
       this.tex = {};
       const need = { fig: 'master.png', halo: 'halo.png', hair: 'hair.png', bangs: 'bangs.png', letters: 'letters.png', alef: 'alef.png' };
@@ -269,7 +280,7 @@
         catch { /* fallback */ }
       }
       for (const [k, f] of Object.entries(need)) this.tex[k] = this._upload(await this._load(this.base + f));
-      this.faces = { base: this.tex.fig };
+      this.faces = { base: this.tex.fig }; for (const n of (this.cfg.sharp || { faces: [] }).faces) this.faces[n] = this.tex.fig;
       for (const e of Object.values(this.cfg.emotions)) {
         if (e.face !== 'base' && !this.faces[e.face]) {
           try { this.faces[e.face] = this._upload(await this._load(this.base + 'face_' + e.face + '.png')); }
@@ -294,6 +305,43 @@
       catch { this.tex.blink = this.tex.fig; this.hasBlink = false; }
       this._blinks();
     }
+
+    /* a full-screen program {pr, u}; modules use it for their own passes (props, hands, backdrops) */
+    program(fs, vs = VS) {
+      const gl = this.gl, pr = gl.createProgram();
+      gl.attachShader(pr, this._sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, this._sh(gl.FRAGMENT_SHADER, fs));
+      gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      return { pr, u: new Proxy({}, { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(pr, k))) }) };
+    }
+    /* draw a full-screen pass over (or under) her; output must come premultiplied */
+    pass(prog, set) {
+      const gl = this.gl; gl.useProgram(prog.pr); set(gl, prog.u);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    _build() {                                       // the figure's shader, with every module's GLSL in its slot
+      const gl = this.gl;
+      const fs = FS.replace(/^[ ]*\/\/@slot (\w+)$/gm, (line, slot) =>
+        this.mods.filter(m => m.def.glsl && m.def.glsl[slot]).map(m => `// ${m.name}\n${m.def.glsl[slot]}`).join('\n'));
+      const { pr, u } = this.program(fs); this.pr = pr; this.u = u;
+      gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    }
+
+    /* switch a loaded module on: `await GolemRig.load(['eyes']); await rig.use('eyes', {...})` */
+    async use(name, opts = {}) {
+      const def = GolemRig.modules[name];
+      if (!def) throw new Error('module not loaded: ' + name);
+      if (this.mods.some(m => m.name === name)) throw new Error('module already on: ' + name);
+      const m = { name, def, opts: Object.assign({}, def.defaults, opts), data: {} };
+      if (def.init) await def.init(this, m);
+      this.mods.push(m); this.mods.sort((a, b) => a.def.order - b.def.order);
+      this._build();
+      return m;
+    }
+    /* the episode's timing, for modules that act on it: {lines, clips, events, golem, ...} (timeline.json) */
+    score(tl) { this.timeline = tl; for (const m of this.mods) if (m.def.score) m.def.score(this, m, tl); }
+    async image(src) { return this._load(this.base + src); }
 
     _load(src) { return load(src.replace(/\.png$/, this.cfg.ext || '.png')); }
 
@@ -455,6 +503,13 @@
 
     /* hair flick: the bangs swing apart for a beat and the word under them flares */
     gust(t, px = 10) { this.events.gust.push({ t, px }); this.events.gust.sort((a, b) => a.t - b.t); }
+    /* head tilt (EP04, 2026-12-15): eases to `deg` at t, holds, eases back. No calls = no change. */
+    tilt(t, deg = 4, hold = 1.2) { this.events.tilt.push({ t, deg, hold }); }
+    _tilt(t) {
+      let a = 0;
+      for (const e of this.events.tilt) a += e.deg * smooth((t - e.t) / 0.28) * (1 - smooth((t - e.t - e.hold) / 0.4));
+      return a * Math.PI / 180;
+    }
     bounce(t, px = 26) { this.events.bounce.push({ t, px }); this.events.bounce.sort((a, b) => a.t - b.t); }
 
     /* framing: figure px -> canvas px. fit 'full' | 'bust' | {scale, offset} */
@@ -484,7 +539,7 @@
       const g0 = prev.gem, g1 = cur.gem;
       const gem = { col: (g0 || g1) ? (g0 && g1 ? g0.map((v, k) => lerp(v, g1[k], mh)) : g0 || g1) : [0, 0, 0, 1],
                     amt: lerp(g0 ? 1 : 0, g1 ? 1 : 0, mh) };
-      return { faceA: this.faces[prev.face], faceB: this.faces[cur.face], mix: m, hair, gem, now: m > 0.5 ? cur : prev,
+      return { nameA: prev.face, nameB: cur.face, faceA: this.faces[prev.face], faceB: this.faces[cur.face], mix: m, hair, gem, now: m > 0.5 ? cur : prev,
                blink: lerp(flag(prev, 'blink'), flag(cur, 'blink'), m), talk: lerp(flag(prev, 'talk'), flag(cur, 'talk'), m) };
     }
 
@@ -543,79 +598,251 @@
       return 0;
     }
 
-    render(t) {
-      const gl = this.gl, u = this.u, P = this.params, cfg = this.cfg, TAU = Math.PI * 2;
-      if (!this.view) this.frame('full');
-      gl.viewport(0, 0, this.c.width, this.c.height);
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      const em = this._emotionAt(t), jig = this._jiggle(t);
-      const bind = (name, t2, unit) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t2); gl.uniform1i(u[name], unit); };
-      bind('uFig', this.tex.fig, 0); bind('uHalo', this.tex.halo, 1); bind('uHair', this.tex.hair, 2);
-      const bk = this._blinkAt(t);
-      bind('uFaceA', em.faceA, 3); bind('uFaceB', em.faceB, 4); bind('uBlink', bk === 0.5 ? this.tex.blinkHalf : this.tex.blink, 5);
-      bind('uBangs', this.tex.bangs, 6); bind('uLetters', this.tex.letters, 7);
+    /* every number one frame needs. Modules receive this object and may change any field. */
+    _state(t) {
+      const P = this.params, cfg = this.cfg, TAU = Math.PI * 2;
+      const em = this._emotionAt(t), jig = this._jiggle(t), bk = this._blinkAt(t);
       const gust = P.gust_auto ? this._gustAt(t) : this._gustAt.call({ events: this.events, autoGusts: [] }, t);
-      gl.uniform1f(u.uBangAmp, P.bang_px); gl.uniform1f(u.uBangPhase, TAU * t / P.bang_period);
-      gl.uniform1f(u.uGust, gust); gl.uniform2f(u.uBangBand, ...cfg.bang_band);
-      gl.uniform3f(u.uGlowCol, 1.0, 0.78, 0.38);
-      gl.uniform1f(u.uGlow, P.glow * (0.75 + 0.25 * Math.sin(TAU * t / 3.7)) + Math.min(1, Math.abs(gust) / 8) * P.glow + this._revealAt(t) * 0.18);
-      gl.uniform1f(u.uSpill, P.spill * (0.7 + 0.3 * Math.sin(TAU * t / 3.7)));
-      gl.uniform2f(u.uSize, ...cfg.size); { const k = cfg.crop || [0, 0, cfg.size[0], cfg.size[1]]; gl.uniform4f(u.uCrop, k[0], k[1], k[2] - k[0], k[3] - k[1]); } gl.uniform2f(u.uCanvas, this.c.width, this.c.height);
-      gl.uniform1f(u.uScale, this.view.scale); gl.uniform2f(u.uOffset, ...this.view.offset);
-      gl.uniform1f(u.uLift, this._lift(t));
-      gl.uniform1f(u.uLean, P.lean_deg * Math.PI / 180 * Math.sin(TAU * t / P.lean_period));
-      gl.uniform2f(u.uFeet, ...cfg.feet);
-      gl.uniform1f(u.uHead, P.head_deg * Math.PI / 180 * (Math.sin(TAU * t / P.head_period) + 0.35 * Math.sin(TAU * t / (P.head_period * 0.43) + 1.3)) / 1.35);
-      gl.uniform2f(u.uNeck, ...cfg.neck); gl.uniform2f(u.uHeadBand, ...cfg.head_band);
-      gl.uniform1f(u.uBreath, P.breath_px * 0.5 * (1 - Math.cos(TAU * t / P.breath_period)));
-      gl.uniform2f(u.uChest, ...cfg.chest); gl.uniform2f(u.uChestR, ...cfg.chest_r);
-      gl.uniform2f(u.uBustL, ...cfg.bust_l); gl.uniform2f(u.uBustR, ...cfg.bust_r); gl.uniform1f(u.uBustRad, cfg.bust_radius);
-      gl.uniform2f(u.uJig, ...jig);
-      gl.uniform1f(u.uHairPhase, TAU * t / P.hair_period); gl.uniform1f(u.uHairAmp, P.hair_px);
-      gl.uniform2f(u.uHairBand, ...cfg.hair_band);
-      // the reveal blanches her hair white while the name shows, then the colour floods back
-      const W = this.cfg.reveal_hair, rv = this._revealAt(t, true);
-      gl.uniform3f(u.uHairHSL, lerp(em.hair.hue, W.hue, rv) / 360, lerp(em.hair.sat, W.sat, rv), lerp(em.hair.light, W.light, rv));
-      { const tk = this._tintAt(t); gl.uniform1f(u.uPink, tk.a); gl.uniform3f(u.uColA, ...tk.from); gl.uniform3f(u.uColB, ...tk.to); } gl.uniform1f(u.uFaceMix, em.mix); gl.uniform4f(u.uFaceBox, ...cfg.face_box);
-      gl.uniform1f(u.uBlinkAmt, (bk > 0 ? 1 : 0) * em.blink);
       const style = em.now.mouth || {};
       const openTex = (style.open && this.openMouths[style.open]) || null;
-      const mt = this._shapeAt(t, !!style.open_rest, openTex);
-      const own = mt !== null && mt === openTex;      // persona's own drawing: no bend
-      bind('uMouth', mt || this.tex.fig, 8);
-      gl.uniform1f(u.uMouthAmt, mt && em.now.talk !== false ? 1 : 0);
-      gl.uniform4f(u.uMouthBox, ...(style.box || cfg.mouth_box));
-      if (own) gl.uniform4f(u.uMouthWarp, 0, 0, 1, 1);
-      else gl.uniform4f(u.uMouthWarp, style.smile || 0, style.tilt || 0, style.wide || 1, style.tall || 1);
-      gl.uniform2f(u.uMouthC, ...cfg.mouth_center);
-      gl.uniform1f(u.uJaw, em.now.talk !== false ? this._jawAt(t) * P.jaw_px : 0);
-      gl.uniform1f(u.uReveal, this._revealAt(t));
-      const ba = this.brows.get(em.faceA), bb = this.brows.get(em.faceB);
-      bind('uBrowA', ba || this.tex.fig, 10); bind('uBrowB', bb || this.tex.fig, 11);
-      gl.uniform4f(u.uBrowRect, ...cfg.brow_rect);
-      gl.uniform1f(u.uBrowAmt, ba && bb ? P.brow_alpha * (1 - this._revealAt(t)) : 0);
-      // the reveal gag turns the chest eye gold along with the white hair
-      const gc = rv > em.gem.amt ? this.cfg.reveal_gem : em.gem.col;
-      gl.uniform3f(u.uGem, ...cfg.gem); gl.uniform4f(u.uGemCol, ...gc);
-      gl.uniform1f(u.uGemAmt, Math.max(em.gem.amt, rv));
-      const al = this._alefAt(t);
-      bind('uAlef', this.tex.alef, 9);
-      gl.uniform4f(u.uAlefRect, cfg.alef.x, cfg.alef.y, cfg.alef.w, cfg.alef.h);
-      gl.uniform2f(u.uAlefOff, ...al.off); gl.uniform1f(u.uAlefRot, al.rot); gl.uniform1f(u.uAlefAmt, al.amt);
+      const mt = this._shapeAt(t, !!style.open_rest, openTex), own = mt !== null && mt === openTex;   // own drawing: no bend
+      const W = cfg.reveal_hair, rv = this._revealAt(t, true), reveal = this._revealAt(t);
+      const ba = this.brows.get(em.faceA), bb = this.brows.get(em.faceB), st = this._strikeAt(t);
       let gone = 0;
       for (const e of this.events.die) if (t >= e.t + 0.45 && (!e.revive || t < e.t + e.revive)) gone = 1;
-      gl.uniform1f(u.uAlefGone, gone); gl.uniform4f(u.uEyeBox, ...cfg.eye_box);
-      gl.uniform2f(u.uHaloOff, 0, -P.halo_float_px * Math.sin(TAU * t / P.halo_period));
-      const st = this._strikeAt(t);
-      gl.uniform1f(u.uFlash, st.flash); gl.uniform1f(u.uBolt, st.bolt); gl.uniform1f(u.uBoltSeed, st.seed);
+      return {
+        t, em, view: this.view,
+        lift: this._lift(t),                                                     // px up
+        lean: P.lean_deg * Math.PI / 180 * Math.sin(TAU * t / P.lean_period),    // rad about the feet
+        head: P.head_deg * Math.PI / 180 * (Math.sin(TAU * t / P.head_period) + 0.35 * Math.sin(TAU * t / (P.head_period * 0.43) + 1.3)) / 1.35 + this._tilt(t),
+        breath: P.breath_px * 0.5 * (1 - Math.cos(TAU * t / P.breath_period)),   // px
+        jig, gust, bangAmp: P.bang_px, bangPhase: TAU * t / P.bang_period,
+        glow: P.glow * (0.75 + 0.25 * Math.sin(TAU * t / 3.7)) + Math.min(1, Math.abs(gust) / 8) * P.glow + reveal * 0.18,
+        spill: P.spill * (0.7 + 0.3 * Math.sin(TAU * t / 3.7)), glowCol: [1.0, 0.78, 0.38],
+        hairPhase: TAU * t / P.hair_period, hairAmp: P.hair_px,
+        // the reveal blanches her hair white while the name shows, then the colour floods back
+        hair: [lerp(em.hair.hue, W.hue, rv) / 360, lerp(em.hair.sat, W.sat, rv), lerp(em.hair.light, W.light, rv)],
+        blinkTex: bk === 0.5 ? this.tex.blinkHalf : this.tex.blink, blink: (bk > 0 ? 1 : 0) * em.blink,
+        mouthTex: mt || this.tex.fig, mouth: mt && em.now.talk !== false ? 1 : 0, mouthBox: style.box || cfg.mouth_box,
+        mouthWarp: own ? [0, 0, 1, 1] : [style.smile || 0, style.tilt || 0, style.wide || 1, style.tall || 1],
+        jaw: em.now.talk !== false ? this._jawAt(t) * P.jaw_px : 0, reveal,
+        browA: ba || this.tex.fig, browB: bb || this.tex.fig, brow: ba && bb ? P.brow_alpha * (1 - this._revealAt(t)) : 0,
+        // the reveal gag turns the chest eye gold along with the white hair
+        gemCol: rv > em.gem.amt ? cfg.reveal_gem : em.gem.col, gem: Math.max(em.gem.amt, rv),
+        alef: this._alefAt(t), alefGone: gone, haloOff: [0, -P.halo_float_px * Math.sin(TAU * t / P.halo_period)],
+        flash: st.flash, bolt: st.bolt, boltSeed: st.seed,
+      };
+    }
+
+    render(t) {
+      const gl = this.gl, cfg = this.cfg;
+      if (!this.view) this.frame('full');
+      const S = this._state(t);
+      for (const m of this.mods) if (m.def.pose) m.def.pose(t, S, this, m);
+      this.S = S;                                    // the last frame's numbers, for the bench and for reading
+      gl.viewport(0, 0, this.c.width, this.c.height);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const under = this.mods.filter(m => m.def.under), over = this.mods.filter(m => m.def.over);
+      if (under.length || over.length) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+      for (const m of under) m.def.under(t, S, this, m);
+      gl.useProgram(this.pr); const u = this.u;
+      const bind = (name, t2, unit) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t2); gl.uniform1i(u[name], unit); };
+      bind('uFig', S.figTex || this.tex.fig, 0); bind('uHalo', this.tex.halo, 1); bind('uHair', this.tex.hair, 2);
+      bind('uFaceA', S.em.faceA, 3); bind('uFaceB', S.em.faceB, 4); bind('uBlink', S.blinkTex, 5);
+      bind('uBangs', this.tex.bangs, 6); bind('uLetters', this.tex.letters, 7);
+      gl.uniform1f(u.uBangAmp, S.bangAmp); gl.uniform1f(u.uBangPhase, S.bangPhase);
+      gl.uniform1f(u.uGust, S.gust); gl.uniform2f(u.uBangBand, ...cfg.bang_band);
+      gl.uniform3f(u.uGlowCol, ...S.glowCol); gl.uniform1f(u.uGlow, S.glow); gl.uniform1f(u.uSpill, S.spill);
+      gl.uniform2f(u.uSize, ...cfg.size); { const k = cfg.crop || [0, 0, cfg.size[0], cfg.size[1]]; gl.uniform4f(u.uCrop, k[0], k[1], k[2] - k[0], k[3] - k[1]); } gl.uniform2f(u.uCanvas, this.c.width, this.c.height);
+      gl.uniform1f(u.uScale, S.view.scale); gl.uniform2f(u.uOffset, ...S.view.offset);
+      gl.uniform1f(u.uLift, S.lift); gl.uniform1f(u.uLean, S.lean); gl.uniform2f(u.uFeet, ...cfg.feet);
+      gl.uniform1f(u.uHead, S.head); gl.uniform2f(u.uNeck, ...cfg.neck); gl.uniform2f(u.uHeadBand, ...cfg.head_band);
+      gl.uniform1f(u.uBreath, S.breath); gl.uniform2f(u.uChest, ...cfg.chest); gl.uniform2f(u.uChestR, ...cfg.chest_r);
+      gl.uniform2f(u.uBustL, ...cfg.bust_l); gl.uniform2f(u.uBustR, ...cfg.bust_r); gl.uniform1f(u.uBustRad, cfg.bust_radius);
+      gl.uniform2f(u.uJig, ...S.jig);
+      gl.uniform1f(u.uHairPhase, S.hairPhase); gl.uniform1f(u.uHairAmp, S.hairAmp); gl.uniform2f(u.uHairBand, ...cfg.hair_band);
+      gl.uniform3f(u.uHairHSL, ...S.hair);
+      { const tk = this._tintAt(t); gl.uniform1f(u.uPink, tk.a); gl.uniform3f(u.uColA, ...tk.from); gl.uniform3f(u.uColB, ...tk.to); } gl.uniform1f(u.uFaceMix, S.em.mix); gl.uniform4f(u.uFaceBox, ...cfg.face_box);
+      gl.uniform1f(u.uBlinkAmt, S.blink); gl.uniform4f(u.uEyeBox, ...cfg.eye_box);
+      bind('uMouth', S.mouthTex, 8);
+      gl.uniform1f(u.uMouthAmt, S.mouth); gl.uniform4f(u.uMouthBox, ...S.mouthBox);
+      gl.uniform4f(u.uMouthWarp, ...S.mouthWarp); gl.uniform2f(u.uMouthC, ...cfg.mouth_center);
+      gl.uniform1f(u.uJaw, S.jaw); gl.uniform1f(u.uReveal, S.reveal);
+      bind('uBrowA', S.browA, 10); bind('uBrowB', S.browB, 11);
+      gl.uniform4f(u.uBrowRect, ...cfg.brow_rect); gl.uniform1f(u.uBrowAmt, S.brow);
+      gl.uniform3f(u.uGem, ...cfg.gem); gl.uniform4f(u.uGemCol, ...S.gemCol); gl.uniform1f(u.uGemAmt, S.gem);
+      bind('uAlef', this.tex.alef, 9);
+      gl.uniform4f(u.uAlefRect, cfg.alef.x, cfg.alef.y, cfg.alef.w, cfg.alef.h);
+      gl.uniform2f(u.uAlefOff, ...S.alef.off); gl.uniform1f(u.uAlefRot, S.alef.rot); gl.uniform1f(u.uAlefAmt, S.alef.amt);
+      gl.uniform1f(u.uAlefGone, S.alefGone); gl.uniform2f(u.uHaloOff, ...S.haloOff);
+      gl.uniform1f(u.uFlash, S.flash); gl.uniform1f(u.uBolt, S.bolt); gl.uniform1f(u.uBoltSeed, S.boltSeed);
       gl.uniform2f(u.uBoltHit, cfg.halo_center[0], cfg.halo_top);
+      for (const m of this.mods) if (m.def.uniforms) m.def.uniforms(gl, u, S, this, m, bind);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      for (const m of over) m.def.over(t, S, this, m);
+      if (under.length || over.length) gl.disable(gl.BLEND);
     }
   }
+
+  // --- modules: each file in modules/ calls GolemRig.define(name, {order, defaults, glsl, init, score, pose, uniforms, under, over})
+  GolemRig.modules = {};
+  GolemRig.define = (name, def) => { GolemRig.modules[name] = Object.assign({ order: 50 }, def); };
+  GolemRig.load = async (names, dir = '') => {       // dir: path from the page to rig/
+    for (const n of names) if (!GolemRig.modules[n]) await new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = `${dir}modules/${n}.js`;
+      s.onload = ok; s.onerror = () => no(new Error('module file missing: ' + n)); document.head.appendChild(s);
+    });
+  };
+  // shared maths, so modules agree on easing, randomness and springs
+  GolemRig.util = { smooth, lerp, mulberry, clamp: (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)) };
 
   // shape letter -> face texture lives in rig.json "mouths". This table: which
   // shapes to try, in order. X = the face's own mouth; A = its closed mouth.
   GolemRig.MOUTH_FALLBACK = { X: [], A: [], I: ['I', 'B', 'C', 'E'], B: ['B', 'C', 'E'], C: ['C', 'E', 'D'], D: ['D'], E: ['E'],
                               F: ['F', 'E'], G: ['G', 'B', 'C', 'E'], H: ['H', 'C', 'E'] };
   window.GolemRig = GolemRig;
+})();
+
+/* Eyes that look at things. Art: tools/build_eyes.py -> assets/eyes/. Contract: README.md.
+ *
+ *   rig.look(t, [x, y], {move, head, blink})     aim at t: x -1 = viewer's left, y -1 = up; [0, 0] = the viewer
+ *   rig.act('sideeye', t, {side: -1, hold: 1.2}) also: eyeroll, slowblink, doubletake, nodoff {hold}
+ *
+ * Her own drawn eyes stay on every face except the neutral one; an act borrows the moving eyes for its length.
+ * Lids use drawings (open, half, shut) as hard frames, like the old blink, so no frame shows two sets of eyes.
+ */
+(() => {
+  const { smooth, lerp, mulberry } = GolemRig.util;
+  const OPEN = 0, HALF = 1, SHUT = 2;
+  const REACH = [[12.5, 12.5], [12.0, 6.5]];       // px of iris travel: [left, right], [up, down]
+
+  // keys [{t, v, d}] -> value at t: each key starts from wherever the last one left off
+  const follow = (keys, t, v0) => {
+    let v = v0;
+    for (const k of keys) { if (t < k.t) break; const u = k.d > 0 ? smooth((t - k.t) / k.d) : 1; v = Array.isArray(v) ? v.map((a, i) => lerp(a, k.v[i], u)) : lerp(v, k.v, u); }
+    return v;
+  };
+  const put = (list, ...ks) => { list.push(...ks); list.sort((a, b) => a.t - b.t); };
+
+  GolemRig.define('eyes', {
+    order: 20,
+    defaults: { drift: 1, turn: 1 },               // size of the tiny idle eye movements; how far the face follows a look
+    glsl: {
+      decl: `uniform sampler2D uEyesTex; uniform vec4 uEyesRect, uEyesC; uniform vec4 uEyesLens; uniform float uEyesLensR, uEyesD, uEyesLid, uEyesAmt, uEyesNod, uEyesTurn; uniform vec2 uEyesGaze;`,
+      // a nod slides the head down and lets the neck take it up; a glance carries the features a few px across the face
+      head: `{ f.y -= uEyesNod * wh; vec2 ed = (f - vec2(756.0, 505.0)) / vec2(105.0, 130.0); f.x -= uEyesTurn * exp(-dot(ed, ed)); }`,
+      eyes: `{
+        vec2 gx = dFdx(f), gy = dFdy(f), q = (f - uEyesRect.xy) / uEyesRect.zw, dv = vec2(1.0, 0.25);
+        if (uEyesAmt > 0.0 && q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0) {
+          float lens = max(1.0 - smoothstep(uEyesLensR - 5.0, uEyesLensR, length(f - uEyesLens.xy)), 1.0 - smoothstep(uEyesLensR - 5.0, uEyesLensR, length(f - uEyesLens.zw)));
+          vec4 e = textureGrad(uEyesTex, vec2(q.x, (clamp(q.y, 0.02, 0.98) + uEyesLid) * 0.25), gx / uEyesRect.zw * dv, gy / uEyesRect.zw * dv);
+          float gap = clamp(e.a * 2.0 - 1.0, 0.0, 1.0); vec3 ec = e.rgb;
+          for (int i = 0; i < 2; i++) {
+            vec2 p = (f - (i == 0 ? uEyesC.xy : uEyesC.zw) - uEyesGaze) / uEyesD + 0.5;
+            if (p.x > 0.0 && p.y > 0.0 && p.x < 1.0 && p.y < 1.0) {
+              vec2 k = vec2(256.0 / 728.0, 256.0 / 1360.0);
+              vec4 ir = textureGrad(uEyesTex, vec2(42.0 / 728.0, 1062.0 / 1360.0) + p * k, gx / uEyesD * k, gy / uEyesD * k);
+              // the white's own shading (lid shadow, cracked lens) falls on the iris too
+              ec = mix(ec, ir.rgb * mix(vec3(1.0), min(e.rgb / 0.98, 1.0), 0.75), clamp(ir.a * 2.0 - 1.0, 0.0, 1.0) * gap);
+            }
+          }
+          c.rgb = mix(c.rgb, ec, lens * uEyesAmt);
+        }
+      }`,
+    },
+
+    async init(rig, m) {
+      const D = m.data;
+      D.meta = await (await fetch(rig.base + 'eyes/eyes.json')).json();
+      D.tex = rig._upload(await rig.image('eyes/atlas.png'));
+      Object.assign(D, { gaze: [], turn: [], nod: [], tip: [], lid: [], own: [] });
+      // idle life: a glance-sized flick every 0.7 to 2.9 s, seeded
+      const r = mulberry(1818); let t = 0.5; D.flick = [];
+      while (t < 3600) { D.flick.push({ t, v: [(r() - 0.5) * 0.16, (r() - 0.5) * 0.1], d: 0.04 }); t += 0.7 + r() * 2.2; }
+
+      const lids = (...ks) => put(D.lid, ...ks.map(([t, v]) => ({ t, v })));   // v null = back to ordinary blinking
+      const hold = (a, b) => D.own.push([a, b]);
+      const gaze = (t, v, d = 0.07) => put(D.gaze, { t, v, d });
+      const turn = (t, v, d = 0.32) => put(D.turn, { t, v, d });
+      const nod = (t, v, d) => put(D.nod, { t, v, d }), tip = (t, v, d) => put(D.tip, { t, v, d });
+      const blink = (t) => lids([t, HALF], [t + 0.034, SHUT], [t + 0.1, HALF], [t + 0.134, null]);
+
+      rig.watch = v => { D.live = v; };                         // [x, y], or null to let go
+      rig.hush = t => {                                          // drop whatever she had planned after t
+        for (const k of ['gaze', 'turn', 'nod', 'tip', 'lid']) D[k] = D[k].filter(e => e.t <= t);
+        D.own = D.own.filter(o => o[0] <= t).map(([a, b]) => [a, Math.min(b, t)]);
+        put(D.lid, { t, v: null }); gaze(t, [0, 0], 0.07); turn(t, 0, 0.3); nod(t, 0, 0.25); tip(t, 0, 0.25);
+      };
+      rig.look = (t, v, o = {}) => {
+        const move = o.move ?? 0.07, head = o.head ?? 0.5;
+        if (o.blink) { blink(t - 0.05); gaze(t, v, 0); } else gaze(t, v, move);
+        turn(t + 0.06, v[0] * head);
+      };
+      const ACTS = {
+        // the eyes go first, the head barely bothers, then the lids pass judgement
+        sideeye(t, { side = -1, hold: h = 1.2 } = {}) {
+          hold(t - 0.02, t + h + 0.2); gaze(t, [0.95 * side, 0.08]); turn(t + 0.1, -0.12 * side); tip(t + 0.12, -1.4 * side, 0.3);
+          lids([t + 0.02, OPEN], [t + 0.34, HALF], [t + h, SHUT], [t + h + 0.067, HALF], [t + h + 0.1, null]);
+          gaze(t + h + 0.03, [0, 0], 0); turn(t + h, 0); tip(t + h, 0, 0.35);
+        },
+        // up and around on an arc, the chin lifts with it, then a flat look back
+        eyeroll(t, { side = 1 } = {}) {
+          hold(t - 0.02, t + 2.0); lids([t, OPEN]);
+          const P = [[0.0, -0.62, -0.35, 0.14], [0.15, -0.42, -0.9, 0.14], [0.3, 0.05, -1.08, 0.15], [0.46, 0.55, -0.85, 0.15], [0.62, 0.78, -0.3, 0.14], [0.77, 0.55, 0.12, 0.16]];
+          for (const [a, x, y, d] of P) gaze(t + a, [x * side, y], d);
+          nod(t + 0.1, -7, 0.35); tip(t + 0.15, 2.6 * side, 0.5); turn(t + 0.2, 0.5 * side, 0.5);
+          lids([t + 0.95, HALF], [t + 1.5, SHUT], [t + 1.6, HALF], [t + 2.0, null]);
+          gaze(t + 1.53, [0, 0], 0); nod(t + 0.95, 2, 0.4); nod(t + 1.5, 0, 0.5); tip(t + 1.45, 0, 0.5); turn(t + 1.45, 0, 0.4);
+        },
+        slowblink(t, { hold: h = 0.42 } = {}) {
+          hold(t - 0.02, t + h + 0.32); lids([t, HALF], [t + 0.12, SHUT], [t + 0.12 + h, HALF], [t + 0.28 + h, null]); nod(t, 3, 0.3); nod(t + 0.15 + h, 0, 0.35);
+        },
+        // glance away, back to neutral, then the mind catches up
+        doubletake(t, { side = -1 } = {}) {
+          hold(t - 0.02, t + 2.1); lids([t, OPEN]); gaze(t, [0.8 * side, 0]); turn(t + 0.06, 0.4 * side, 0.2);
+          gaze(t + 0.42, [0, 0]); turn(t + 0.46, 0, 0.2); lids([t + 0.62, HALF], [t + 0.66, SHUT], [t + 0.73, OPEN]);
+          gaze(t + 0.7, [side, 0], 0.05); turn(t + 0.72, 1.1 * side, 0.14); nod(t + 0.72, -8, 0.12); nod(t + 0.9, -2, 0.4);
+          blink(t + 1.9); gaze(t + 1.95, [0, 0], 0); turn(t + 1.9, 0, 0.3); nod(t + 1.9, 0, 0.3);
+        },
+        // three losing fights with sleep, then she surfaces and checks who saw
+        nodoff(t, { hold: h = 1.4 } = {}) {
+          hold(t - 0.02, t + 4.0 + h);
+          lids([t, HALF], [t + 0.55, SHUT], [t + 0.95, HALF], [t + 1.5, SHUT]);
+          gaze(t + 0.1, [0.1, 0.6], 0.5); nod(t + 0.2, 10, 0.75); nod(t + 0.95, 3, 0.16); nod(t + 1.3, 17, 0.8);
+          nod(t + 2.1, 12, 0.14); nod(t + 2.35, 30, 0.75); tip(t + 1.3, 3.4, 1.6);
+          const w = t + 3.1 + h;                                  // awake
+          lids([w, OPEN]); gaze(w, [0, 0], 0); nod(w, -8, 0.1); nod(w + 0.12, 0, 0.35); tip(w, 0, 0.12);
+          gaze(w + 0.22, [-0.9, 0]); gaze(w + 0.45, [0.9, 0]); blink(w + 0.68); gaze(w + 0.73, [0, 0], 0);
+        },
+      };
+      rig.acts = Object.assign(rig.acts || {}, ACTS);
+      rig.act = rig.act || ((name, t, o) => { if (!rig.acts[name]) throw new Error('unknown act ' + name); rig.acts[name](t, o); });
+    },
+
+    pose(t, S, rig, m) {
+      const D = m.data, base = rig.faces.base, em = S.em;
+      const own = D.own.some(([a, b]) => t >= a && t < b);
+      const free = n => ['base', 'smile', 'blush'].includes(n);
+      const w = own ? 1 : (free(em.nameA) ? 1 - em.mix : 0) + (free(em.nameB) ? em.mix : 0);
+      let lid = null; for (const k of D.lid) { if (t < k.t) break; lid = k.v; }
+      if (lid === null) lid = S.blink > 0 ? (S.blinkTex === rig.tex.blinkHalf ? HALF : SHUT) : OPEN;
+      const live = !own && D.live, g = live || follow(D.gaze, t, [0, 0]), still = Math.min(1, 1 - Math.hypot(...g) * 0.6);
+      let f = [0, 0], i = 0; for (; i < D.flick.length && D.flick[i].t <= t; i++); f = follow(D.flick.slice(Math.max(0, i - 2), i), t, f);
+      S.gaze = g.map((v, k) => v + f[k] * still * m.opts.drift);
+      const turn = (live ? live[0] * 0.6 : follow(D.turn, t, 0)) * m.opts.turn, nod = follow(D.nod, t, 0);
+      S.turn = (S.turn || 0) + turn * 0.08; S.nod = (S.nod || 0) + nod;
+      S.head += follow(D.tip, t, 0) * Math.PI / 180; S.haloOff = [S.haloOff[0] + turn * 2, S.haloOff[1] + nod * 0.75];
+      if (w > 0.5) S.blink = 0;                                   // these lids replace the old blink drawing
+      m.data.now = { lid, w, turn: turn * 7, nod };
+    },
+
+    uniforms(gl, u, S, rig, m, bind) {
+      const M = m.data.meta, n = m.data.now, [x, y] = S.gaze;
+      bind('uEyesTex', m.data.tex, 12);
+      gl.uniform4f(u.uEyesRect, ...M.origin, ...M.tile); gl.uniform4f(u.uEyesC, ...M.centres[0], ...M.centres[1]);
+      gl.uniform4f(u.uEyesLens, ...M.lens[0], ...M.lens[1]); gl.uniform1f(u.uEyesLensR, M.lens_r); gl.uniform1f(u.uEyesD, M.iris);
+      gl.uniform1f(u.uEyesLid, n.lid); gl.uniform1f(u.uEyesAmt, n.w); gl.uniform1f(u.uEyesNod, n.nod); gl.uniform1f(u.uEyesTurn, n.turn);
+      gl.uniform2f(u.uEyesGaze, x * REACH[0][x < 0 ? 0 : 1], y * REACH[1][y < 0 ? 0 : 1]);
+    },
+  });
 })();

@@ -95,11 +95,6 @@
 .g-still-pink { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .g-fig[data-pink]:not([data-state="live"]) .g-still-pink { opacity: 1; }
 
-/* a still pose hit by a click: covers the rig for a few seconds */
-.g-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
-.g-fig[data-pose] .g-pose { opacity: 1; }
-.g-fig[data-pose] .g-still, .g-fig[data-pose] .g-live, .g-fig[data-pose] .g-still-pink { opacity: 0; transition: opacity .25s ease; }
-
 /* WAKING. While the rig downloads she stands grey, and her color returns
    as --wake climbs from 0 to 1. The bar under the sill fades once she lives. */
 .g-fig[data-state="loading"] .g-still { filter: grayscale(calc(1 - var(--wake, 0))); transition: filter .35s ease; }
@@ -139,6 +134,11 @@
   transform-origin: 100% 50%;
 }
 .g-say::after { content: ""; position: absolute; left: calc(100% - 1px); top: calc(50% - 7px); width: 22px; height: 17px; background: #fff; clip-path: polygon(0 0, 100% 78%, 0 100%); }
+.g-say { transition: right .5s var(--ease, ease); }
+.g-fig[data-near] .g-say { right: 90%; }        /* she leans in: the plate makes room for her face */
+/* under the sill, once she lives: where a poke lands matters. It leaves with the first one. */
+.room .g-hint { position: absolute; top: calc(110% + 6px); left: -12%; right: -12%; margin: 0; text-align: center; font-size: 1rem; font-weight: 520; color: var(--g-ink-dim); opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+.g-fig[data-state="live"]:not([data-poked]) .g-hint { opacity: 1; }
 .g-say.pop { animation: g-pop .32s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes g-pop { from { transform: translateY(-50%) scale(.88); opacity: .2; } to { transform: translateY(-50%); opacity: 1; } }
 
@@ -368,6 +368,7 @@
 @media (max-width: 899px) {
   /* a phone sets her to the right, so her words have room beside her head */
   .g-fig { width: min(60vw, 380px, 46svh); margin-left: min(17vw, 9rem); }
+  .g-fig[data-near] .g-say { right: 78%; }
   .g-say { right: 72%; max-width: min(39vw, 13rem); padding: .6rem .85rem .65rem; font-size: 1rem; }
 }
 @media (max-width: 480px) {
@@ -383,8 +384,7 @@
 @media (prefers-reduced-motion: reduce) {
   .g-live { display: none; }
   .g-fig[data-pink] .g-still-pink { opacity: 1; transition: none; }
-  .g-pose { transition: none; }
-  .g-fig[data-state="live"]:not([data-pose]) .g-still { opacity: 1; }
+  .g-fig[data-state="live"] .g-still { opacity: 1; }
   .g-say.pop, .g-emet.fall .g-alef { animation: none; }
   .g-btn, .g-die, .g-chambers a, .g-chambers a::before, .yt-play::before, .yt-thumb, .g-dock { transition: none; }
   .room .g-btn--sub:hover, .yt:hover .yt-thumb { transform: none; }
