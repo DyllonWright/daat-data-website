@@ -71,7 +71,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* an iPhone turned sideways inflates text otherwise */
 
 body {
   margin: 0;
@@ -200,7 +200,7 @@ img, svg { max-width: 100%; height: auto; }
   text-shadow: 0 0 18px rgba(232, 200, 135, 0.14);
 }
 
-.lockup:hover .word { color: var(--gold-bright); }
+@media (hover: hover) { .lockup:hover .word { color: var(--gold-bright); } }
 
 /* The planet sits on the words' optical centre and overshoots their cap height,
    the way an illuminated initial does — the audit measured 73% overshoot on the
@@ -274,7 +274,7 @@ img, svg { max-width: 100%; height: auto; }
   padding: 0 0.35rem;
 }
 
-.sitenav a:hover { color: var(--gold-bright); }
+@media (hover: hover) { .sitenav a:hover { color: var(--gold-bright); } }
 
 .sitenav a[aria-current="page"] { color: var(--gold); }
 
@@ -558,7 +558,7 @@ header.page-hero .standfirst {
   color: var(--gold-bright);
 }
 
-.btn-primary:hover { border-color: var(--gold-bright); }
+@media (hover: hover) { .btn-primary:hover { border-color: var(--gold-bright); } }
 
 .btn-secondary {
   background: rgba(6, 5, 4, 0.6);
@@ -566,10 +566,10 @@ header.page-hero .standfirst {
   color: var(--ink);
 }
 
-.btn-secondary:hover {
+@media (hover: hover) { .btn-secondary:hover {
   border-color: var(--gold);
   color: var(--gold-bright);
-}
+} }
 
 /* ─── SECTIONS ──────────────────────────────────────────────────────────── */
 section {
@@ -724,7 +724,7 @@ section .section-heading.left p { margin-left: 0; }
   overflow-wrap: break-word;
 }
 
-.address:hover { color: var(--ink); }
+@media (hover: hover) { .address:hover { color: var(--ink); } }
 
 /* ─── VIDEO SERIES ──────────────────────────────────────────────────────────
    One page holds all four series (website/videos.html). Three of the four
@@ -782,9 +782,9 @@ section .section-heading.left p { margin-left: 0; }
   color: inherit;
 }
 
-a.video-card:hover {
+@media (hover: hover) { a.video-card:hover {
   border-color: var(--gold);
-}
+} }
 
 .video-card h3 {
   font-size: 1.06rem;
@@ -903,10 +903,10 @@ a.video-card .state { color: var(--gold); }
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.social-link:hover {
+@media (hover: hover) { .social-link:hover {
   border-color: var(--gold);
   color: var(--gold-bright);
-}
+} }
 
 footer .social-row { margin-bottom: 1.5rem; }
 
@@ -1101,10 +1101,10 @@ footer .copyline {
   cursor: pointer;
 }
 
-.arc-btn:hover {
+@media (hover: hover) { .arc-btn:hover {
   border-color: var(--gold);
   color: var(--gold-bright);
-}
+} }
 
 .arc-count {
   font-size: 0.8rem;
@@ -1196,7 +1196,7 @@ footer .copyline {
   transition: transform 0.25s ease;
 }
 
-.wall-card:hover .shot { border-color: var(--gold); }
+@media (hover: hover) { .wall-card:hover .shot { border-color: var(--gold); } }
 @media (hover: hover) and (pointer: fine) { .wall-card:hover .shot img { transform: scale(1.03); } }
 
 .wall-card h3 {
@@ -1219,7 +1219,7 @@ footer .copyline {
 
 @media (prefers-reduced-motion: reduce) {
   .wall-card .shot img { transition: none; }
-  .wall-card:hover .shot img { transform: none; }
+  @media (hover: hover) { .wall-card:hover .shot img { transform: none; } }
 }
 
 /* ─── THE APHORISTIC STREAM ─────────────────────────────────────────────────
@@ -1322,7 +1322,7 @@ ul.gloss li::before {
   border-bottom: 1px dotted var(--gold);
 }
 
-.stream-item a:hover { color: var(--gold-bright); }
+@media (hover: hover) { .stream-item a:hover { color: var(--gold-bright); } }
 
 .stream-item p {
   color: var(--ink-dim);
@@ -1443,10 +1443,10 @@ ul.gloss li::before {
   transition: color 0.15s, border-color 0.15s;
 }
 
-.wheel-step:hover {
+@media (hover: hover) { .wheel-step:hover {
   color: var(--gold-bright);
   border-color: var(--gold);
-}
+} }
 
 .wheel-rail {
   display: flex;
@@ -1474,7 +1474,7 @@ ul.gloss li::before {
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.wheel-stop:hover { color: var(--ink); border-color: var(--gold); }
+@media (hover: hover) { .wheel-stop:hover { color: var(--ink); border-color: var(--gold); } }
 
 /* A year the current sorting empties keeps its place on the rail and sits
    back, so the chronology never changes shape underfoot. */
@@ -1536,7 +1536,7 @@ ul.gloss li::before {
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.sort-chip:hover { color: var(--ink); border-color: var(--gold); }
+@media (hover: hover) { .sort-chip:hover { color: var(--ink); border-color: var(--gold); } }
 
 .sort-chip[aria-pressed="true"] {
   color: var(--bg-deep);
@@ -1605,7 +1605,7 @@ ul.gloss li::before {
   cursor: pointer;
 }
 
-.verse-bay .theme-mark:hover { color: var(--gold-bright); border-bottom-color: var(--gold); }
+@media (hover: hover) { .verse-bay .theme-mark:hover { color: var(--gold-bright); border-bottom-color: var(--gold); } }
 
 @media (max-width: 40rem) {
   .sort-label { flex-basis: 100%; }
@@ -2149,8 +2149,8 @@ ul.gloss li::before {
 
 @media (prefers-reduced-motion: reduce) {
   .chip { transition: none; }
-  .chip:hover,
   .chip:focus-visible { transform: none; }
+  @media (hover: hover) { .chip:hover { transform: none; } }
 }
 
 /* The 88×31 button, in our own palette. The idiom transfers; the artwork
@@ -2174,7 +2174,7 @@ ul.gloss li::before {
   font-weight: 600;
 }
 
-.button88:hover { border-color: var(--gold); color: var(--ink); }
+@media (hover: hover) { .button88:hover { border-color: var(--gold); color: var(--ink); } }
 
 .button88 .sat {
   flex: none;
@@ -2243,7 +2243,7 @@ ul.gloss li::before {
   .wordwrap .layer { opacity: 0; }
   .glow, .rays { opacity: 0.12; }
   .sat-wobble { transition: none; }
-  .sat-wobble:hover { transform: none; }
+  @media (hover: hover) { .sat-wobble:hover { transform: none; } }
 }
 
 /* ─── TECHNE: CHIP SCREENSHOTS ──────────────────────────────────────────────
@@ -2326,6 +2326,9 @@ ul.gloss li::before {
 }
 
 body {
+  /* turned sideways, the notch takes a strip off one side */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   /* the rail's own height, plus whatever the device keeps below it */
   padding-bottom: calc(var(--rail-h) + env(safe-area-inset-bottom, 0px));
 }
@@ -2352,7 +2355,7 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--border-soft);
   background: rgba(6, 5, 4, 0.92);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 
 /* Two runs of identical width, so translateX(-50%) closes the loop exactly.
@@ -2365,10 +2368,12 @@ body {
   animation: eleven-slide 96s linear infinite;
 }
 
-.eleven-band:hover .eleven-track,
 .eleven-band.is-paused .eleven-track {
   animation-play-state: paused;
 }
+@media (hover: hover) { .eleven-band:hover .eleven-track {
+  animation-play-state: paused;
+} }
 
 @keyframes eleven-slide {
   from { transform: translateX(0); }
@@ -2402,7 +2407,7 @@ body {
   color: var(--gold-deep);
 }
 
-.eleven-cell:hover .eleven-l1 { color: var(--gold); }
+@media (hover: hover) { .eleven-cell:hover .eleven-l1 { color: var(--gold); } }
 
 .eleven-oneline {
   font-family: var(--serif);
@@ -2412,7 +2417,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.eleven-cell:hover .eleven-oneline { color: var(--gold-bright); }
+@media (hover: hover) { .eleven-cell:hover .eleven-oneline { color: var(--gold-bright); } }
 
 /* WHAT SITS BETWEEN TWO ENTRIES: the site's own mascot, one of its eight
    expressions, drawn at random per page load by band.js. A chain link of two
@@ -2449,7 +2454,7 @@ body {
   text-decoration: none;
 }
 
-.eleven-plain:hover { color: var(--gold-bright); }
+@media (hover: hover) { .eleven-plain:hover { color: var(--gold-bright); } }
 
 @media (max-width: 560px) {
   .eleven-oneline { font-size: 16px; }

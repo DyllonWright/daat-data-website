@@ -159,7 +159,7 @@
   background: rgba(255, 255, 255, 0.28);
 }
 .write .address::after { background: var(--world); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.55s var(--ease); }
-.write .address:hover { color: var(--gold-bright); }
+@media (hover: hover) { .write .address:hover { color: var(--gold-bright); } }
 .write .address:focus-visible::after { transform: none; }
 @media (hover: hover) and (pointer: fine) { .write .address:hover::after { transform: none; } }
 
@@ -178,7 +178,7 @@
   transition: transform 0.2s var(--ease), background-color 0.25s, color 0.25s;
 }
 .address-copy[hidden] { display: none; }
-.address-copy:hover { border-color: var(--world); }
+@media (hover: hover) { .address-copy:hover { border-color: var(--world); } }
 .address-copy:active { transform: scale(0.94); }
 .address-copy svg { width: 42%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .address-copy .ico-done { stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }

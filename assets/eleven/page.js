@@ -191,7 +191,7 @@
             a.target = "_blank";
             a.rel = "noopener";
             a.appendChild(document.createTextNode(r[0] + " "));
-            var arrow = el("span", "ico", "↗");
+            var arrow = el("span", "ico", "↗" + TEXT_FORM);
             arrow.setAttribute("aria-hidden", "true");
             a.appendChild(arrow);
             more.appendChild(a);
@@ -574,7 +574,7 @@
       gh.appendChild(use);
       more.appendChild(gh);
       more.appendChild(document.createTextNode(" " + row[4] + " "));
-      var arrow = el("span", null, "\u2197");
+      var arrow = el("span", null, "\u2197" + TEXT_FORM);
       arrow.setAttribute("aria-hidden", "true");
       more.appendChild(arrow);
       d.appendChild(more);
@@ -1313,7 +1313,7 @@
     bodies.forEach(function (b, bi) {
       var li = el("li");
       li.setAttribute("data-b", bi);
-      li.appendChild(el("span", "bg", b.glyph));
+      li.appendChild(el("span", "bg", b.glyph.replace("\uFE0E", "") + TEXT_FORM));
       li.appendChild(el("span", "bn", b.name));
       var bz = el("span", "bz");
       bz.appendChild(el("span", "zg el-" + elementOf(b.longitude), b.zodiac.glyph + TEXT_FORM));

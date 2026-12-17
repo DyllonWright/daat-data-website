@@ -131,6 +131,7 @@
     " vM=aX.z;vU=aX.xy;vL=p;vN=uR*n;vec4 w=uMVP*vec4(p,1.);vP=uR*p;gl_Position=w;}";
   var FS = "#extension GL_OES_standard_derivatives : enable\nprecision highp float;" +
     "varying vec3 vN,vP,vL;varying vec2 vU;varying float vM,vT;uniform sampler2D uCover,uSpine,uLeather,uPage;uniform vec3 uKey,uEye;uniform float uBoard,uOpen;uniform vec2 uPool;float gPool;" +
+    "float sq(float x){return x*x;}" +
     "float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}" +
     "float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}" +
     "float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(11.3,7.7);a*=.5;}return s;}" +
@@ -138,7 +139,7 @@
     "vec3 env(vec3 r,float ro){vec3 c=vec3(.010,.010,.013);" +
     " float b=.20+ro*.9;vec3 k=normalize(uKey);float w=dot(r,k);vec3 t1=normalize(cross(vec3(0.,1.,0.),k)),t2=cross(k,t1);vec2 q=vec2(dot(r,t1),dot(r,t2)*.62);" +
     " c+=vec3(1.,.88,.68)*(4.4/(1.+ro*3.4))*mix(.10,1.,gPool)*smoothstep(.36+b,.36-b*.6,max(abs(q.x),abs(q.y)))*smoothstep(-.1,.3,w);" +
-    " c+=vec3(1.,.80,.52)*(.85/(1.+ro))*exp(-pow((r.y+.34)/(.13+ro*.55),2.));" +
+    " c+=vec3(1.,.80,.52)*(.85/(1.+ro))*exp(-sq((r.y+.34)/(.13+ro*.55)));" +
     " c+=vec3(.50,.40,.26)*.20*smoothstep(.05+ro*.4,-.9,r.y);" +
     " c+=vec3(.95,.84,.62)*(0.)+vec3(.46,.62,.95)*(1.1/(1.+ro*4.))*smoothstep(.80-ro*.5,.97,dot(r,normalize(vec3(.94,.18,-.18))));" +
     " c+=vec3(1.,.86,.62)*.62*mix(.2,1.,gPool)*smoothstep(.55-ro*.6,1.,r.y);" +
@@ -169,7 +170,7 @@
     "  vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 Nb=bump3(N,skin(vU,k,cv,sp),skin(vU+ux,k,cv,sp),skin(vU+uy,k,cv,sp));" +
     "  vec3 deep=vec3(.026,.0072,.0036),tan_=vec3(.115,.036,.0145);vec3 alb=mix(deep,tan_,clamp(.18+.75*(big-.28)+.32*(lh-.5)+.55*wear*mid,0.,1.));" +
     "  alb*=.55+.6*smoothstep(.05,.6,lh);alb=mix(alb,vec3(.20,.088,.040),wear*smoothstep(.45,.78,mid+lh*.2)*.6);alb*=1.-.55*smoothstep(.05,.5,soft)*(1.-g);alb*=1.-.45*bl;" +
-    "  ao=.62+.38*smoothstep(.0,.5,lh);if(cv||vM>1.5)ao*=1.-.55*exp(-pow((vU.x*4.-.21)/.07,2.));if(sp){ao*=.35+.65*smoothstep(0.,.16,min(vU.x,1.-vU.x));ao*=1.-.35*smoothstep(80.,50.,0.);}" +
+    "  ao=.62+.38*smoothstep(.0,.5,lh);if(cv||vM>1.5)ao*=1.-.55*exp(-sq((vU.x*4.-.21)/.07));if(sp){ao*=.35+.65*smoothstep(0.,.16,min(vU.x,1.-vU.x));ao*=1.-.35*smoothstep(80.,50.,0.);}" +
     "  float ro=mix(.50,.30,wear*.7)+.16*(mid-.5)-.06*lh;vec3 le=light(Nb,E,alb,clamp(ro,.2,.8),0.,ao,1.5);" +
     "  vec3 au=mix(vec3(1.,.66,.25),vec3(1.,.80,.44),mid);float gr=.24+.22*fbm(lu*26.)+.12*wear;vec3 gd=light(normalize(mix(N,Nb,.75)),E,au,gr,1.,.9,1.);gd+=au*.035;" +
     "  col=mix(le,gd,gold);" +

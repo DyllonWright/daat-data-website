@@ -113,8 +113,8 @@
   cursor: pointer;
 }
 
-.orr-pause:hover,
 .orr-pause:focus-visible { color: #f2ead9; border-color: var(--gold); }
+@media (hover: hover) { .orr-pause:hover { color: #f2ead9; border-color: var(--gold); } }
 .orr-pause:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 
 .orr-fig {
@@ -197,7 +197,7 @@
   white-space: nowrap;
 }
 
-.orr-go:hover { border-color: var(--gold); color: #f2ead9; }
+@media (hover: hover) { .orr-go:hover { border-color: var(--gold); color: #f2ead9; } }
 /* Hidden keeps its room, so the plate never changes height under the pointer. */
 .orr-go[hidden] { display: inline-flex; visibility: hidden; }
 
@@ -255,8 +255,8 @@
   margin-bottom: 0.15rem;
 }
 
-.orr-index a:hover .orr-name,
 .orr-index a:focus-visible .orr-name { color: var(--gold-bright); }
+@media (hover: hover) { .orr-index a:hover .orr-name { color: var(--gold-bright); } }
 .orr-index a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 
 @media (max-width: 640px) {
@@ -406,7 +406,7 @@ header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height:
 .fx summary {
   display: flex; align-items: center; gap: 0.5rem; min-height: 34px; padding: 0 0.85rem 0 0.6rem;
   font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.06em; color: var(--gold);
-  list-style: none; cursor: default; user-select: none;
+  list-style: none; cursor: default; -webkit-user-select: none; user-select: none;
 }
 .fx summary::-webkit-details-marker { display: none; }
 .fx summary::before {
@@ -439,7 +439,7 @@ header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height:
 .fx-ico::before { content: ""; position: absolute; left: 0; top: -0.2rem; width: 0.45rem; height: 0.22rem; background: currentColor; border-radius: 1px 1px 0 0; }
 .fx details[open] > summary .fx-ico { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 
-.fx summary:hover, .fx-files a:hover { background-color: rgba(201, 162, 75, 0.08); }
+@media (hover: hover) { .fx summary:hover, .fx-files a:hover { background-color: rgba(201, 162, 75, 0.08); } }
 .fx summary:focus, .fx-files a:focus { background-color: rgba(201, 162, 75, 0.15); }
 .fx summary:focus-visible, .fx-files a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
 
@@ -454,7 +454,7 @@ header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height:
 }
 .fx-name { flex: 1; font-family: var(--serif); font-size: 1.02rem; }
 .fx-kind { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; color: var(--ink-dim); white-space: nowrap; }
-.fx-files a:hover .fx-name { color: var(--gold-bright); }
+@media (hover: hover) { .fx-files a:hover .fx-name { color: var(--gold-bright); } }
 
 @media (max-width: 480px) {
   .fx-window { --fx-step: 1rem; }
@@ -478,7 +478,8 @@ header.hero--orrery h1 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height:
   color: #f2ead9; opacity: 0.13; cursor: default; transition: opacity 0.4s ease, border-color 0.4s ease;
 }
 .orr-void svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; }
-.orr-void:hover, .orr-void:focus-visible { opacity: 0.9; border-color: rgba(201, 162, 75, 0.24); }
+.orr-void:focus-visible { opacity: 0.9; border-color: rgba(201, 162, 75, 0.24); }
+@media (hover: hover) { .orr-void:hover { opacity: 0.9; border-color: rgba(201, 162, 75, 0.24); } }
 .orr-void:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 .orr-void[aria-pressed="true"] { color: var(--gold-bright); }
 

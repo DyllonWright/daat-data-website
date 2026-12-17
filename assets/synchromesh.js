@@ -807,6 +807,7 @@
     function strike(name, rate, loud) {
       if (still) return;
       try { if (localStorage.getItem("daat-gong") === "off") return; } catch (err) {}
+      if (window.DaatQuiet && window.DaatQuiet("assets/" + name + ".mp3", loud || .25, rate)) return;
       var a = sounds[name] || (sounds[name] = new Audio("assets/" + name + ".mp3"));
       a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false;
       a.playbackRate = rate || 1; a.volume = loud || .25; a.currentTime = 0;

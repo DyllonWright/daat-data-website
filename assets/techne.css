@@ -120,7 +120,7 @@
   background: linear-gradient(90deg, var(--tk-title-a) 0%, var(--tk-title-b) 100%);
   color: var(--tk-title-ink);
   font-weight: 700;
-  user-select: none;
+  -webkit-user-select: none; user-select: none;
 }
 
 .tk-tico { flex: 0 0 16px; display: block; width: 16px; height: 16px; cursor: pointer; }
@@ -219,9 +219,11 @@
   cursor: pointer;
   position: relative;
 }
-.tk-mi:hover, .tk-mi:focus { background: var(--tk-sel); color: var(--tk-sel-ink); outline: 0; }
+.tk-mi:focus { background: var(--tk-sel); color: var(--tk-sel-ink); outline: 0; }
+@media (hover: hover) { .tk-mi:hover { background: var(--tk-sel); color: var(--tk-sel-ink); outline: 0; } }
 .tk-mi .tk-key { margin-left: auto; color: var(--tk-ink-faint); }
-.tk-mi:hover .tk-key, .tk-mi:focus .tk-key { color: inherit; opacity: 0.8; }
+.tk-mi:focus .tk-key { color: inherit; opacity: 0.8; }
+@media (hover: hover) { .tk-mi:hover .tk-key { color: inherit; opacity: 0.8; } }
 .tk-mi[aria-checked="true"]::before {
   content: "\2713";
   position: absolute;
@@ -290,7 +292,7 @@
   color: var(--tk-ink);
   text-decoration: none;
 }
-.tk-row > a.tk-pick:hover { color: var(--tk-gold); }
+@media (hover: hover) { .tk-row > a.tk-pick:hover { color: var(--tk-gold); } }
 
 button.tk-pick {
   flex: 1 1 auto;
@@ -307,7 +309,7 @@ button.tk-pick {
   padding: 0 8px 0 4px;
   cursor: pointer;
 }
-button.tk-pick:hover { background: var(--tk-hover); }
+@media (hover: hover) { button.tk-pick:hover { background: var(--tk-hover); } }
 
 .tk-row.tk-sel button.tk-pick {
   background: var(--tk-sel);
@@ -527,10 +529,10 @@ button.tk-pick:hover { background: var(--tk-hover); }
   box-shadow: var(--tk-raised);
   cursor: pointer;
 }
-.tk-btn:hover { color: var(--tk-gold); }
+@media (hover: hover) { .tk-btn:hover { color: var(--tk-gold); } }
 .tk-btn:active { box-shadow: var(--tk-sunken); }
 .tk-acts .tk-btn:first-child { color: var(--tk-gold); font-weight: 700; }
-.tk-acts .tk-btn:first-child:hover { color: var(--tk-ink); }
+@media (hover: hover) { .tk-acts .tk-btn:first-child:hover { color: var(--tk-ink); } }
 
 /* ── status bar ────────────────────────────────────────────────────────── */
 .tk-status { display: flex; gap: 4px; padding: 0 6px 3px; flex-wrap: wrap; }
@@ -754,7 +756,7 @@ button.tk-pick:hover { background: var(--tk-hover); }
   .tk-dlg-pic { overflow: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
   .tk-dlg-pic img { width: 640px; max-width: none; max-height: none; }
   .tk-dlg-pic::after {
-    content: "Swipe to pan \2194";
+    content: "Swipe to pan \2194\FE0E";
     position: sticky;
     left: 0;
     display: block;
@@ -820,7 +822,7 @@ button.tk-pick:hover { background: var(--tk-hover); }
 .tk-acts { margin-top: 24px; gap: 10px; } .tk-btn { min-height: 48px; padding: 0 20px; font-size: 15px; }
 .tk-get img { width: 20px; height: 20px; }
 .tk-win:not(.tk-classic) .tk-acts .tk-get { color: #1d1405; background: #f0c987; box-shadow: inset -1px -1px #4a3410, inset 1px 1px #fff3d8, inset -2px -2px #a87f3c, inset 2px 2px #f9e2b4; }
-.tk-win:not(.tk-classic) .tk-acts .tk-get:hover { color: #000; }
+@media (hover: hover) { .tk-win:not(.tk-classic) .tk-acts .tk-get:hover { color: #000; } }
 .tk-status { padding: 0 14px 10px; gap: 6px; } .tk-status span { padding: 7px 12px; font-size: 14px; }
 .tk-win button:focus-visible, .tk-win input:focus-visible, .tk-win select:focus-visible, .tk-win a:focus-visible, .tk-plug:focus-visible { outline-width: 2px; }
 .tk-dlg { width: min(34rem, 100%); } .tk-dlg-body p { font-size: 15px; } .tk-dlg-body p.tk-small { font-size: 14px; } .tk-dlg-body .tk-big { font-size: 18px; } .tk-dlg-acts .tk-btn { min-height: 42px; }
