@@ -304,7 +304,7 @@ def posters():
 # Still poses the page uses: name -> (output width, source file). The cut-outs
 # carry stray green key-colour specks around the edges, so green-dominant
 # pixels go transparent before the resize.
-POSES = {"blank-sign": 640, "waving": 640, "shrug": 640, "pointing-up": 640, "arms-crossed": 640}
+POSES = {"blank-sign": 640}   # the other four retired 2026-12-17; the golem repo keeps them in art/archive
 
 
 def poses(src_dir):
