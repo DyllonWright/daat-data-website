@@ -81,7 +81,7 @@
      "When in doubt blame Saturn." Press the horned one and the horns become a
      halo, and it whistles until the heat passes. */
   (function horrible() {
-    var use = useOf("sat-devil");
+    var use = useOf("sat-devil-lg");
     var face = use && use.closest("h1 svg");
     if (!face) return;
     var href = use.getAttribute("href");

@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PLANETFALL: the page as a world
+   ───────────────────────────────────────────────────────────────────────────
+   The layout hangs on the attribute, never on the script, so the title holds
+   its place while the world loads, and a browser without WebGL still gets it.
+   Loaded last, on the pages whose <body> carries data-world.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.planetfall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  max-height: 72rem;
+  pointer-events: none;
+}
+
+/* Each world lends its page one colour: the kicker, the rule under a heading. */
+[data-world="transcripture"]  { --world: #e8cf98; }
+[data-world="poetry"]         { --world: #a8d68a; }
+[data-world="exit-interview"] { --world: #f08a66; }
+[data-world="horrible-ideas"] { --world: #ff9a8c; }
+[data-world="thoughts"]       { --world: #c3aef0; }
+[data-world="techne"]         { --world: #7fd6c8; }
+[data-world="non-nominalism"] { --world: #e8c887; }
+[data-world="exodus"]         { --world: #9cc3ea; }
+[data-world="eleven-days"]    { --world: #e0a878; }
+[data-world="synchromesh"]    { --world: #f0a070; }
+[data-world="contact"]        { --world: #9ccbf5; }
+[data-world="faq"]            { --world: #f0dcc0; }
+[data-world="patronage"]      { --world: #f2e2c0; }
+[data-world="privacy"]        { --world: #a9dbe0; }
+
+/* The masthead floats in the same sky instead of sitting in a box above it. */
+[data-world] .masthead { background: none; border-bottom: 0; }
+[data-world] .masthead .nebula { display: none; }
+/* The shader twinkles its own stars, so the cut ones hold still and drift.
+   Fifty fewer animations run under the arrival. */
+[data-world] .masthead .star { animation: none; }
+[data-world] .chain-epigraph p { color: var(--ink); text-shadow: 0 0 14px #000, 0 0 4px #000; }
+[data-world] .chain-epigraph cite { color: var(--ink-dim); text-shadow: 0 0 8px #000; }
+/* The wordmark's blurred light layers drew a faint box against true black. */
+[data-world] .wordwrap .halo,
+[data-world] .wordwrap .mid { display: none; }
+
+/* The title takes the hub's voice: set large, set tight, given room. */
+[data-world] header.page-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(62svh, 40rem);
+  padding: clamp(2.5rem, 8vh, 6rem) 0 clamp(3rem, 10vh, 7rem);
+  border-bottom: 0;
+}
+[data-world] header.page-hero > .wrap { width: 100%; }
+[data-world] header.page-hero h1 {
+  max-width: 13ch;
+  margin-bottom: 0.32em;
+  font-size: clamp(2.9rem, 7.2vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  text-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+}
+[data-world] header.page-hero h1 .sat { width: 1.05em; height: 1.05em; vertical-align: -0.2em; }
+[data-world] header.page-hero .kicker,
+[data-world] header.page-hero .chain-kicker { color: var(--world); }
+[data-world] header.page-hero .standfirst {
+  max-width: 34rem;
+  color: #d8cfbd;
+  text-shadow: 0 0 18px #000, 0 0 4px #000;
+}
+
+/* Long titles step down so they hold three lines rather than five. */
+[data-world="exodus"] header.page-hero h1 { max-width: 17ch; }
+[data-world="non-nominalism"] header.page-hero h1 {
+  max-width: 19ch;
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  line-height: 1.08;
+}
+
+/* A long name never breaks at its hyphens. */
+h1 .nb { white-space: nowrap; }
+
+/* The title tears into place the way the hub's lines do, once, on arrival. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-world] header.page-hero h1 { animation: pf-tear 0.36s steps(1) 1; }
+}
+@keyframes pf-tear {
+  0%   { clip-path: inset(0 0 62% 0); transform: translateX(-14px); }
+  25%  { clip-path: inset(38% 0 20% 0); transform: translateX(18px); }
+  50%  { clip-path: inset(70% 0 0 0); transform: translateX(-8px); }
+  75%  { clip-path: inset(12% 0 44% 0); transform: translateX(6px); }
+  100% { clip-path: none; transform: none; }
+}
+
+@media (max-width: 760px) {
+  [data-world] header.page-hero {
+    min-height: 0;
+    padding: 2.5rem 0 3rem;
+  }
+  [data-world] header.page-hero h1 { font-size: clamp(2.3rem, 10.6vw, 3.4rem); }
+  [data-world="non-nominalism"] header.page-hero h1 { font-size: clamp(1.6rem, 8vw, 2.6rem); }
+}
+
+[data-world] .ring-divider { margin: 1.75rem 0; }
+/* Room for the world to set behind the last lines. */
+[data-world] footer { padding-bottom: max(26svh, 9rem); border-top: 0; }
+[data-world] footer .copyline { color: #d9d6cf; text-shadow: 0 0 8px #000, 0 0 3px #000; }
+
+/* The divider's ring sways like something hung, where a full turn read as a spinner. */
+[data-world] .ring-divider .sat { animation: ring-sway 9s ease-in-out infinite alternate; }
+@keyframes ring-sway { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) { [data-world] .ring-divider .sat { animation: none; } }
