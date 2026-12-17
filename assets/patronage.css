@@ -130,6 +130,16 @@
 .coin .coin-copy.did { background: var(--world); border-color: var(--world); color: #191003; }
 .coin .coin-copy.missed { border-color: #ff9a80; color: #ffc0ae; }
 
+/* THE SIGNS. Letters and numbers that landed in the addresses by chance. They
+   change colour only, so the address keeps its spacing and copies clean. */
+.coin-addr mark { --sign: #ffd27a; padding: 0.12em 0 0.2em; border-radius: 0.2em; color: var(--sign); background: linear-gradient(var(--sign), var(--sign)) center bottom / calc(100% - 5px) 2px no-repeat; cursor: help; transition: color 0.2s ease, background-color 0.2s ease; }
+.coin[data-coin="eth"] .coin-addr mark { --sign: #b9c6ff; }
+.coin[data-coin="sol"] .coin-addr mark { --sign: #dcb8ff; }
+.coin .coin-addr mark:hover, .coin .coin-addr mark.is-told { color: #fff; background-color: color-mix(in srgb, var(--net, #f7931a) 55%, transparent); }
+.patron .signs { display: grid; place-items: center; min-height: 3.2rem; max-width: none; margin: 0.9rem 0 0; text-align: center; text-wrap: balance; font-size: 1.1rem; line-height: 1.4; color: var(--ink-dim); transition: color 0.25s ease; }
+.patron .signs.is-telling { color: #fff; }
+@media (max-width: 640px) { .patron .signs { min-height: 4.8rem; } }
+
 /* one pass of light along the row when an address lands on the clipboard */
 .coin::before {
   content: "";

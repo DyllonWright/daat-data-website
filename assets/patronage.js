@@ -355,3 +355,32 @@
   }, { threshold: 0.3 });
   eye.observe(strip);
 })();
+
+/* THE SIGNS. Rest on a lit fragment of an address and the line underneath says
+   what it spells. A finger has no hover, so there a tap tells instead of
+   copying; everywhere else on the row still copies the whole address. */
+(function () {
+  'use strict';
+  var line = document.getElementById('signs');
+  if (!line) { return; }
+  var said = line.firstElementChild, rest = said.textContent, told = null, finger = false, timer = 0;
+  function tell(mark) {
+    window.clearTimeout(timer);
+    if (told) { told.classList.remove('is-told'); }
+    told = mark;
+    if (mark) { mark.classList.add('is-told'); }
+    line.classList.toggle('is-telling', !!mark);
+    said.textContent = mark ? mark.getAttribute('data-sign') : rest;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.coin-addr mark'), function (mark) {
+    mark.addEventListener('pointerdown', function (e) { finger = e.pointerType === 'touch'; });
+    mark.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { tell(mark); } });
+    mark.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') { tell(null); } });
+    mark.addEventListener('click', function (e) {
+      if (!finger) { return; }
+      e.stopPropagation();
+      tell(mark);
+      timer = window.setTimeout(function () { tell(null); }, 5000);
+    });
+  });
+})();
