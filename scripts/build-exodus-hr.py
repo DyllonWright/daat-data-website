@@ -5,7 +5,8 @@ Reads only from the owner's private sibling repo, and writes dates, times
 and numbers: no tape titles, no journal text. Rerun it after a fresh Fitbit
 export. The chest-strap sessions come from scripts/build-exodus-slow-heart.py.
 
-    python scripts/build-exodus-hr.py
+    python scripts/build-exodus-hr.py                read new start times from the journal
+    python scripts/build-exodus-hr.py --no-journal   read them from the chest strap instead
 
 Inputs (relative to this repo's parent folder):
   fitbit-meditation-data-analysis/meditation_fitbit_sync.json   stillness sessions
@@ -155,6 +156,33 @@ def stillness_from_journal(after):
     return sorted(rows)
 
 
+def window(day, start):
+    """One hour of raw wrist heart rate from a start time, as a stillness row."""
+    mins = heart(day)
+    t0 = dt.datetime.strptime(day + " " + start, "%Y-%m-%d %H:%M")
+    raw = [b for k in range(61) for b in mins.get((t0 + dt.timedelta(minutes=k)).strftime("%Y-%m-%dT%H:%M"), [])]
+    return [day, start, min(raw), round(sum(raw) / len(raw)), max(raw), slices(raw)] if len(raw) >= 60 else None
+
+
+def stillness_without_journal(after):
+    """--no-journal: keep the sessions the page already publishes, then add the
+    later ones from the chest strap's own start times. The vault stays shut."""
+    text = open(OUT, encoding="utf-8").read()
+    old = json.loads(text[text.index("EXODUS_HR=") + 10:].rstrip().rstrip(";"))["wrist"]
+    rows = [r for r in old if r[0] > after]
+    last = max(r[0] for r in old)
+    strap = json.load(open(os.path.join(SRC, "analysis", "outputs", "polar", "site", "six_sessions.json"), encoding="utf-8"))
+    strap = strap["sessions"] if isinstance(strap, dict) else strap
+    for x in (strap.values() if isinstance(strap, dict) else strap):
+        year = max(old)[0][:4]
+        day = dt.datetime.strptime(x["date_local"] + " " + year, "%d %b %Y").date().isoformat()
+        if day > last:
+            row = window(day, x["start_local_hhmm"])
+            if row:
+                rows.append(row)
+    return sorted(rows)
+
+
 def excitation():
     """One row per logged ride: the day's hardest stretch of the logged
     length, read from the raw intraday heart rate (minute means, a sliding
@@ -202,7 +230,8 @@ def daily():
 
 def main():
     still = stillness()
-    still += stillness_from_journal(still[-1][0])
+    later = stillness_without_journal if "--no-journal" in sys.argv else stillness_from_journal
+    still += later(still[-1][0])
     data = {"wrist": still, "bike": excitation(), "daily": daily()}
     head = ("/* GENERATED %s by scripts/build-exodus-hr.py from the owner's private\n"
             "   fitbit-meditation-data-analysis.\n"
