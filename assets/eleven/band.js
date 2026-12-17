@@ -1,27 +1,36 @@
-/* THE CALENDAR RAIL — today in eleven calendars, along the bottom of every page.
+/* THE CALENDAR RAIL: today in eleven calendars, along the bottom of every page.
  * ----------------------------------------------------------------------------
- * Fills every element carrying [data-eleven-band]. One form only: a single
- * line of type per system, in the site's ivory and gold, with one of the
- * site's eight Saturn expressions between entries, picked at random per
- * page load.
+ * Fills every element carrying [data-eleven-band], in one of two forms.
  *
- * WHAT CAME OUT, 2026-11-09, and should not go back without the owner asking.
- * An earlier pass ran two rails — this one plus a four-line copy below the
- * masthead — and gave each system the plugin's own hue with a drawn motif
- * behind it. Eleven saturated hues fought every page they sat on, and the
- * second rail pushed the page itself below the fold. Both cut. The rail keeps
- * two colours and one line.
+ *   THE RAIL, on every page, fixed to the foot: one line of type per system on
+ *   dark glass, with one of the site's eight Saturn expressions between
+ *   entries. It takes a single accent, the page's own --world colour. Eleven
+ *   hues down here fought every page they sat on and came out on 2026-11-09;
+ *   leave them out.
+ *
+ *   THE LINE, data-variant="chain", under the masthead of Eleven Days alone:
+ *   eleven glass capsules in the plugin's own colours, strung on one luminous
+ *   conduit. A light runs the conduit and each capsule flares as it passes
+ *   through. Rebuilt 2026-12-16; it replaced boxes joined by drawn links.
  *
  * WHY TWO RUNS. The loop animates translateX(0) -> translateX(-50%), which
- * closes seamlessly only when the two runs are identical, in width AND in
- * content. Every cell is followed by a mascot, the LAST ONE INCLUDED — drop
- * that trailing one from a run and the seam shows a gap — and both runs read
- * the same randomly drawn faces, or the seam shows one changing expression.
+ * closes seamlessly only when the two runs match in width AND in content.
+ * Every cell takes a joint after it, the LAST ONE INCLUDED: drop that trailing
+ * one from a run and the seam shows a gap. Both runs also read the same
+ * randomly drawn faces, or the seam shows one changing expression. The light
+ * on the line keeps the same promise: each run carries its own, and the first
+ * run's light arrives at the second run's start as the second one sets off.
  *
  * FAILING SAFE. site.css reserves the rail's height on <body> whether or not
  * this script runs, because an unreserved fixed strip covers the last line of
  * every page. So a rail that cannot render must not leave an empty lit strip:
  * on any failure it writes one plain line pointing at the page.
+ *
+ * WHERE THE LOOK LIVES. In LOOK, below, rather than in site.css. The band
+ * appears on pages that share no other recent stylesheet (legacy.html loads
+ * site.css alone), and a stylesheet this script linked would land a moment
+ * late and flash the older dress. site.css still holds the base layout, the
+ * slide keyframes and --rail-h, the reserved height; nothing here changes it.
  */
 (function () {
   "use strict";
@@ -29,19 +38,349 @@
   var KEYS = ["gregorian", "illuminati", "erisian", "pataphysical", "poundian",
               "thelemic", "frenchRev", "islamic", "chinese", "mayan", "hebrew"];
 
+  var LOOK = `
+/* ── both bands ── */
+.eleven-band {
+  --lamp: var(--world, #e8c887);
+  --lamp-hi: color-mix(in srgb, var(--lamp) 62%, #fff);
+  font-family: "Archivo", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.eleven-lens {
+  flex: 1 1 100%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+/* ── the rail ── */
+.eleven-band--rail {
+  overflow: visible;
+  border-top: 0;
+  background: linear-gradient(180deg, rgba(17, 18, 24, 0.88), rgba(5, 5, 8, 0.97));
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 -10px 26px -16px rgba(0, 0, 0, 0.6);
+}
+.eleven-band--rail .eleven-cell {
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0 1.35rem;
+}
+.eleven-band--rail .eleven-l1 {
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 640;
+  font-stretch: 112%;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lamp-hi);
+}
+.eleven-band--rail .eleven-oneline {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 480;
+  letter-spacing: -0.005em;
+  color: #fbfaf8;
+}
+.eleven-band--rail .eleven-yr { color: #b4b3b8; }
+.eleven-band--rail .eleven-cell:hover .eleven-l1 { color: #fff; }
+.eleven-band--rail .eleven-cell:hover .eleven-oneline,
+.eleven-band--rail .eleven-cell:hover .eleven-yr { color: var(--lamp-hi); }
+.eleven-band--rail .eleven-joint { opacity: 1; }
+.eleven-band--rail .eleven-plain {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--lamp-hi);
+}
+
+/* the wire along the rail's top edge, and the spark that runs it */
+.eleven-wire {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 24px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.eleven-wire::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 1px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--lamp) 22%, transparent),
+    color-mix(in srgb, var(--lamp) 75%, transparent) 50%,
+    color-mix(in srgb, var(--lamp) 22%, transparent));
+}
+.eleven-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 24px;
+  animation: eleven-spark 14s linear infinite;
+}
+.eleven-spark::before,
+.eleven-spark::after {
+  content: "";
+  position: absolute;
+  right: 0;
+}
+.eleven-spark::before {
+  top: 11.5px;
+  width: min(22rem, 45vw);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--lamp) 70%, #fff);
+}
+.eleven-spark::after {
+  top: 0;
+  width: 90px;
+  height: 24px;
+  margin-right: -45px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lamp) 75%, transparent), transparent);
+}
+@keyframes eleven-spark {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(45vw); }
+}
+
+/* ── the line ── */
+.eleven-band--inflow {
+  height: 8.5rem;
+  overflow: visible;
+  align-items: center;
+  border: 0;
+  background: none;
+}
+.eleven-band--inflow .eleven-track,
+.eleven-band--inflow .eleven-run { align-items: center; }
+.eleven-band--inflow .eleven-run { position: relative; }
+.eleven-band--inflow .eleven-cell {
+  position: relative;
+  z-index: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.95rem;
+  min-width: 0;
+  height: 5rem;
+  padding: 0 1.9rem 0 0.3rem;
+  overflow: visible;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 46%),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 42%, transparent), color-mix(in srgb, var(--accent) 10%, transparent) 72%),
+    rgba(7, 7, 11, 0.66);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 26px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+/* the flare: lit by the passing light, or by a pointer */
+.eleven-band--inflow .eleven-cell::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, #fff);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 16%, transparent));
+  box-shadow:
+    inset 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent),
+    0 0 24px 0 color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.eleven-band--inflow .eleven-cell:hover::after { opacity: 1; animation: none; }
+.eleven-band--inflow .eleven-cell:hover .eleven-coin { animation: none; transform: rotate3d(0.35, -1, 0, -8deg); }
+.eleven-band--inflow .eleven-cell > :not(.eleven-art) { z-index: auto; }
+
+/* the medal, a real coin with a real edge. At rest it leans away; as the
+   light comes through, it turns to face you and turns back. */
+.eleven-band--inflow .eleven-art {
+  position: relative;
+  inset: auto;
+  flex: none;
+  display: block;
+  width: 4.4rem;
+  height: 4.4rem;
+  opacity: 1;
+  perspective: 420px;
+  border-radius: 50%;
+  filter: drop-shadow(3px 7px 6px rgba(0, 0, 0, 0.6));
+}
+.eleven-coin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotate3d(0.35, -1, 0, 26deg);
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.eleven-coin::before,
+.eleven-coin::after {
+  content: "";
+  position: absolute;
+  inset: 0.5px;
+  border-radius: 50%;
+  background: linear-gradient(120deg, #6d4414, #e2a955 45%, #5a3610);
+  transform: translateZ(-3px);
+}
+.eleven-coin::after { background: #3c230a; transform: translateZ(-6px); }
+.eleven-band--inflow .eleven-medal,
+.eleven-band--inflow .eleven-coin svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+}
+@keyframes eleven-turn {
+  0%   { transform: rotate3d(0.35, -1, 0, 26deg); }
+  10%  { transform: rotate3d(0.35, -1, 0, -10deg); }
+  20%  { transform: rotate3d(0.35, -1, 0, -4deg); }
+  42%, 100% { transform: rotate3d(0.35, -1, 0, 26deg); }
+}
+.eleven-words { display: flex; flex-direction: column; gap: 0.2rem; }
+.eleven-head { display: flex; align-items: baseline; gap: 0.6rem; }
+.eleven-band--inflow .eleven-l1 {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 640;
+  font-stretch: 112%;
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, var(--accent) 42%, #fff);
+}
+.eleven-band--inflow .eleven-l2 {
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #c3c2c8;
+}
+.eleven-band--inflow .eleven-l3 {
+  font-family: inherit;
+  font-size: 23px;
+  font-weight: 560;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #fff;
+}
+
+/* the conduit between two capsules */
+.eleven-joint--line {
+  position: relative;
+  width: 4.5rem;
+  height: 2px;
+  opacity: 1;
+  background: linear-gradient(90deg, var(--from), var(--to));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--to) 80%, transparent);
+}
+.eleven-joint--line::before,
+.eleven-joint--line::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+.eleven-joint--line::before { left: -4px; box-shadow: 0 0 10px 2px var(--from); }
+.eleven-joint--line::after { right: -4px; box-shadow: 0 0 10px 2px var(--to); }
+
+/* the light itself: zero-width, so only its glow takes up any paint */
+.eleven-light {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}
+.eleven-light::before,
+.eleven-light::after { content: ""; position: absolute; right: 0; }
+.eleven-light::before {
+  top: -1.5px;
+  width: 220px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #fff);
+}
+.eleven-light::after {
+  right: -38px;
+  top: -38px;
+  width: 76px;
+  height: 76px;
+  background: radial-gradient(closest-side, #fff 10%, rgba(255, 255, 255, 0.4) 26%, transparent);
+}
+@keyframes eleven-run-light {
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--run)); }
+}
+@keyframes eleven-flare {
+  0%   { opacity: 0; }
+  10%  { opacity: 1; }
+  24%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-lit .eleven-light {
+    visibility: visible;
+    animation: eleven-run-light var(--lap) linear var(--lit) infinite;
+  }
+  .is-lit .eleven-coin { animation: eleven-turn var(--lap) cubic-bezier(0.45, 0, 0.3, 1) var(--at) infinite; }
+  .is-lit .eleven-cell::after { animation: eleven-flare var(--lap) linear var(--at) infinite; }
+}
+.eleven-band:hover .eleven-light,
+.eleven-band:hover .eleven-cell::after,
+.eleven-band:hover .eleven-spark,
+.eleven-band.is-paused .eleven-light,
+.eleven-band.is-paused .eleven-cell::after,
+.eleven-band.is-paused .eleven-spark,
+.eleven-band.is-away .eleven-track,
+.eleven-band.is-away .eleven-light,
+.eleven-band.is-away .eleven-cell::after,
+.eleven-band:hover .eleven-coin,
+.eleven-band.is-paused .eleven-coin,
+.eleven-band.is-away .eleven-coin { animation-play-state: paused; }
+
+@media (max-width: 560px) {
+  .eleven-lens {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .eleven-band--rail .eleven-cell { padding: 0 1rem; gap: 0.5rem; }
+  .eleven-band--rail .eleven-l1 { font-size: 14px; }
+  .eleven-band--rail .eleven-oneline { font-size: 15px; }
+  .eleven-band--inflow { height: 6.5rem; }
+  .eleven-band--inflow .eleven-cell { height: 4.25rem; padding-right: 1.5rem; gap: 0.75rem; }
+  .eleven-band--inflow .eleven-art { width: 3.7rem; height: 3.7rem; }
+  .eleven-band--inflow .eleven-l3 { font-size: 20px; }
+  .eleven-joint--line { width: 2.75rem; }
+}
+
+/* Reduced motion: the light goes out and the lens scrolls by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .eleven-band { overflow-x: visible; }
+  .eleven-lens { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .eleven-spark { display: none; }
+}
+`;
+
   var NS = "http://www.w3.org/2000/svg";
-
-  /* === THE CHAIN VARIANT ==================================================
-     The rail below the masthead, data-variant="chain". It keeps the plugin's
-     own COLOR_MAP and the drawn motifs, so a visitor who runs Eleven Days in
-     Obsidian meets the same cascade on the web, and it links its entries with
-     a chain rather than with the mascot.
-
-     Two rails, deliberately different and deliberately out of step: this one
-     carries the colour and runs slow, the one at the foot of the page stays
-     ivory and gold and runs quicker. Match their speeds and the page reads as
-     one scrolling surface with the content sitting in a hole in the middle.
-     ====================================================================== */
 
   /* the plugin's own COLOR_MAP, src/calendars.ts */
   var ACCENT = {
@@ -75,7 +414,7 @@
     s.setAttribute("viewBox", "0 0 100 100");
     s.setAttribute("fill", "none");
     s.setAttribute("stroke", "currentColor");
-    s.setAttribute("stroke-width", "4");
+    s.setAttribute("stroke-width", "5");
     s.setAttribute("stroke-linecap", "round");
     s.setAttribute("stroke-linejoin", "round");
     s.setAttribute("aria-hidden", "true");
@@ -83,45 +422,34 @@
     return s;
   }
 
-  /* ONE LINK OF CHAIN: two half rings and a free ellipse, interlocked, the
-     ellipse under a gradient so the colour hands over from the entry on the
-     left to the one on the right mid-link.
+  /* THE MEDAL. Each system's mark, drawn in gold wire over engine-turned
+     enamel, modelled from the motif paths above and path-traced in Blender.
+     The drawn motif steps in if the picture goes missing. */
+  function medal(key) {
+    var i = document.createElement("img");
+    i.className = "eleven-medal";
+    i.alt = "";
+    i.width = i.height = 224;
+    i.decoding = "async";
+    i.draggable = false;
+    i.addEventListener("error", function () { if (i.parentNode) i.parentNode.replaceChild(motifSVG(key), i); });
+    i.src = "assets/props/eleven-days-" + key + ".webp";
+    return i;
+  }
 
-     The half rings bulge INWARD, toward the ellipse. A ring emerging from the
-     entry on the left shows its RIGHT half, so its open side faces the words
-     it comes out of. Bulge them outward and each reads as a bracket cupping
-     away from the link, which is what the first version drew.
-
-     Each chord sits on the viewBox edge and the rx carries the bulge inward
-     to x=11 and x=57, so nothing draws outside the box. The ellipse runs
-     rx 24 from cx 34, spanning 10 to 58, so it overlaps both bulges and the
-     three pieces interlock rather than merely touch. */
-  var jointSeq = 0;
-  function chainJoint(fromKey, toKey) {
-    var a = ACCENT[fromKey] || "#c9a24b";
-    var b = ACCENT[toKey] || "#c9a24b";
-    var id = "eb-chain-" + (++jointSeq);
+  /* ONE STRETCH OF CONDUIT between two capsules. It starts in the colour on its
+     left and hands over to the colour on its right, so the line reads as one
+     wire passing through eleven lamps. */
+  function conduit(fromKey, toKey) {
     var d = document.createElement("span");
-    d.className = "eleven-joint eleven-joint--chain";
-    var s = document.createElementNS(NS, "svg");
-    s.setAttribute("viewBox", "0 0 68 24");
-    s.setAttribute("aria-hidden", "true");
-    s.innerHTML =
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0" stop-color="' + a + '"/>' +
-        '<stop offset="1" stop-color="' + b + '"/>' +
-      '</linearGradient></defs>' +
-      '<path d="M 0 5 A 11 7 0 0 1 0 19" fill="none" stroke="' + a + '" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<path d="M 68 5 A 11 7 0 0 0 68 19" fill="none" stroke="' + b + '" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<ellipse cx="34" cy="12" rx="24" ry="7" fill="none" stroke="url(#' + id + ')" stroke-width="2.2"/>';
-    d.appendChild(s);
+    d.className = "eleven-joint eleven-joint--line";
+    d.style.setProperty("--from", ACCENT[fromKey]);
+    d.style.setProperty("--to", ACCENT[toKey]);
     return d;
   }
 
-  /* THE PUNCTUATION BETWEEN ENTRIES: the site's own mascot, one of its eight
-     expressions, picked at random per page load rather than written in. The
-     chain link that used to sit here drew two half rings and a free ellipse;
-     the owner replaced it with the Saturn kit on 2026-11-09.
+  /* THE PUNCTUATION BETWEEN ENTRIES on the rail: the site's own mascot, one of
+     its eight expressions, picked at random (the owner's call, 2026-11-09).
 
      THE SEQUENCE IS DRAWN ONCE AND REUSED BY BOTH RUNS. The loop animates
      translateX(0) -> translateX(-50%), which only closes seamlessly when the
@@ -169,6 +497,13 @@
     return { name: e.name || key, year: year, month: String(e.month), date: String(e.date) };
   }
 
+  function span(cls, text) {
+    var n = document.createElement("span");
+    n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
   function cell(data, key, href, chain) {
     var p = parts(data, key);
     if (!p) return null;
@@ -179,7 +514,9 @@
       c.style.setProperty("--accent", ACCENT[key] || "#c9a24b");
       var art = document.createElement("span");
       art.className = "eleven-art";
-      art.appendChild(motifSVG(key));
+      var coin = span("eleven-coin");
+      coin.appendChild(medal(key));
+      art.appendChild(coin);
       c.appendChild(art);
     }
     /* The run reads as one piece of chrome, announced once on the rail. A
@@ -190,32 +527,28 @@
     var name = document.createElement("span");
     name.className = "eleven-l1";
     name.textContent = p.name;
-    c.appendChild(name);
 
     if (chain) {
-      /* THREE LINES, nesting the way the engine does: the system's name, a
-         hairline under it, then the era and year, then the month and the
-         day. A block then reads like a calendar page at a glance rather
-         than like one long run of punctuation. */
-      var bar = document.createElement("span");
-      bar.className = "eleven-bar";
-      c.appendChild(bar);
-
-      var l2 = document.createElement("span");
-      l2.className = "eleven-l2";
-      l2.textContent = p.year;
-      c.appendChild(l2);
-
-      var l3 = document.createElement("span");
-      l3.className = "eleven-l3";
-      l3.textContent = p.month + " · " + p.date;
-      c.appendChild(l3);
+      /* Two lines beside the lamp: the system and its year, then the month and
+         day, set large. The second line carries the thing worth reading. */
+      var head = document.createElement("span");
+      head.className = "eleven-head";
+      head.appendChild(name);
+      head.appendChild(span("eleven-l2", p.year));
+      var words = document.createElement("span");
+      words.className = "eleven-words";
+      words.appendChild(head);
+      words.appendChild(span("eleven-l3", p.month + " · " + p.date));
+      c.appendChild(words);
       return c;
     }
+    c.appendChild(name);
 
+    /* the year steps back a shade, so the day leads */
     var line = document.createElement("span");
     line.className = "eleven-oneline";
-    line.textContent = p.year + " · " + p.month + " · " + p.date;
+    line.appendChild(span("eleven-yr", p.year + " · "));
+    line.appendChild(document.createTextNode(p.month + " · " + p.date));
     c.appendChild(line);
     return c;
   }
@@ -279,6 +612,44 @@
     return fresh;
   }
 
+  /* THE LIGHT ON THE LINE. It crosses one run in LAP seconds, and each capsule
+     flares at the moment the light reaches its middle. Those moments depend on
+     real widths, so they get measured once the font lands and again whenever
+     the width changes. Unmeasured, the light simply stays dark. */
+  var LAP = 18;
+
+  function lightTheLine(host, track, elapsed) {
+    var last = 0;
+    function measure() {
+      var run = track.firstChild;
+      var w = run.getBoundingClientRect().width;
+      if (!w || Math.abs(w - last) < 1) return;
+      last = w;
+      host.style.setProperty("--run", w.toFixed(1) + "px");
+      host.style.setProperty("--lap", LAP + "s");
+      host.style.setProperty("--lit", "-" + (elapsed % LAP).toFixed(3) + "s");
+      [].forEach.call(track.children, function (r) {
+        [].forEach.call(r.querySelectorAll(".eleven-cell"), function (c) {
+          var mid = (c.offsetLeft - r.offsetLeft + c.offsetWidth / 2) / w * LAP;
+          /* the flare peaks 10% into its own cycle, hence the lead */
+          var at = mid - LAP * 0.1 - (elapsed % LAP);
+          while (at > 0) at -= LAP;
+          c.style.setProperty("--at", at.toFixed(3) + "s");
+        });
+      });
+      host.classList.add("is-lit");
+    }
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener("resize", measure);
+    /* nothing loops while the line sits off screen */
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        host.classList.toggle("is-away", !es[es.length - 1].isIntersecting);
+      }).observe(host);
+    }
+  }
+
   function build(host) {
     var href = host.getAttribute("data-href") || "eleven-days";
     var chain = host.getAttribute("data-variant") === "chain";
@@ -304,15 +675,17 @@
         /* the trailing joint belongs here too, and in the mascot variant both
            runs read the same face at the same index - see the header note */
         run.appendChild(chain
-          ? chainJoint(KEYS[i], KEYS[(i + 1) % KEYS.length])
+          ? conduit(KEYS[i], KEYS[(i + 1) % KEYS.length])
           : joint(faces[i]));
         built++;
       }
+      if (chain) run.appendChild(span("eleven-light"));
       track.appendChild(run);
     }
     if (!built) { fallback(host, href); return; }
 
-    /* The two variants run at different speeds on purpose — see the header.
+    /* The two run at different speeds on purpose. Match them and the page
+       reads as one scrolling surface with the content sitting in a hole.
        The delay is negative and taken modulo the duration, which is what
        places this page's rail where the last page's had got to. */
     var secs = chain ? 150 : 96;
@@ -320,8 +693,25 @@
     track.style.animationDuration = secs + "s";
     track.style.animationDelay = "-" + (elapsed % secs).toFixed(3) + "s";
 
+    /* The lens clips the track and fades both ends into the dark. It also
+       becomes the scroller under reduced motion, so the host itself can stay
+       unclipped and let its light spill past the edge. */
+    var lens = document.createElement("div");
+    lens.className = "eleven-lens";
+    lens.appendChild(track);
+
     host.textContent = "";
-    host.appendChild(track);
+    host.appendChild(lens);
+    if (chain) {
+      lightTheLine(host, track, elapsed);
+    } else {
+      var wire = span("eleven-wire");
+      wire.setAttribute("aria-hidden", "true");
+      wire.appendChild(span("eleven-spark"));
+      /* keep the spark's place across a navigation too */
+      wire.firstChild.style.animationDelay = "-" + (elapsed % 14).toFixed(3) + "s";
+      host.appendChild(wire);
+    }
 
     /* Pause on hover and on focus. Focus matters as much as hover: a reader
        who tabs to a link inside the rail cannot read a line that keeps
@@ -330,7 +720,19 @@
     host.addEventListener("focusout", function () { host.classList.remove("is-paused"); });
   }
 
+  /* page.js draws the same marks in the same colours beside the ledger */
+  window.ELEVEN_LOOK = { accent: ACCENT, mark: motifSVG, medal: medal };
+
+  function dress() {
+    if (document.getElementById("eleven-look")) return;
+    var s = document.createElement("style");
+    s.id = "eleven-look";
+    s.textContent = LOOK;
+    document.head.appendChild(s);
+  }
+
   function start() {
+    dress();
     var hosts = document.querySelectorAll("[data-eleven-band]");
     for (var i = 0; i < hosts.length; i++) build(hosts[i]);
   }
