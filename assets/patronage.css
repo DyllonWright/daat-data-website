@@ -1,79 +1,100 @@
 /* ─── PATRONAGE ─────────────────────────────────────────────────────────────
-   One small page: three addresses and a line of thanks. It stays quiet on
-   purpose — no banner, no button, no card. Loaded by patronage.html only. */
+   One small page: three addresses and a line of thanks. The addresses sit on
+   three struck medals' rows, large enough to check character by character.
+   Nothing here asks twice. Loaded last, by patronage.html only. */
 
-/* The kicker sits grey here rather than gold, so nothing above the heading
-   asks for attention. */
-header.page-hero.patron-hero { padding: 2rem 0 1.5rem; }
-
-header.page-hero.patron-hero .kicker {
-  color: var(--ink-faint);
-  margin-bottom: 0.5rem;
+/* ── the title keeps to the dark side of the rings ── */
+[data-world="patronage"] header.page-hero h1 { max-width: 8.6em; font-size: clamp(2.6rem, 5.7vw, 5rem); line-height: 1.02; }
+[data-world="patronage"] header.page-hero .standfirst { font-size: 1.2rem; color: #f3ecdf; }
+[data-world="patronage"] header.page-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 max(0px, calc(50% - 46rem));
+  width: min(100%, 58rem);
+  background: radial-gradient(ellipse 60% 56% at 36% 54%, rgba(5, 4, 3, 0.8), rgba(5, 4, 3, 0.45) 56%, transparent);
+  pointer-events: none;
 }
 
-header.page-hero.patron-hero h1 {
-  font-size: clamp(1.45rem, 4vw, 2rem);
-  margin-bottom: 0.45em;
-}
-
-header.page-hero.patron-hero .standfirst { font-size: 1rem; }
-
-.patron {
-  max-width: 600px;
-  padding: 1.5rem 0 2rem;
-}
+[data-world="patronage"] .patron { max-width: none; padding: 1rem 0 5rem; }
 
 /* ─── THE LEDGER ──────────────────────────────────────────────────────────── */
-.coins {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-bottom: 1px solid var(--border-soft);
-}
+.coins { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 
 .coin {
+  --net: #f7931a;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 4.4rem minmax(0, 1fr) auto;
-  gap: 0.75rem;
+  grid-template-columns: 10.5rem 7.2rem minmax(0, 1fr) auto;
   align-items: center;
-  padding: 0.15rem 0;
-  border-top: 1px solid var(--border-soft);
+  gap: 1.25rem;
+  min-height: 11rem;
+  margin: 0;
+  padding: 0 2rem 0 1rem;
+  border: 1px solid var(--hair);
+  border-top-color: var(--hair-lit);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 30rem 20rem at 5.5rem 60%, color-mix(in srgb, var(--net) 24%, transparent), transparent 72%),
+    linear-gradient(100deg, #15100a, #09090b 60%);
+}
+.coin[data-coin="eth"] { --net: #7b93f5; }
+.coin[data-coin="sol"] { --net: #a35cff; }
+
+/* a medal: 24 frames of half a turn, both faces alike, so it can spin for ever.
+   One still stands in until a visitor hovers or copies; patronage.js then
+   fetches the sheet, six across and four down, and moves it. */
+.medal {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 10.5rem;
+  aspect-ratio: 1;
+}
+.medal-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.medal.ready .medal-still { visibility: hidden; }
+.medal-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600%;
+  max-width: none;
+  height: 400%;
+  transform: translate(calc(var(--col, 0) * -16.66667%), calc(var(--row, 0) * -25%));
+}
+.coin::after {
+  /* the contact shadow the medal hovers over */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 2.7rem;
+  bottom: 0.5rem;
+  width: 7rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.8), transparent);
 }
 
 .coin-name {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: var(--gold);
+  gap: 0.6rem;
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-size: 1.65rem;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  color: #fff;
 }
-
 .coin-name abbr { text-decoration: none; }
-
-.coin-ico {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  fill: currentColor;
-}
-
-/* Each mark wears its network's own colour; the labels beside them stay gold.
-   Bitcoin's orange and Solana's purple come from the projects' brand kits.
-   Ethereum's own mark runs near-black, which vanishes on this page, so it
-   takes the blue-violet most wallets and explorers print it in. Solana's
-   gradient lives in patronage.html and arrives through an inline style; the
-   flat purple here covers a browser that fails to resolve it. */
-.coin-ico--btc { fill: #f7931a; }
-.coin-ico--eth { fill: #627eea; }
-.coin-ico--sol { fill: #9945ff; }
 
 .coin-addr {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: clamp(0.95rem, 1.45vw, 1.28rem);
   line-height: 1.5;
-  color: var(--ink);
+  color: #f1ede6;
   overflow-wrap: anywhere;
   /* one click selects the whole address, for anyone copying by hand */
   user-select: all;
@@ -84,198 +105,273 @@ header.page-hero.patron-hero .standfirst { font-size: 1rem; }
    reveals it. Without script the address still selects in one click. */
 .coin-copy {
   display: none;
-  min-width: 3.6rem;
-  min-height: 2.5rem;
-  padding: 0 0.25rem;
-  border: 0;
-  background: none;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--ink-faint);
-  text-align: right;
+  min-width: 8rem;
+  min-height: 3.4rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--hair-lit);
+  border-radius: var(--r-ctl);
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--text);
+  font-size: 1.1rem;
+  font-weight: 580;
+  color: #fff;
   cursor: pointer;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.2s var(--ease);
 }
-
 .has-copy .coin-copy { display: inline-block; }
+.coin-copy:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* With script running the whole row copies, so it reads as one control and
    the address gives up its select-all. */
 .has-copy .coin { cursor: pointer; }
+.has-copy .coin-addr { user-select: text; -webkit-user-select: text; }
+.coin:hover .coin-copy { border-color: var(--world); color: var(--gold-bright); }
+.coin:active .coin-copy { transform: scale(0.96); }
+.coin .coin-copy.did { background: var(--world); border-color: var(--world); color: #191003; }
+.coin .coin-copy.missed { border-color: #ff9a80; color: #ffc0ae; }
 
-.has-copy .coin-addr {
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-.has-copy .coin:hover .coin-copy { color: var(--gold-bright); }
-
-.coin-copy:hover,
-.coin-copy.did { color: var(--gold-bright); }
-
-.coin-copy:focus-visible {
-  outline: 1px solid var(--gold);
-  outline-offset: 2px;
-}
-
-/* ─── THE BLESSING ──────────────────────────────────────────────────────────
-   One line of thanks, drawn from data/blessings.json. The min-height holds
-   two lines so the footer does not jump when a longer one arrives. The line
-   is a button: pressing it deals another. */
-.blessing {
-  display: block;
-  width: 100%;
-  margin: 1.25rem auto 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  max-width: 30rem;
-  min-height: 3.3em;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.05rem;
-  line-height: 1.55;
-  color: var(--ink-dim);
-  text-align: center;
-  transform-origin: 50% 55%;
-  will-change: filter, transform, opacity;
-}
-
-.blessing:hover { color: var(--ink); }
-
-}
-
-.blessing:focus-visible {
-  outline: 1px solid var(--gold);
-  outline-offset: 4px;
-}
-
-.sand-defs {
+/* one pass of light along the row when an address lands on the clipboard */
+.coin::before {
+  content: "";
   position: absolute;
-  width: 0;
-  height: 0;
+  z-index: 1;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 226, 168, 0.17) 45%, rgba(255, 244, 222, 0.3) 52%, transparent);
+  opacity: 0;
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coin.struck::before { animation: coin-glint 1.1s 0.1s var(--ease); }
+  .coin.struck .medal { animation: coin-toss 0.95s cubic-bezier(0.3, 0, 0.4, 1); }
+  .coin.struck::after { animation: coin-shade 0.95s cubic-bezier(0.3, 0, 0.4, 1); }
+}
+@keyframes coin-glint { 0% { opacity: 1; transform: translateX(-110%); } 99% { opacity: 1; } 100% { opacity: 0; transform: translateX(260%); } }
+@keyframes coin-toss {
+  0%, 100% { transform: none; }
+  8% { transform: translateY(5%); }
+  46% { transform: translateY(-17%) scale(1.06); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  86% { transform: translateY(2.5%); }
+}
+@keyframes coin-shade { 46% { transform: scale(0.66); opacity: 0.5; } }
+
+/* ─── THE STRIP ─────────────────────────────────────────────────────────────
+   Monday and Friday share a row and disagree. Always takes the whole width. */
+.strip { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: clamp(5rem, 11vw, 9rem) 0 0; }
+.day {
+  --line: #ff6a4d;
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
+  min-height: 25rem;
+  border: 1px solid var(--hair);
+  border-top-color: var(--hair-lit);
+  border-radius: 28px;
+  background: linear-gradient(190deg, #1c0d0a, #0a0808 64%);
 }
-
-@media (max-width: 480px) {
-  .coin {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.15rem 0.75rem;
-  }
-  /* The label and "copy" share the first line; the address takes the whole
-     second one, sized so its 44 characters hold a single line down to 320px. */
-  .coin { padding: 0.2rem 0 0.7rem; }
-  .coin-name { grid-column: 1; grid-row: 1; }
-  .coin-copy { grid-column: 2; grid-row: 1; min-height: 2.4rem; }
-  .coin-addr {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    font-size: min(0.78rem, 3.25vw);
-  }
+.day--friday { --line: #74dc7c; background: linear-gradient(190deg, #0c1a10, #080a08 64%); }
+.day-chart { position: absolute; z-index: -2; left: 0; right: 0; bottom: 0; width: 100%; height: 78%; }
+.day-chart .line { fill: none; stroke: var(--line); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.day-chart .fill { fill: var(--line); opacity: 0.1; }
+.day-name { position: absolute; top: 1.7rem; left: 2rem; font-size: 1.05rem; font-weight: 600; color: var(--world); }
+.day-news {
+  position: absolute;
+  top: 3.3rem;
+  left: 2rem;
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #fff;
 }
-
-/* ─── WIDE SCREENS ──────────────────────────────────────────────────────────
-   On a full desktop window the phone-first sizes read as fine print. Type,
-   marks and the ledger's width step up together here; the row padding does
-   not, so the ledger keeps its tightness. */
-@media (min-width: 900px) {
-  header.page-hero.patron-hero .kicker { font-size: 0.8rem; }
-  header.page-hero.patron-hero h1 { font-size: 2.6rem; }
-  header.page-hero.patron-hero .standfirst { font-size: 1.2rem; }
-
-  .patron { max-width: 800px; }
-
-  .coin {
-    grid-template-columns: 6rem minmax(0, 1fr) auto;
-    gap: 1rem;
-  }
-  .coin-name { font-size: 0.9rem; gap: 0.65rem; }
-  .coin-ico { width: 21px; height: 21px; }
-  .coin-addr { font-size: 1.05rem; }
-  .coin-copy { font-size: 0.85rem; min-width: 4.2rem; }
-
-  .blessing {
-    max-width: 40rem;
-    font-size: 1.4rem;
-    margin-top: 1.6rem;
-  }
+.day-news span { display: block; }
+.day-says {
+  position: absolute;
+  z-index: 1;
+  right: 2rem;
+  top: 8.6rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 20px 20px 5px 20px;
+  background: #f6efe2;
+  box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.75);
+  font-size: 1.2rem;
+  font-weight: 560;
+  line-height: 1.25;
+  color: #1a1209;
 }
+.strip-sat {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -1rem;
+  width: 17rem;
+  height: auto;
+  color: #f3cf8c;
+  overflow: visible;
+  filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.65));
+}
+.day--monday .day-says { right: auto; left: 2rem; top: auto; bottom: 8.6rem; border-radius: 20px 20px 5px 20px; }
+.day--friday .day-says { right: auto; left: 2rem; top: auto; bottom: 8.6rem; }
 
-/* ─── THE STRIP AND THE TICKER ────────────────────────────────────────────── */
-.strip {
+.day--always {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-  margin: 1.6rem 0 0.4rem;
+  align-items: center;
+  min-height: 30rem;
+  background:
+    radial-gradient(ellipse 44rem 30rem at 82% 46%, rgba(214, 142, 48, 0.38), rgba(112, 66, 18, 0.2) 50%, transparent 78%),
+    linear-gradient(96deg, #0a0908, #170f07);
 }
-.strip-panel { width: 100%; height: auto; display: block; }
-@media (max-width: 520px) {
-  .strip { grid-template-columns: 1fr; max-width: 300px; margin-inline: auto; }
+.day--always .day-says {
+  position: relative;
+  right: auto;
+  top: auto;
+  max-width: 62%;
+  padding: 2rem 0 0 2rem;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+.day--always .day-says span { display: block; margin-bottom: 0.7rem; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 500; color: var(--gold-bright); }
+.day--always .day-says b {
+  display: block;
+  font-family: var(--display);
+  font-stretch: 116%;
+  font-size: clamp(2.3rem, 5.6vw, 4.7rem);
+  font-weight: 580;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.day--always .strip-sat { right: -2.5rem; bottom: auto; top: 50%; width: 31rem; margin-top: -12.6rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip-sat { transition: transform 1.1s var(--ease); }
+  .strip.lit .day-chart .line { stroke-dasharray: 1; animation: day-draw 1.8s 0.15s var(--ease) backwards; }
+  .strip.lit .day--friday .line { animation-delay: 0.55s; }
+}
+@keyframes day-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .day:hover .strip-sat { transform: translate(-8px, -10px) rotate(-5deg); }
 }
 
+/* ─── THE TICKER ──────────────────────────────────────────────────────────── */
 .ticker {
-  margin: 0.4rem 0 1.2rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--ink-dim);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 1rem;
-  justify-content: center;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin: 1.5rem 0 0;
+  padding: 1.1rem 2rem;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  font-size: 1.12rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
 }
-.ticker-label { color: var(--ink-faint); font-style: italic; font-family: var(--serif); font-size: 0.85rem; }
-.ticker .up { color: #6cc46a; }
-.ticker .down { color: #e0523e; }
+.ticker[hidden] { display: none; }
+.ticker-label { color: var(--world); }
+.ticker .up { color: #74dc7c; }
+.ticker .down { color: #ff8266; }
 
-/* ─── ANOTHER FORTUNE ────────────────────────────────────────────────────────
-   A turn sign beside the fortune says the line deals again, without a word
-   of instruction: it nudges twice after arrival, turns on hover, and spins
-   a full turn on a press. */
+/* ─── THE FORTUNE ───────────────────────────────────────────────────────────
+   One line of thanks, drawn from data/blessings.json, set as the page's last
+   word. It holds room for the longest line, so the foot never jumps. */
 .fortune {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin: 1.25rem auto 0;
-  padding: 0 2.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin: clamp(5rem, 11vw, 9rem) 0 0;
 }
-.fortune .blessing {
-  margin: 0;
-  width: auto;
-  flex: 0 1 30rem;
-  min-height: 0;
-  text-align: left;
-}
-/* Small, grey and faded at the column's left edge: a hint, not a control
-   that competes with the line. */
-.deal {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 20px;
-  height: 20px;
-  margin: -10px 0 0;
+.blessing {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-height: 3.7em;
   padding: 0;
   border: 0;
   background: none;
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-size: clamp(1.6rem, 4vw, 3.3rem);
+  font-weight: 540;
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+  text-align: left;
+  text-wrap: balance;
+  color: var(--ink);
   cursor: pointer;
-  color: var(--ink-faint);
-  opacity: 0.5;
-  transition: opacity 0.3s ease;
+  transform-origin: 0 55%;
 }
-.deal svg { width: 100%; height: 100%; display: block;
-            transition: transform 0.5s ease;
-            animation: deal-nudge 1s ease-in-out 2.4s 2; }
-.deal:hover, .deal:focus-visible { opacity: 0.9; }
-.deal:hover svg { transform: rotate(90deg); }
-.deal.turning svg { animation: deal-spin 0.6s ease; }
-@keyframes deal-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.deal:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
-@keyframes deal-nudge {
-  0%, 100% { transform: rotate(0deg); }
-  40% { transform: rotate(-35deg); }
-  70% { transform: rotate(12deg); }
+.blessing:focus-visible { outline: 2px solid var(--world); outline-offset: 10px; border-radius: 8px; }
+.deal {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 6.4vw, 84px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--hair-lit);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--world);
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s, transform 0.2s var(--ease);
 }
-@media (prefers-reduced-motion: reduce) {
-  .deal svg { animation: none; transition: none; }
-  .deal:hover svg, .deal.turning svg { transform: none; }
+.deal:hover { background: var(--world); color: #191003; }
+.deal:active { transform: scale(0.94); }
+.deal:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.deal svg { display: block; width: 40%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .deal svg { transition: transform 0.5s var(--ease); }
+  .deal.turning svg { animation: deal-spin 0.7s var(--ease); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .deal:hover svg { transform: rotate(60deg); } }
+@keyframes deal-spin { to { transform: rotate(420deg); } }
+
+.sand-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+[data-world="patronage"] footer { border-top: 0; }
+[data-world="patronage"] footer .social-link { font-size: 0.95rem; padding: 0.7rem 1.3rem; }
+
+@media (max-width: 900px) {
+  /* The medal, the name and the button share a line; the address takes the
+     whole width below, large enough to check by eye, so it may take two lines. */
+  .coin { grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 0 0.75rem; min-height: 0; padding: 0.4rem 1.1rem 1.25rem 0.4rem; border-radius: 22px; }
+  .medal { width: 6.5rem; }
+  .coin::after { left: 1.8rem; top: 5.9rem; bottom: auto; width: 4rem; height: 0.8rem; }
+  .coin-addr { grid-column: 1 / -1; grid-row: 2; padding-left: 0.7rem; font-size: 1.08rem; line-height: 1.45; }
+  .coin-copy { grid-column: 3; grid-row: 1; min-width: 6.4rem; min-height: 3rem; padding: 0 1rem; }
+}
+@media (max-width: 760px) {
+  /* the planet sits behind the words here, so a local shade holds them clear */
+  [data-world="patronage"] header.page-hero::before {
+    inset: 0;
+    width: auto;
+    height: auto;
+    background: linear-gradient(180deg, rgba(5, 5, 6, 0), rgba(5, 5, 6, 0.74) 22%, rgba(5, 5, 6, 0.74) 80%, rgba(5, 5, 6, 0));
+  }
+  .strip { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  .day { min-height: 22rem; border-radius: 22px; }
+  .day-name { left: 1.4rem; top: 1.3rem; }
+  .day-news { left: 1.4rem; top: 2.9rem; font-size: 2rem; }
+  .day--monday .day-says, .day--friday .day-says { left: 1.4rem; bottom: 9.8rem; font-size: 1.1rem; }
+  .strip-sat { width: 14rem; right: -1rem; }
+  .day--always { align-items: start; min-height: 33rem; background: radial-gradient(ellipse 130% 60% at 60% 78%, rgba(214, 142, 48, 0.4), rgba(112, 66, 18, 0.2) 50%, transparent 80%), #0c0a08; }
+  .day--always .day-says { max-width: none; padding: 3.6rem 1.4rem 0; }
+  .day--always .day-says b { font-size: 2.7rem; }
+  .day--always .strip-sat { top: auto; bottom: -0.5rem; right: -1.5rem; width: 22rem; max-width: none; margin: 0; }
+  .ticker { flex-direction: column; gap: 0.6rem; padding: 1.2rem 1.4rem; }
+  .fortune { grid-template-columns: minmax(0, 1fr); }
+  .deal { grid-column: 1; grid-row: 2; }
+  .blessing { min-height: 4.6em; font-size: 1.75rem; }
 }
