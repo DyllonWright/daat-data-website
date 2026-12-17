@@ -34,11 +34,11 @@ body[data-world="exodus"] section .section-heading h2::after { display: none; }
 body[data-world="exodus"] footer { margin-top: clamp(4rem, 9vw, 8rem); }
 
 /* ─── THE CASSETTE ──────────────────────────────────────────────────────────
-   Decorative, aria-hidden. A path-traced shell leans in front of the planet,
+   The picture stays aria-hidden; a button over it turns the tape. A path-traced shell leans in front of the planet,
    lit from the planet's side. Its window stands open in the picture: the two
    reels turn behind it, flattened onto the cassette's own plane by a
    matrix3d that the render measured. The label's words sit on the same plane
-   as live text. assets/exodus-egg.js leans it toward the pointer, spins the
+   as live text. assets/exodus-tape.js leans it toward the pointer, spins the
    reels when pressed, and rests everything off screen. */
 .ex-tape {
   --k: 0.5;
@@ -82,6 +82,15 @@ body[data-world="exodus"] footer { margin-top: clamp(4rem, 9vw, 8rem); }
 .ex-label-ink { position: absolute; color: #2b1206; font-family: var(--display); line-height: 1; white-space: nowrap; }
 .ex-label-ink.t1 { top: 88px; left: 116px; font-size: 78px; font-stretch: 122%; font-weight: 720; letter-spacing: -0.035em; }
 .ex-label-ink.t2 { top: 88px; right: 120px; font-size: 78px; font-stretch: 122%; font-weight: 720; }
+/* Side B. The tape turns over on its own short axis and the labels trade places
+   while it stands edge on, so one render serves both faces. */
+.ex-tape-flip { width: 100%; height: 100%; transform-origin: 48.3% 54.5%; }
+.ex-label-ink.b1 { top: 98px; left: 116px; font-size: 61px; font-stretch: 112%; font-weight: 720; letter-spacing: -0.035em; }
+.ex-label-ink.b2 { top: 88px; right: 120px; font-size: 78px; font-stretch: 122%; font-weight: 720; }
+.ex-label-ink.b3 { top: 180px; left: 118px; font-size: 41px; font-weight: 600; letter-spacing: -0.005em; }
+.ex-tape:not(.side-b) :is(.b1, .b2, .b3), .ex-tape.side-b :is(.t1, .t2, .t3) { display: none; }
+.ex-turn { position: absolute; inset: 14% 8% 8%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 1rem; }
+.ex-turn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .ex-label-ink.t3 { top: 180px; left: 118px; font-size: 41px; font-weight: 600; letter-spacing: -0.005em; }
 
 @keyframes ex-wind { to { transform: rotate(-360deg); } }

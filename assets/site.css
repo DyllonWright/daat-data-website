@@ -2603,7 +2603,7 @@ body {
    of selection, the callout and the tap highlight; the press-and-hold ones
    also keep the finger from scrolling while it rests. */
 .egg-notso, .egg-hit, .egg-reader, .egg-blame, .egg-crayon, .egg-ufo,
-.egg-ringbtn, .xo-cups, .tt-egg-sat, .nn-egg, .nn-pyr-svg {
+.egg-ringbtn, .tt-egg-sat, .nn-egg, .nn-pyr-svg {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;

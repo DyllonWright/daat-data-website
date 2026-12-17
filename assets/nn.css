@@ -41,7 +41,12 @@
   color: #fff;
 }
 .nn-hero h1 .nb:first-child { font-size: clamp(2.5rem, 8vw, 7.4rem); margin-top: 0; margin-bottom: 0.2em; }
-.nn-hero h1 em.nb { color: var(--gold-bright); margin-bottom: 0; }
+.nn-hero h1 em.nb { margin-bottom: 0; }
+/* the prefix carries the argument, so it takes the light and warms as it doubles */
+.nn-hero h1 .nb { color: rgba(255, 255, 255, 0.93); }
+.nn-hero h1 .pre { font-weight: 780; color: #ffe2a0; text-shadow: 0 0 0.5em rgba(255, 196, 92, 0.28); }
+.nn-hero h1 .pre2 { color: #ffc65c; }
+.nn-hero h1 .pre3 { color: #ff9a4d; text-shadow: 0 0 0.5em rgba(255, 130, 50, 0.32); }
 [data-world="non-nominalism"] header.page-hero .kicker { margin: 0 0 1.4rem; }
 .nn-hero .kicker i { font-style: italic; }
 

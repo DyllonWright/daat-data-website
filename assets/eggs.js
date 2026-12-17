@@ -5,7 +5,7 @@
    it and a page that changes shape loses an egg rather than throwing. Nothing
    announces itself: a cursor, a wobble or a pressable glyph does the telling.
    Every added drawing carries aria-hidden. Eleven Days turns its Saturn
-   into a real button (as Exodus does its earcups, in exodus-egg.js); the
+   into a real button; the
    other eggs answer the pointer only, as ornaments. eggs.css holds the
    motion, and the calm case gets a swap or a fade. No network, no storage. */
 (function () {
