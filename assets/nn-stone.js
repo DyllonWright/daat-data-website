@@ -164,7 +164,8 @@
     gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "high-performance" });
     if (!gl) return false;
     par = gl.getExtension("KHR_parallel_shader_compile"); aniso = gl.getExtension("EXT_texture_filter_anisotropic");
-    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ready = running = false; fig.classList.remove("nn-3d"); canvas.remove(); });
+    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ready = running = false; clearTimeout(stay); stay = setTimeout(undraw, 2500); });
+    canvas.addEventListener("webglcontextrestored", function () { clearTimeout(stay); raise().catch(undraw); });
     return true;
   }
 
@@ -534,6 +535,7 @@
   // ─── the hand: a lamp that follows, a drag that turns ──────────────────
   var dragging = false, clock = [0, 3, 3, 3, 3], awake = [0, 0, 0, 0], opens = [0, 0, 0, 0], waked = -1, px = 0, py = 0, lx = 0, moved = 0, vert_ = false;
   function lampAt(ev) {
+    if (!ready) return;              // a touch before the stone stands would divide by a canvas of no width, and the light would stay NaN (black on phones) until a reload
     var r = canvas.getBoundingClientRect(), x = box[0] + (ev.clientX - r.left) / r.width * box[2], y = box[1] + (ev.clientY - r.top) / r.height * box[3];
     var c = pr(0, 0, 2.95), u = fig.classList.contains("nn-tall") ? UNIT_S : UNIT, dx = (x - c[0]) / u, dz = 2.95 + (c[1] - y) / u;
     var out = Math.max(.9, 4.1 - Math.max(0, dz) * .62) + .75;                              // keep it a hand's breadth off whichever tier it passes
@@ -575,13 +577,37 @@
   fig.addEventListener("pointerleave", function () { lampWant = 0; nodTo = .15; nudge(); });
   new MutationObserver(nudge).observe(fig, { attributes: true, subtree: true, attributeFilter: ["aria-pressed"] });
 
+  /* A phone may take the graphics card back while the tab sleeps. It usually
+     hands it over again on return, and the stone gets built afresh. If not,
+     the drawn pyramid comes back exactly as the page wrote it: the stone had
+     bent every outline to its own perspective. */
+  var stay = 0, asWritten = null, KEEP = { "aria-pressed": 1, "class": 1 };
+  function remember() {
+    asWritten = [svg].concat([].slice.call(svg.querySelectorAll("*"))).map(function (el) {
+      return { el: el, at: [].slice.call(el.attributes).map(function (a) { return [a.name, a.value]; }) };
+    });
+  }
+  function undraw() {
+    ready = running = false; canvas.remove(); fig.classList.remove("nn-3d", "nn-tall");
+    asWritten.forEach(function (o) {
+      [].slice.call(o.el.attributes).forEach(function (a) { if (!KEEP[a.name]) o.el.removeAttribute(a.name); });
+      o.at.forEach(function (a) { if (!KEEP[a[0]]) o.el.setAttribute(a[0], a[1]); });
+    });
+  }
+  function raise() {
+    par = gl.getExtension("KHR_parallel_shader_compile"); aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+    buffers();
+    return Promise.all([compile(), load()]).then(function () { ready = true; wake(); });
+  }
+
   // ─── arrival ───────────────────────────────────────────────────────────
   function start() {
     if (!openGL()) return;           // no WebGL: the drawn pyramid stays
+    remember();
     buffers();
     Promise.all([compile(), load()]).then(function () {
       fig.insertBefore(canvas, svg); fig.classList.add("nn-3d"); frame();
-      slimQ.addEventListener && slimQ.addEventListener("change", function () { frame(); requestAnimationFrame(step); });
+      slimQ.addEventListener && slimQ.addEventListener("change", function () { if (!ready) return; frame(); requestAnimationFrame(step); });
       ready = true; t0 = performance.now(); last = t0;
       new IntersectionObserver(function (es) {
         var on = es[es.length - 1].isIntersecting;
