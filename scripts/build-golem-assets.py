@@ -354,7 +354,9 @@ def main():
     figure = ["master", "halo", "hair", "bangs", "letters", "face_blink", "face_eyes_half", "face_dead"]
     small = ["alef", "brows_base", "brows_dead"]
     for f in figure:
-        crop_scale(a / f"{f}.png", OUT / f"{f}.webp")
+        # the halo came off the master as a horseshoe; tools/build_halo_ring.py in the rig closes it
+        src = a / "halo_ring.png" if f == "halo" and (a / "halo_ring.png").exists() else a / f"{f}.png"
+        crop_scale(src, OUT / f"{f}.webp")
     for f in small:
         Image.open(a / f"{f}.png").save(OUT / f"{f}.webp", "WEBP", lossless=True)
     for name, f in SHARP.items():

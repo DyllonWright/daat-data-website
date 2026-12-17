@@ -28,6 +28,7 @@
 /* ─── THE ROOM ──────────────────────────────────────────────────────────── */
 .room {
   position: relative;
+  color-scheme: only light;
   color: var(--g-ink);
   background: linear-gradient(180deg, #ffffff 0, #edf2fe 60rem, #dfe8ff 55%, #b9ccff 100%);
   overflow: hidden;
@@ -108,7 +109,7 @@
 .g-wake-track i { display: block; height: 100%; border-radius: 999px; background: var(--g-cobalt); transform: scaleX(var(--wake, 0)); transform-origin: 100% 50%; transition: transform .35s ease; }
 
 /* the whole figure answers a tap; the button sits over her, invisible */
-.g-poke { position: absolute; inset: 2% 4% 0; border: 0; background: transparent; cursor: pointer; border-radius: 50% 50% 8px 8px / 40% 40% 8px 8px; -webkit-tap-highlight-color: transparent; }
+.g-poke { position: absolute; inset: 2% 4% 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; border-radius: 50% 50% 8px 8px / 40% 40% 8px 8px; -webkit-tap-highlight-color: transparent; }
 
 /* She speaks at the height of her head, from the side: the plate clears her
    face and her figure, and its tail points at her mouth. */
