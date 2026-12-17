@@ -1,857 +1,382 @@
 /* ACADEMIA — page-scoped rules for academia.html.
    ──────────────────────────────────────────────────────────────────────────
-   Three things live here and nowhere else on the site: a campus photograph
-   behind the hero, a compact row of degrees, and two clipboards that carry
-   the publications and the talks as typed sheets with pencil notes on them.
-   Everything else comes from site.css. */
+   The professional page. It names no data-world, so it carries its own cool
+   accent here: the blue of the sky over the building. The photograph opens at
+   full height the way the planets do elsewhere; the publications and talks
+   then stand as two clipped sets of paper, because a reader scans a reference
+   list best in dark type on a light ground. Little else: the work supplies
+   the interest. Loaded after voice.css. */
 
-@font-face {
-  font-family: "Caveat";
-  src: url("fonts/caveat-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
+.academia {
+  --world: #a9c8ea;
+  --gold: var(--world);
+  --gold-bright: #d3e4f6;
+  --gold-deep: #56708d;
+  --border-soft: rgba(169, 200, 234, 0.18);
+  --max-width: 1120px;
+  --paper: #eef1f5;
+  --paper-ink: #10161f;
+  --paper-dim: #47525f;
+  --paper-link: #1c4f8f;
+  background: #06080b;
 }
+.academia section { border-top: 0; padding: clamp(5rem, 10vw, 8.5rem) 0 0; }
+.academia h2 { font-size: clamp(2.2rem, 4.8vw, 4rem); line-height: 1.02; letter-spacing: -0.04em; }
+.academia h3 { font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.2; }
+.academia p { line-height: 1.65; }
+.academia footer { margin-top: clamp(5rem, 10vw, 8rem); }
 
-/* ─── THE CAMPUS BANNER ─────────────────────────────────────────────────────
-   One photograph behind the hero, faded into the page's near-black on the
-   left so the heading keeps its contrast, and into the page below so no
-   hard edge shows. The credit stays for as long as the picture does. */
+/* ─── THE CAMPUS ────────────────────────────────────────────────────────────
+   One photograph across the whole first screen, under the menu. Night comes
+   up from the lawn, so the name of the page stands on dark ground while the
+   building keeps its daylight. The credit stays as long as the picture does. */
+.academia .masthead { background: none; border-bottom: 0; }
+.academia .masthead .nebula, .academia .wordwrap .halo, .academia .wordwrap .mid { display: none; }
+.academia .sitenav a { color: #eaf0f6; text-shadow: 0 0 10px rgba(4, 8, 14, 0.9), 0 0 3px rgba(4, 8, 14, 0.9); }
+.academia .sitenav a:hover { color: #fff; }
+.academia .sitenav a[aria-current="page"] { color: #0b1420; text-shadow: none; }
+
 header.page-hero.campus {
-  overflow: hidden;
-  padding: 0;
-  background: var(--bg-deep);
+  position: static;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(100vh - 13.2rem - var(--rail-h));
+  min-height: calc(100svh - 13.2rem - var(--rail-h));
+  padding: 14rem 0 0;
+  border: 0;
 }
-
 .campus-shot {
   position: absolute;
-  inset: 0;
-  margin: 0;
-}
-
-.campus-shot img {
+  top: 0; left: 0;
+  z-index: -1;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 58%;
-  filter: saturate(0.9);
-  display: block;
+  height: min(100vh, 47vw);     /* the file runs 1600 pixels wide: no taller than it stays sharp */
+  min-height: 36rem;
+  margin: 0;
+  overflow: hidden;
 }
-
+.campus-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
 .campus-shot::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(6, 5, 4, 0.93) 0%, rgba(6, 5, 4, 0.7) 30%,
-      rgba(6, 5, 4, 0.1) 62%, rgba(6, 5, 4, 0) 100%),
-    linear-gradient(180deg, rgba(6, 5, 4, 0.4) 0%, rgba(6, 5, 4, 0) 22%,
-      rgba(6, 5, 4, 0) 70%, rgba(6, 5, 4, 0.85) 100%);
+    linear-gradient(180deg, rgba(8, 16, 28, 0.82) 0%, rgba(8, 16, 28, 0.4) 20%, rgba(6, 10, 18, 0) 36%),
+    linear-gradient(180deg, rgba(6, 8, 11, 0) 34%, rgba(6, 8, 11, 0.6) 62%, rgba(6, 8, 11, 0.94) 86%, #06080b 100%),
+    linear-gradient(90deg, rgba(6, 8, 11, 0.5), rgba(6, 8, 11, 0) 55%);
+}
+header.page-hero.campus .wrap { width: 100%; }
+header.page-hero.campus .kicker { margin: 0 0 0.4rem; color: #e4edf7; font-size: 1.05rem; font-weight: 550; letter-spacing: 0; text-transform: none; text-shadow: 0 0 14px rgba(4, 8, 14, 0.8); }
+header.page-hero.campus h1 {
+  max-width: none;
+  margin: 0 0 0.16em -0.045em;
+  font-size: clamp(3.6rem, 13.5vw, 12.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-weight: 580;
+  color: #fff;
+}
+header.page-hero.campus .standfirst { max-width: none; color: #fff; font-size: clamp(1.3rem, 2.5vw, 2.1rem); font-weight: 480; line-height: 1.25; letter-spacing: -0.025em; }
+.academia .campus-where { margin: 0.6rem 0 0; color: #cfd9e4; font-size: 1.05rem; }
+.academia .campus-credit { align-self: flex-end; margin: 1.4rem 1.5rem 0.9rem; font-size: 0.82rem; color: #a7b3c0; }
+.campus-credit a { color: inherit; text-underline-offset: 2px; }
+.campus-credit a:hover { color: #fff; }
+
+/* ─── OPENING ───────────────────────────────────────────────────────────── */
+.academia section.opening { padding-top: clamp(4rem, 8vw, 7rem); }
+.academia section.opening .prose { max-width: none; }
+.academia section.opening .prose p { margin: 0; color: #c4ced8; font-size: 1.15rem; }
+.academia section.opening .prose p.lead { color: #fff; font-size: clamp(1.5rem, 2.8vw, 2.35rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; }
+.academia section.opening .pull { max-width: 46rem; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--world); font-size: 1.2rem; line-height: 1.55; color: #dfe6ee; }
+.academia section.opening .pull-by { display: inline-block; margin-top: 0.5rem; font-size: 1rem; color: var(--ink-dim); }
+@media (min-width: 860px) {
+  .academia section.opening .prose { display: grid; grid-template-columns: 1.35fr 1fr; gap: 4.5rem; align-items: start; }
+  .academia section.opening .prose p:last-child { padding-top: 0.35rem; }
 }
 
-header.page-hero.campus .wrap {
-  position: relative;
-  padding-top: clamp(4.5rem, 11vw, 7.5rem);
-  padding-bottom: clamp(3.5rem, 8vw, 5.5rem);
-}
-
-header.page-hero.campus .standfirst { color: var(--ink); }
-
-.campus-where {
-  margin: 1.6rem 0 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold-bright);
-}
-
-.campus-credit {
-  position: absolute;
-  right: 0.9rem;
-  bottom: 0.55rem;
-  margin: 0;
-  font-size: 0.68rem;
-  color: rgba(242, 234, 217, 0.72);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-}
-
-.campus-credit a { color: inherit; }
-.campus-credit a:hover { color: var(--gold-bright); }
-
-/* A phone has no room to set words beside a building, so the photograph
-   stands as a strip on top and the heading follows on plain ground. */
-@media (max-width: 640px) {
-  .campus-shot {
-    position: relative;
-    height: 46vw;
-    min-height: 150px;
-  }
-  .campus-shot::after {
-    background: linear-gradient(180deg, rgba(6, 5, 4, 0.35) 0%, rgba(6, 5, 4, 0) 30%,
-      rgba(6, 5, 4, 0) 55%, rgba(6, 5, 4, 1) 100%);
-  }
-  header.page-hero.campus .wrap {
-    padding-top: 1.25rem;
-    padding-bottom: 2.25rem;
-  }
-  .campus-credit {
-    position: static;
-    padding: 0 1.25rem 0.9rem;
-    text-align: left;
-    color: var(--ink-faint);
-    text-shadow: none;
-  }
-}
-
-/* The note and the quote open the page, so they sit closer to the hero
-   than a full section would. */
-section.opening { padding: 3rem 0 3.25rem; }
-section.opening .pull { margin-bottom: 0; }
-
-/* ─── DEGREES ───────────────────────────────────────────────────────────── */
-section.degrees-row { padding: 2.25rem 0; }
-
-.degrees {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1px;
-  margin: 0;
-  background: var(--border-soft);
-  border: 1px solid var(--border-soft);
-}
-
-/* Title on top, date on the bottom edge, everything else between. Each cell
-   stacks as a column so the three dates share one baseline however many
-   lines sit above them. */
+/* ─── DEGREES ───────────────────────────────────────────────────────────────
+   A ledger: one line each, the degree large, the date at the far edge. */
+.academia section.degrees-row { padding-top: clamp(4rem, 7vw, 6rem); }
+.degrees { margin: 0; border-bottom: 1px solid var(--hair); }
 .degrees div {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-panel);
-  padding: 0.85rem 1.1rem 0.9rem;
+  display: grid;
+  grid-template-columns: minmax(9rem, 18rem) 1fr auto;
+  grid-auto-rows: min-content;
+  column-gap: 2rem;
+  align-items: baseline;
+  padding: 1.6rem 0 1.7rem;
+  border-top: 1px solid var(--hair);
+}
+.degrees dt { grid-column: 1; grid-row: 1 / span 3; align-self: center; font-family: var(--display); font-stretch: 118%; font-weight: 560; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1; letter-spacing: -0.045em; color: #dce5ee; }
+.degrees div:first-child dt { font-size: clamp(3.2rem, 8.4vw, 6.6rem); color: #fff; }
+.degrees dd { grid-column: 2; margin: 0; font-size: 1.2rem; font-weight: 560; color: #fff; }
+.degrees dd.sub { font-size: 1rem; font-weight: 400; color: var(--ink-dim); }
+.degrees dd.when { grid-column: 3; grid-row: 1 / span 3; align-self: center; font-size: 1.05rem; font-weight: 500; color: var(--gold-bright); text-align: right; }
+@media (max-width: 640px) {
+  .degrees div { grid-template-columns: 1fr; }
+  .degrees dt, .degrees dd, .degrees dd.when { grid-column: 1; grid-row: auto; text-align: left; align-self: start; }
+  .degrees dt { margin-bottom: 0.6rem; }
+  .degrees dd.when { margin-top: 0.4rem; }
 }
 
-.degrees dt {
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  line-height: 1.1;
-  color: var(--gold-bright);
-}
-
-.degrees dd {
-  margin: 0.3rem 0 0;
-  font-size: 0.84rem;
-  line-height: 1.35;
-  color: var(--ink);
-}
-
-.degrees dd.sub {
-  margin-top: 0.12rem;
-  font-size: 0.78rem;
-  color: var(--ink-dim);
-}
-
-.degrees dd.when {
-  margin-top: auto;
-  padding-top: 0.6rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-/* ─── THE CLIPBOARDS ────────────────────────────────────────────────────────
-   The page breaks the dark theme here on purpose, the way the calendar tool
-   does with its Windows 98 window: the papers arrive as paper. A grey board,
-   a steel clip, a typed sheet set the way an IEEE reference list sets, and
-   pencil in the margins. Every colour below reads as literal paper, board or
-   graphite rather than as a site token, and nothing here carries gold.
-
-   The sheet leans half a degree and a second sheet shows behind it. On a
-   phone both straighten, because a lean costs width a phone lacks. */
-.clipboard {
-  position: relative;
-  max-width: 820px;
-  margin: 1.5rem auto 0;
-  padding: 3.4rem 1.5rem 1.7rem;
-  border-radius: 10px;
-  background:
-    repeating-linear-gradient(93deg, rgba(255, 255, 255, 0.022) 0 2px, transparent 2px 7px),
-    linear-gradient(160deg, #3c3c3c 0%, #2a2a2a 55%, #1f1f1f 100%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 18px 40px rgba(0, 0, 0, 0.6);
-}
-
-/* the sheet underneath, showing at two edges */
-.clipboard::before {
-  content: "";
-  position: absolute;
-  inset: 3.1rem 1.2rem 1.5rem 1.7rem;
-  background: #d9d7d0;
-  transform: rotate(0.9deg);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-}
-
+/* ─── THE SHEETS ────────────────────────────────────────────────────────── */
+.academia section.papers + section.papers { padding-top: clamp(5rem, 8vw, 6.5rem); }
+.clipboard { position: relative; }
+/* A steel clip, rendered in Blender, holds each set of sheets at the head. */
 .clipboard .clip {
   position: absolute;
+  top: -3.1rem;
+  left: 50%;
   z-index: 2;
-  top: -0.9rem;
-  left: 50%;
-  width: 9.5rem;
-  height: 3.3rem;
-  margin-left: -4.75rem;
-  border-radius: 9px 9px 5px 5px;
-  background: linear-gradient(180deg, #f1f1f1 0%, #b4b4b4 38%, #8b8b8b 60%, #c9c9c9 100%);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  width: 13.5rem;
+  aspect-ratio: 1000 / 460;
+  margin-left: -6.75rem;
+  background: url("props/academia-clip.webp") 50% 50% / 100% auto no-repeat;
+  filter: drop-shadow(3px 7px 5px rgba(8, 14, 24, 0.5));
 }
-
-.clipboard .clip::before {
+/* the next sheet of the pile shows at the edges */
+.clipboard::before, .clipboard::after {
   content: "";
   position: absolute;
-  top: 0.5rem;
-  left: 50%;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-left: -0.55rem;
-  border-radius: 50%;
-  background: #262626;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  inset: 0;
+  border-radius: 3px;
+  background: #cdd2d8 url("props/academia-paper.webp") 0 0 / 320px;
+  transform-origin: 50% 0;
+  transform: rotate(0.35deg) translateY(5px);
+  box-shadow: 0 30px 60px -20px #000;
 }
-
-.clipboard .clip::after {
-  content: "";
-  position: absolute;
-  left: 0.6rem;
-  right: 0.6rem;
-  bottom: 0.45rem;
-  height: 2px;
-  background: rgba(0, 0, 0, 0.28);
-}
-
+.clipboard::after { z-index: -1; background-color: #b3b9c1; filter: brightness(0.82); transform: rotate(-0.3deg) translateY(9px); }
 .sheet {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(1.4rem, 4vw, 3.5rem) clamp(1.15rem, 4.5vw, 4rem) clamp(1.6rem, 3vw, 2.5rem);
   z-index: 1;
-  padding: 2.6rem 2.8rem 2.4rem;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0, transparent 2.2rem),
-    #f3f1ea;
-  color: #1c1c1c;
-  font-family: "Times New Roman", Times, "Liberation Serif", Georgia, serif;
-  font-size: 1.02rem;
-  line-height: 1.5;
-  transform: rotate(-0.5deg);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  background: radial-gradient(120% 60rem at 12% 0, rgba(255, 255, 255, 0.45), transparent 60%), var(--paper) url("props/academia-paper.webp") 0 0 / 320px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 5px rgba(4, 10, 20, 0.4);
+  color: var(--paper-ink);
 }
+.clipboard { margin-inline: calc(var(--bleed, 0px) * -1); }
+@media (min-width: 1240px) { .clipboard { --bleed: 4rem; } }
+.sheet .running { display: flex; justify-content: space-between; gap: 1rem; margin: 0; color: var(--paper-dim); font-size: 0.95rem; }
+.academia .sheet h2 { margin: clamp(2rem, 5vw, 4rem) 0 0; color: var(--paper-ink); font-size: clamp(2.6rem, 7.2vw, 6.2rem); line-height: 0.95; letter-spacing: -0.055em; margin-left: -0.04em; }
+.sheet .byline { margin: 1.4rem 0 0; font-size: 1.15rem; font-weight: 600; }
+.sheet .byline i { display: block; font-style: normal; font-weight: 400; font-size: 1.05rem; color: var(--paper-dim); }
+.academia .sheet h3 { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding-bottom: 1rem; border-bottom: 2px solid var(--paper-ink); color: var(--paper-ink); font-size: clamp(1.15rem, 1.7vw, 1.4rem); }
+.sheet a { color: var(--paper-link); text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+.sheet a:hover { text-decoration-thickness: 2px; }
+.sheet :focus-visible { outline-color: var(--paper-link); }
 
-.sheet .running {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0 0 1.6rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid #8c8c8c;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #5e5e5e;
-}
-
-.sheet h2 {
-  margin: 0;
-  font-family: inherit;
-  font-size: clamp(1.5rem, 4vw, 1.95rem);
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  color: #111;
-}
-
-.sheet .byline {
-  margin: 0.5rem 0 0;
-  text-align: center;
-  font-size: 0.95rem;
-  color: #333;
-}
-
-.sheet .byline i { display: block; font-size: 0.86rem; color: #555; }
-
-.sheet h3 {
-  margin: 1.9rem 0 0.7rem;
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-align: center;
-  color: #222;
-}
-
-/* An IEEE reference list: bracketed numbers hanging in the margin. */
-.refs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: ref;
-}
-
+/* An IEEE reference list, set to scan: title first in weight, then who and
+   where, with the bracketed number hanging in its own column. */
+.refs { list-style: none; margin: 0; padding: 0; counter-reset: ref; }
 .refs > li {
-  position: relative;
   counter-increment: ref;
-  margin: 0 0 0.95rem;
-  padding-left: 2.4rem;
-  text-align: left;
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding: 1.75rem 0 1.85rem;
+  border-bottom: 1px solid rgba(16, 22, 31, 0.15);
 }
+.refs > li:last-child { border-bottom: 0; }
+.refs > li::before { content: "[" counter(ref) "]"; grid-column: 1; grid-row: 1; font-size: 1.15rem; font-weight: 560; line-height: 1.6; color: var(--paper-dim); font-variant-numeric: tabular-nums; }
+.refs > li > * { grid-column: 2; }
+.ref-by { font-size: 1.05rem; line-height: 1.75; color: var(--paper-dim); }
+.ref-t { max-width: 46rem; font-size: clamp(1.18rem, 1.9vw, 1.5rem); font-weight: 600; line-height: 1.28; letter-spacing: -0.022em; text-wrap: pretty; }
+.ref-t a { color: var(--paper-ink); text-decoration-color: color-mix(in srgb, var(--paper-link) 60%, transparent); }
+.ref-t a:hover { color: var(--paper-link); }
+.ref-at { max-width: 46rem; margin-top: 0.55rem; font-size: 1.05rem; line-height: 1.55; color: var(--paper-dim); }
+.ref-at.ref-t { margin-top: 0; font-size: clamp(1.18rem, 1.9vw, 1.5rem); line-height: 1.28; color: var(--paper-ink); }
+.ref-at i { color: var(--paper-ink); }
 
-.refs > li::before {
-  content: "[" counter(ref) "]";
-  position: absolute;
-  left: 0;
-  top: 0;
-  color: #333;
-}
-
-.sheet a {
-  color: #111;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.16em;
-}
-
-.sheet a:hover { background: #111; color: #f3f1ea; text-decoration: none; }
-
-/* ── pencil ──────────────────────────────────────────────────────────────
-   Graphite, never ink: #4b4b4b at a slight tilt. Each note carries its own
-   lean so no two sit at the same angle. */
+/* Notes in the margin: a placing wears a solid badge, a remark a light one. */
 .hand {
   display: inline-block;
-  font-family: "Caveat", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
-  font-size: 1.32em;
-  font-weight: 500;
-  line-height: 1;
-  color: #4b4b4b;
-  transform: rotate(var(--lean, -3deg));
-  transform-origin: left center;
-  margin-left: 0.45rem;
-  white-space: nowrap;
+  justify-self: start;
+  width: fit-content;
+  margin-top: 0.9rem;
+  padding: 0.3rem 0.85rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(28, 79, 143, 0.11);
+  color: #1b406f;
+  font-family: var(--text);
+  font-size: 0.97rem;
+  font-weight: 560;
+  line-height: 1.4;
+}
+.hand.ring { background: #143a69; color: #fff; }
+.sheet a.hand.jump { border: 1px solid rgba(28, 79, 143, 0.4); background: none; color: var(--paper-link); text-decoration: none; transition: background-color 0.2s; }
+.sheet a.hand.jump:hover { background: rgba(28, 79, 143, 0.12); }
+.sheet .byline a.hand.jump { display: block; }
+.sheet .scrawl { justify-self: end; max-width: 30rem; margin: 1.2rem 0 0; padding: 0; background: none; color: var(--paper-dim); font-size: 1.05rem; font-weight: 500; text-align: right; }
+.sheet .folio { margin: 1.5rem 0 0; text-align: center; font-size: 0.95rem; color: var(--paper-dim); }
+
+/* academia.js adds .ink, then .written as each entry comes into view. */
+.ink .sheet .hand { opacity: 0; transform: translateX(-10px); transition: opacity 0.5s ease 0.15s, transform 0.6s var(--ease) 0.15s, background-color 0.2s; }
+.ink .sheet .hand.written { opacity: 1; transform: none; }
+
+/* The field photograph shares the head of the first sheet. */
+.snap { margin: 2rem 0 0; }
+.snap img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.snap figcaption { margin-top: 0.75rem; font-size: 0.92rem; line-height: 1.5; color: var(--paper-dim); }
+.snap figcaption .hand { display: block; margin: 0 0 0.15rem; padding: 0; background: none; font-size: 1.08rem; color: var(--paper-ink); }
+@media (min-width: 860px) {
+  .sheet:has(.snap) { grid-template-columns: minmax(0, 1fr) 25rem; grid-template-rows: auto auto 1fr; column-gap: 3rem; }
+  .sheet:has(.snap) > * { grid-column: 1 / -1; }
+  .sheet:has(.snap) > h2, .sheet:has(.snap) > .byline { grid-column: 1; }
+  .sheet:has(.snap) > .snap { grid-column: 2; grid-row: 2 / span 2; margin-top: clamp(2rem, 5vw, 4rem); }
+  .academia .sheet:has(.snap) h2 { font-size: clamp(2.6rem, 6vw, 5.4rem); }
 }
 
-/* a placing, circled the way a hand circles: closed, and not quite round */
-.hand.ring {
-  padding: 0.12em 0.55em 0.2em;
-  border: 1.6px solid #5a5a5a;
-  border-radius: 52% 46% 55% 44% / 58% 48% 54% 46%;
+/* A cover beside its talk: press it and the full one opens. */
+.cover-print { position: relative; padding: 0; border: 0; border-radius: 8px; background: none; cursor: zoom-in; justify-self: start; margin: 0.4rem 0 1rem; }
+.cover-print img { display: block; width: 12.5rem; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px rgba(16, 22, 31, 0.14), 0 10px 22px -8px rgba(16, 22, 31, 0.4); transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+.cover-print.tall img { width: 8.5rem; }
+.cover-print .paperclip { display: none; }
+@media (hover: hover) and (pointer: fine) { .cover-print:hover img { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(16, 22, 31, 0.14), 0 20px 34px -10px rgba(16, 22, 31, 0.45); } }
+.cover-print:active img { transform: scale(0.98); }
+@media (min-width: 860px) {
+  .refs > li.has-cover { grid-template-columns: 4.25rem minmax(0, 1fr) 13rem; grid-auto-rows: min-content; }
+  .refs > li.has-cover > .cover-print { grid-column: 3; grid-row: 1 / span 4; justify-self: end; margin: 0.2rem 0 0; }
+  .refs > li.has-cover > .ref-t { grid-row: 1; }
+  .refs > li.has-cover > .ref-at { grid-row: 2; }
+  .refs > li.has-cover > .hand { grid-row: 3; }
 }
-
-.sheet .scrawl {
-  display: block;
-  margin: 1.5rem 0 0;
-  text-align: right;
-  font-size: 1.45em;
-  --lean: -2deg;
-  transform-origin: right center;
-  white-space: normal;
-}
-
-/* a pencil rule under the sheet's title, drawn by hand in one pass */
-.sheet h2::after {
-  content: "";
-  display: block;
-  width: 9.5rem;
-  height: 10px;
-  margin: 0.25rem auto 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 10'%3E%3Cpath d='M3 6 C 30 2, 52 8, 80 5 S 130 3, 158 6 S 180 4, 187 5' fill='none' stroke='%234b4b4b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-}
-
-/* ── the taped photograph ───────────────────────────────────────────────
-   A colour print on a grey page, the one thing on the sheet that came out
-   of a camera. Two strips of tape hold it, and it leans the other way from
-   the sheet. */
-.snap {
-  position: relative;
-  float: right;
-  width: 13.5rem;
-  margin: 1.4rem -0.7rem 0.9rem 1.7rem;
-  padding: 0.5rem 0.5rem 0.55rem;
-  background: #fbfaf6;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
-  transform: rotate(2.2deg);
-}
-
-.snap img { display: block; width: 100%; height: auto; }
-
-.snap figcaption {
-  margin-top: 0.35rem;
-  font-size: 0.68rem;
-  line-height: 1.3;
-  color: #555;
-  text-align: left;
-}
-
-.snap figcaption .hand {
-  display: block;
-  margin: 0 0 0.15rem;
-  font-size: 1.75em;
-  --lean: -1.5deg;
-}
-
-.snap::before,
-.snap::after {
-  content: "";
-  position: absolute;
-  top: -0.55rem;
-  width: 3.3rem;
-  height: 1.15rem;
-  background: rgba(214, 212, 204, 0.74);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-}
-
-.snap::before { left: -1rem; transform: rotate(-38deg); }
-.snap::after { right: -1rem; transform: rotate(36deg); }
-
-.sheet::after { content: ""; display: block; clear: both; }
-
 @media (max-width: 640px) {
-  .clipboard { padding: 2.9rem 0.6rem 0.9rem; border-radius: 8px; }
-  .clipboard::before { inset: 2.7rem 0.4rem 0.75rem 0.75rem; transform: rotate(0.5deg); }
-  .sheet { padding: 1.9rem 1.15rem 1.6rem; transform: none; font-size: 0.98rem; }
-  .refs > li { padding-left: 2.1rem; }
-  .hand { white-space: normal; }
-  .snap { float: none; width: 70%; margin: 1.5rem auto 0.4rem; }
+  .clipboard { margin-inline: -0.75rem; }
+  .refs > li { grid-template-columns: minmax(0, 1fr); }
+  .refs > li > *, .refs > li::before { grid-column: 1; }
+  .refs > li::before { grid-row: auto; font-size: 1.05rem; }
+  .sheet .scrawl { text-align: left; justify-self: start; }
 }
 
-/* ─── THREE THINGS THAT MAKE THE PAPER FEEL HANDLED ─────────────────────────
-   Added 2026-11-11 after an outside read of the page.
-
-   GRAIN. A flat fill reads as a screen. One tile of fractal noise, drawn by
-   an SVG filter inside a data URI, lays tooth over the sheet; it costs no
-   request and no image file.
-
-   THE SECOND SHEET LEANS THE OTHER WAY, so the two boards never look
-   stamped from one mould.
-
-   THE PENCIL WRITES IN. assets/academia.js adds .ink to <html> and .written
-   to each note as its sheet scrolls into view; the wipe runs left to right.
-   Without the script neither class appears and the notes simply stand there.
-
-   THE PRINT LIFTS under a pointer, straightening as it comes up, the way a
-   taped photograph does when a finger slides beneath it. */
-.sheet {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .3 0 0 0 -.11'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0, transparent 2.2rem),
-    #f3f1ea;
-}
-
-.sheet.alt { transform: rotate(0.45deg); }
-
-.ink .sheet .hand {
-  clip-path: inset(-30% 100% -30% -6%);
-  transition: clip-path 0.95s cubic-bezier(0.3, 0.55, 0.35, 1) 0.2s;
-}
-
-.ink .sheet .hand.written { clip-path: inset(-30% -6% -30% -6%); }
-
-.snap {
-  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.35s ease;
-}
-
-.snap:hover {
-  transform: rotate(0.5deg) translateY(-5px) scale(1.04);
-  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.42);
-}
-
-@media (max-width: 640px) {
-  .sheet.alt { transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .snap { transition: none; }
-}
-
-/* ─── A SHEET STANDS LETTER-SIZED ───────────────────────────────────────────
-   The publications sheet ran short beside the talks sheet and read as a
-   torn-off slip. Both now hold US Letter proportions, 8.5 by 11, as a floor:
-   a sheet with more to say than a page holds still grows. A folio sits at
-   the foot of each, the way a typed page carries its number. */
-.sheet {
-  aspect-ratio: 17 / 22;
-  padding-bottom: 4.2rem;
-}
-
-.sheet .folio {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 1.5rem;
-  margin: 0;
-  text-align: center;
-  font-size: 0.9rem;
-  color: #555;
-}
-
-/* The wipe has to clear the ring's border as well as the words. */
-.ink .sheet .hand { clip-path: inset(-40% 100% -40% -10%); }
-.ink .sheet .hand.written { clip-path: inset(-40% -10% -40% -10%); }
-
-@media (max-width: 640px) {
-  .sheet { padding-bottom: 3.4rem; }
-  .sheet .folio { bottom: 1.1rem; }
-}
-
-/* ─── THE PRINTS ────────────────────────────────────────────────────────────
-   A stack of photographs from the conferences and the lab, one on show at a
-   time, with an arrow either side. The same paper-and-pencil vocabulary as
-   the clipboards: each picture sits in a white print border with a pencil
-   line under it.
-
-   THE TRACK SCROLLS ON ITS OWN. It is a scroll-snap row, so a finger swipes
-   it, a trackpad pans it and arrow keys step it with no script at all.
-   assets/academia.js only adds the two buttons and the count, which arrive
-   hidden in the markup and stay hidden without it.
-
-   The row stands as tall as its tallest print and centres the rest, so the
-   page below never jumps as portrait and landscape prints change places. */
-.prints {
-  position: relative;
-  max-width: 820px;
-  margin: 0 auto;
-}
-
-.prints-track {
-  display: flex;
-  margin: 0;
-  padding: 0.75rem 0 0.5rem;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.prints-track::-webkit-scrollbar { display: none; }
-.prints-track:focus-visible { outline: 1px solid var(--gold); outline-offset: 6px; }
-
-.prints-track > li {
-  flex: 0 0 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-}
-
-.print {
-  margin: 0;
-  padding: 0.7rem 0.7rem 0.8rem;
-  background: #fbfaf6;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  max-width: min(100% - 5.5rem, 640px);
-}
-
-/* no two prints lie at the same angle */
-.prints-track > li:nth-child(3n + 1) .print { transform: rotate(-0.7deg); }
-.prints-track > li:nth-child(3n + 2) .print { transform: rotate(0.6deg); }
-.prints-track > li:nth-child(3n) .print { transform: rotate(-0.25deg); }
-
-.print img {
-  display: block;
-  /* --ar carries each photograph's own width over height, set inline. The
-     width comes from the stage height times that ratio, so a print holds
-     its shape before its file arrives; a lazy image with no size of its own
-     otherwise collapses to nothing and its caption wraps a letter a line. */
-  width: calc(min(58vh, 440px) * var(--ar, 1.5));
-  max-width: 100%;
-  height: auto;
-  aspect-ratio: var(--ar, 1.5);
-  margin: 0 auto;
-  background: #e9e7e0;
-}
-
-/* The caption never widens the print: it takes the photograph's width and
-   wraps inside it. */
-.print figcaption {
-  width: 0;
-  min-width: 100%;
-  margin-top: 0.55rem;
-  text-align: left;
-}
-
-.print .hand {
-  display: block;
-  margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.1;
-  white-space: normal;
-  --lean: -1deg;
-}
-
-.print .where {
-  display: block;
-  margin-top: 0.3rem;
-  font-family: "Times New Roman", Times, Georgia, serif;
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  color: #555;
-}
-
-.prints-nav {
-  position: absolute;
-  top: 46%;
-  z-index: 2;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-top: -1.375rem;
-  padding: 0 0 0.2rem;
-  border: 1px solid var(--border-soft);
-  border-radius: 50%;
-  background: rgba(13, 11, 8, 0.82);
-  color: var(--gold-bright);
-  font-family: var(--serif);
-  font-size: 1.9rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
-}
-
-.prints-nav.prev { left: 0; }
-.prints-nav.next { right: 0; }
-.prints-nav:hover { border-color: var(--gold); color: var(--ink); }
-.prints-nav:disabled { opacity: 0.28; cursor: default; }
-
-.prints-count {
-  margin: 0.6rem 0 0;
-  text-align: center;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  color: var(--ink-faint);
-}
-
-@media (max-width: 640px) {
-  .print { max-width: calc(100% - 1.5rem); padding: 0.5rem 0.5rem 0.6rem; }
-  .print img { width: calc(min(52vh, 340px) * var(--ar, 1.5)); }
-  .print .hand { font-size: 1.3rem; }
-  /* the arrows drop under the print, where a thumb reaches them: the row
-     first at full width, then arrow, count, arrow on one line */
-  .prints { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.1rem; }
-  .prints-track { order: 0; flex: 0 0 100%; }
-  .prints-nav { position: static; margin: 0.4rem 0 0; }
-  .prints-nav.prev { order: 1; }
-  .prints-count { order: 2; margin: 0.4rem 0 0; }
-  .prints-nav.next { order: 3; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .prints-track { scroll-behavior: smooth; }
-}
-
-/* ─── THE TABS OVER THE PRINTS ──────────────────────────────────────────────
-   Three stacks of prints, one per place: the lab and the two conferences.
-   Mixed into one row they made no sense, a hotel roof in Pittsburgh next to
-   a cactus in Tempe.
-
-   WITHOUT THE SCRIPT ALL THREE STAND IN ORDER, each under its own title.
-   assets/academia.js builds the tab row from the panels' data-tab names,
-   adds .tabbed to the wrapper, and from then on one panel shows at a time
-   and the titles hide, because the lit tab already says where. */
-.rolls { max-width: 820px; margin: 0 auto; }
-
-.roll + .roll { margin-top: 3rem; }
-
-.roll-title {
-  margin: 0 0 0.25rem;
-  font-family: var(--sans, inherit);
-  font-size: 0.72rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--gold);
-}
-
-.rolls-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin: 0 0 0.75rem;
-}
-
-.rolls-tabs button {
-  padding: 0.5rem 1.3rem 0.55rem;
-  border: 0;
-  border-left: 1px solid var(--border-soft);
-  border-bottom: 1px solid transparent;
-  background: none;
-  color: var(--ink-faint);
-  font: inherit;
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.rolls-tabs button:first-child { border-left: 0; }
-.rolls-tabs button:hover { color: var(--ink); }
-.rolls-tabs button[aria-selected="true"] { color: var(--gold-bright); border-bottom-color: var(--gold); }
-.rolls-tabs button:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
-.rolls-tabs .n { margin-right: 0.55em; color: var(--gold); }
-
+/* ─── THE PHOTOGRAPHS ───────────────────────────────────────────────────────
+   One picture at a time at full size. The track scrolls and snaps without
+   any script; academia.js adds the tabs, the arrows and the count. */
+.academia .section-heading { margin-bottom: 2.25rem; }
+.academia .section-heading h2 { margin: 0; max-width: 18ch; font-size: clamp(2.2rem, 4.8vw, 4rem); text-wrap: balance; }
+.academia .section-heading h2::after { display: none; }
+.rolls-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; width: fit-content; max-width: 100%; margin: 0 0 1.75rem; padding: 0.35rem; border: 1px solid var(--hair); border-radius: 1.9rem; background: var(--glass); }
+.rolls-tabs button { min-height: 44px; padding: 0.4rem 1.35rem; border: 0; border-radius: 999px; background: none; color: var(--ink-dim); font: 560 1rem/1.3 var(--text); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.rolls-tabs button:hover { color: #fff; }
+.rolls-tabs button[aria-selected="true"] { background: var(--world); color: #0b1420; }
+.roll + .roll { margin-top: 4rem; }
+.roll-title { margin: 0 0 1rem; }
 .rolls.tabbed .roll + .roll { margin-top: 0; }
 .rolls.tabbed .roll-title { display: none; }
 .rolls.tabbed .roll[hidden] { display: none; }
 
-/* every stack takes the same height, so the page below holds still when a
-   tab changes; the tallest print sets it */
-.rolls.tabbed .prints-track { min-height: calc(min(58vh, 440px) + 6.5rem); }
-
-@media (max-width: 640px) {
-  .rolls-tabs button { padding: 0.45rem 0.7rem 0.5rem; font-size: 0.66rem; letter-spacing: 0.12em; }
-  .rolls.tabbed .prints-track { min-height: calc(min(52vh, 340px) + 6rem); }
-}
-
-/* ─── PENCIL THAT POINTS ────────────────────────────────────────────────────
-   A pencil note that also works as a link: "see the conference" beside a
-   paper, "see the lab" under the byline. Each jumps down the page to the
-   prints and opens the matching tab. Graphite like the other notes, with a
-   pencil underline so it reads as something to press. */
-.sheet a.hand.jump {
-  color: #3d3d3d;
-  text-decoration: underline;
-  text-decoration-style: wavy;
-  text-decoration-thickness: 1px;
-  text-decoration-color: #8a8a8a;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.sheet a.hand.jump:hover {
-  background: none;
-  color: #000;
-  text-decoration-color: #000;
-}
-
-.sheet .byline a.hand.jump {
+.prints { position: relative; --stage: min(68vh, 660px); }
+.prints-track { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 18px; }
+.prints-track::-webkit-scrollbar { display: none; }
+.prints-track > li { flex: 0 0 100%; display: flex; justify-content: center; align-items: flex-start; scroll-snap-align: center; scroll-snap-stop: always; }
+.print { margin: 0; max-width: 100%; }
+.print img {
+  /* --ar carries each photograph's own width over height, set inline, so a
+     lazy picture holds its shape before its file arrives. */
   display: block;
-  width: max-content;
-  margin: 0.45rem auto 0;
-  transform-origin: center;
-}
-
-/* ── clipped prints ──────────────────────────────────────────────────────
-   A small print of a talk's title slide or poster, paper-clipped to the
-   margin of its reference. Clicking opens the cover full size in a
-   <dialog>. Covers only; full decks stay on request. */
-.refs > li.has-cover { display: flow-root; }
-
-.cover-print {
-  float: right;
-  position: relative;
-  width: 6.2rem;
-  margin: 0.35rem 0 0.4rem 1.1rem;
-  padding: 4px 4px 5px;
-  border: 0;
-  background: #fbfaf6;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 9px rgba(0, 0, 0, 0.22);
-  transform: rotate(var(--lean, 2deg));
-  cursor: zoom-in;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-/* posters stand portrait: narrower, so a print stays near a slide's height */
-.cover-print.tall { width: 4.3rem; }
-
-.cover-print img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: saturate(0.92);
-}
-
-.cover-print:hover,
-.cover-print:focus-visible {
-  transform: rotate(0deg) scale(1.06);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.28);
-}
-
-.cover-print:focus-visible { outline: 2px solid #4b4b4b; outline-offset: 3px; }
-
-/* a steel paperclip over the top edge: two nested rounded loops */
-.cover-print .paperclip {
-  position: absolute;
-  z-index: 1;
-  top: -0.85rem;
-  left: 0.9rem;
-  width: 0.62rem;
-  height: 2.1rem;
-  border: 2px solid #8d8d8d;
-  border-bottom-color: #a9a9a9;
-  border-radius: 0.4rem;
-  transform: rotate(-8deg);
-  box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.25);
-}
-
-.cover-print .paperclip::before {
-  content: "";
-  position: absolute;
-  top: 0.32rem;
-  left: 0.08rem;
-  width: 0.22rem;
-  height: 1.25rem;
-  border: 2px solid #9c9c9c;
-  border-top: 0;
-  border-radius: 0 0 0.3rem 0.3rem;
-}
-
-@media (max-width: 640px) {
-  .cover-print { width: 4.6rem; margin-left: 0.8rem; }
-  .cover-print.tall { width: 3.4rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cover-print { transition: none; }
-}
-
-/* the print, enlarged */
-.cover-view {
-  max-width: min(92vw, 1100px);
-  max-height: 92vh;
-  padding: 0.9rem 0.9rem 0.6rem;
-  border: 0;
-  background: #fbfaf6;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
-  overflow: auto;
-}
-
-.cover-view::backdrop { background: rgba(15, 15, 15, 0.78); }
-
-.cover-view img {
-  display: block;
+  width: calc(var(--stage) * var(--ar, 1.5));
   max-width: 100%;
-  max-height: calc(92vh - 5rem);
-  width: auto;
   height: auto;
-  margin: 0 auto;
+  aspect-ratio: var(--ar, 1.5);
+  border-radius: 14px;
+  background: #12161c;
 }
-
-.cover-view .cover-caption {
-  display: block;
-  margin: 0.55rem 0 0;
-  text-align: center;
-  white-space: normal;
-  transform: none;
-}
-
-.cover-view form { position: absolute; top: 0.25rem; right: 0.35rem; margin: 0; }
-
-.cover-close {
-  width: 2.2rem;
-  height: 2.2rem;
-  border: 0;
+.print figcaption { width: 0; min-width: 100%; margin-top: 0.9rem; text-align: center; }
+.print .hand { margin: 0; padding: 0; background: none; font-size: 1.1rem; font-weight: 500; color: #e6ecf3; white-space: normal; }
+.prints-nav {
+  position: absolute;
+  top: calc(var(--stage) / 2);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 56px; height: 56px;
+  margin-top: -28px;
+  padding: 0 0 0.25rem;
+  border: 1px solid var(--hair-lit);
   border-radius: 50%;
-  background: rgba(30, 30, 30, 0.75);
-  color: #f3f1ea;
-  font-size: 1.4rem;
-  line-height: 1;
+  background: rgba(10, 14, 20, 0.86);
+  color: #fff;
+  font: 400 2rem/1 var(--text);
   cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s var(--ease);
+}
+.prints-nav[hidden] { display: none; }
+.prints-nav.prev { left: 0; }
+.prints-nav.next { right: 0; }
+.prints-nav:hover:not(:disabled) { background: var(--world); color: #0b1420; }
+.prints-nav:active:not(:disabled) { transform: scale(0.95); }
+.prints-nav:disabled { opacity: 0.3; cursor: default; }
+.academia .prints-count { margin: 0.35rem 0 0; text-align: center; font-size: 0.97rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .prints-track { scroll-behavior: smooth; } }
+@media (max-width: 760px) {
+  .prints { --stage: min(62vh, 470px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.2rem; }
+  .prints-track { order: 0; flex: 0 0 100%; align-items: center; }
+  .prints-nav { position: static; width: 52px; height: 52px; margin: 1rem 0 0; }
+  .prints-nav.prev { order: 1; }
+  .academia .prints-count { order: 2; margin: 1rem 0 0; min-width: 4.5rem; }
+  .prints-nav.next { order: 3; }
 }
 
-.cover-close:hover,
-.cover-close:focus-visible { background: #111; }
+/* ─── WRITE TO ME ───────────────────────────────────────────────────────── */
+.academia .panel-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.academia .panel { padding: 2rem 0 0.5rem; border: 0; border-top: 1px solid var(--hair-lit); background: none; }
+.academia .panel h3 { margin: 0 0 0.8rem; color: #fff; }
+.academia .panel p { margin: 0 0 1.2rem; max-width: 33rem; font-size: 1.1rem; color: #c4ced8; }
+@media (min-width: 860px) { .academia .panel-grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+.academia .address { font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 560; letter-spacing: -0.02em; color: var(--gold-bright); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; text-decoration-color: color-mix(in srgb, var(--world) 55%, transparent); }
+.academia .address:hover { color: #fff; text-decoration-color: #fff; }
+
+.last-word .prose { max-width: none; }
+.academia .last-word .section-heading { margin-bottom: 1.5rem; }
+.academia .last-word h2 { max-width: none; font-size: clamp(2.6rem, 8vw, 7rem); line-height: 0.95; letter-spacing: -0.055em; }
+.academia .last-word .prose p { max-width: 42rem; margin: 0 0 1.2rem; font-size: 1.15rem; color: #c4ced8; }
+.academia .last-word .prose p.lead { max-width: 34rem; margin-bottom: 2rem; font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.028em; color: #fff; }
+.academia .last-word .prose p:last-child { max-width: none; margin: 2.5rem 0 0; }
+.academia .last-word .address { font-family: var(--display); font-stretch: 112%; font-size: clamp(1.5rem, 5.2vw, 4.2rem); letter-spacing: -0.045em; text-decoration-thickness: 2px; }
+
+/* The ending stays on paper: one last loose sheet, no clip. */
+.closing { width: min(1120px, 100% - 3rem); margin: clamp(5rem, 9vw, 8rem) auto 0; }
+.closing .sheet { padding-block: clamp(2rem, 5vw, 4.5rem); }
+.academia .closing section { width: auto; max-width: none; margin: 0; padding: 0; border: 0; }
+.academia .closing h2 { margin: 0; max-width: none; color: var(--paper-ink); }
+.academia .closing .reach h2 { font-size: clamp(2rem, 4.4vw, 3.8rem); line-height: 1; letter-spacing: -0.045em; }
+.academia .closing .section-heading { margin: 0 0 clamp(1.8rem, 3vw, 2.6rem); }
+.academia .closing .panel { padding: 1.4rem 0 0; border-top: 2px solid var(--paper-ink); }
+.academia .closing .panel h3 { margin: 0 0 0.7rem; padding: 0; border: 0; color: var(--paper-ink); }
+.academia .closing .panel p, .academia .closing .last-word .prose p { color: #2b3542; }
+.academia .closing .last-word { margin-top: clamp(4rem, 9vw, 7.5rem); }
+.academia .closing .last-word .prose p.lead { color: var(--paper-ink); }
+.academia .closing .address { color: var(--paper-link); text-decoration-color: color-mix(in srgb, var(--paper-link) 45%, transparent); }
+.academia .closing .address:hover { color: var(--paper-ink); text-decoration-color: currentColor; }
+@media (max-width: 760px) { .academia .closing .panel + .panel { margin-top: 2rem; } }
+
+/* ─── THE COVER, OPENED ─────────────────────────────────────────────────── */
+.cover-view { max-width: min(94vw, 1200px); max-height: 94vh; padding: 0; border: 0; border-radius: 6px; background: var(--paper); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7); overflow: auto; }
+.cover-view::backdrop { background: rgba(4, 6, 9, 0.86); }
+.cover-view img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(94vh - 4rem); margin: 0 auto; }
+.academia .cover-view .cover-caption { display: block; width: auto; margin: 0; padding: 0.9rem 1.2rem 1rem; background: none; border-radius: 0; text-align: center; font-size: 1rem; color: var(--paper-ink); }
+.cover-view form { position: absolute; top: 0.6rem; right: 0.6rem; margin: 0; }
+.cover-close { width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(10, 14, 20, 0.88); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.cover-close:hover { background: var(--paper-link); }
+.cover-close:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cover-view[open] { animation: cover-open 0.35s var(--ease); }
+  @keyframes cover-open { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+}
+
+@media (max-width: 760px) {
+  header.page-hero.campus { min-height: calc(100svh - 19rem); padding-top: 12rem; }
+  .campus-shot img { object-position: 46% 50%; }
+  header.page-hero.campus h1 { font-size: 16.2vw; white-space: nowrap; }
+  .academia section.opening .prose p.lead { margin-bottom: 1.4rem; }
+  .clipboard .clip { top: -2.4rem; width: 9.5rem; margin-left: -4.75rem; }
+  .sheet .running { padding-top: 0.9rem; }
+  .campus-shot::after { background: linear-gradient(180deg, rgba(8, 16, 28, 0.86) 0%, rgba(8, 16, 28, 0.5) 26%, rgba(6, 10, 18, 0) 42%), linear-gradient(180deg, rgba(6, 8, 11, 0) 44%, rgba(6, 8, 11, 0.75) 70%, #06080b 92%); }
+  .academia .campus-credit { align-self: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-print img, .prints-nav, .ink .sheet .hand { transition: none; }
+}

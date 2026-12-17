@@ -400,15 +400,27 @@
   });
 
   // ─── THE DOCK ─────────────────────────────────────────────────────────
-  // Hidden while either page Subscribe button shows, so it never doubles one.
+  // It waits until the hero button has left over the top, keeps out of the way
+  // while a visitor reads down the page, and comes back on the way up.
   var dock = document.querySelector(".g-dock");
   if (dock && "IntersectionObserver" in window) {
     var showing = new Set();
     var dio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) showing.add(e.target); else showing.delete(e.target); });
-      if (showing.size) dock.setAttribute("data-hide", ""); else dock.removeAttribute("data-hide");
+      place();
     });
-    document.querySelectorAll(".room .g-btn--sub").forEach(function (b) { dio.observe(b); });
+    var subs = document.querySelectorAll(".room .g-btn--sub"), lastY = window.pageYOffset, up = false;
+    var place = function () {
+      var past = subs[0].getBoundingClientRect().bottom < 0;
+      dock.toggleAttribute("data-hide", !past || !up || showing.size > 0);
+    };
+    dock.setAttribute("data-hide", "");
+    subs.forEach(function (b) { dio.observe(b); });
+    window.addEventListener("scroll", function () {
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) < 6) return;
+      up = y < lastY; lastY = y; place();
+    }, { passive: true });
   }
 
   // golem.js runs deferred, after the still has been asked for at high
