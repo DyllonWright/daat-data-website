@@ -135,7 +135,7 @@
     var data = calc(sel);
     host.textContent = "";
     if (!data) return;
-    var openRow = null;
+    var openRow = null, was = openKey;
     openKey = null;
 
     KEYS.forEach(function (k) {
@@ -212,6 +212,7 @@
       ["mouseenter", "focus"].forEach(function (e) { row.addEventListener(e, function () { lightRing(k); }); });
       ["mouseleave", "blur"].forEach(function (e) { row.addEventListener(e, function () { lightRing(); }); });
       host.appendChild(row);
+      if (k === was) toggle();            /* a new date keeps the story a visitor had open */
     });
   }
 
@@ -316,6 +317,7 @@
           if (p && v) v.textContent = p.year + " \u00b7 " + p.month + " \u00b7 " + p.date;
         });
         lightRing();
+        sayWhen();
       }
       draw();
     }
@@ -479,6 +481,21 @@
   /* Carry the visitor to a block further down and mark where they landed.
      "moon" means the sky panels; anything else names a row of the ledger,
      which opens if it stands closed. */
+  /* The line of capsules calls this, and so does an address ending in a
+     calendar's name: open that line, light its ring, show both together. */
+  function showCalendar(k) {
+    var row = KEYS.indexOf(k) > -1 && document.querySelector('#eleven-ledger .row[data-key="' + k + '"]');
+    var sec = document.getElementById("the-same-day");
+    if (!row || !sec) return false;
+    if (row.getAttribute("aria-expanded") !== "true") row.click();
+    var story = row.nextElementSibling, y = window.scrollY, stack = window.innerWidth <= 1024;
+    var want = (stack ? row : sec).getBoundingClientRect().top + y - (stack ? 16 : 0);
+    var need = story.getBoundingClientRect().bottom + y - window.innerHeight + 56;        /* clear of the rail */
+    window.scrollTo({ top: Math.max(want, need), behavior: calm() ? "auto" : "smooth" });
+    history.replaceState(null, "", "#" + k);
+    return true;
+  }
+
   function jumpTo(target) {
     var node;
     if (target === "moon") {
@@ -867,6 +884,167 @@
     });
   }
 
+  /* ═══ THE DATE BAR ═════════════════════════════════════════════════════
+     One control, seated wherever the page shows a date. Back and forward take
+     the step named between them; the date itself opens the rest: type one,
+     pick a coming moon, or send the Sun to a sign. Both bars share one step
+     and one date, so a visitor never has to scroll up to steer. */
+  var STEPS = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["moon", "Moon"], ["sign", "Sign"]];
+  var stepBy = "day", bars = [];
+
+  function sunSign(s) {
+    var p = ymd(s), k = SKY && SKY.skyInfo(p[0], p[1], p[2]);
+    return k ? Math.floor(k.sun.longitude / 30) % 12 : -1;
+  }
+  /* the day the Sun next stands in sign i, counting from the day after s */
+  function sunInto(s, i) {
+    var p = ymd(s), k = SKY && SKY.skyInfo(p[0], p[1], p[2]);
+    if (!k) return null;
+    var far = ((i * 30 - k.sun.longitude) % 360 + 360) % 360;
+    var d = shiftDays(s, Math.max(1, Math.round(far / 0.9856) - 5));
+    for (var n = 0; n < 14; n++, d = shiftDays(d, 1)) {
+      if (sunSign(d) === i && sunSign(shiftDays(d, -1)) !== i) return d;
+    }
+    return null;
+  }
+  function phasesFrom(s) {
+    var p = ymd(s), m = SKY && SKY.moonInfo(p[0], p[1], p[2]);
+    return m ? (m.events || []).map(function (e) { return { name: e.name, emoji: e.emoji, on: shiftDays(s, e.daysFromRef) }; }) : [];
+  }
+  function stepped(way) {
+    if (stepBy === "day") return shiftDays(sel, way);
+    if (stepBy === "week") return shiftDays(sel, 7 * way);
+    if (stepBy === "month") {             /* 31 January steps to the last day of February */
+      var p = ymd(sel), m = p[1] - 1 + way, y = p[0] + Math.floor(m / 12);
+      m = (m % 12 + 12) % 12;
+      return y + "-" + pad(m + 1) + "-" + pad(Math.min(p[2], new Date(y, m + 1, 0).getDate()));
+    }
+    if (stepBy === "moon") {
+      var list = phasesFrom(way > 0 ? sel : shiftDays(sel, -16)).filter(function (e) { return way > 0 ? e.on > sel : e.on < sel; });
+      var hit = way > 0 ? list[0] : list[list.length - 1];
+      return hit ? hit.on : null;
+    }
+    var here = sunSign(sel);
+    if (here < 0) return null;
+    if (way > 0) return sunInto(sel, (here + 1) % 12);
+    var d = sel, n = 0;                   /* back to where this sign began, or to the one before */
+    if (sunSign(shiftDays(d, -1)) !== here) { d = shiftDays(d, -1); here = sunSign(d); }
+    while (n++ < 34 && sunSign(shiftDays(d, -1)) === here) d = shiftDays(d, -1);
+    return d;
+  }
+  function goTo(d) {
+    if (!d || !valid(d) || !calc(d)) return;
+    sel = d;
+    repaintAll();
+  }
+  function longDay(s, short) {
+    var p = ymd(s);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-GB", short ? { day: "numeric", month: "short", year: "numeric" }
+      : { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+  }
+  function button(cls, text, act) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    b.addEventListener("click", act);
+    return b;
+  }
+
+  function wireWhen() {
+    document.querySelectorAll("[data-when]").forEach(function (host) {
+      var small = host.getAttribute("data-when") === "small", open = false;
+      host.setAttribute("role", "group");
+      host.setAttribute("aria-label", "Change the date");
+      var prev = button("ew-go ew-prev", "", function () { goTo(stepped(-1)); });
+      var next = button("ew-go ew-next", "", function () { goTo(stepped(1)); });
+      [[prev, "M11 4 5 10l6 6"], [next, "M7 4l6 6-6 6"]].forEach(function (q) {
+        q[0].innerHTML = '<svg viewBox="0 0 18 20" aria-hidden="true"><path d="' + q[1] + '"/></svg><span></span>';
+      });
+      var date = button("ew-date", "", function () { show(!open); });
+      date.innerHTML = '<span class="ew-day" aria-live="' + (small ? "off" : "polite") + '"></span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5"/></svg>';
+      date.setAttribute("aria-expanded", "false");
+      var today = button("ew-today", "Today", function () { goTo(todayIso()); });
+      var steps = el("div", "ew-steps");
+      steps.setAttribute("role", "group");
+      steps.setAttribute("aria-label", "Step by");
+      STEPS.forEach(function (t) {
+        var b = button("ew-step", t[1], function () { stepBy = t[0]; sayWhen(); });
+        b.setAttribute("data-step", t[0]);
+        steps.appendChild(b);
+      });
+
+      /* what waits behind the date */
+      var panel = el("div", "ew-panel");
+      panel.hidden = true;
+      panel.id = "ew-panel-" + bars.length;
+      date.setAttribute("aria-controls", panel.id);
+      function part(title) { var d = el("div", "ew-part"); d.appendChild(el("p", "ew-h", title)); panel.appendChild(d); return d; }
+      if (small) part("Step by").appendChild(steps);
+      var form = document.createElement("form"), id = panel.id + "-date", type = part("Go to a date");
+      form.className = "ew-form"; form.noValidate = true;
+      var field = document.createElement("input");
+      field.type = "date"; field.id = id; field.setAttribute("aria-label", "Date");
+      var go = el("button", "ew-enter", "Go"); go.type = "submit";
+      form.appendChild(field); form.appendChild(go); type.appendChild(form);
+      /* a half-typed year also counts as a date, so only a four-figure one moves the page by itself */
+      field.addEventListener("change", function () { if (valid(field.value) && +field.value.slice(0, 4) >= 1000) goTo(field.value); });
+      form.addEventListener("submit", function (e) { e.preventDefault(); if (valid(field.value)) { goTo(field.value); show(false); date.focus(); } else field.focus(); });
+      var moons = el("div", "ew-moons"), signs = el("div", "ew-signs");
+      part("Next moon").appendChild(moons);
+      part("Sun enters").appendChild(signs);
+
+      function fill() {
+        field.value = sel;
+        moons.textContent = ""; signs.textContent = "";
+        var seen = {};
+        phasesFrom(sel).forEach(function (e) {
+          if (e.on <= sel || seen[e.name]) return;
+          seen[e.name] = 1;
+          var b = button("ew-moon", "", function () { goTo(e.on); });
+          b.appendChild(tinyMoon(e.name, e.emoji));
+          b.appendChild(el("span", "mn", e.name));
+          b.appendChild(el("span", "md", longDay(e.on, true).replace(/ \d+$/, "")));
+          moons.appendChild(b);
+        });
+        if (!SKY) return;
+        var here = sunSign(sel);
+        SKY.SIGNS.forEach(function (z, i) {
+          var b = button("ew-sign", "", function () { goTo(sunInto(sel, i)); });
+          b.appendChild(el("span", "zg el-" + elementOf(i * 30 + 1), z.glyph + TEXT_FORM));
+          b.appendChild(el("span", null, z.name));
+          if (i === here) b.classList.add("is-here");
+          signs.appendChild(b);
+        });
+      }
+      function show(on) {
+        if (on) { bars.forEach(function (x) { if (x.host !== host) x.show(false); }); fill(); }
+        open = on; panel.hidden = !on;
+        date.setAttribute("aria-expanded", String(on));
+      }
+      host.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) { e.stopPropagation(); show(false); date.focus(); } });
+      document.addEventListener("pointerdown", function (e) { if (open && !host.contains(e.target)) show(false); });
+
+      if (!small) host.appendChild(steps);
+      [prev, date, next, today, panel].forEach(function (n) { host.appendChild(n); });
+      bars.push({ host: host, show: show, say: function () {
+        var word = { day: "day", week: "week", month: "month", moon: "moon phase", sign: "sign" }[stepBy];
+        [[prev, "Previous "], [next, "Next "]].forEach(function (q) {
+          q[0].setAttribute("aria-label", q[1] + word); q[0].title = q[1] + word;
+          q[0].lastChild.textContent = q[1] + (word === "moon phase" ? "phase" : word);
+        });
+        date.firstChild.textContent = longDay(sel, small);
+        today.disabled = sel === todayIso();
+        steps.querySelectorAll("[data-step]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-step") === stepBy)); });
+        if (open) {                       /* refresh in place, and keep the hand where it was */
+          var a = document.activeElement, box = a && a.parentNode, at = box && panel.contains(a) && (box === moons || box === signs) ? [].indexOf.call(box.children, a) : -1;
+          fill();
+          if (at >= 0 && box.children[at]) box.children[at].focus({ preventScroll: true });
+        }
+      } });
+    });
+    sayWhen();
+  }
+  function sayWhen() { bars.forEach(function (b) { b.say(); }); }
+
   function wireSpan() {
     var go = document.getElementById("eleven-spango");
     var from = document.getElementById("eleven-from");
@@ -1030,18 +1208,6 @@
       return;
     }
 
-    /* THE DATE, RESTATED. The panels follow the converter above, and by the
-       time a visitor scrolls here that field has left the screen. */
-    var when = new Date(p[0], p[1] - 1, p[2]);
-    var head = el("div", "eleven-skydate");
-    head.appendChild(el("span", "pk", "The sky on"));
-    head.appendChild(el("span", "day", when.toLocaleDateString("en-GB",
-      { weekday: "long", day: "numeric", month: "long", year: "numeric" })));
-    head.appendChild(el("span", "hint",
-      sel === todayIso() ? "Today. Change the date above and both panels follow."
-                         : "Both panels follow the date set above."));
-    host.appendChild(head);
-
     /* ── the moon panel ── */
     var mp = el("div", "eleven-moon");
 
@@ -1081,6 +1247,7 @@
 
     var next = (moon.events || []).filter(function (e) { return e.daysFromRef >= 0; }).slice(0, 8);
     if (next.length) {
+      said.appendChild(el("p", "eleven-jumphead", "Jump to a phase"));
       var list = el("ul", "eleven-moonnext");
       next.forEach(function (e) {
         /* A coming phase works as a button: press it and the whole page
@@ -1158,6 +1325,7 @@
       if (b.retrograde) li.className = "is-rx";
       list_push(li, tbl);
     });
+    note.appendChild(el("p", "eleven-jumphead", "Point at a name to find it on the wheel"));
     note.appendChild(tbl);
     wp.appendChild(note);
     wp.appendChild(dial);
@@ -1391,6 +1559,7 @@
     paint98();
     paintSky();
     lightRing();
+    sayWhen();
   }
 
   /* THE FIRST PAINT COMES FIRST. The window at the top gets its answer at once;
@@ -1400,9 +1569,13 @@
     wireField();
     paintAnswer();
     paint98();
+    wireWhen();
     var turns = [paintLedger, paintProof, paintSky, wireSpan, wireRings, wireWheel, function () {
       if (rings) rings.day(rd(sel));
       lightRing();
+      window.ElevenShow = showCalendar;
+      var asked = location.hash.slice(1);
+      if (asked) showCalendar(asked);
     }];
     (function next() {
       var job = turns.shift();

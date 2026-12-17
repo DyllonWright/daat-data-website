@@ -254,6 +254,7 @@
           <button id="eleven-go" type="button">Convert</button>
         </div>
       </div>
+      <a class="eleven-get" href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener"><svg class="eleven-ico" aria-hidden="true"><use href="assets/eleven/icons.svg#ico-obsidian"/></svg> Get it free for Obsidian</a>
     </div>
 
     <div class="tool">
@@ -261,8 +262,100 @@
     </div>
   </div>
 
-  <!-- THE TWO-DATE SPAN, directly under the tool: the page's second
-       instrument, so it sits with the first rather than below the reading.
+  <!-- 3 · THE ELEVEN, as a ledger rather than a card grid: rows share a
+       baseline, so the eye reads down one column of dates. Click any row for
+       the morning that system counts from. -->
+  <section class="eleven-sameday" id="the-same-day">
+    <div class="section-heading">
+      <div>
+        <h2>The same day, eleven times</h2>
+        <p>Click a line for why that calendar exists, and where to read more.</p>
+      </div>
+      <div class="eleven-when" data-when="small"></div>
+    </div>
+    <!-- The rings beside the ledger: assets/eleven/rings.js draws eleven, one
+         per line. Decorative to a screen reader, which has the ledger. -->
+    <div class="eleven-same">
+      <div class="eleven-cage" aria-hidden="true">
+        <div id="eleven-ringhost"></div>
+        <p class="eleven-ringsay" id="eleven-ringsay"></p>
+      </div>
+      <div class="eleven-ledger" id="eleven-ledger"></div>
+    </div>
+  </section>
+
+  <!-- THE MOON AND THE WHEEL, after the eleven, with a date bar of their own.
+       They run the full column rather than riding in the tool's own pane: a
+       360° chart squeezed into half a column crowds its glyphs into each
+       other, and the moon wants to be looked at.
+
+       Both read assets/eleven/sky.js — the plugin's own astro.ts and moon.ts,
+       transpiled once offline and committed as plain JS, because this site
+       runs no build step. The panels say so themselves when a date falls
+       outside the range those modules vouch for, rather than drawing numbers
+       nobody should trust. -->
+  <section class="eleven-heavens">
+    <div class="section-heading">
+      <h2>The moon and the sky that day</h2>
+      <p>Pick a step, then go back or forward. The moon and the chart follow.</p>
+    </div>
+    <div class="eleven-when" data-when="full"></div>
+    <div class="eleven-sky" id="eleven-sky"></div>
+
+  <!-- THE LABEL BESIDE THE EXHIBIT. page.js seats it under the dial. The owner
+       approved this wording and checked each figure against a published source;
+       add no others without one. The dial's back nods to the mechanism and
+       claims no likeness. -->
+  <aside class="eleven-label" id="eleven-label" aria-labelledby="eleven-label-h">
+    <img class="train" src="assets/props/eleven-days-train.webp" alt="" width="706" height="541" loading="lazy" decoding="async">
+    <div>
+      <h3 id="eleven-label-h">The first machine to do this</h3>
+      <p>In 1901, a lump of corroded bronze came up from a Greek shipwreck off the island of Antikythera. Gears sat inside it. Thirty survive, across 82 fragments, now in Athens. About two thousand years ago, this shoebox of bronze followed the Sun and Moon through the zodiac and predicted eclipses.</p>
+    </div>
+    <div>
+      <p class="punch">Twelve lunar months fall about eleven days short of a solar year. One of its dials closed that gap: 235 months in 19 years.</p>
+      <p class="small">Our dial takes after it. It makes no claim to copy it. Read more: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7955085" target="_blank" rel="noopener">Freeth et al., <cite>Scientific Reports</cite>, 2021</a></p>
+    </div>
+  </aside>
+  </section>
+
+  <!-- THE CTA. The page's one ask, and it asks for nothing but a download:
+       the plugin reads public and costs nothing, which is the whole offer.
+       Nothing on this site sells anything.
+
+       THE SCREENSHOT CROSSES NO NEW BOUNDARY. assets/techne-eleven-days.png
+       already sits in this repo and already appears on techne.html — the
+       plugin README's own lead image, downscaled, logged under asset
+       provenance in the private hub repo on 2026-11-01. Reusing the file
+       here adds nothing to that record; copying a second one would. -->
+  <section>
+    <div class="section-heading">
+      <h2><svg class="eleven-ico eleven-ico--mark" aria-hidden="true"><use href="assets/eleven/icons.svg#ico-obsidian"/></svg> Add it to your Obsidian today, for free</h2>
+      <p>
+        The page above runs the plugin&rsquo;s own engine. The plugin itself puts all eleven
+        in your vault, beside your notes, with the moon and the sky where you write.
+      </p>
+    </div>
+    <div class="eleven-cta">
+      <a class="shot" href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener">
+        <img src="assets/techne-eleven-days.png"
+             alt="The plugin inside Obsidian: ten calendar cards in a grid, each showing today in one system, from Illuminati and Chinese to Hebrew and Mayan, with the Gregorian date above."
+             width="640" height="292" loading="lazy" decoding="async">
+      </a>
+      <div class="say">
+        <p>
+          Drop one code fence into a note and today fans out into eleven todays. Click a card
+          for that calendar&rsquo;s story, the moon glyph for the lunar cycle, the zodiac chip for
+          where every body stands.
+        </p>
+        <a class="btn btn-primary" href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener"><svg class="eleven-ico" aria-hidden="true"><use href="assets/eleven/icons.svg#ico-github"/></svg> Get Eleven Days on GitHub</a>
+        <p class="eleven-free">Free, open source, and no account anywhere.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE TWO-DATE SPAN, leading into the tribute: it opens on Wilson,
+       so it hands over to him.
        It reports what each system crossed between the endpoints, never one
        duration restated eleven times. It opens on Wilson's own two dates.
        The fields recount on change, so no button stands between a visitor
@@ -288,75 +381,6 @@
     </div>
     <div class="eleven-spanout" id="eleven-spanout" aria-live="polite"></div>
   </div>
-
-  <!-- THE MOON AND THE WHEEL, directly under the tool and following its date.
-       They run the full column rather than riding in the tool's own pane: a
-       360° chart squeezed into half a column crowds its glyphs into each
-       other, and the moon wants to be looked at.
-
-       Both read assets/eleven/sky.js — the plugin's own astro.ts and moon.ts,
-       transpiled once offline and committed as plain JS, because this site
-       runs no build step. The panels say so themselves when a date falls
-       outside the range those modules vouch for, rather than drawing numbers
-       nobody should trust. -->
-  <div class="eleven-sky" id="eleven-sky"></div>
-
-  <!-- THE LABEL BESIDE THE EXHIBIT. page.js seats it under the dial. The owner
-       approved this wording and checked each figure against a published source;
-       add no others without one. The dial's back nods to the mechanism and
-       claims no likeness. -->
-  <aside class="eleven-label" id="eleven-label" aria-labelledby="eleven-label-h">
-    <img class="train" src="assets/props/eleven-days-train.webp" alt="" width="706" height="541" loading="lazy" decoding="async">
-    <div>
-      <h3 id="eleven-label-h">The first machine to do this</h3>
-      <p>In 1901, a lump of corroded bronze came up from a Greek shipwreck off the island of Antikythera. Gears sat inside it. Thirty survive, across 82 fragments, now in Athens. About two thousand years ago, this shoebox of bronze followed the Sun and Moon through the zodiac and predicted eclipses.</p>
-    </div>
-    <div>
-      <p class="punch">Twelve lunar months fall about eleven days short of a solar year. One of its dials closed that gap: 235 months in 19 years.</p>
-      <p class="small">Our dial takes after it. It makes no claim to copy it. Read more: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7955085" target="_blank" rel="noopener">Freeth et al., <cite>Scientific Reports</cite>, 2021</a></p>
-    </div>
-  </aside>
-
-  <!-- 3 · THE ELEVEN, as a ledger rather than a card grid: rows share a
-       baseline, so the eye reads down one column of dates. Click any row for
-       the morning that system counts from. -->
-  <section>
-    <div class="section-heading">
-      <h2>The same day, eleven times</h2>
-      <p>Click a line for why that calendar exists, and where to read more.</p>
-    </div>
-    <!-- The rings beside the ledger: assets/eleven/rings.js draws eleven, one
-         per line. Decorative to a screen reader, which has the ledger. -->
-    <div class="eleven-same">
-      <div class="eleven-cage" aria-hidden="true">
-        <div id="eleven-ringhost"></div>
-        <p class="eleven-ringsay" id="eleven-ringsay"></p>
-      </div>
-      <div class="eleven-ledger" id="eleven-ledger"></div>
-    </div>
-  </section>
-
-  <div class="ring-divider" aria-hidden="true">
-    <svg class="sat" aria-hidden="true"><use href="assets/planet-sprite.svg#sat-ring"/></svg>
-  </div>
-
-  <!-- 5 · THE PROOF. One integer day count feeds all eleven, and the figures
-       below come out of that count rather than out of this file. -->
-  <section>
-    <div class="section-heading">
-      <h2>Show the machinery</h2>
-      <p>One integer day count feeds all eleven. Every figure here comes off that count.</p>
-    </div>
-    <div class="eleven-proof" id="eleven-proof"></div>
-    <p class="note">
-      The arithmetic follows Dershowitz and Reingold&rsquo;s <em>Calendrical Calculations</em>;
-      the four systems that track the sky use compact Meeus astronomy. No date library, no
-      floating-point drift in the day arithmetic, and each calendar fails on its own: if one
-      ever broke it would show a dash while the other ten carried on.
-      <a href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener">The
-      plugin and its test suite read public on GitHub.</a>
-    </p>
-  </section>
 
   <!-- THE ESSAY. Last, and short. A visitor who wanted a converter never has
        to walk past it, and one who stayed gets the reason the thing exists
@@ -424,39 +448,26 @@
     </div>
   </section>
 
-  <!-- THE CTA. The page's one ask, and it asks for nothing but a download:
-       the plugin reads public and costs nothing, which is the whole offer.
-       Nothing on this site sells anything.
+  <div class="ring-divider" aria-hidden="true">
+    <svg class="sat" aria-hidden="true"><use href="assets/planet-sprite.svg#sat-ring"/></svg>
+  </div>
 
-       THE SCREENSHOT CROSSES NO NEW BOUNDARY. assets/techne-eleven-days.png
-       already sits in this repo and already appears on techne.html — the
-       plugin README's own lead image, downscaled, logged under asset
-       provenance in the private hub repo on 2026-11-01. Reusing the file
-       here adds nothing to that record; copying a second one would. -->
+  <!-- 5 · THE PROOF. One integer day count feeds all eleven, and the figures
+       below come out of that count rather than out of this file. -->
   <section>
     <div class="section-heading">
-      <h2><svg class="eleven-ico eleven-ico--mark" aria-hidden="true"><use href="assets/eleven/icons.svg#ico-obsidian"/></svg> Add it to your Obsidian today, for free</h2>
-      <p>
-        The page above runs the plugin&rsquo;s own engine. The plugin itself puts all eleven
-        in your vault, beside your notes, with the moon and the sky where you write.
-      </p>
+      <h2>Show the machinery</h2>
+      <p>One integer day count feeds all eleven. Every figure here comes off that count.</p>
     </div>
-    <div class="eleven-cta">
-      <a class="shot" href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener">
-        <img src="assets/techne-eleven-days.png"
-             alt="The plugin inside Obsidian: ten calendar cards in a grid, each showing today in one system, from Illuminati and Chinese to Hebrew and Mayan, with the Gregorian date above."
-             width="640" height="292" loading="lazy" decoding="async">
-      </a>
-      <div class="say">
-        <p>
-          Drop one code fence into a note and today fans out into eleven todays. Click a card
-          for that calendar&rsquo;s story, the moon glyph for the lunar cycle, the zodiac chip for
-          where every body stands.
-        </p>
-        <a class="btn btn-primary" href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener"><svg class="eleven-ico" aria-hidden="true"><use href="assets/eleven/icons.svg#ico-github"/></svg> Get Eleven Days on GitHub</a>
-        <p class="eleven-free">Free, open source, and no account anywhere.</p>
-      </div>
-    </div>
+    <div class="eleven-proof" id="eleven-proof"></div>
+    <p class="note">
+      The arithmetic follows Dershowitz and Reingold&rsquo;s <em>Calendrical Calculations</em>;
+      the four systems that track the sky use compact Meeus astronomy. No date library, no
+      floating-point drift in the day arithmetic, and each calendar fails on its own: if one
+      ever broke it would show a dash while the other ten carried on.
+      <a href="https://github.com/DyllonWright/Eleven-Days" target="_blank" rel="noopener">The
+      plugin and its test suite read public on GitHub.</a>
+    </p>
   </section>
 
   <!-- 7 · THE EMAIL CAPTURE. One of the site's three jobs, and it arrives

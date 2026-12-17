@@ -357,6 +357,10 @@
 .eleven-band.is-paused .eleven-coin,
 .eleven-band.is-away .eleven-coin { animation-play-state: paused; }
 
+.eleven-lens { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.eleven-lens .eleven-cell { cursor: pointer; -webkit-user-drag: none; }
+.eleven-band.is-held .eleven-lens, .eleven-band.is-held .eleven-cell { cursor: grabbing; }
+
 @media (max-width: 560px) {
   .eleven-lens {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
@@ -509,7 +513,9 @@
     if (!p) return null;
     var c = document.createElement("a");
     c.className = "eleven-cell";
-    c.href = href;
+    c.href = href + "#" + key;           /* elsewhere the link lands on this calendar, opened */
+    c.setAttribute("data-key", key);
+    c.draggable = false;
     if (chain) {
       c.style.setProperty("--accent", ACCENT[key] || "#c9a24b");
       var art = document.createElement("span");
@@ -650,6 +656,71 @@
     }
   }
 
+  /* THE LINE ANSWERS TO THE HAND. Hold and drag to run it either way; let go
+     with some speed and it coasts. A plain press on a capsule picks that
+     calendar: on the Eleven Days page it opens on the rings without a reload,
+     and anywhere else the link goes there. A press between capsules does
+     nothing, and the end of a drag never counts as a press. */
+  function byHand(host, lens, track, secs, chain) {
+    var grip = null, moved = false, speed = 0, raf = 0, last = 0;
+    function clock() { return track.getAnimations ? track.getAnimations()[0] : null; }
+    function push(px) {
+      var a = clock();
+      if (!a || a.currentTime === null) { lens.scrollLeft -= px; return; }      // reduced motion: the lens scrolls
+      var full = secs * 1000, w = track.firstChild.getBoundingClientRect().width;
+      if (w) a.currentTime = (((a.currentTime - px / w * full) % full) + full) % full;
+    }
+    function coast(now) {
+      raf = 0;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      push(speed * dt); speed *= Math.exp(-dt * 3);
+      if (Math.abs(speed) > 12) raf = requestAnimationFrame(coast); else keep();
+    }
+    function keep() {                     // the next page picks the rail up from here
+      var a = clock();
+      if (chain || !a || a.currentTime === null) return;
+      var d = parseFloat(track.style.animationDelay) || 0;
+      remember(STORE_T, String(Math.round(Date.now() - (a.currentTime - d * 1000))));
+    }
+    lens.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    lens.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      cancelAnimationFrame(raf); raf = 0; speed = 0; moved = false;
+      grip = { id: e.pointerId, from: e.clientX, x: e.clientX, t: e.timeStamp };
+      host.classList.add("is-paused");
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!grip || e.pointerId !== grip.id) return;
+      if (!moved) {
+        if (Math.abs(e.clientX - grip.from) < 6) return;
+        moved = true; host.classList.add("is-held");
+      }
+      var d = e.clientX - grip.x, dt = Math.max(8, e.timeStamp - grip.t) / 1000;
+      push(d); speed = speed * 0.5 + d / dt * 0.5;
+      grip.x = e.clientX; grip.t = e.timeStamp;
+    });
+    function drop(e) {
+      if (!grip || e.pointerId !== grip.id) return;
+      if (e.timeStamp - grip.t > 90) speed = 0;
+      speed = Math.max(-2600, Math.min(2600, speed));
+      grip = null;
+      host.classList.remove("is-held", "is-paused");
+      if (!moved) return;
+      last = performance.now();
+      if (speed && clock()) raf = requestAnimationFrame(coast); else keep();
+      setTimeout(function () { moved = false; }, 0);
+    }
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
+    lens.addEventListener("click", function (e) {
+      if (moved) { e.preventDefault(); e.stopPropagation(); return; }
+      var c = e.target.closest ? e.target.closest(".eleven-cell") : null;
+      if (!c || e.ctrlKey || e.metaKey || e.shiftKey || !window.ElevenShow) return;
+      e.preventDefault();
+      window.ElevenShow(c.getAttribute("data-key"));
+    }, true);
+  }
+
   function build(host) {
     var href = host.getAttribute("data-href") || "eleven-days";
     var chain = host.getAttribute("data-variant") === "chain";
@@ -702,6 +773,7 @@
 
     host.textContent = "";
     host.appendChild(lens);
+    byHand(host, lens, track, secs, chain);
     if (chain) {
       lightTheLine(host, track, elapsed);
     } else {
