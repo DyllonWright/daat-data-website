@@ -79,6 +79,9 @@ body[data-world="non-nominalism"] { overflow-x: clip; }   /* the stone's glow ru
 .nn-3d .nn-band { fill: transparent !important; stroke: transparent !important; filter: none !important; }
 .nn-3d .nn-tier:focus-visible .nn-band { stroke: #fff !important; stroke-width: 3; }
 .nn-3d .nn-pyr-word { font-weight: 640; fill: #2b1a09; }
+.nn-pyr-word.nn-pyr-side, .nn-tall .nn-pyr-word.nn-pyr-side { font-size: 16px; text-anchor: middle; fill: #2b1a09; }
+.nn-pyr-word.nn-pyr-side.nn-pyr-gilt, .nn-tall .nn-pyr-word.nn-pyr-side.nn-pyr-gilt { fill: #ffcf73; } /* gilt, where the shaded stone would swallow ink */
+.nn-pyr-word.nn-pyr-side.nn-pyr-one, .nn-tall .nn-pyr-word.nn-pyr-side.nn-pyr-one { font-size: 18px; }
 .nn-3d.nn-picked .nn-tier[aria-pressed="false"] .nn-pyr-word { opacity: 0.55; }
 .nn-3d .nn-flanks { pointer-events: none; }
 
@@ -190,9 +193,10 @@ body[data-world="non-nominalism"] { overflow-x: clip; }   /* the stone's glow ru
 .nn-daat-found .nn-daat-sphere { opacity: 0.95; filter: drop-shadow(0 0 6px rgba(255, 246, 220, 0.5)); }
 .nn-daat-found .nn-halo { opacity: 0.35; }
 
-.nn-saturn-hint { fill: #ffe2b8; opacity: 0.45; }
-.nn-saturn-planet { opacity: 0; transition: opacity 1.2s ease; }
-.nn-saturn:hover .nn-saturn-planet, .nn-saturn.nn-holding .nn-saturn-planet { opacity: 0.25; }
+.nn-saturn-hint { fill: #ffe2b8; opacity: 0.9; }
+.nn-saturn-planet { opacity: 0.42; transition: opacity 1.2s ease; }
+.nn-saturn:hover .nn-saturn-planet, .nn-saturn.nn-holding .nn-saturn-planet { opacity: 0.8; }
+.nn-saturn, .nn-3d .nn-saturn { cursor: pointer; }
 .nn-saturn-found .nn-saturn-planet { opacity: 1; }
 .nn-saturn-found .nn-saturn-hint { opacity: 0; }
 .nn-saturn-body { fill: #d9b871; stroke: #fff; stroke-width: 0.8; }
@@ -207,6 +211,7 @@ body[data-world="non-nominalism"] { overflow-x: clip; }   /* the stone's glow ru
 .nn-eye-lid { fill: #2a1c05; stroke: #fff; stroke-width: 1; opacity: 0; transition: opacity 1s ease; }
 .nn-eye-pupil { fill: #fff6dc; opacity: 0; transition: opacity 1s ease 0.4s; transform-box: fill-box; transform-origin: center; }
 .nn-eye { pointer-events: none; }
+.nn-3d .nn-eye { display: none; } /* the stone carves its own */
 .nn-eye-found .nn-eye-lid { opacity: 0.95; }
 .nn-eye-found .nn-eye-pupil { opacity: 1; }
 
@@ -584,6 +589,7 @@ section.nn-thesis .pull cite { font-style: italic; }
   .nn-tier-4 .nn-spark { animation: nn-flash 0.9s ease-out infinite; animation-delay: calc(var(--d) * -1); }
   .nn-argue { animation: nn-sway 2.2s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); transform-box: fill-box; transform-origin: 50% 100%; }
   .nn-daat-found .nn-daat-sphere { animation: nn-void 4s ease-in-out infinite; }
+  .nn-saturn-hint { animation: nn-saturn-call 3.2s ease-in-out infinite; }
   .nn-saturn-found .nn-saturn-planet { animation: nn-orbit-bob 7s ease-in-out infinite; }
   .nn-eye-found .nn-eye-pupil { animation: nn-blink 6s ease-in-out infinite 1.5s; }
   .nn-fresh > * { animation: nn-unearth 0.7s var(--ease) 0.4s backwards; }
@@ -635,3 +641,5 @@ section.nn-thesis .pull cite { font-style: italic; }
   .nn-count { margin: 0; padding: 0 0.6rem 0.2rem; width: 100%; }
   section.nn-thesis .pull { text-indent: 0; padding-left: 0; }
 }
+
+@keyframes nn-saturn-call { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }

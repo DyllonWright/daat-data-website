@@ -316,7 +316,7 @@
     var ORDER = ["saturn", "daat", "eye"];
     var GLYPH = { saturn: "\u2644", daat: "\u25CB", eye: "\u25EC" };
     var HINT = {
-      saturn: "Something keeps time beside the few.",
+      saturn: "A small ringed light keeps time in the sky beside the pyramid.",
       daat: "Between one name and none, an emptiness waits for a still hand.",
       eye: "Start among the many and keep climbing until no name remains."
     };
@@ -393,6 +393,7 @@
       function stop() { clearTimeout(timer); egg.classList.remove("nn-holding"); }
       egg.addEventListener("pointerenter", start);
       egg.addEventListener("pointerdown", start);
+      if (name === "saturn") egg.addEventListener("click", function () { stop(); found(name); });
       egg.addEventListener("pointerleave", stop);
       egg.addEventListener("pointercancel", stop);
       egg.addEventListener("contextmenu", function (e) { e.preventDefault(); });
