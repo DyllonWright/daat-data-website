@@ -1,0 +1,242 @@
+/* ─── CONTACT ───────────────────────────────────────────────────────────────
+   Earth overhead. Three offerings, each with its own size and its own part of
+   the planet: ocean, land, and the lit cities of the night side. Then one
+   address, set as large as the page allows, over the same planet.
+   Loaded last, by contact.html only. */
+
+/* ── the title: keep the words off the bright side of the planet ── */
+[data-world="contact"] header.page-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: min(100%, 72rem);
+  background: radial-gradient(ellipse 64% 44% at 29% 56%, rgba(3, 5, 10, 0.84), rgba(3, 5, 10, 0.62) 62%, transparent);
+  pointer-events: none;
+}
+[data-world="contact"] header.page-hero .standfirst { max-width: 29rem; font-size: 1.15rem; color: #eef1f5; }
+@media (min-width: 1500px) {
+  [data-world="contact"] header.page-hero::before {
+    width: 100%;
+    background: radial-gradient(ellipse 46rem 44% at calc(50% - 26rem) 56%, rgba(3, 5, 10, 0.84), rgba(3, 5, 10, 0.62) 62%, transparent);
+  }
+}
+
+[data-world="contact"] section.first { padding-top: 2rem; padding-bottom: clamp(4rem, 9vw, 8rem); }
+
+/* ── the three offerings ── */
+.offers {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.offer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1.6rem, 3vw, 2.75rem);
+  border: 1px solid var(--hair);
+  border-top-color: var(--hair-lit);
+  border-radius: 28px;
+}
+.offer h3 {
+  margin: 0 0 0.45em;
+  font-size: clamp(2rem, 3.7vw, 3.3rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.offer p { margin: 0; max-width: 31rem; font-size: 1.1rem; color: #dde2e8; }
+
+.offer--tutor {
+  --at: 100% 0;
+  --veil: linear-gradient(to top, rgba(2, 6, 20, 0.94) 6%, rgba(2, 6, 20, 0.72) 24%, transparent 46%);
+  grid-column: span 7;
+  min-height: 41rem;
+  background: #040a1c;
+}
+.offer--mind {
+  --veil: linear-gradient(to top, rgba(2, 10, 6, 0.95) 8%, rgba(2, 10, 6, 0.7) 32%, transparent 56%);
+  grid-column: span 5;
+  background: #04100a;
+}
+.offer--mind h3 { font-size: clamp(1.9rem, 3vw, 2.7rem); }
+.offer--collab {
+  --at: 100% 50%;
+  --veil: linear-gradient(90deg, rgba(14, 5, 3, 0.8), rgba(14, 5, 3, 0.35) 45%, transparent 60%);
+  grid-column: 1 / -1;
+  justify-content: center;
+  min-height: 24rem;
+  background: #140705;
+}
+.offer--collab p { max-width: 27rem; }
+/* the fourth: pages of this very site, hung in the dark like pictures */
+.offer--site {
+  --at: 100% 50%;
+  --veil: linear-gradient(90deg, rgba(5, 6, 12, 0.9) 12%, rgba(5, 6, 12, 0.5) 40%, transparent 58%);
+  grid-column: 1 / -1;
+  justify-content: center;
+  min-height: 25rem;
+  background: #05060c;
+}
+.offer--site .offer-words { max-width: 22.5rem; }
+.offer--site h3 { text-wrap: balance; }
+.offer--site .btn { display: inline-block; margin-top: 1.4rem; padding: 0.95rem 1.6rem; font-size: 1rem; background: rgba(255, 255, 255, 0.1); }
+
+/* ── their scenes ──
+   Three pieces made and lit in Blender: a brass compass on lapis drawing
+   Euclid's first figure, two rings hung around a carved eye on green marble,
+   and a marble link locked through a brass one on porphyry. Each comes twice,
+   with the lamp west and the lamp east; the script in contact.html fades
+   between them as the pointer moves. */
+.scene { position: absolute; z-index: -2; inset: 0; transform: scale(1.045); }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 0); }
+.offer--mind .scene img { height: auto; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.scene-east { opacity: 0; }
+.scene-east:not([src]) { visibility: hidden; }
+.offer::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--veil); pointer-events: none; }
+.offer p, .offer h3 { text-shadow: 0 1px 18px rgba(0, 0, 0, 0.6); }
+
+/* ── the rest, as one open list ── */
+.also { margin-top: clamp(2.5rem, 6vw, 5rem); }
+.also-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 16.5rem) minmax(0, 1fr) 13rem;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 1.9rem 0;
+  border-top: 1px solid var(--hair);
+}
+.also-row:last-child { border-bottom: 1px solid var(--hair); }
+.also-row h3 { margin: 0; font-size: clamp(1.5rem, 2.3vw, 2rem); }
+.also-row p { margin: 0; max-width: 32rem; font-size: 1.06rem; color: var(--ink-dim); }
+.also-row .btn { justify-self: end; padding: 0.95rem 1.6rem; font-size: 1rem; background: rgba(255, 255, 255, 0.05); white-space: nowrap; }
+/* Struck brass tokens. The renders carry the key, the saucer and the two
+   voices; the sprite's own line drawings stay hidden. The saucer's beam and
+   question mark appear only while the egg in assets/eggs.js plays. */
+.also-row .chip-ico { width: 116px; height: 116px; margin: -0.6rem 0 -0.6rem -0.6rem; background: center / 100% 100% no-repeat; filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.7)); }
+.also-row:nth-child(1) .chip-ico { background-image: url("props/contact-token-key.webp"); }
+.also-row:nth-child(2) .chip-ico { background-image: url("props/contact-token-saucer.webp?v=c3"); }
+.also-row:nth-child(3) .chip-ico { background-image: url("props/contact-token-voices.webp?v=c3"); }
+.also-row .chip-ico > * { display: none; }
+.also-row .chip-ico .egg-beam, .also-row .chip-ico .egg-glyph { display: inline; translate: 0 -7px; }
+.also-row .chip-ico .egg-beam { fill: #ffe9b4; opacity: 0; filter: blur(3px); }
+.also-row .chip-ico.egg-abduct .egg-beam { opacity: 0.45; }
+.also-row .chip-ico:not(.egg-abduct) .egg-glyph { opacity: 0; }
+.also-row .chip-ico .egg-glyph { fill: #fff6dd; paint-order: stroke; stroke: rgba(40, 20, 2, 0.75); stroke-width: 2px; }
+
+/* ── write: one address over the real planet, which returns here ── */
+.write {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(5rem, 12vw, 10rem) 0 clamp(7rem, 17vw, 15rem);
+  border-top: 0;
+}
+.write-words { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; align-items: end; }
+.write h3 { margin: 0; font-size: clamp(3.2rem, 9vw, 7.5rem); line-height: 0.9; letter-spacing: -0.055em; }
+.write-words p { margin: 0; font-size: 1.2rem; color: #dde2e8; }
+.write-to { display: flex; align-items: center; gap: clamp(0.8rem, 2vw, 1.75rem); margin: clamp(2.5rem, 6vw, 5rem) 0 0; line-height: 1 !important; }
+.write .address {
+  position: relative;
+  padding: 0.1em 0 0.16em;
+  font-size: clamp(1.45rem, 8.3vw, 6.3rem);
+  font-stretch: 100%;
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  color: #fff;
+  white-space: nowrap;
+}
+.write .address::before, .write .address::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: max(2px, 0.035em);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.write .address::after { background: var(--world); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.55s var(--ease); }
+.write .address:hover { color: var(--gold-bright); }
+.write .address:focus-visible::after { transform: none; }
+@media (hover: hover) and (pointer: fine) { .write .address:hover::after { transform: none; } }
+
+.address-copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.4vw, 72px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--hair-lit);
+  border-radius: 50%;
+  background: rgba(10, 18, 32, 0.6);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), background-color 0.25s, color 0.25s;
+}
+.address-copy[hidden] { display: none; }
+.address-copy:hover { border-color: var(--world); }
+.address-copy:active { transform: scale(0.94); }
+.address-copy svg { width: 42%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.address-copy .ico-done { stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.address-copy.did { background: var(--world); color: #04101f; }
+.address-copy.did .ico-copy { opacity: 0; }
+.address-copy.did .ico-done { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.4s var(--ease); }
+
+/* ── the foot ── */
+[data-world="contact"] footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 3rem;
+  border-top: 0;
+  padding-top: 3.5rem;
+}
+[data-world="contact"] footer .social-row, [data-world="contact"] footer .copyline { grid-column: 1 / -1; }
+[data-world="contact"] footer .social-row { margin-bottom: 2rem; }
+[data-world="contact"] footer .social-link { font-size: 0.95rem; padding: 0.7rem 1.3rem; }
+[data-world="contact"] footer .disclaimer { margin: 0; max-width: none; font-size: 0.95rem; text-align: left; color: #a3a4a6; }
+[data-world="contact"] footer .copyline { margin-top: 1.5rem; }
+
+@media (max-width: 900px) {
+  .offer--tutor, .offer--mind { grid-column: 1 / -1; }
+  .offer--tutor { min-height: 38rem; }
+  .offer--mind { min-height: clamp(34rem, 124vw, 62rem); }
+  .also-row { grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 0.4rem 1.25rem; }
+  .also-row .chip-ico { grid-row: 1 / span 2; width: 108px; height: 108px; align-self: start; }
+  .also-row h3 { grid-column: 2; }
+  .also-row p { grid-column: 2; }
+  .also-row .btn { grid-column: 3; grid-row: 1 / span 2; }
+  .write-words { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}
+@media (max-width: 600px) {
+  [data-world="contact"] header.page-hero::before { background: linear-gradient(180deg, transparent, rgba(3, 5, 10, 0.72) 22%, rgba(3, 5, 10, 0.6) 80%, transparent); }
+  [data-world="contact"] section.first { padding-top: 1rem; }
+  .offers { gap: 0.9rem; }
+  .offer { border-radius: 22px; }
+  .offer--tutor { min-height: 33rem; --at: 78% 0; }
+  .offer--mind { min-height: 35rem; }
+  .offer--collab {
+    justify-content: flex-end;
+    min-height: 30rem;
+    --at: 87% 50%;
+    --veil: linear-gradient(to top, rgba(14, 5, 3, 0.96) 12%, rgba(14, 5, 3, 0.75) 36%, transparent 58%);
+  }
+  .offer--collab .scene { bottom: 30%; }
+  .offer--collab .scene img { -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .offer--site {
+    justify-content: flex-end;
+    min-height: 32rem;
+    --at: 74% 50%;
+    --veil: linear-gradient(to top, rgba(5, 6, 12, 0.97) 34%, rgba(5, 6, 12, 0.7) 50%, transparent 66%);
+  }
+  .offer--site .scene { bottom: 42%; }
+  .also-row { grid-template-columns: 5rem minmax(0, 1fr); }
+  .also-row .chip-ico { width: 88px; height: 88px; margin: 0 0 0 -0.5rem; }
+  .also-row .btn { grid-column: 2; grid-row: auto; justify-self: start; margin-top: 0.8rem; }
+  .write-to { gap: 0.7rem; }
+  .write .address { font-size: min(7.5vw, 2.8rem); }
+  [data-world="contact"] footer { grid-template-columns: minmax(0, 1fr); }
+}

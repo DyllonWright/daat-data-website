@@ -181,6 +181,17 @@
     return n;
   }
 
+  var MAPS = {};
+  function mapOf(b) {
+    var src = "assets/masthead/" + b.name.toLowerCase() + ".webp";
+    if (!MAPS[src]) {
+      MAPS[src] = new Image();
+      MAPS[src].onload = function () { b.mapped = true; };
+      MAPS[src].src = src;
+    }
+    return src;
+  }
+
   function Globe(svg, opts) {
     opts = opts || {};
     this.svg = svg;
@@ -201,8 +212,8 @@
                   el("stop", { offset: "100%" })];
     for (var i = 0; i < 3; i++) { this.grad.appendChild(this.stops[i]); }
     var shade = el("radialGradient", { id: uid + "-shade", cx: "74%", cy: "80%", r: "76%" });
-    shade.appendChild(el("stop", { offset: "0%", "stop-color": "#000", "stop-opacity": ".5" }));
-    shade.appendChild(el("stop", { offset: "55%", "stop-color": "#000", "stop-opacity": ".16" }));
+    shade.appendChild(el("stop", { offset: "0%", "stop-color": "#000", "stop-opacity": ".82" }));
+    shade.appendChild(el("stop", { offset: "55%", "stop-color": "#000", "stop-opacity": ".3" }));
     shade.appendChild(el("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": "0" }));
     this.clip = el("clipPath", { id: uid + "-clip" });
     this.clipCircle = el("circle", { r: R });
@@ -242,6 +253,13 @@
     }
     this.phaseShade = el("circle", { fill: "#060504", opacity: "0" });
     this.inside.appendChild(this.phaseShade);
+
+    /* A real surface: each body's own map, drawn twice side by side and slid
+       across the clip, so one turn runs on into the next. Maps load a body
+       ahead; until one lands the old gradient stands in for it. */
+    this.maps = [el("image", { preserveAspectRatio: "none", opacity: "0" }),
+                 el("image", { preserveAspectRatio: "none", opacity: "0" })];
+    this.surface.appendChild(this.maps[0]); this.surface.appendChild(this.maps[1]);
 
     this.latNodes = []; this.merNodes = []; this.markNodes = [];
     for (i = 0; i < this.lats.length * 2; i++) {
@@ -346,6 +364,9 @@
     this.body = b;
     this.scale = b.scale || 1;
     for (var k = 0; k < 3; k++) { this.stops[k].setAttribute("stop-color", b.core[k]); }
+    var src = mapOf(b);
+    this.maps[0].setAttribute("href", src); this.maps[1].setAttribute("href", src);
+    mapOf(BODIES[(i + 1) % BODIES.length]);
     if (this.onLabel) { this.onLabel(b.name); }
   };
 
@@ -432,10 +453,21 @@
     /* Wearing a mask means the armature recedes: the body goes nearly opaque
        and the lines drop to a trace, so the sphere reads as a planet rather
        than as a planet drawn over a diagram. */
-    var wireOp = .9 - .74 * solid;
+    var wireOp = .9 - (b.mapped ? .88 : .74) * solid;
+
+    /* One full turn spans four radii, so the disc shows half the map. */
+    var slide = (((spin / (2 * Math.PI)) % 1) + 1) % 1;
+    for (i = 0; i < 2; i++) {
+      var mp = this.maps[i];
+      mp.setAttribute("x", ((slide - i) * 4 * rad - rad).toFixed(2));
+      mp.setAttribute("y", (-rad).toFixed(2));
+      mp.setAttribute("width", (4 * rad + .3).toFixed(2));
+      mp.setAttribute("height", (2 * rad).toFixed(2));
+      mp.setAttribute("opacity", b.mapped ? solid.toFixed(3) : "0");
+    }
 
     this.bodyFill.setAttribute("opacity", (solid * .96).toFixed(3));
-    this.shade.setAttribute("opacity", (solid * .8).toFixed(3));
+    this.shade.setAttribute("opacity", (solid * (b.name === "Sun" || b.name === "Quasar" ? .25 : 1)).toFixed(3));
     this.rim.setAttribute("stroke", wireCol);
     this.rim.setAttribute("opacity", (.2 + .5 * (1 - solid)).toFixed(3));
 
@@ -465,7 +497,9 @@
         (wireOp * (.28 + .72 * Math.max(0, Math.sin(lon)))).toFixed(3));
     }
 
-    var marks = b.marks || [];
+    /* the map already carries its continents and bands; only Neptune's gusts,
+       which the quirk blows, still draw on top */
+    var marks = b.mapped ? (b.marks || []).filter(function (m) { return m.gust; }) : b.marks || [];
     for (i = 0; i < this.markNodes.length; i++) {
       var node = this.markNodes[i];
       if (i >= marks.length) { node.setAttribute("d", ""); continue; }
@@ -491,7 +525,7 @@
       node.setAttribute("opacity", (solid * (mk.gust ? .12 + .83 * q : .8)).toFixed(3));
     }
 
-    if (b.cap) {
+    if (b.cap && !b.mapped) {
       var cl = b.cap[0] * RAD, crx = rad * Math.cos(cl);
       var ccy = -rad * Math.sin(cl) * cNow;
       this.capNode.setAttribute("d",
@@ -909,6 +943,19 @@
       if (entries[entries.length - 1].isIntersecting) { start(); } else { stop(); }
     });
     watch.observe(planets[0]);
+
+    /* The stars, the wind, the gas and the light sweep rest with it. Seventy
+       CSS animations used to run on behind the reader's back, and on a slow
+       phone they held the main thread about 80% busy under a still page
+       (measured 2026-12-16). Coming back, the sky picks up the shared clock. */
+    var mast = document.querySelector(".masthead");
+    if (mast) {
+      new IntersectionObserver(function (entries) {
+        var away = !entries[entries.length - 1].isIntersecting;
+        if (!away && mast.classList.contains("at-rest")) { syncSky(); }
+        mast.classList.toggle("at-rest", away);
+      }).observe(mast);
+    }
   } else {
     start();
   }

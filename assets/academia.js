@@ -1,8 +1,7 @@
 /* ACADEMIA — the pencil writes itself in.
    ──────────────────────────────────────────────────────────────────────────
    Each pencil note on the clipboards stays hidden until the entry it
-   annotates scrolls into view, then wipes in left to right, the direction a
-   hand writes. The wipe itself lives in academia.css; this file only says
+   annotates scrolls into view, then settles into place. The movement itself lives in academia.css; this file only says
    when.
 
    IT WATCHES THE ENTRY, NOT THE NOTE. A note waiting to appear sits clipped
@@ -151,10 +150,6 @@
         tab.id = rolls[i].id + "-tab";
         tab.setAttribute("role", "tab");
         tab.setAttribute("aria-controls", rolls[i].id);
-        var num = document.createElement("span");
-        num.className = "n";
-        num.textContent = String(i + 1);
-        tab.appendChild(num);
         tab.appendChild(document.createTextNode(rolls[i].getAttribute("data-tab") || ""));
         tab.addEventListener("click", function () { pick(i, false); });
         tab.addEventListener("keydown", function (ev) {

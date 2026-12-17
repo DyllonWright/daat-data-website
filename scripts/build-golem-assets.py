@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Derive the web copy of the Golem rig for /golem.
 
-    python scripts/build-golem-assets.py PATH/TO/rig PATH/TO/brand
+    python scripts/build-golem-assets.py PATH/TO/rig [PATH/TO/brand]
     python scripts/build-golem-assets.py --poses PATH/TO/art/poses
     python scripts/build-golem-assets.py --thumbs PATH/TO/daat-data-golem
-    python scripts/build-golem-assets.py --pink          (needs only this repo)
+    python scripts/build-golem-assets.py --posters       (needs only this repo)
 
 The rig (WebGL, one stitched figure moved by displacement fields) ships its
 masters at 1512x2688 per texture, about 35 textures, ~130 MB, and loads every
@@ -16,29 +16,30 @@ at page load.
 
 What it writes (everything in assets/golem/, overwriting only its own files):
 
-  textures   cropped to the bust window CROP (master px), scaled by SCALE,
-             WebP. Seven faces only: neutral (the master), smirk, bored,
-             skeptical, starstruck, smug, and dead for the gag. No mouth
+  textures   cropped to the bust window CROP (master px), WebP. Her body, hair
+             and halo, plus one full-figure face (dead, for the gag). No mouth
              shapes: the page never talks.
-  rig.json   the source rig.json with emotions trimmed to those six, mouths
-             emptied, plus "crop" and "ext" for the patched loader.
-  golem-rig.js  the source rig, patched in three places (each asserted to
-             match exactly once): textures load with cfg.ext, and the shader
-             samples through cfg.crop, so landmarks stay in master px and
-             rig.json needs no re-measuring.
-  poster-920.webp / poster-600.webp  a still rendered from the FULL-SIZE
-             masters (headless Chromium), framed on WINDOW, the same window
-             golem.js fits the live canvas to, so the swap lands in register.
-             Also the reduced-motion image.
+  sharp-*.webp  the close drawings of her face, one per expression in SHARP,
+             laid over the figure by assets/golem/sharp.js.
+  eyes/      her moving eyes: the rig's own eye module art.
+  rig.json   the source rig.json trimmed to those expressions, plus "crop",
+             "ext" and "sharp" for the patched loader.
+  golem-rig.js  the source rig with its eye module behind it, patched (each
+             patch asserted to match exactly once): textures load with cfg.ext,
+             the shader samples through cfg.crop, so landmarks stay in master px
+             and rig.json needs no re-measuring, and her eyes can follow a point.
+  poster-*.webp, poster-pink-*.webp  stills drawn by this repo's own rig, framed
+             on WINDOW, the same window golem.js rests on, so the swap lands in
+             register. Also the reduced-motion image.
   og-golem.jpg  1200x630 share card cut from the channel banner.
   hebrew.json  outline paths for אמת and דעת from Frank Ruhl Hofshi Bold,
              so the page draws the words as SVG and ships no Hebrew font.
 
 The --poses form builds only the cut-out poses (pose-*.webp) from the
 channel's still pose art; --thumbs builds the four player pictures
-(thumb-*.webp) from the owner's picked thumbnails; --pink renders the pink
-posters (poster-pink-*.webp) by driving this repo's own rig. None of the three
-touches the rig files.
+(thumb-*.webp) from the owner's picked thumbnails; --posters renders the blue
+and pink stills by driving this repo's own rig. None of the three touches the
+rig files.
 
 Needs Pillow, fontTools and Playwright's Chromium.
 """
@@ -55,11 +56,16 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "golem"
 
 CROP = (150, 60, 1362, 1400)       # x0, y0, x1, y1 in master px: halo top to hips, hair sway included
-SCALE = 0.75
-WINDOW = (296, 70, 1216, 1220)     # what the hero shows, 920x1150 master px (4:5); golem.js repeats it
-FACES = ["smirk", "bored", "skeptical", "starstruck", "smug", "dead"]
-EMOTIONS = ["neutral"] + FACES
-POSTER_FACE = "smirk"
+SCALE = 1
+WINDOW = (356, 75, 1156, 1075)     # what the hero rests on, 800x1000 master px (4:5); golem.js repeats it
+# expression on the page -> close drawing in the rig's art/picks/overhaul
+SHARP = {"base": "face_tight", "smile": "face_tight_halfsmile", "laugh": "face_tight_bitelaugh",
+         "blush": "face_tight_blush", "flirt": "face_tight_flirt", "half": "face_tight_half",
+         "wink": "face_tight_wink", "kiss": "face_tight_kiss", "shut": "face_tight_closed"}
+SHARP_RECT = [606.879, 354.491, 299.049]   # x, y, side in master px; same registration as the rig's eyes.json
+SHARP_PX = 840
+STILL = {"wink": False, "half": False, "shut": False, "kiss": False}   # no extra blink on these
+POSTER_FACE = "smile"
 POSTER_T = 3.4                     # seconds into the idle loop; between blinks, before any auto-flick
 
 
@@ -68,8 +74,34 @@ def crop_scale(src, dst, lossless=False):
     im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
     im = im.crop(CROP)
     w, h = im.size
-    im = im.resize((round(w * SCALE), round(h * SCALE)), Image.LANCZOS)
-    im.save(dst, "WEBP", quality=84, method=6, lossless=lossless)
+    im = im.resize((round(w * SCALE), round(h * SCALE)), Image.LANCZOS) if SCALE != 1 else im
+    if im.mode == "RGBA" and not lossless:
+        im = soft_edge(im)
+    im.save(dst, "WEBP", quality=84, method=6, lossless=lossless, exact=True)
+
+
+def soft_edge(im):
+    """The matte ends in hard stairs, which show once she leans in. Pull the
+    outline in by a pixel, soften it, and carry her own colour out past it, so
+    no dark or pale fringe shows between the two."""
+    import cv2
+    import numpy as np
+    a = np.array(im)
+    rgb, alpha = a[..., :3].astype(np.float32), a[..., 3].astype(np.float32) / 255
+    solid = cv2.erode((alpha > 0.98).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32)
+    out, seen = rgb * solid[..., None], solid.copy()
+    for _ in range(8):                      # grow the solid colour outwards, a pixel or two a pass
+        c, w = cv2.GaussianBlur(out, (5, 5), 0), cv2.GaussianBlur(seen, (5, 5), 0)
+        new = (seen == 0) & (w > 1e-3)
+        out[new] = c[new] / w[new][:, None]
+        seen[new] = 1
+    near = cv2.dilate((alpha < 0.98).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    keep = np.where((near & (seen > 0))[..., None], out, rgb)
+    soft = np.clip((cv2.GaussianBlur(alpha, (0, 0), 2.2) - 0.5) / 0.4, 0, 1)
+    edge = cv2.dilate((np.abs(cv2.GaussianBlur(alpha, (0, 0), 2.2) - alpha) > 0.01).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    alpha = np.where(edge, np.minimum(soft, 1), alpha)
+    keep[(alpha == 0) & (seen == 0)] = (30, 48, 120)      # unseen pixels, one flat colour: they cost bytes otherwise
+    return Image.fromarray(np.dstack([keep.clip(0, 255), alpha * 255]).astype(np.uint8), "RGBA")
 
 
 # The hair-colour click gag. The hair and bangs layers already carry the mask
@@ -110,9 +142,35 @@ PINK_PATCHES = [
     ("vec3 col = hairShift((ba.rgb * wa + bb.rgb * wb2) / w) * 0.72;",
      "vec3 col = pinkShift(hairShift((ba.rgb * wa + bb.rgb * wb2) / w), fh.y) * 0.72;"),
     ("    /* lightning from above hits the halo at t */", PINK_METHODS),
-    ("gl.uniform1f(u.uFaceMix, em.mix);",
-     "{ const tk = this._tintAt(t); gl.uniform1f(u.uPink, tk.a); gl.uniform3f(u.uColA, ...tk.from); gl.uniform3f(u.uColB, ...tk.to); } gl.uniform1f(u.uFaceMix, em.mix);"),
+    ("gl.uniform1f(u.uFaceMix, S.em.mix);",
+     "{ const tk = this._tintAt(t); gl.uniform1f(u.uPink, tk.a); gl.uniform3f(u.uColA, ...tk.from); gl.uniform3f(u.uColB, ...tk.to); } gl.uniform1f(u.uFaceMix, S.em.mix);"),
 ]
+
+
+def patch_eyes(src):
+    """The rig's eye module, plus two things a live page needs: eyes that follow
+    a point (rig.watch) and a way to drop a move halfway (rig.hush)."""
+    js = src.read_text(encoding="utf-8")
+    subs = [
+        ("const w = own ? 1 : (em.faceA === base ? 1 - em.mix : 0) + (em.faceB === base ? em.mix : 0);",
+         "const free = n => ['base', 'smile', 'blush'].includes(n);\n"
+         "      const w = own ? 1 : (free(em.nameA) ? 1 - em.mix : 0) + (free(em.nameB) ? em.mix : 0);"),
+        ("const g = follow(D.gaze, t, [0, 0]),", "const live = !own && D.live, g = live || follow(D.gaze, t, [0, 0]),"),
+        ("const turn = follow(D.turn, t, 0) * m.opts.turn,", "const turn = (live ? live[0] * 0.6 : follow(D.turn, t, 0)) * m.opts.turn,"),
+        ("      rig.look = (t, v, o = {}) => {",
+         "      rig.watch = v => { D.live = v; };                         // [x, y], or null to let go\n"
+         "      rig.hush = t => {                                          // drop whatever she had planned after t\n"
+         "        for (const k of ['gaze', 'turn', 'nod', 'tip', 'lid']) D[k] = D[k].filter(e => e.t <= t);\n"
+         "        D.own = D.own.filter(o => o[0] <= t).map(([a, b]) => [a, Math.min(b, t)]);\n"
+         "        put(D.lid, { t, v: null }); gaze(t, [0, 0], 0.07); turn(t, 0, 0.3); nod(t, 0, 0.25); tip(t, 0, 0.25);\n"
+         "      };\n"
+         "      rig.look = (t, v, o = {}) => {"),
+    ]
+    for old, new in subs:
+        if js.count(old) != 1:
+            sys.exit(f"patch_eyes: expected one '{old}', found {js.count(old)}; the module changed, re-read it")
+        js = js.replace(old, new)
+    return js
 
 
 def patch_rig(src):
@@ -130,6 +188,13 @@ def patch_rig(src):
          "    _load(src) { return load(src.replace(/\\.png$/, this.cfg.ext || '.png')); }\n\n    _upload(im) {"),
     ]
     subs += PINK_PATCHES
+    subs += [
+        # the sharp expressions share the figure's own face underneath; sharp.js tells them apart by name
+        ("this.faces = { base: this.tex.fig };",
+         "this.faces = { base: this.tex.fig }; for (const n of (this.cfg.sharp || { faces: [] }).faces) this.faces[n] = this.tex.fig;"),
+        ("return { faceA: this.faces[prev.face],", "return { nameA: prev.face, nameB: cur.face, faceA: this.faces[prev.face],"),
+        ("async image(src) { return load(this.base + src); }", "async image(src) { return this._load(this.base + src); }"),
+    ]
     for old, new in subs:
         n = js.count(old)
         if n != 1:
@@ -139,44 +204,12 @@ def patch_rig(src):
     if n < 5:
         sys.exit(f"patch_rig: expected the texture loads, found {n}")
     js = js.replace("await load(this.base", "await this._load(this.base")
+    js += "\n" + patch_eyes(src.parent / "modules" / "eyes.js")
     head = ("/* Web copy of the Golem rig for daatdata.net/golem, written by\n"
             "   scripts/build-golem-assets.py. Patched to load cfg.ext textures and to\n"
             "   sample through cfg.crop (a bust crop of the masters). Edit the source rig\n"
             "   and re-run the script rather than editing this file. */\n")
     return head + js
-
-
-def render_poster(rig_dir, faces_cfg):
-    from playwright.sync_api import sync_playwright
-    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(rig_dir))
-    h.log_message = lambda *a, **k: None
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    x0, y0, x1, y1 = WINDOW
-    W, H = x1 - x0, y1 - y0
-    url = f"http://127.0.0.1:{srv.server_port}/index.html?capture&w={W}&h={H}&fit=bust"
-    raw = OUT / "_poster_raw.png"
-    with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        pg = b.new_page(viewport={"width": W + 40, "height": H + 40})
-        pg.goto(url)
-        pg.wait_for_function("window.__rig", timeout=180000)
-        pg.evaluate(f"""() => {{
-            for (const el of [document.documentElement, document.body, document.getElementById('c')])
-                el.style.background = 'transparent';
-            const r = window.__rig;
-            r.frame({{scale: 1, offset: [{-x0}, {-y0}]}});
-            r.params.gust_auto = false;
-            r.emote('{POSTER_FACE}', -10);
-            r.render({POSTER_T});
-        }}""")
-        pg.locator("#c").screenshot(path=str(raw), omit_background=True)
-        b.close()
-    srv.shutdown()
-    im = Image.open(raw).convert("RGBA")
-    for w in (920, 600):
-        im.resize((w, round(w * H / W)), Image.LANCZOS).save(OUT / f"poster-{w}.webp", "WEBP", quality=82, method=6)
-    raw.unlink()
 
 
 def og_card(brand_dir):
@@ -226,10 +259,9 @@ def thumbs(golem_dir):
         print(f"thumb-{name}.webp  {(OUT / f'thumb-{name}.webp').stat().st_size / 1024:.0f} KB")
 
 
-def pink_posters():
-    """Pink twin of the poster, drawn by this repo's own rig (swept fully pink,
-    same frame and moment as the blue poster) for visitors who get no live rig:
-    reduced motion, Save-Data, no WebGL2."""
+def posters():
+    """The still and its pink twin, drawn by this repo's own rig: what paints
+    first, and what stays for visitors who get no live rig."""
     import base64
     from playwright.sync_api import sync_playwright
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
@@ -237,35 +269,36 @@ def pink_posters():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     x0, y0, x1, y1 = WINDOW
-    W, H = x1 - x0, y1 - y0
+    W, H = 1200, 1500
     page = f"""<!doctype html><meta charset=utf-8><body style="margin:0;background:transparent">
-<canvas id=c width={W} height={H}></canvas><script src="/assets/golem/golem-rig.js"></script>"""
+<canvas id=c width={W} height={H}></canvas><script src="/assets/golem/golem-rig.js"></script><script src="/assets/golem/sharp.js"></script>"""
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         pg = b.new_page(viewport={"width": W, "height": H})
-        pg.route(f"http://127.0.0.1:{srv.server_port}/_pink.html",
+        pg.route(f"http://127.0.0.1:{srv.server_port}/_still.html",
                  lambda r: r.fulfill(body=page, content_type="text/html"))
-        pg.goto(f"http://127.0.0.1:{srv.server_port}/_pink.html")
-        data = pg.evaluate(f"""async () => {{
+        pg.goto(f"http://127.0.0.1:{srv.server_port}/_still.html")
+        shots = pg.evaluate(f"""async () => {{
             const base = '/assets/golem/', cfg = await (await fetch(base + 'rig.json')).json();
             const c = document.getElementById('c');
             const r = await GolemRig.create(c, base, cfg);
-            r.frame({{scale: 1, offset: [{-x0}, {-y0}]}});
+            await r.use('sharp'); await r.use('eyes');
+            const s = {W} / {x1 - x0};
+            r.frame({{scale: s, offset: [{-x0} * s, {-y0} * s]}});
             r.params.gust_auto = false;
             r.emote('{POSTER_FACE}', -10);
+            r.render({POSTER_T}); const blue = c.toDataURL('image/png');
             r.tint(0, [0.26, 0.88, 1.16], 0.01);
-            r.render({POSTER_T});
-            return c.toDataURL('image/png');
+            r.render({POSTER_T}); return [blue, c.toDataURL('image/png')];
         }}""")
         b.close()
     srv.shutdown()
-    raw = OUT / "_pink_raw.png"
-    raw.write_bytes(base64.b64decode(data.split(",", 1)[1]))
-    im = Image.open(raw).convert("RGBA")
-    for w in (920, 600):
-        im.resize((w, round(w * H / W)), Image.LANCZOS).save(OUT / f"poster-pink-{w}.webp", "WEBP", quality=82, method=6)
-    raw.unlink()
-    print("poster-pink-920.webp, poster-pink-600.webp")
+    import io
+    for name, data in zip(("poster", "poster-pink"), shots):
+        im = Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))).convert("RGBA")
+        for w in (920, 600):
+            im.resize((w, round(w * H / W)), Image.LANCZOS).save(OUT / f"{name}-{w}.webp", "WEBP", quality=84, method=6)
+    print("poster-920, poster-600, poster-pink-920, poster-pink-600")
 
 
 # Still poses the page uses: name -> (output width, source file). The cut-outs
@@ -293,16 +326,23 @@ def main():
         return poses(Path(sys.argv[2]))
     if len(sys.argv) == 3 and sys.argv[1] == "--thumbs":
         return thumbs(Path(sys.argv[2]))
-    if len(sys.argv) == 2 and sys.argv[1] == "--pink":
-        return pink_posters()
-    if len(sys.argv) != 3:
+    if len(sys.argv) == 2 and sys.argv[1] == "--posters":
+        return posters()
+    if len(sys.argv) not in (2, 3) or sys.argv[1].startswith("--"):
         sys.exit(__doc__)
-    rig, brand = Path(sys.argv[1]), Path(sys.argv[2])
+    rig, brand = Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) == 3 else None
     a = rig / "assets"
     OUT.mkdir(parents=True, exist_ok=True)
 
     cfg = json.loads((rig / "rig.json").read_text(encoding="utf-8"))
-    cfg["emotions"] = {k: cfg["emotions"][k] for k in EMOTIONS}
+    plain = cfg["emotions"]["neutral"]
+    dead = cfg["emotions"]["dead"]
+    # her own blue on every expression: only a visitor's poke recolours her hair
+    cfg["emotions"] = {"neutral": plain, "dead": dead}
+    cfg["emotions"].update({n: {**plain, "face": n, "blink": STILL.get(n, True)} for n in SHARP if n != "base"})
+    cfg["sharp"] = {"faces": list(SHARP), "rect": SHARP_RECT}
+    # at rest she holds nearly still; a page visitor should notice her eyes first
+    cfg["motion"].update({"lean_deg": 0.2, "head_deg": 0.6, "breath_px": 4})
     cfg["mouths"] = {}
     cfg["crop"] = list(CROP)
     cfg["ext"] = ".webp"
@@ -310,26 +350,36 @@ def main():
                    "textures hold only the crop window, scaled. " + cfg.get("_doc", ""))
     (OUT / "rig.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False), encoding="utf-8")
 
-    for f in ["master", "halo", "hair", "bangs", "letters", "face_blink", "face_eyes_half"] + [f"face_{n}" for n in FACES]:
+    # every picture of the whole figure shares one outline, so they all get the same edge
+    figure = ["master", "halo", "hair", "bangs", "letters", "face_blink", "face_eyes_half", "face_dead"]
+    small = ["alef", "brows_base", "brows_dead"]
+    for f in figure:
         crop_scale(a / f"{f}.png", OUT / f"{f}.webp")
-    for f in ["alef"] + [f"brows_{n}" for n in ["base"] + FACES]:
+    for f in small:
         Image.open(a / f"{f}.png").save(OUT / f"{f}.webp", "WEBP", lossless=True)
+    for name, f in SHARP.items():
+        im = Image.open(rig.parent / "art" / "picks" / "overhaul" / f"{f}.jpeg").convert("RGB")
+        im.resize((SHARP_PX, SHARP_PX), Image.LANCZOS).save(OUT / f"sharp-{name}.webp", "WEBP", quality=86, method=6)
+    (OUT / "eyes").mkdir(exist_ok=True)
+    Image.open(a / "eyes" / "atlas.png").save(OUT / "eyes" / "atlas.webp", "WEBP", quality=90, method=6, exact=True)
+    (OUT / "eyes" / "eyes.json").write_bytes((a / "eyes" / "eyes.json").read_bytes())
 
     # every texture the rig will ask for, so golem.js can fetch them all at
     # once; the rig itself awaits them one by one, which ran ~25 round trips
     # end to end on a phone
-    cfg["files"] = sorted(f.name for f in OUT.glob("*.webp") if not f.name.startswith(("poster", "og", "pose")))
+    cfg["files"] = [f"{f}.webp" for f in figure + small] + [f"sharp-{n}.webp" for n in SHARP] + ["eyes/atlas.webp"]
     (OUT / "rig.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False), encoding="utf-8")
 
     (OUT / "golem-rig.js").write_text(patch_rig(rig / "golem-rig.js"), encoding="utf-8")
-    render_poster(rig, cfg)
-    og_card(brand)
-    hebrew(brand)
+    posters()
+    if brand:
+        og_card(brand)
+        hebrew(brand)
 
-    total = sum(p.stat().st_size for p in OUT.iterdir())
-    for p in sorted(OUT.iterdir()):
+    live = [OUT / f for f in cfg["files"]]
+    for p in live:
         print(f"{p.stat().st_size / 1024:8.1f} KB  {p.name}")
-    print(f"{total / 1024 / 1024:8.2f} MB  total")
+    print(f"{sum(p.stat().st_size for p in live) / 1024 / 1024:8.2f} MB  fetched to wake her")
 
 
 if __name__ == "__main__":

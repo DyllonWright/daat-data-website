@@ -542,7 +542,7 @@ header.page-hero .standfirst {
   border: 1px solid transparent;
 }
 
-.btn:hover { transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { transform: translateY(-1px); } }
 
 /* Outlined, not filled. A three-stop gold gradient under a 24px glow reads as
    a SaaS pricing button, and this site sells nothing — so the primary action
@@ -634,10 +634,10 @@ section .section-heading.left p { margin-left: 0; }
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.work-card:hover {
+@media (hover: hover) and (pointer: fine) { .work-card:hover {
   border-color: var(--gold);
   transform: translateY(-2px);
-}
+} }
 
 .work-card h3 {
   font-size: 1.28rem;
@@ -1192,7 +1192,7 @@ footer .copyline {
 }
 
 .wall-card:hover .shot { border-color: var(--gold); }
-.wall-card:hover .shot img { transform: scale(1.03); }
+@media (hover: hover) and (pointer: fine) { .wall-card:hover .shot img { transform: scale(1.03); } }
 
 .wall-card h3 {
   font-size: 0.98rem;
@@ -1659,7 +1659,7 @@ ul.gloss li::before {
 
 /* A Saturn that wobbles once when the pointer reaches it. */
 .sat-wobble { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.sat-wobble:hover { transform: rotate(-12deg) scale(1.08); }
+@media (hover: hover) and (pointer: fine) { .sat-wobble:hover { transform: rotate(-12deg) scale(1.08); } }
 
 /* The rotating ring divider — the ring motif in motion, slowly enough that it
    reads as drift rather than as a spinner. */
@@ -1845,8 +1845,8 @@ ul.gloss li::before {
    in a private repo; these are silhouettes redrawn in this file. Porting
    the real renders to the site would be a deliberate hand-copy into
    website/assets/ with a provenance line, per the publish boundary. */
-.craft { position:absolute; left:50%; top:0; width:60px; margin:-17px 0 0 -30px;
-         --hold:20px;
+.craft { position:absolute; left:50%; top:0; width:54px; height:auto; margin:-15px 0 0 -27px;
+         --hold:24px;
          opacity:0; pointer-events:none; will-change:transform,opacity;
          animation:flyby 198s linear var(--at) infinite; }
 @keyframes flyby {
@@ -1947,11 +1947,9 @@ ul.gloss li::before {
 }
 
 @keyframes twinkle {
-  0%, 100% { opacity: 0; transform: scale(0.3) rotate(var(--rot, 0deg));
-             background-color: var(--tint, #f2ead9); }
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(var(--rot, 0deg)); }
   50% { opacity: var(--max-op, 0.9);
-        transform: scale(1.15) rotate(calc(var(--rot, 0deg) + 24deg));
-        background-color: var(--peak, #fff); }
+        transform: scale(1.15) rotate(calc(var(--rot, 0deg) + 24deg)); }
 }
 
 /* ─── THE MARQUEE NEBULA ─────────────────────────────────────────────────
@@ -2118,11 +2116,14 @@ ul.gloss li::before {
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.chip:hover,
 .chip:focus-visible {
   border-color: var(--gold-deep);
   transform: translateY(-2px);
 }
+@media (hover: hover) and (pointer: fine) { .chip:hover {
+  border-color: var(--gold-deep);
+  transform: translateY(-2px);
+} }
 
 .chip .chip-name {
   display: block;
@@ -2602,7 +2603,7 @@ body {
    of selection, the callout and the tap highlight; the press-and-hold ones
    also keep the finger from scrolling while it rests. */
 .egg-notso, .egg-hit, .egg-reader, .egg-blame, .egg-crayon, .egg-ufo,
-.egg-ringbtn, .xo-cups, .tt-egg-sat, .nn-egg, .nn-pyr-svg {
+.egg-ringbtn, .tt-egg-sat, .nn-egg, .nn-pyr-svg {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -2610,3 +2611,22 @@ body {
   touch-action: manipulation;
 }
 .nn-egg { touch-action: none; }
+
+/* ─── THE SKY RESTS OFF SCREEN, AND PRESSES ANSWER ──────────────────────────
+   assets/globe.js marks the masthead .at-rest once it scrolls away. */
+.masthead.at-rest * { animation-play-state: paused !important; }
+
+/* A finger gets no hover, so the press itself has to answer. */
+a, button, [role="button"], summary { touch-action: manipulation; }
+.btn, .chip, .work-card { -webkit-tap-highlight-color: transparent; }
+.btn:active { transform: scale(0.97); }
+.chip:active, .work-card:active { transform: scale(0.985); }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .chip:active, .work-card:active { transform: none; opacity: 0.8; }
+}
+
+/* Under 16px, an iPhone zooms the page when a text box takes focus. */
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  select, textarea { font-size: 16px !important; }
+}

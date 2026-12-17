@@ -1,0 +1,224 @@
+/* ─── FREQUENTLY AVOIDED QUESTIONS ──────────────────────────────────────────
+   A total eclipse overhead, and every question below keeps a small one of its
+   own: closed, a dark disc with a thin corona; opened, the moon slides off and
+   the light lands on the answer. Loaded last, by faq.html only. */
+
+[data-world="faq"] section.first { padding-top: 0; padding-bottom: 6rem; }
+
+/* ── the bar: five groups, always within reach ── */
+.faq-jump {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 20;
+  display: flex;
+  gap: 0.2rem;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.35rem;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--hair);
+  border-top-color: var(--hair-lit);
+  border-radius: var(--r-ctl);
+  background: rgba(14, 13, 13, 0.82);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 18px 44px -18px #000, inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.faq-jump::-webkit-scrollbar { display: none; }
+.faq-jump li { flex: none; margin: 0; }
+.faq-jump a {
+  display: block;
+  padding: 0.62rem 1.25rem;
+  border-radius: var(--r-ctl);
+  font-size: 1rem;
+  font-weight: 540;
+  line-height: 1.3;
+  color: #d2cdc6;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.3s;
+}
+.faq-jump a:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+.faq-jump a[aria-current] { color: #14100a; background: var(--world); }
+.faq-jump a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+
+/* a band of night behind the bar, so no line of text slides under it */
+.faq::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 19;
+  display: block;
+  height: 7.5rem;
+  margin: 0 -1rem -7.5rem;
+  background: linear-gradient(to bottom, #050506 82%, rgba(5, 5, 6, 0));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.faq.below::before { opacity: 1; }
+
+/* ── a group ── */
+.faq-group { padding-top: clamp(5rem, 11vw, 9rem); }
+.faq-group h2 {
+  margin: 0 0 clamp(1.2rem, 2.6vw, 2.2rem);
+  font-size: clamp(2.9rem, 8.2vw, 7rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  color: var(--world);
+  scroll-margin-top: 8rem;
+}
+
+/* ── the dial: brass, gold leaf and iron. One long mark for each question.
+   It opens mid-eclipse, with the corona lit and a first sliver of sun ── */
+.faq-group:first-of-type { position: relative; padding-top: clamp(7.5rem, 18vw, 17rem); }
+.dial {
+  --lit: 0;
+  position: absolute;
+  z-index: 19; /* over the band of night, under the bar: the dial leaves whole */
+  right: 0;
+  top: clamp(2.6rem, 3.6vw, 3.2rem);
+  width: clamp(7.6rem, 27vw, 21rem);
+  aspect-ratio: 1;
+  transform: rotate(-11deg);
+  filter: drop-shadow(0 8px 7px rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+.dial img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dial-well { position: absolute; inset: 0; clip-path: circle(37% at 50% 50%); }
+.dial .dial-moon {
+  transform: translate(calc(-4% - 38.6% * var(--lit)), calc(2.8% + 23% * var(--lit))) rotate(calc(-50deg * var(--lit)));
+}
+@media (prefers-reduced-motion: no-preference) { .dial .dial-moon { transition: transform 1.6s var(--ease); } }
+
+/* ── a question ── */
+.faq details {
+  position: relative;
+  border-top: 1px solid var(--hair);
+  scroll-margin-top: 7.5rem;
+}
+.faq details:last-of-type { border-bottom: 1px solid var(--hair); }
+.faq summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(1.1rem, 2.2vw, 1.75rem) 0;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-size: clamp(1.4rem, 3.1vw, 2.5rem);
+  font-weight: 540;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:focus-visible { outline: 2px solid var(--world); outline-offset: 6px; border-radius: 12px; }
+
+/* the eclipse: ::after holds the sun, ::before the moon that slides off it */
+.faq summary::before,
+.faq summary::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1;
+  width: clamp(40px, 4.4vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.faq summary::after {
+  background: radial-gradient(circle at 38% 34%, #fffdf8, #f7e5cb 46%, #d9b98c 100%);
+  box-shadow: 0 0 10px 0 rgba(255, 236, 206, 0.5), 0 0 34px 2px rgba(240, 206, 160, 0.16);
+}
+.faq summary::before {
+  z-index: 1;
+  background: radial-gradient(circle at 64% 70%, #211d1a, #0b0a0a 58%, #050505);
+  transform: translate(-1px, 1px) scale(0.955);
+}
+.faq details[open] summary::before { transform: translate(-58%, 34%) scale(0.955); }
+.faq details[open] summary::after { box-shadow: 0 0 26px 3px rgba(255, 236, 206, 0.6), 0 0 110px 22px rgba(240, 206, 160, 0.28); }
+
+/* ── the answer ── */
+.faq .a { padding: 0 clamp(0rem, 9vw, 8rem) clamp(2rem, 4vw, 3.2rem) 0; }
+.faq .a p { max-width: 44rem; margin: 0 0 0.9rem; font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.55; color: #dcd8d2; }
+.faq .a strong { color: #fff; font-weight: 640; }
+.faq .a .better {
+  max-width: 54rem;
+  margin: 0.2rem 0 1.4rem;
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-size: clamp(1.7rem, 4.1vw, 3.3rem);
+  font-weight: 560;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: var(--world);
+  text-wrap: balance;
+}
+.faq .a .see { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.5rem 0 0; font-size: 1rem; line-height: 1.3; }
+.faq .see a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--hair-lit);
+  border-radius: var(--r-ctl);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-weight: 540;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.faq .see a:hover { background: var(--world); border-color: var(--world); color: #14100a; }
+
+/* A reframed question crosses itself out once opened, and steps back. */
+.faq summary { transition: color 0.35s; }
+.faq details.reframe[open] summary {
+  color: #8f8a83;
+  text-decoration: line-through;
+  text-decoration-color: var(--world);
+  text-decoration-thickness: 0.055em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq summary:hover { color: var(--world); }
+  .faq details:not([open]) summary:hover::before { transform: translate(-12%, 8%) scale(0.955); }
+}
+
+/* Opening eases where the browser can measure it and simply opens where it
+   cannot. The answer's own rise runs everywhere. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq summary::before { transition: transform 0.75s var(--ease); }
+  .faq summary::after { transition: box-shadow 0.75s var(--ease); }
+  .faq details { interpolate-size: allow-keywords; }
+  .faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 12px;
+    transition: block-size 0.45s var(--ease), content-visibility 0.45s allow-discrete;
+  }
+  .faq details[open]::details-content { block-size: auto; }
+  .faq details[open] .a > * { animation: faq-rise 0.6s var(--ease) backwards; }
+  .faq details[open] .a > :nth-child(2) { animation-delay: 0.06s; }
+  .faq details[open] .a > :nth-child(3) { animation-delay: 0.12s; }
+}
+@keyframes faq-rise { from { opacity: 0; transform: translateY(16px); } }
+
+[data-world="faq"] footer { border-top: 0; }
+[data-world="faq"] footer .social-link { font-size: 0.95rem; padding: 0.7rem 1.3rem; }
+
+@media (max-width: 760px) {
+  .faq-jump { margin-inline: -0.25rem; width: auto; max-width: none; }
+  .faq-jump a { padding: 0.65rem 1rem; }
+  .faq-group:first-of-type { padding-top: 10.5rem; }
+  .dial { top: 1.6rem; width: 8.2rem; }
+  .faq-group h2 { scroll-margin-top: 7.5rem; }
+}

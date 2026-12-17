@@ -1,411 +1,603 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   /eleven-days — the calendar page, and nothing else
+   /eleven-days: the calendar page, and nothing else
    ───────────────────────────────────────────────────────────────────────────
-   Loaded by eleven-days.html alone, after site.css. Everything here sits
-   under .eleven-page, so the other twelve pages keep their own typography
-   whatever this file says. Two reasons that scoping matters:
+   Loaded by eleven-days.html alone, last of the stylesheets. Rebuilt on
+   2026-12-16 around five set pieces, one per section:
 
-     PAIRING B APPLIES TO THIS PAGE ONLY. The owner settled it on 2026-11-09:
-     Cormorant stops being the house voice here and becomes the thing
-     reserved for verse — the month line, the day, and pull quotes. Headings
-     and body move to the sans stack. Do not lift this into site.css, where
-     it would retype all thirteen pages.
+     CALENDAR.EXE, which keeps its Windows 98 costume, over the planet
+     the span, one enormous number strung between two dates
+     the sky, a sculpted moon under true light and a chart set in brass
+     the ledger, eleven lines beside eleven rings (assets/eleven/rings.js)
+     Wilson, his photograph given room
 
-     THE FACES COME FROM THE PLATFORM. The mockups drew pairing B in IBM Plex
-     Sans, loaded from fonts.googleapis.com. This repo self-hosts Cormorant
-     and calls no font host at runtime, and the owner chose to keep the page
-     contained rather than carry more woff2 files and a second licence record
-     for one page. So --head below names the platform's own stack. Self-host
-     a face later and only that declaration changes.
-
-   The tool breaks the dark theme on purpose: it arrives as a Windows 98
-   program window, and it loads beside the page's own description rather than
-   below it, so a visitor lands on something they can use. A DOS terminal
-   used to sit behind a flip button next to it; the owner cut it on
-   2026-11-09, because two chromes for one answer asked a visitor to choose a
-   costume before getting a date.
-
-   Under the tool sit the moon and the wheel, both reading
-   assets/eleven/sky.js and both following the tool's own date.
+   The interface stays modern and quick to read. The objects carry the craft:
+   the medals and the dial came out of Blender, the rings draw live.
    ═══════════════════════════════════════════════════════════════════════════ */
 .eleven-page {
-  /* pairing B, scoped: the sans carries headings and body */
-  --head: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --line: rgba(255, 255, 255, 0.1);
+  --signs: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif;
 }
 
-.eleven-page h1,
-.eleven-page h2,
-.eleven-page h3 {
-  font-family: var(--head);
-  letter-spacing: -0.01em;
+.eleven-page section { padding: clamp(5rem, 11vw, 9rem) 0 0; border-top: 0; }
+.eleven-page section .section-heading { max-width: 46rem; margin-bottom: clamp(2rem, 4vw, 3.25rem); text-align: left; }
+.eleven-page section .section-heading h2,
+.eleven-between h2 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
-
-/* Cormorant, kept for what it earns: the month line, the day, the quote. */
-.eleven-page .verse,
-.eleven-page .pullquote {
-  font-family: var(--serif);
+.eleven-page section .section-heading h2::after { display: none; }
+.eleven-page section .section-heading p {
+  max-width: 38rem;
+  margin: 1.1rem 0 0;
+  font-size: 1.125rem;
+  color: var(--ink-dim);
 }
+.eleven-page .pk { font-size: 1rem; font-weight: 560; color: var(--gold); }
 
-.eleven-page .pullquote {
-  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
-  font-style: italic;
-  line-height: 1.45;
-  max-width: 48ch;
-  margin: 0 auto;
-  color: var(--ink);
-  text-align: center;
+/* ─── THE LANDING ────────────────────────────────────────────────────────── */
+.eleven-landing {
+  display: grid;
+  grid-template-columns: minmax(0, 23.5rem) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3.25rem);
+  align-items: center;
+  padding: clamp(1.5rem, 4vh, 3rem) 0 clamp(3rem, 8vh, 6rem);
+  /* the window reaches past the column, out over the planet */
+  margin-right: calc(-1 * clamp(0px, (100vw - 1200px) / 2 - 1rem, 7.5rem));
 }
-
-/* ─── BLOCK FURNITURE ────────────────────────────────────────────────────── */
-.eleven-page .eyebrow {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin: 0 0 0.6rem;
+.eleven-landing .said h1 {
+  margin: 0 0 1.4rem;
+  font-size: clamp(2.5rem, 4.1vw, 3.65rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  text-shadow: 0 0 40px #000;
 }
-
-/* ─── THE FIELD, AND THE ANSWER ──────────────────────────────────────────── */
-/* The field carries today already, so the page answers before anyone types.
-   An empty field shows nothing and asks for work first. */
-/* ONE CONTROL. The label sits above; the field and its button share one frame
-   and one height. The first version set a pill button from site.css beside a
-   square field, at two heights, under a label the size of a footnote. */
-.eleven-field {
-  margin-top: 1.5rem;
+.eleven-landing .said h1 .sat { width: 0.95em; height: 0.95em; vertical-align: -0.16em; margin-left: 0.02em; }
+.eleven-landing .said .standfirst {
+  max-width: 24rem;
+  margin: 0;
+  font-size: 1.125rem;
+  color: #d9d5cc;
+  text-shadow: 0 0 16px #000;
 }
+.eleven-landing .tool { min-width: 0; }
 
-.eleven-field label,
-.eleven-span label {
-  display: block;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.eleven-field label { margin-bottom: 0.45rem; }
-
+/* one control: the field and its button share a pill */
+.eleven-field { max-width: 24rem; margin-top: 2rem; }
+.eleven-field label { display: block; margin-bottom: 0.6rem; font-size: 1rem; font-weight: 560; color: var(--gold-bright); }
 .eleven-fieldrow {
   display: flex;
-  border: 1px solid var(--border-soft);
-  background: var(--bg-deep);
-  transition: border-color 0.15s ease;
+  padding: 5px;
+  border: 1px solid var(--hair-lit);
+  border-radius: var(--r-ctl);
+  background: rgba(14, 14, 18, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.2s ease;
 }
-
 .eleven-fieldrow:focus-within { border-color: var(--gold); }
-
-/* color-scheme: dark turns the browser's own calendar glyph light. Left at
-   the default it draws black on this ground and the picker goes missing. */
 .eleven-fieldrow input,
 .eleven-span input {
-  font-family: var(--mono);
-  font-size: 0.95rem;
-  color: var(--gold-bright);
-  color-scheme: dark;
   min-width: 0;
-}
-
-.eleven-fieldrow input {
-  flex: 1 1 auto;
   border: 0;
   background: transparent;
-  padding: 0.7rem 0.75rem;
+  color: #fff;
+  color-scheme: dark;            /* turns the browser's own calendar glyph light */
+  font-family: var(--text);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
 }
-
+.eleven-fieldrow input { flex: 1 1 auto; padding: 0.7rem 0.6rem 0.7rem 1.15rem; border-radius: 999px; font-size: 1.1rem; }
 .eleven-fieldrow button {
   flex: none;
+  padding: 0 1.5rem;
   border: 0;
-  border-left: 1px solid var(--border-soft);
-  background: var(--gold);
-  color: #171105;
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 0 1.05rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbe9c4, var(--gold) 60%, #c69a4c);
+  color: #1c1204;
+  font-family: var(--text);
+  font-size: 1.05rem;
+  font-weight: 640;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: filter 0.2s ease, transform 0.15s ease;
+}
+.eleven-fieldrow button:hover { filter: brightness(1.1); }
+.eleven-fieldrow button:active { transform: scale(0.97); }
+
+@media (max-width: 64rem) {
+  /* the title, then the thing that works, then the words about it */
+  .eleven-landing { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-right: 0; padding-top: 1.5rem; }
+  .eleven-landing .said { display: contents; }
+  .eleven-landing .said h1 { order: 0; font-size: clamp(2.5rem, 12vw, 4rem); }
+  .eleven-landing .tool { order: 1; }
+  .eleven-landing .said .standfirst { order: 2; max-width: 36rem; margin-top: 1.75rem; }
+  .eleven-field { order: 3; width: 100%; max-width: 28rem; }
 }
 
-.eleven-fieldrow button:hover { background: var(--gold-bright); }
+/* ─── THE SPAN ───────────────────────────────────────────────────────────── */
+.eleven-between { padding-top: clamp(3rem, 7vw, 6rem); }
+.eleven-between .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 1rem 3rem; align-items: end; }
+.eleven-between .preset { margin: 0; font-size: 1.05rem; color: var(--ink-dim); }
 
-/* ─── THE ELEVEN, AS A LEDGER ────────────────────────────────────────────── */
-/* A ledger, not a card grid. Rows share a baseline, so the eye reads down one
-   column of dates instead of hunting eleven boxes. */
-.eleven-ledger {
+/* two dates with the distance strung between them */
+.eleven-span { display: flex; align-items: center; margin: 2.75rem 0 0; }
+.eleven-span .end {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  margin-top: 0.9rem;
-  border-top: 1px solid rgba(201, 162, 75, 0.14);
-}
-
-.eleven-ledger .row {
-  display: flex;
-  gap: 0.9rem;
   align-items: baseline;
-  width: 100%;
-  padding: 0.55rem 0.2rem;
-  border: 0;
-  border-bottom: 1px solid rgba(201, 162, 75, 0.08);
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-  min-width: 0;
+  gap: 0.8rem;
+  padding: 0.85rem 1.1rem 0.85rem 1.5rem;
+  border: 1px solid var(--hair-lit);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)), #0b0b0e;
+  box-shadow: 0 12px 30px -12px #000;
+  transition: border-color 0.2s ease;
 }
-
-.eleven-ledger .row:hover {
-  background: rgba(201, 162, 75, 0.045);
-}
-
-.eleven-ledger .rk {
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold);
-  flex: 0 0 7.5rem;
-}
-
-.eleven-ledger .rv {
-  font-family: var(--serif);
-  font-size: 1rem;
-  color: var(--ink);
+.eleven-span .end:focus-within { border-color: var(--gold); }
+.eleven-span label { font-size: 1rem; color: var(--gold); }
+.eleven-span input { font-size: 1.2rem; }
+.eleven-span .reach {
   flex: 1 1 auto;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(232, 200, 135, 0.25), var(--gold) 50%, rgba(232, 200, 135, 0.25));
+  box-shadow: 0 0 16px rgba(232, 200, 135, 0.4);
 }
-
-.eleven-ledger .rd {
-  font-family: var(--mono);
-  font-size: 0.54rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold-deep);
-  flex: 0 0 auto;
-}
-
-/* THE OPENED ROW. Two columns: the story on the left, starting under the date
-   it explains rather than under the system's name, and on the right what the
-   system counts from and where to read on. The left padding below equals the
-   name column plus the row's gap, so the story hangs off the date. */
-.eleven-ledger .gl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
-  gap: 1rem 2.25rem;
-  padding: 1rem 0.2rem 1.3rem 8.6rem;
-  border-bottom: 1px solid rgba(201, 162, 75, 0.08);
-  background: rgba(201, 162, 75, 0.035);
-}
-
-.eleven-ledger .gl .why {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  max-width: 54ch;
-  color: var(--ink-dim);
-}
-
-.eleven-ledger .gl .side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.9rem;
-  padding-left: 1.4rem;
-  border-left: 1px solid rgba(201, 162, 75, 0.16);
-}
-
-.eleven-ledger .gl .epk {
-  display: block;
-  font-family: var(--mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 0.25rem;
-}
-
-.eleven-ledger .gl .epv {
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--ink);
-}
-
-@media (max-width: 44rem) {
-  .eleven-ledger .gl {
-    grid-template-columns: minmax(0, 1fr);
-    padding-left: 0.2rem;
-  }
-  .eleven-ledger .gl .side {
-    padding: 0.9rem 0 0;
-    border-left: 0;
-    border-top: 1px solid rgba(201, 162, 75, 0.16);
-  }
-}
-
-/* ─── THE TWO-DATE SPAN ──────────────────────────────────────────────────── */
-/* Not one duration restated eleven times: what each system CROSSED. */
-/* It sits directly under the tool and borrows the landing's two columns, so
-   its question lines up under the page's description and its answer lines up
-   under the 98 window. No boxes: one large figure, then a ledger. The first
-   version drew six bordered cells in an auto-fit grid, which left a lone
-   sixth cell on a row of its own. */
-.eleven-between {
-  display: grid;
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  gap: 1.5rem clamp(1.5rem, 4vw, 2.75rem);
-  align-items: start;
-  padding: clamp(1.5rem, 4vw, 2.25rem) 0 clamp(2rem, 5vw, 3rem);
-  border-top: 1px solid var(--border-soft);
-}
-
-.eleven-between h2 {
-  font-size: 1.3rem;
-  margin: 0 0 1rem;
-}
-
-.eleven-span {
+.eleven-spanout .wait { margin: 3rem 0; font-size: 1.2rem; color: var(--ink-dim); }
+.eleven-spanout .total {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.5rem 0.8rem;
-  align-items: center;
-  margin: 0;
+  column-gap: clamp(1rem, 2.5vw, 2rem);
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  margin: 1.75rem 0 clamp(2rem, 4vw, 3.5rem);
 }
-
-.eleven-span input {
-  width: 100%;
-  background: var(--bg-deep);
-  border: 1px solid var(--border-soft);
-  padding: 0.6rem 0.7rem;
-}
-
-.eleven-span input:focus-visible { border-color: var(--gold); }
-
-.eleven-between .preset {
-  margin: 0.9rem 0 0;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--ink-faint);
-}
-
-.eleven-spanout {
-  display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-  gap: 1.25rem 2rem;
-  align-items: start;
-}
-
-.eleven-spanout .wait {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--ink-faint);
-}
-
 .eleven-spanout .big {
-  font-family: var(--serif);
-  font-size: clamp(2.8rem, 7vw, 3.9rem);
-  line-height: 0.95;
-  color: var(--gold-bright);
+  grid-row: 1 / 3;
+  margin-left: -0.05em;
+  font-family: var(--display);
+  font-size: clamp(5rem, 20vw, 15.5rem);
+  font-stretch: 112%;
+  font-weight: 580;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  color: #fdf8ec;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 90px rgba(232, 200, 135, 0.28);
 }
+.eleven-spanout .unit { font-size: clamp(1.6rem, 3.4vw, 2.75rem); font-weight: 560; letter-spacing: -0.03em; line-height: 1; color: var(--gold); }
+.eleven-spanout .gap { margin: 0.5rem 0 0.4rem; font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.3; color: var(--ink-dim); text-wrap: balance; }
 
-.eleven-spanout .unit {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-top: 0.55rem;
-}
-
-.eleven-spanout .gap {
-  margin: 0.7rem 0 0;
-  font-size: 0.86rem;
-  color: var(--ink-dim);
-}
-
-@media (max-width: 60rem) {
-  .eleven-between { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 34rem) {
-  .eleven-spanout { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* ─── THE PROOF ──────────────────────────────────────────────────────────── */
-/* same reason as .eleven-spanout: the rule belongs to the cell */
-.eleven-proof {
+/* what each system crossed on the way: five readings along one rule */
+.eleven-spanout .crossed {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 1px;
-  margin-top: 0.9rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
 }
-
-.eleven-proof > a {
-  background: var(--bg-panel);
-  box-shadow: 0 0 0 1px var(--border-soft);
-  padding: 0.8rem 0.9rem;
+.eleven-spanout .crossed li + li { border-left: 1px solid var(--line); }
+.eleven-spanout .crossed button {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem 1.1rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-
-.eleven-proof .pk {
-  font-family: var(--mono);
-  font-size: 0.54rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.eleven-proof .pv {
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  color: var(--ink);
-  margin-top: 0.2rem;
+.eleven-spanout .crossed li:first-child button { padding-left: 0; }
+.eleven-spanout .crossed button:hover { background: linear-gradient(180deg, rgba(232, 200, 135, 0.13), transparent); }
+.eleven-spanout .val {
+  display: flex;
+  flex-direction: column;
+  min-height: 4.3rem;
+  font-family: var(--display);
+  font-size: 2.5rem;
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #fff;
   font-variant-numeric: tabular-nums;
 }
+.eleven-spanout .val .aside { margin-top: 0.5rem; font-family: var(--text); font-size: 1rem; font-weight: 480; letter-spacing: 0; color: var(--gold); }
+.eleven-spanout .lab { display: flex; flex-direction: column; gap: 0.35rem; }
+.eleven-spanout .name { font-size: 1.0625rem; font-weight: 620; line-height: 1.25; color: var(--ink); }
+.eleven-spanout .go { display: inline-block; color: var(--gold); transition: transform 0.25s var(--ease); }
+.eleven-spanout .what { font-size: 0.9375rem; line-height: 1.45; color: var(--ink-dim); }
+@media (hover: hover) and (pointer: fine) { .eleven-spanout .crossed button:hover .go { transform: translateY(4px); } }
 
-.eleven-proof .pn {
-  font-size: 0.78rem;
-  color: var(--ink-faint);
-  margin: 0.35rem 0 0;
+@media (max-width: 64rem) {
+  .eleven-between .ask { grid-template-columns: minmax(0, 1fr); }
+  .eleven-spanout .crossed { grid-template-columns: minmax(0, 1fr); }
+  .eleven-spanout .crossed li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .eleven-spanout .crossed button { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 1.25rem; padding: 1.1rem 0; }
+  .eleven-spanout .lab { flex: 1 1 0; min-width: 0; }
+  .eleven-spanout .val { flex: none; min-height: 0; align-items: flex-end; max-width: 48%; font-size: 2rem; text-align: right; }
+}
+@media (max-width: 40rem) {
+  .eleven-span { flex-direction: column; align-items: stretch; margin-top: 1.75rem; }
+  .eleven-span .end { justify-content: space-between; }
+  .eleven-span .reach { flex: none; align-self: center; width: 2px; height: 1.75rem; background: var(--gold); }
+  .eleven-spanout .total { grid-template-columns: minmax(0, 1fr); margin-top: 2.25rem; }
+  .eleven-spanout .big { grid-row: auto; font-size: 27vw; margin-bottom: 0.1em; }
 }
 
-/* ─── THE FLIP ───────────────────────────────────────────────────────────── */
-.eleven-flipbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  align-items: center;
-  margin-bottom: 0.9rem;
-}
+/* ─── THE SKY ────────────────────────────────────────────────────────────── */
+.eleven-sky { padding-top: clamp(6rem, 12vw, 10rem); }
+.eleven-skydate { display: grid; gap: 0.5rem; }
+.eleven-skydate .pk { font-size: 1.125rem; }
+.eleven-skydate .day { font-family: var(--display); font-size: clamp(2.1rem, 4.5vw, 3.75rem); font-stretch: 118%; font-weight: 560; line-height: 1; letter-spacing: -0.045em; color: var(--ink); text-wrap: balance; }
+.eleven-skydate .hint { margin-top: 0.5rem; font-size: 1.05rem; line-height: 1.5; color: var(--ink-dim); }
+.eleven-sky > .note { max-width: 40rem; padding: 0; border: 0; background: none; font-size: 1.2rem; }
 
-.eleven-flip {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  background: transparent;
-  border: 1px solid var(--gold);
-  color: var(--gold-bright);
-  padding: 0.55rem 1.1rem;
-  cursor: pointer;
-  display: inline-flex;
+.eleven-moon { display: grid; grid-template-columns: minmax(0, 33rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; margin-top: clamp(2rem, 4vw, 3.5rem); }
+.eleven-orb { position: relative; margin-left: -3.5rem; }
+.eleven-orb::before {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 226, 176, 0.13) 55%, transparent);
+}
+.eleven-moondisc { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 1; transform: rotate(-11deg); }
+.eleven-moonsay .pv { margin-top: 0.4rem; font-family: var(--display); font-size: clamp(2.2rem, 4.4vw, 3.5rem); font-stretch: 118%; font-weight: 560; line-height: 1; letter-spacing: -0.045em; }
+.eleven-moonsay .pn { margin: 0.9rem 0 0; font-size: 1.125rem; color: var(--ink-dim); }
+.eleven-lights { display: flex; flex-wrap: wrap; gap: 0.6rem 2.5rem; margin: 1.6rem 0 0; }
+.eleven-lights > div { display: flex; align-items: baseline; gap: 0.6rem; font-size: 1.125rem; }
+.eleven-lights dt { color: var(--ink-dim); }
+.eleven-lights dd { margin: 0; font-weight: 560; font-variant-numeric: tabular-nums; }
+.eleven-page .zg { margin-right: 0.3em; color: var(--el, inherit); font-family: var(--signs); }
+
+/* the coming phases press: each moves the whole page to that day */
+.eleven-moonnext { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(4, auto); column-gap: 1.75rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.eleven-moonnext li { border-top: 1px solid var(--line); }
+.eleven-moonnext .mrow { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.1rem; padding: 0.4rem 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1rem; text-align: left; }
+.eleven-moonnext button.mrow { cursor: pointer; }
+.eleven-moonnext .mn { flex: 1 1 auto; transition: color 0.2s ease; }
+.eleven-moonnext button.mrow:hover .mn { color: var(--gold-bright); }
+.eleven-moonnext .md { color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eleven-moonnext svg.mphase { flex: none; width: 1.6rem; height: 1.6rem; transform: rotate(-11deg); transition: transform 0.4s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .eleven-moonnext button.mrow:hover svg.mphase { transform: rotate(-11deg) scale(1.2); } }
+.mphase .dark { fill: #1c1d24; }
+.mphase .lit { fill: #f3e6cb; }
+.mphase .rim { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 0.8; }
+
+/* the chart, set in brass */
+.eleven-zodiac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 40rem); gap: clamp(2rem, 4vw, 3.5rem); align-items: center; margin-top: clamp(3.5rem, 8vw, 6.5rem); }
+.eleven-chartsay .pk { display: block; font-family: var(--display); font-size: clamp(1.7rem, 3vw, 2.4rem); font-stretch: 118%; line-height: 1.08; letter-spacing: -0.035em; color: var(--ink); }
+.eleven-chartsay .pn { margin: 0.9rem 0 0; color: var(--ink-dim); }
+.eleven-page .el-fire  { --el: #ff8a5c; }
+.eleven-page .el-earth { --el: #9fd47f; }
+.eleven-page .el-air   { --el: #f6db7e; }
+.eleven-page .el-water { --el: #7cc4f5; }
+.eleven-elements { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1.1rem 0 1.4rem; padding: 0; list-style: none; font-size: 1rem; color: var(--ink-dim); }
+.eleven-elements li { display: inline-flex; align-items: center; gap: 0.5rem; }
+.eleven-elements i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--el); }
+.eleven-bodies { margin: 0; padding: 0; list-style: none; }
+.eleven-bodies li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto 1.4rem;
   align-items: center;
   gap: 0.6rem;
+  min-height: 2.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  cursor: default;
+  transition: opacity 0.25s ease;
+}
+.eleven-bodies .bg { font-family: var(--signs); font-size: 1.15rem; color: var(--gold); }
+.eleven-bodies .bz { font-weight: 560; font-variant-numeric: tabular-nums; }
+.eleven-bodies .br { color: var(--gold); font-size: 0.95rem; text-align: right; }
+.eleven-bodies li.is-hot { background: linear-gradient(90deg, rgba(232, 200, 135, 0.18), transparent); }
+.eleven-zodiac.has-hot .eleven-bodies li:not(.is-hot) { opacity: 0.45; }
+
+.eleven-dial { position: relative; margin-right: -2.5rem; perspective: 1500px; }
+.eleven-plate {
+  --flip: 0deg;
+  position: relative;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 9deg)) rotateY(calc(var(--ry, -15deg) + var(--flip)));
+  transition: transform 0.7s var(--ease);
+}
+.eleven-plate.is-over { --flip: 180deg; }
+.eleven-plate.is-turning { transition-duration: 1.25s; transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+/* the shadow the housing throws on the dark behind it */
+.eleven-dial::before { content: ""; position: absolute; left: 4%; top: 6%; width: 98%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85) 80%, transparent); }
+.eleven-front,
+.eleven-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.eleven-front { background: url("../props/eleven-days-dial.webp") center / 100% 100% no-repeat; transform: translateZ(8px); }
+.eleven-back { transform: rotateY(180deg) translateZ(8px); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.eleven-back:active { cursor: grabbing; }
+.is-over .eleven-front,
+.eleven-plate:not(.is-over) .eleven-back { pointer-events: none; }
+.eleven-plate .rim { position: absolute; inset: 1.6%; border-radius: 50%; background: linear-gradient(60deg, #140a04, #57340f 55%, #a87432 80%, #4a2b0d); transform: translateZ(var(--z)); }
+/* the train: every wheel turns under a lamp that stays put */
+.eleven-back img { display: block; max-width: none; pointer-events: none; }
+.eleven-back .whole { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eleven-back .plate { filter: drop-shadow(-7px 9px 7px rgba(0, 0, 0, 0.85)); }
+.eleven-back .cog { position: absolute; aspect-ratio: 1; }
+.eleven-back .cog::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; box-shadow: -7px 9px 12px 3px rgba(0, 0, 0, 0.8); }
+.eleven-back .spin { position: relative; width: 100%; height: 100%; }
+.eleven-back .hand { position: absolute; width: 17.5%; height: 2%; transform-origin: 16.07% 50%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.8)); }
+.eleven-back .dusk { position: absolute; inset: 1.5%; border-radius: 50%; background: radial-gradient(circle at 74% 22%, rgba(255, 214, 150, 0.1), transparent 34%), radial-gradient(circle at 78% 18%, transparent 30%, rgba(2, 3, 6, 0.36) 72%, rgba(2, 3, 6, 0.74) 108%); pointer-events: none; }
+.eleven-flip { display: block; min-height: 2.75rem; margin: 1.25rem auto 0; padding: 0.5rem 1.4rem; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: 560; cursor: pointer; position: relative; transition: background 0.2s ease, border-color 0.2s ease; }
+.eleven-flip:hover { border-color: var(--gold); background: rgba(232, 200, 135, 0.14); }
+
+/* THE LABEL: a board on the wall beside the exhibit, caught by the same lamp */
+.eleven-label {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(1.5rem, 3vw, 2.4rem) clamp(1.35rem, 3vw, 2.6rem) clamp(1.5rem, 3vw, 2.3rem);
+  border-radius: 2px;
+  background: radial-gradient(120% 190% at 88% -20%, #f6efe0, #ddd3bf 48%, #a89d89 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset -1px 0 0 rgba(255, 255, 255, 0.35), 0 3px 0 #6f6553, -14px 26px 40px rgba(0, 0, 0, 0.9);
+  color: #1d1813;
+}
+.eleven-label .train { display: block; width: calc(100% + 1.5rem); max-width: none; height: auto; margin-left: -1.25rem; filter: drop-shadow(-9px 14px 9px rgba(40, 28, 14, 0.55)); }
+.eleven-page .eleven-label h3 { margin: 0 0 0.7rem; font-family: var(--display); font-size: clamp(1.45rem, 2.3vw, 1.8rem); font-stretch: 118%; font-weight: 620; line-height: 1.1; letter-spacing: -0.035em; color: #15110d; text-wrap: balance; }
+.eleven-page .eleven-label p { margin: 0; max-width: none; font-size: 1.0625rem; line-height: 1.55; color: #2c251d; }
+.eleven-page .eleven-label .punch { font-family: var(--display); font-size: clamp(1.4rem, 2.35vw, 1.85rem); font-stretch: 108%; font-weight: 600; line-height: 1.22; letter-spacing: -0.032em; color: #15110d; text-wrap: pretty; }
+.eleven-page .eleven-label .small { margin-top: 1.1rem; font-size: 1rem; line-height: 1.5; color: #3d352a; }
+.eleven-label a { color: #15110d; text-decoration: underline; text-underline-offset: 0.18em; }
+.eleven-label a:hover { color: #7a3d08; }
+.eleven-label a:focus-visible { outline: 2px solid #15110d; outline-offset: 3px; }
+.eleven-plate .glint {
+  position: absolute;
+  inset: 11.5%;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.eleven-plate .glint::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(118deg, transparent 40%, rgba(255, 240, 214, 0.1) 47%, rgba(255, 240, 214, 0.03) 53%, transparent 56%, rgba(255, 240, 214, 0.05) 60%, transparent 64%);
+  transform: translate(var(--gx, 9%), var(--gy, -7%));
+  transition: transform 0.7s var(--ease);
+}
+/* the live chart spans 260 of the housing's 320 units */
+.eleven-wheel { position: absolute; left: 9.375%; top: 9.375%; width: 81.25%; height: 81.25%; overflow: visible; font-family: var(--signs); }
+.eleven-wheel .ring { fill: none; }
+.eleven-wheel .spoke { stroke: rgba(232, 200, 135, 0.5); stroke-width: 0.7; }
+.eleven-wheel .tick { stroke: rgba(232, 200, 135, 0.42); stroke-width: 0.5; }
+.eleven-wheel .point { stroke: #ffe3a6; stroke-width: 1.5; stroke-linecap: round; }
+.eleven-wheel .lead { stroke: rgba(255, 227, 166, 0.6); stroke-width: 0.5; }
+.eleven-wheel .hit { fill: transparent; }
+.eleven-wheel .sector { fill: var(--el); fill-opacity: 0.2; }
+.eleven-wheel .sign { fill: var(--el); font-size: 14px; }
+.eleven-wheel .body { fill: #fff; font-size: 13.5px; }
+.eleven-wheel .body.rx { fill: var(--gold-bright); }
+.eleven-wheel .b { transition: opacity 0.25s ease; }
+.eleven-zodiac.has-hot .eleven-wheel .b:not(.is-hot) { opacity: 0.22; }
+.eleven-wheel .b.is-hot .body { fill: #ffd98c; }
+
+@media (max-width: 64rem) {
+  .eleven-moon, .eleven-zodiac { grid-template-columns: minmax(0, 1fr); }
+  .eleven-orb { width: min(30rem, 92vw); margin: 0 0 0 -2rem; }
+  .eleven-label { order: -1; }
+  .eleven-dial { order: -2; width: min(40rem, 100%); margin: 0 auto; }
+  .eleven-bodies { columns: 2; column-gap: 2rem; }
+  .eleven-bodies li { break-inside: avoid; }
+}
+@media (max-width: 40rem) {
+  .eleven-bodies { columns: 1; }
+  .eleven-dial { width: calc(100% + 1.5rem); margin: 0 -0.75rem; }
+  .eleven-moonnext { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; }
 }
 
-.eleven-flip:hover { border-color: var(--gold-bright); }
-
-.eleven-which {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--ink-faint);
+/* ─── THE LEDGER, AND THE RINGS ──────────────────────────────────────────── */
+.eleven-same { display: grid; grid-template-columns: minmax(0, 29rem) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+/* the instrument keeps you company down the list */
+.eleven-cage { position: sticky; top: max(1rem, calc(50vh - 24rem)); margin-left: -4.5rem; isolation: isolate; }
+.eleven-rings { display: block; width: 100%; height: auto; aspect-ratio: 1; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+/* the thumbwheel: a knurled drum sunk in the dark, drag it and the date runs */
+.eleven-thumb { display: block; width: min(16rem, 70%); height: 2.75rem; margin: 13.6% auto 0; border-radius: 5px; box-shadow: 0 0 0 1px #000, 0 1px 0 1px rgba(255, 220, 150, 0.2), 0 18px 30px -12px #000; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.eleven-page .eleven-ringsay {
+  --accent: var(--gold);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 3.6rem;
+  margin: 1rem 0 0;
+  text-align: center;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
+.eleven-page .eleven-ringsay.is-on { opacity: 1; }
+.eleven-ringsay b { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; color: color-mix(in srgb, var(--accent) 50%, #fff); }
+.eleven-ringsay span { font-size: 1.05rem; color: var(--ink-dim); }
+
+.eleven-ledger { border-bottom: 1px solid var(--line); }
+.eleven-ledger .row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 1.1rem;
+  align-items: center;
+  width: 100%;
+  min-height: 5.6rem;
+  padding: 0.7rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.eleven-ledger .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1.25rem;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 34%, transparent) 4%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.eleven-ledger .row:hover::before,
+.eleven-ledger .row.is-hot::before,
+.eleven-ledger .row[aria-expanded="true"]::before { opacity: 1; }
+.eleven-ledger .row > * { position: relative; }
+.eleven-ledger .coin { grid-row: 1 / 3; width: 4rem; height: 4rem; perspective: 500px; color: color-mix(in srgb, var(--accent) 60%, #fff); }
+.eleven-ledger .coin > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(2px 5px 5px rgba(0, 0, 0, 0.7));
+  transform: rotate3d(0.4, -1, 0, 22deg);
+  transition: transform 0.6s var(--ease);
+}
+.eleven-ledger .row:hover .coin > *,
+.eleven-ledger .row.is-hot .coin > *,
+.eleven-ledger .row[aria-expanded="true"] .coin > * { transform: rotate3d(0.4, -1, 0, -6deg) scale(1.08); }
+.eleven-ledger .rk { align-self: end; font-size: 1.0625rem; font-weight: 560; line-height: 1.3; color: color-mix(in srgb, var(--accent) 45%, #fff); }
+.eleven-ledger .rv { grid-column: 2; align-self: start; font-family: var(--display); font-size: clamp(1.2rem, 1.9vw, 1.35rem); font-weight: 560; line-height: 1.25; letter-spacing: -0.025em; text-wrap: balance; color: #fff; font-variant-numeric: tabular-nums; }
+.eleven-ledger .rd { grid-column: 3; grid-row: 1 / 3; padding: 0.4rem 0.95rem 0.45rem; border: 1px solid var(--hair-lit); border-radius: 999px; font-size: 0.9375rem; line-height: 1.2; color: var(--ink-dim); transition: color 0.2s ease, border-color 0.2s ease; }
+.eleven-ledger .row:hover .rd { border-color: color-mix(in srgb, var(--accent) 70%, #fff); color: #fff; }
+
+.eleven-ledger .gl { padding: 0.4rem 0 2rem 5.1rem; }
+.eleven-ledger .gl .why { margin: 0; font-size: 1.125rem; line-height: 1.65; color: #dddcd9; }
+.eleven-ledger .gl .side { margin-top: 1.25rem; }
+.eleven-ledger .gl .epk { display: block; font-size: 1rem; color: color-mix(in srgb, var(--accent) 45%, #fff); }
+.eleven-ledger .gl .epv { font-size: 1.125rem; font-weight: 560; }
+.eleven-ledger .more { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .eleven-ledger .gl { animation: eleven-open 0.45s var(--ease); }
+}
+@keyframes eleven-open { from { opacity: 0; transform: translateY(-10px); } }
+
+.eleven-ledger .wiki,
+.eleven-essay .out a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--hair-lit);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.eleven-ledger .wiki:hover,
+.eleven-essay .out a:hover { border-color: var(--gold); background: rgba(232, 200, 135, 0.12); }
+
+@media (max-width: 64rem) {
+  .eleven-same { grid-template-columns: minmax(0, 1fr); }
+  .eleven-cage { position: static; width: min(34rem, 100%); margin: 0 auto; }
+}
+@media (max-width: 40rem) {
+  .eleven-cage { width: calc(100% + 1rem); margin: 0 -0.5rem; }
+  /* the moon's halo stops at the glass, so a phone never widens its viewport for it */
+  .eleven-orb::before { inset: -16% 0 -16% -16%; }
+  .eleven-ledger .row { grid-template-columns: 3.25rem minmax(0, 1fr) auto; column-gap: 0.85rem; }
+  .eleven-ledger .coin { width: 3.25rem; height: 3.25rem; }
+  /* the date takes the full width, the pill rides up beside the name */
+  .eleven-ledger .rv { grid-column: 2 / 4; text-wrap: wrap; }
+  .eleven-ledger .rd { grid-row: 1; align-self: end; padding: 0.1rem 0.7rem 0.15rem; }
+  .eleven-ledger .gl { padding-left: 0; }
+  .eleven-ledger .row::before { inset: 0 -1rem; }
+}
+
+/* where a jump lands: a short gold wash, so the eye finds the row */
+@keyframes eleven-landed { from { background-color: rgba(232, 200, 135, 0.26); } to { background-color: transparent; } }
+@media (prefers-reduced-motion: no-preference) { .eleven-page .is-landed { animation: eleven-landed 1.8s ease-out; } }
+
+.eleven-page .ring-divider { margin-top: clamp(4rem, 8vw, 7rem); }
+
+/* ─── THE MACHINERY ──────────────────────────────────────────────────────── */
+/* the day count leads; the two tests that stand behind it follow */
+.eleven-proof { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); }
+.eleven-proof > a { display: flex; flex-direction: column; align-items: flex-start; padding: 1.75rem 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; transition: border-color 0.25s ease; }
+.eleven-proof > a:hover { border-color: var(--gold); }
+.eleven-proof > a:first-child { grid-row: 1 / 3; }
+.eleven-proof .pv { margin-top: 0.35rem; font-family: var(--display); font-size: clamp(1.8rem, 3vw, 2.5rem); font-stretch: 112%; font-weight: 560; line-height: 1.02; letter-spacing: -0.045em; color: #fff; font-variant-numeric: tabular-nums; }
+.eleven-proof > a:first-child .pv { margin-top: 0.9rem; font-size: clamp(3.2rem, 9.4vw, 7.4rem); line-height: 0.9; letter-spacing: -0.06em; }
+.eleven-proof .pn { max-width: 34rem; margin: 0.9rem 0 1.1rem; font-size: 1.0625rem; color: var(--ink-dim); }
+.eleven-proof > a:first-child .pn { margin-top: 1.5rem; font-size: 1.1875rem; }
+.eleven-proof .pl { font-size: 1rem; font-weight: 560; color: var(--gold); }
+.eleven-proof > a:hover .pl { color: var(--gold-bright); }
+.eleven-page .eleven-proof + .note { max-width: 46rem; margin: 2.5rem 0 0; padding: 0; border: 0; background: none; font-size: 1.0625rem; line-height: 1.7; color: var(--ink-dim); }
+.eleven-page .eleven-proof + .note a { color: var(--gold-bright); }
+@media (max-width: 52rem) { .eleven-proof { grid-template-columns: minmax(0, 1fr); } }
+
+/* ─── WILSON ─────────────────────────────────────────────────────────────── */
+.eleven-essay { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: clamp(2rem, 6vw, 5.5rem); align-items: start; }
+.eleven-essay .prose { max-width: none; }
+.eleven-essay .prose p { font-size: 1.1875rem; line-height: 1.7; color: #d3d2cf; }
+.eleven-essay .prose .pullquote { margin: 0 0 2.25rem; font-family: var(--display); font-size: clamp(1.9rem, 3.7vw, 3rem); font-stretch: 112%; font-weight: 540; line-height: 1.08; letter-spacing: -0.04em; color: var(--gold-bright); text-wrap: balance; }
+.eleven-page .pullquote .attrib { display: block; margin-top: 1.1rem; font-family: var(--text); font-size: 1.0625rem; font-stretch: 100%; font-weight: 440; letter-spacing: 0; line-height: 1.5; color: var(--ink-dim); }
+.eleven-essay .out { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.eleven-essay .out li { margin: 0; }
+.eleven-card figure { margin: 0; }
+/* a small print on a mount: the file measures 400 pixels across, so it stays small and sharp */
+.eleven-card img { display: block; box-sizing: content-box; width: 11.25rem; height: auto; padding: 0.85rem 0.85rem 2.1rem; border-radius: 1px; background: radial-gradient(130% 120% at 85% 0, #f4eddf, #d9cfbc 60%, #aba08c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 #6f6553, -12px 22px 34px rgba(0, 0, 0, 0.9); transform: rotate(-2.2deg); }
+.eleven-card figcaption { margin-top: 1.5rem; font-size: 1rem; line-height: 1.55; color: var(--ink-dim); }
+/* the licence asks for this line: it stays legible and stays put */
+.eleven-card .credit { display: block; margin-top: 0.4rem; font-size: 0.9rem; color: #9c9b99; }
+.eleven-card .credit a { color: inherit; }
+.eleven-card .credit a:hover { color: var(--gold-bright); }
+@media (max-width: 60rem) { .eleven-essay { grid-template-columns: minmax(0, 1fr); } .eleven-card { max-width: 25rem; } }
+
+/* ─── THE PLUGIN ─────────────────────────────────────────────────────────── */
+.eleven-cta { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
+/* The picture measures 640 pixels across and no larger one exists in this repo,
+   so it stays near that size, set in a bronze frame lit by its own glow. The
+   frame overhangs the picture by .35 in 6.40 each side. */
+.eleven-cta .shot { position: relative; display: block; width: 100%; max-width: 44.375rem; aspect-ratio: 710 / 362; perspective: 1400px; }
+.eleven-cta .shot::before { content: ""; position: absolute; inset: -14% -8%; background: radial-gradient(closest-side, rgba(110, 160, 180, 0.2), transparent); }
+.eleven-cta .shot::after { content: ""; position: absolute; inset: 0; background: url("../props/eleven-days-screen.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.8)); pointer-events: none; transition: filter 0.5s var(--ease); }
+.eleven-cta .shot img { position: absolute; left: 4.93%; top: 9.67%; width: 90.14%; height: 80.66%; border-radius: 3px; filter: brightness(1.12) contrast(1.04); transition: filter 0.5s var(--ease); }
+@media (min-resolution: 1.5dppx) { .eleven-cta { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); } .eleven-cta .shot { max-width: 27rem; } }
+@media (hover: hover) and (pointer: fine) { .eleven-cta .shot:hover img { filter: brightness(1.3) contrast(1.04); } .eleven-cta .shot:hover::after { filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.8)) brightness(1.15); } }
+.eleven-cta .say { display: flex; flex-direction: column; align-items: flex-start; gap: 1.4rem; }
+.eleven-cta .say p { margin: 0; font-size: 1.125rem; color: #d3d2cf; }
+.eleven-cta .say .eleven-free { font-size: 1rem; color: var(--ink-dim); }
+.eleven-page .btn-primary { border-color: transparent; background: linear-gradient(180deg, #fbe9c4, var(--gold) 60%, #c69a4c); color: #1c1204; font-size: 1.0625rem; font-weight: 640; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 34px -14px rgba(232, 200, 135, 0.6); }
+@media (max-width: 56rem) { .eleven-cta { grid-template-columns: minmax(0, 1fr); } .eleven-cta .shot { margin: 0 auto; } }
+@media (max-width: 40rem) { .eleven-cta .shot::before { inset: -14% 0; } }
+
+/* ─── WHAT COMES NEXT ────────────────────────────────────────────────────── */
+.eleven-next { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding-bottom: clamp(4rem, 8vw, 7rem); }
+.eleven-next > div { padding: 2rem 0; border-top: 1px solid var(--line); }
+.eleven-next > div + div { padding-left: clamp(1.5rem, 4vw, 3.5rem); border-left: 1px solid var(--line); }
+.eleven-next h3 { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-size: 1.35rem; }
+.eleven-next h3 .eleven-ico { color: var(--gold); }
+.eleven-next p { max-width: 32rem; margin: 0.8rem 0 1.5rem; font-size: 1.0625rem; color: var(--ink-dim); }
+.eleven-next p:last-child { margin-bottom: 0; }
+.eleven-next .address { font-family: var(--display); font-size: clamp(1.45rem, 3.4vw, 2.5rem); font-weight: 560; letter-spacing: -0.04em; line-height: 1.1; color: var(--gold-bright); }
+.eleven-next .address:hover { color: #fff; }
+@media (max-width: 52rem) {
+  .eleven-next { grid-template-columns: minmax(0, 1fr); }
+  .eleven-next > div + div { padding-left: 0; border-left: 0; }
+}
+
+/* ─── ICONS ──────────────────────────────────────────────────────────────── */
+/* From assets/eleven/icons.svg, sized in em so each rides its own line of
+   type. The Obsidian mark keeps the white its brand guidelines ask for. */
+.eleven-ico { display: inline-block; flex: none; width: 1.1em; height: 1.1em; vertical-align: -0.18em; }
+.eleven-ico--mark { width: 1em; height: 1em; margin-right: 0.1em; }
 
 /* ═══ WINDOWS 98 ═══════════════════════════════════════════════════════════
    The whole point: the tool breaks the page's theme rather than wearing it.
@@ -414,7 +606,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 .win98 {
   font-family: Tahoma, "MS Sans Serif", "Microsoft Sans Serif", Verdana, Geneva, sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.35;
   color: #000;
   background: #c0c0c0;
@@ -446,12 +638,12 @@
 .win98 .tbar b {
   display: inline-grid;
   place-items: center;
-  width: 16px;
-  height: 14px;
+  width: 19px;
+  height: 17px;
   background: #c0c0c0;
   color: #000;
   font-weight: 700;
-  font-size: 10px;
+  font-size: 12px;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
 }
 
@@ -487,7 +679,7 @@
 
 .win98 input[type="text"] {
   font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   background: #fff;
   color: #000;
   border: 0;
@@ -499,7 +691,7 @@
 
 .win98 button {
   font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   background: #c0c0c0;
   color: #000;
   border: 0;
@@ -539,7 +731,7 @@
 .win98 .combo input { flex: 1 1 auto; }
 
 .win98 .combo .drop {
-  flex: 0 0 17px;
+  flex: 0 0 21px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -557,7 +749,7 @@
   left: 8px;
   background: #c0c0c0;
   padding: 2px;
-  width: 168px;
+  width: 224px;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf,
               2px 2px 0 rgba(0, 0, 0, 0.3);
 }
@@ -577,7 +769,7 @@
 
 .win98 .cal .chd button {
   padding: 0 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 14px;
 }
 
@@ -589,7 +781,7 @@
 }
 
 .win98 .cal th {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 0;
   text-align: center;
@@ -597,7 +789,7 @@
 }
 
 .win98 .cal td {
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
   padding: 1px 0;
   cursor: pointer;
@@ -617,7 +809,7 @@
   margin-top: 2px;
 }
 
-.win98 .cal .cft button { font-size: 10px; padding: 1px 8px; }
+.win98 .cal .cft button { font-size: 12px; padding: 1px 8px; }
 
 .win98 .grid {
   background: #fff;
@@ -633,11 +825,11 @@
 .win98 table.list {
   border-collapse: collapse;
   width: 100%;
-  font-size: 11px;
+  font-size: 13px;
   /* Wide enough for six real columns, narrow enough to sit in the tool pane
      without a horizontal scrollbar at a normal desktop width. Raise it and
      the 98 window grows its scrollbar back. */
-  min-width: 24rem;
+  min-width: 33rem;
   color: #000;
 }
 
@@ -645,13 +837,13 @@
   background: #c0c0c0;
   text-align: left;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 3px 7px;
   white-space: nowrap;
   box-shadow: inset -1px -1px #808080, inset 1px 1px #fff;
 }
 
 .win98 table.list td {
-  padding: 2px 6px;
+  padding: 3px 7px;
   border-bottom: 1px solid #dfdfdf;
   white-space: nowrap;
 }
@@ -717,7 +909,7 @@
 
 .win98 .dlg .dbody p {
   margin: 0;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
   white-space: pre-line;
 }
@@ -730,273 +922,6 @@
 
 .win98 .dlg .dfoot button { min-width: 68px; }
 
-/* ─── THE LANDING PANES ──────────────────────────────────────────────────
-   Description on the left, tool on the right, both inside the first screen,
-   so a visitor lands on something that already answers. The tool used to sit
-   under a full-width hero and a four-line marquee, which put it below the
-   fold on a laptop.
-
-   The columns collapse under 60rem and the tool goes FIRST on a phone: a
-   narrow screen should still open on the thing that works, not on two
-   paragraphs about it. */
-.eleven-landing {
-  display: grid;
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 2.75rem);
-  align-items: start;
-  padding: clamp(1.75rem, 5vw, 3rem) 0 clamp(1.25rem, 3vw, 2rem);
-}
-
-.eleven-landing .said h1 {
-  font-size: clamp(1.9rem, 5vw, 2.6rem);
-  margin: 0 0 0.6rem;
-}
-
-.eleven-landing .said .standfirst {
-  font-size: 1rem;
-  color: var(--ink-dim);
-  max-width: 30ch;
-  margin: 0;
-}
-
-.eleven-landing .tool {
-  min-width: 0;
-}
-
-@media (max-width: 60rem) {
-  .eleven-landing {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .eleven-landing .tool { order: -1; }
-}
-
-/* ─── THE MOON, AND THE WHEEL ────────────────────────────────────────────
-   Two panels under the tool, following its date. Both read
-   assets/eleven/sky.js — the plugin's own astronomy, transpiled once and
-   committed, never compiled here. */
-.eleven-sky {
-  display: grid;
-  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  gap: 1px;
-  margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
-}
-
-.eleven-sky > div {
-  background: var(--bg-panel);
-  box-shadow: 0 0 0 1px var(--border-soft);
-  padding: 1.1rem 1.2rem;
-  min-width: 0;
-}
-
-@media (max-width: 54rem) {
-  .eleven-sky { grid-template-columns: minmax(0, 1fr); }
-}
-
-.eleven-moon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-/* The lit limb is one path over a dark disc, so a crescent reads as a
-   crescent at any size rather than as a clipped circle. */
-.eleven-moondisc {
-  width: min(11rem, 60vw);
-  height: auto;
-  margin: 0.6rem 0 0.4rem;
-}
-
-.eleven-moondisc .dark { fill: #14110c; }
-.eleven-moondisc .lit  { fill: var(--ink); }
-.eleven-moondisc .rim  { fill: none; stroke: var(--gold-deep); stroke-width: 1.5; }
-
-.eleven-moonnext {
-  list-style: none;
-  margin: 0.9rem 0 0;
-  padding: 0.8rem 0 0;
-  width: 100%;
-  border-top: 1px solid var(--border-soft);
-  font-size: 0.8rem;
-}
-
-.eleven-moonnext li {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.22rem 0;
-}
-
-.eleven-moonnext .mn { color: var(--ink-dim); }
-.eleven-moonnext .md { color: var(--gold-deep); font-family: var(--mono); font-size: 0.68rem; }
-
-.eleven-wheel {
-  display: block;
-  width: 100%;
-  max-width: 24rem;
-  height: auto;
-  margin: 0.6rem auto 0.2rem;
-}
-
-.eleven-wheel .ring  { fill: none; stroke: var(--border-soft); stroke-width: 1; }
-.eleven-wheel .faint { stroke: rgba(201, 162, 75, 0.12); }
-.eleven-wheel .spoke { stroke: rgba(201, 162, 75, 0.28); stroke-width: 1; }
-.eleven-wheel .tick  { stroke: rgba(201, 162, 75, 0.16); stroke-width: 0.7; }
-.eleven-wheel .point { stroke: var(--gold); stroke-width: 1.4; }
-
-.eleven-wheel .sign {
-  fill: var(--el, var(--gold-deep));
-  font-size: 13px;
-}
-
-/* THE FOUR ELEMENTS. Each sign's band of the outer ring takes its element's
-   colour at low strength and its glyph takes it at full, so the wheel reads
-   fire, earth, air, water three times round. Four hues only, each tuned to
-   sit on the panel's near-black beside the gold; the key under the wheel
-   names them, so the colour never carries the meaning alone. */
-.eleven-page .el-fire  { --el: #e8754f; }
-.eleven-page .el-earth { --el: #8dbb72; }
-.eleven-page .el-air   { --el: #ecd27c; }
-.eleven-page .el-water { --el: #6db3e0; }
-
-.eleven-wheel .sector {
-  fill: var(--el);
-  fill-opacity: 0.13;
-  stroke: none;
-}
-
-.eleven-elements {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem 1.2rem;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-}
-
-.eleven-elements li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.eleven-elements i {
-  width: 0.6rem;
-  height: 0.6rem;
-  background: var(--el);
-}
-
-.eleven-bodies .zg { color: var(--el, inherit); }
-
-.eleven-wheel .body {
-  fill: var(--ink);
-  font-size: 15px;
-}
-
-/* Retrograde reads as a colour change, not as a second glyph crowding the
-   wheel; the list below spells it out with an ℞. */
-.eleven-wheel .body.rx { fill: var(--gold-bright); }
-
-.eleven-bodies {
-  list-style: none;
-  margin: 0.9rem 0 0;
-  padding: 0.8rem 0 0;
-  border-top: 1px solid var(--border-soft);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.1rem 1.2rem;
-  font-size: 0.82rem;
-}
-
-.eleven-bodies li {
-  display: grid;
-  grid-template-columns: 1.3rem 1fr auto 1.2rem;
-  align-items: baseline;
-  gap: 0.4rem;
-  padding: 0.18rem 0;
-}
-
-.eleven-bodies .bg { color: var(--gold); }
-.eleven-bodies .bn { color: var(--ink-dim); }
-.eleven-bodies .bz { color: var(--ink); font-variant-numeric: tabular-nums; }
-.eleven-bodies .br { color: var(--gold-bright); font-size: 0.72rem; }
-.eleven-bodies li.is-rx .bz { color: var(--gold-bright); }
-
-/* The phase emoji, from the engine's own table beside the drawn disc. A
-   system emoji font paints its own colours, so it never takes the gold. */
-.eleven-moon .mphase {
-  font-size: 1em;
-  line-height: 1;
-}
-
-.eleven-moonnext li { align-items: baseline; }
-.eleven-moonnext .mn { flex: 1 1 auto; }
-
-
-/* The attribution under a pull quote, which is not part of the quotation. */
-.eleven-page .pullquote .attrib {
-  display: block;
-  margin: 0.6rem 0 1.6rem;
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold-deep);
-}
-
-/* ─── THE CTA ────────────────────────────────────────────────────────────
-   The screenshot beside the ask. The image reuses the file techne.html
-   already carries, so nothing new crosses the publish boundary for it. */
-.eleven-cta {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(1.25rem, 3vw, 2rem);
-  align-items: center;
-  margin-top: 1.25rem;
-}
-
-.eleven-cta .shot {
-  display: block;
-  border: 1px solid var(--border-soft);
-  background: var(--bg-panel);
-  line-height: 0;
-  transition: border-color 0.2s ease;
-}
-
-.eleven-cta .shot:hover { border-color: var(--gold); }
-
-.eleven-cta .shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.eleven-cta .say {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-}
-
-.eleven-cta .say p { margin: 0; color: var(--ink-dim); }
-
-.eleven-free {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  color: var(--gold-deep);
-}
-
-@media (max-width: 48rem) {
-  .eleven-cta { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* THE LONG COLUMN TRUNCATES RATHER THAN FORCING A SCROLLBAR.
    "Counts from" carries a full sentence, and holding it on one unbroken line
    pushed the grid past the tool pane at every width below a wide desktop. It
@@ -1005,462 +930,9 @@
    lost — the 98 window just stops growing a horizontal scrollbar. */
 .win98 table.list th:last-child,
 .win98 table.list td:last-child {
-  max-width: 11rem;
+  max-width: 13rem;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* READ MORE, off-site. One link per row, opened from the pop-out. */
-.eleven-ledger .more {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* A link a visitor can see and hit: framed, at a readable size, with an
-   arrow that says it leaves the site. */
-.eleven-ledger .wiki {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--border-soft);
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.05em;
-  color: var(--gold-bright);
-  text-decoration: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.eleven-ledger .wiki:hover {
-  border-color: var(--gold);
-  background: rgba(201, 162, 75, 0.09);
-}
-
-.eleven-ledger .wiki .ico { color: var(--gold); }
-
-/* ─── THE ESSAY, AND THE CARD BESIDE IT ──────────────────────────────────
-   The prose keeps its reading measure and the card gives it an edge to sit
-   against. The card links out rather than reproducing anything: the cover
-   and every photograph of Wilson belong to other people. */
-.eleven-essay {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
-  gap: clamp(1.5rem, 4vw, 2.75rem);
-  align-items: start;
-  margin-top: 1rem;
-}
-
-.eleven-card {
-  border: 1px solid var(--border-soft);
-  background: var(--bg-panel);
-}
-
-.eleven-card figure { margin: 0; }
-
-/* The photograph ships untouched; the warm tone comes from this filter, so
-   a black-and-white snapshot sits in the page's gold rather than beside it. */
-.eleven-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: sepia(0.6) saturate(0.75) brightness(0.92) contrast(1.06);
-}
-
-.eleven-card figcaption {
-  padding: 0.85rem 1rem 0.9rem;
-  font-size: 0.84rem;
-  line-height: 1.5;
-  color: var(--ink-dim);
-}
-
-/* the licence's own requirement: the credit and the licence stay legible */
-.eleven-card .credit {
-  display: block;
-  margin-top: 0.45rem;
-  font-size: 0.7rem;
-  color: var(--ink-faint);
-}
-
-.eleven-card .credit a { color: inherit; }
-.eleven-card .credit a:hover { color: var(--gold-bright); }
-
-@media (max-width: 52rem) {
-  .eleven-essay { grid-template-columns: minmax(0, 1fr); }
-  .eleven-card { max-width: 22rem; }
-}
-
-/* The quote opens the essay, so it shares the essay's left edge rather than
-   centring over a column of left-aligned prose. */
-.eleven-essay .pullquote {
-  text-align: left;
-  margin-left: 0;
-}
-
-/* THE NOTE UNDER THE PROOF, as plain prose. site.css draws .note as a rounded
-   box with a gold left edge; under three square cells that reads as a fourth
-   component in another dialect. Here it stays a paragraph. */
-.eleven-page .eleven-proof + .note {
-  background: none;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  max-width: 68ch;
-  margin: 1.4rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--ink-dim);
-}
-
-/* On a phone the name column gives its spare width back to the date, which
-   otherwise wraps onto a second line in most rows. */
-@media (max-width: 34rem) {
-  .eleven-ledger .rk { flex-basis: 6.2rem; }
-  .eleven-ledger .row { gap: 0.6rem; }
-}
-
-/* ═══ THE SECOND PASS, 2026-11-09 ═══════════════════════════════════════════
-   Tighter sections, larger labels, and the places a visitor can now press.
-   ═══════════════════════════════════════════════════════════════════════ */
-
-/* THE HEADLINE, on two lines with the mascot closing the second:
-   Eleven Days. / 24 Hours. */
-.eleven-landing .said h1 { line-height: 1.12; }
-
-.eleven-landing .said h1 .sat {
-  width: 1.15em;
-  height: 1.15em;
-  vertical-align: -0.28em;
-  margin-left: 0.08em;
-}
-
-/* site.css gives every section 4.5rem of air and its heading 2.5rem more.
-   On a page this long that reads as gaps rather than as rhythm. */
-.eleven-page section { padding: 3.5rem 0; }
-.eleven-page section .section-heading { margin-bottom: 1.75rem; }
-
-/* THE LEGIBILITY FLOOR. The first pass set its mono labels between 8.6px and
-   9.6px; none now drops under 10.2px, and the ones that carry meaning sit
-   higher. */
-.eleven-ledger .rk { font-size: 0.68rem; }
-.eleven-ledger .rd { font-size: 0.64rem; color: var(--gold); }
-.eleven-ledger .gl .epk { font-size: 0.64rem; }
-.eleven-spanout .unit { font-size: 0.7rem; }
-.eleven-elements { font-size: 0.68rem; }
-.eleven-page .pullquote .attrib { font-size: 0.68rem; color: var(--gold); }
-
-/* ─── THE SPAN ROWS ──────────────────────────────────────────────────────
-   Each row names its count in the page's own sans at reading size, says in
-   one line what that count measures, and sets the figure in gold beside it.
-   The whole row presses: it carries the visitor to that calendar, opened. */
-.eleven-spanout .crossed {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid rgba(201, 162, 75, 0.14);
-}
-
-.eleven-spanout .crossed li {
-  border-bottom: 1px solid rgba(201, 162, 75, 0.08);
-}
-
-.eleven-spanout .crossed button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  padding: 0.6rem 0.45rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.eleven-spanout .crossed button:hover { background: rgba(201, 162, 75, 0.07); }
-
-.eleven-spanout .lab {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.eleven-spanout .name {
-  font-family: var(--head);
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.eleven-spanout .go {
-  display: inline-block;
-  color: var(--gold);
-  opacity: 0.6;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.eleven-spanout .crossed button:hover .go {
-  opacity: 1;
-  transform: translateY(2px);
-}
-
-.eleven-spanout .what {
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: var(--ink-dim);
-}
-
-.eleven-spanout .val {
-  flex: none;
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  line-height: 1.1;
-  color: var(--gold-bright);
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.eleven-spanout .val .aside {
-  font-family: var(--head);
-  font-size: 0.82rem;
-  color: var(--ink-dim);
-  margin-left: 0.6rem;
-}
-
-@media (max-width: 34rem) {
-  .eleven-spanout .val { white-space: normal; }
-  .eleven-spanout .val .aside { display: block; margin-left: 0; }
-}
-
-/* where a jump lands: a short gold wash, so the eye finds the row */
-@keyframes eleven-landed {
-  from { background-color: rgba(201, 162, 75, 0.3); }
-  to   { background-color: transparent; }
-}
-
-.eleven-page .is-landed { animation: eleven-landed 1.8s ease-out; }
-
-@media (prefers-reduced-motion: reduce) {
-  .eleven-page .is-landed { animation: none; }
-}
-
-/* ─── THE SKY'S DATE, AND ITS LABELS ─────────────────────────────────────── */
-.eleven-sky .pk {
-  display: block;
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.eleven-sky .eleven-skydate {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 1rem;
-  padding: 0.9rem 1.2rem;
-}
-
-.eleven-skydate .day {
-  font-family: var(--serif);
-  font-size: clamp(1.35rem, 3.6vw, 1.7rem);
-  line-height: 1.15;
-  color: var(--gold-bright);
-}
-
-.eleven-skydate .hint {
-  margin-left: auto;
-  font-size: 0.82rem;
-  color: var(--ink-dim);
-}
-
-@media (max-width: 40rem) {
-  .eleven-skydate .hint { margin-left: 0; flex-basis: 100%; }
-}
-
-/* where the two lights stand, under the phase */
-.eleven-lights {
-  width: 100%;
-  margin: 0.9rem 0 0;
-  padding: 0.8rem 0 0;
-  border-top: 1px solid var(--border-soft);
-  display: grid;
-  gap: 0.3rem;
-  font-size: 0.88rem;
-  text-align: left;
-}
-
-.eleven-lights > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.eleven-lights dt { color: var(--ink-dim); }
-.eleven-lights dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
-.eleven-lights .zg { color: var(--el, inherit); }
-
-/* THE COMING PHASES PRESS. Each row moves the whole page to that day. */
-.eleven-moonnext { font-size: 0.86rem; }
-.eleven-moonnext li { padding: 0; }
-
-.eleven-moonnext .mrow {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  width: 100%;
-  padding: 0.34rem 0.35rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-
-.eleven-moonnext button.mrow {
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.eleven-moonnext button.mrow:hover { background: rgba(201, 162, 75, 0.08); }
-.eleven-moonnext button.mrow:hover .mn { color: var(--ink); }
-.eleven-moonnext .mn { text-align: left; }
-.eleven-moonnext .md { font-size: 0.72rem; color: var(--gold); white-space: nowrap; }
-
-/* THE LIST AND THE WHEEL POINT AT EACH OTHER: one lights, the rest dim. */
-.eleven-wheel .b { transition: opacity 0.15s ease; }
-.eleven-zodiac.has-hot .eleven-wheel .b:not(.is-hot) { opacity: 0.28; }
-.eleven-wheel .b.is-hot .body { fill: var(--gold-bright); }
-.eleven-wheel .b.is-hot .point { stroke: var(--gold-bright); stroke-width: 2.6; }
-
-.eleven-bodies li {
-  padding: 0.22rem 0.3rem;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
-}
-
-.eleven-bodies li.is-hot { background: rgba(201, 162, 75, 0.12); }
-.eleven-zodiac.has-hot .eleven-bodies li:not(.is-hot) { opacity: 0.5; }
-
-/* ─── THE PROOF CELLS, AS LINKS ──────────────────────────────────────────
-   Each claim opens the file that backs it. The link line sits at the foot
-   of every cell, so three cells of unequal text still close on one line. */
-.eleven-proof > a {
-  display: flex;
-  flex-direction: column;
-  padding: 1rem 1.1rem;
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 0.15s ease;
-}
-
-.eleven-proof > a:hover { background: #14110b; }
-
-.eleven-proof .pk { font-size: 0.66rem; }
-.eleven-proof .pv { font-size: 1.35rem; margin-top: 0.3rem; }
-.eleven-proof .pn { font-size: 0.86rem; line-height: 1.5; color: var(--ink-dim); }
-
-.eleven-proof .pl {
-  margin-top: auto;
-  padding-top: 0.9rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  color: var(--gold);
-}
-
-.eleven-proof > a:hover .pl { color: var(--gold-bright); }
-
-/* The note under the cells centres at a reading measure, under a centred
-   heading, rather than hugging the left with half the row standing empty. */
-.eleven-page .eleven-proof + .note {
-  max-width: 62ch;
-  margin: 1.6rem auto 0;
-  text-align: center;
-}
-
-/* ─── THE ESSAY, TIGHTENED ───────────────────────────────────────────────
-   The quote grows into a headline for the column, the links out move under
-   the prose as framed chips, and the photograph crops square - so the card
-   and the essay close at about the same height. */
-.eleven-essay {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
-  margin-top: 0;
-}
-
-/* .prose p outranks a bare .pullquote, hence the longer selector */
-.eleven-essay .prose .pullquote {
-  font-size: clamp(1.5rem, 3.8vw, 2.05rem);
-  line-height: 1.22;
-  max-width: none;
-}
-
-.eleven-essay .prose p { font-size: 1.02rem; }
-
-.eleven-card img {
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  object-position: 30% 15%;
-}
-
-.eleven-essay .out {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-}
-
-.eleven-essay .out li { margin: 0; }
-
-.eleven-essay .out a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--border-soft);
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.05em;
-  color: var(--gold-bright);
-  text-decoration: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.eleven-essay .out a:hover {
-  border-color: var(--gold);
-  background: rgba(201, 162, 75, 0.09);
-}
-
-@media (max-width: 52rem) {
-  .eleven-essay { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* ─── ICONS ──────────────────────────────────────────────────────────────
-   From assets/eleven/icons.svg. Sized in em so each rides its own line of
-   type, and coloured by the text around it - except the Obsidian mark, whose
-   sprite symbol fixes its fill to white as that brand's guidelines ask. */
-.eleven-ico {
-  width: 1.1em;
-  height: 1.1em;
-  flex: none;
-  display: inline-block;
-  vertical-align: -0.18em;
-}
-
-.eleven-ico--mark {
-  width: 1.05em;
-  height: 1.05em;
-  margin-right: 0.15em;
 }
 
 /* ─── THE 98 MENU BAR, AS BUTTONS ────────────────────────────────────────
@@ -1487,10 +959,10 @@
 .win98 .tbar .tb {
   display: inline-grid;
   place-items: center;
-  width: 16px;
-  height: 14px;
+  width: 19px;
+  height: 17px;
   padding: 0;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
 }
@@ -1501,3 +973,137 @@
 /* every row of the grid presses, so it says so */
 .win98 table.list tbody tr:hover td { background: #dfe6f5; }
 .win98 table.list tbody tr.sel:hover td { background: #000080; }
+
+/* ─── THE WINDOW, SET ON THE PAGE ────────────────────────────────────────── */
+/* It hangs in front of the planet with real weight, throwing a long soft
+   shadow away from the sun. */
+.win98 {
+  color-scheme: light;
+  filter: drop-shadow(-22px 34px 34px rgba(0, 0, 0, 0.75)) drop-shadow(-3px 4px 3px rgba(0, 0, 0, 0.5));
+}
+.win98 .inner { padding: 10px; }
+.win98 .grid { padding: 2px; }
+.win98 table.list { font-size: 12px; }
+.win98 table.list th:last-child,
+.win98 table.list td:last-child { max-width: 17rem; }
+@media (pointer: coarse) {
+  .win98 button { min-height: 34px; }
+  .win98 .tbar .tb, .win98 .cal .chd button, .win98 .cal .cft button { min-height: 0; }
+  .win98 .tbar .tb { width: 26px; height: 22px; }
+  .win98 .cal { width: 262px; }
+  .win98 .cal td { padding: 8px 0; }
+  .win98 .cal .chd button { padding: 8px 12px; }
+  .win98 table.list td { padding-top: 7px; padding-bottom: 7px; }
+}
+
+/* the narrowest phones: the date box gives way so all four buttons keep one line */
+@media (max-width: 24rem) { .win98 .combo { flex: 0 1 7.4rem; min-width: 0; } .win98 .combo input { width: 100%; min-width: 0; } }
+@media (max-width: 64rem) { .eleven-label { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); } .eleven-label > div:last-child { grid-column: 1 / -1; } }
+@media (max-width: 40rem) { .eleven-label { grid-template-columns: minmax(0, 1fr); } .eleven-label .train { width: min(15rem, 80%); margin: -0.25rem auto 0; } }
+@media (prefers-reduced-motion: reduce) { .eleven-plate, .eleven-plate.is-turning { transition: none; } }
+.eleven-rings:is(canvas) { opacity: 0; transition: opacity 0.6s ease; }
+canvas.eleven-rings.is-up { opacity: 1; }
+/* THE STAND: a half-hoop holds the rings, and its stem stands on the thumbwheel.
+   The render spans 2.16 by 1.40 halves of the canvas, its top .09 above centre. */
+#eleven-ringhost { position: relative; width: min(100%, 100vh - 18rem); min-width: 19rem; margin: 0 auto; background: center / 100% 100% no-repeat; }
+#eleven-ringhost::before { content: ""; position: absolute; z-index: -1; left: -4%; top: 45.5%; width: 108%; height: 70%; background: url("../props/eleven-days-stand.webp") center / 100% 100% no-repeat; }
+#eleven-ringhost::after { content: ""; display: block; height: 0; }
+
+/* ─── THE ORDER OF THE PAGE, 2026-12 ─────────────────────────────────────── */
+
+.eleven-get { display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.1rem; padding: 0.35rem 0; color: #d9ccff; font-size: 1.0625rem; font-weight: 560; text-decoration: underline; text-decoration-color: rgba(217, 204, 255, 0.35); text-underline-offset: 0.3em; }
+.eleven-get:hover { color: #fff; text-decoration-color: currentColor; }
+.eleven-get .eleven-ico { width: 1.35rem; height: 1.35rem; }
+@media (max-width: 64rem) { .eleven-get { order: 4; align-self: flex-start; } }
+
+/* ─── the date bar ──────────────────────────────────────────────────────── */
+.eleven-when { position: relative; z-index: 6; display: flex; align-items: center; gap: 0.5rem; font-family: var(--display); }
+.eleven-when button { font: inherit; cursor: pointer; }
+.ew-go, .ew-date, .ew-today { min-height: 2.75rem; border: 1px solid var(--hair-lit); border-radius: 999px; background: rgba(22, 22, 25, 0.9); color: #fff; font-size: 1rem; font-weight: 560; transition: background 0.2s ease, border-color 0.2s ease; }
+.ew-go { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; padding: 0 1.05rem; }
+.ew-next { flex-direction: row-reverse; }
+.ew-go svg, .ew-date svg { width: 0.95rem; height: 0.95rem; flex: none; fill: none; stroke: var(--gold-bright); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ew-date { display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 0 1.15rem; border-color: color-mix(in srgb, var(--gold) 55%, transparent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ew-date svg { transition: transform 0.25s ease; }
+.ew-date[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ew-today { padding: 0 1.1rem; color: var(--gold-bright); }
+.ew-today:disabled { color: var(--ink-dim); opacity: 0.55; cursor: default; }
+.ew-go:hover, .ew-date:hover, .ew-today:not(:disabled):hover { background: #2a2a2f; border-color: rgba(255, 255, 255, 0.4); }
+.eleven-when :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ew-steps { display: inline-flex; padding: 0.2rem; border: 1px solid var(--hair-lit); border-radius: 999px; background: rgba(12, 12, 14, 0.9); }
+.ew-step { min-height: 2.25rem; padding: 0 0.85rem; border: 0; border-radius: 999px; background: none; color: #cfcdc9; font-size: 0.9375rem; font-weight: 540; white-space: nowrap; }
+.ew-step:hover { color: #fff; }
+.eleven-when .ew-step[aria-pressed="true"] { background: var(--gold-bright); color: #1a1206; }
+
+.ew-panel { position: absolute; z-index: 20; top: calc(100% + 0.6rem); right: 0; width: min(33rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--hair-lit); border-radius: 1.25rem; background: #141417; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8); text-align: left; }
+.ew-panel[hidden] { display: none; }
+.ew-part + .ew-part { margin-top: 1.15rem; }
+.eleven-page .ew-h { margin: 0 0 0.5rem; max-width: none; color: var(--ink-dim); font-size: 0.9375rem; }
+.ew-form { display: flex; gap: 0.5rem; }
+.ew-form input { flex: 1 1 auto; min-width: 0; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--hair-lit); border-radius: 999px; background: #08080a; color: #fff; color-scheme: dark; font: inherit; font-size: 1.05rem; }
+.ew-enter { min-height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: 999px; background: var(--gold-bright); color: #1a1206; font-weight: 620; }
+.ew-moons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+.ew-moon { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 0.85rem 0 0.6rem; border: 1px solid var(--line); border-radius: 0.8rem; background: none; color: #fff; font-size: 0.95rem; }
+.ew-moon .mphase { width: 1.35rem; height: 1.35rem; flex: none; }
+.ew-moon .mphase .dark { fill: #26262b; } .ew-moon .mphase .lit { fill: #f3ead6; } .ew-moon .mphase .rim { fill: none; stroke: rgba(255, 255, 255, 0.3); }
+.ew-moon .md { margin-left: auto; color: var(--ink-dim); font-size: 0.875rem; white-space: nowrap; }
+.ew-signs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.ew-sign { display: flex; align-items: center; gap: 0.4rem; min-height: 2.6rem; padding: 0 0.55rem; border: 1px solid var(--line); border-radius: 0.8rem; background: none; color: #fff; font-size: 0.875rem; }
+.ew-sign.is-here { border-color: var(--gold); }
+.ew-moon:hover, .ew-sign:hover { background: #26262b; }
+
+/* In the sky section the bar rides along, so the moon and the chart both
+   answer to a control that stays on screen. */
+.eleven-page .eleven-heavens { padding-top: clamp(3rem, 5vw, 4.5rem); }
+.eleven-page .eleven-heavens .section-heading { max-width: none; margin-bottom: 1.5rem; }
+.eleven-heavens .eleven-sky { padding-top: 2.5rem; }
+.eleven-when[data-when="full"] { position: sticky; top: 0.75rem; justify-content: space-between; width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(8, 8, 10, 0.97); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
+.eleven-when[data-when="full"] .ew-prev { margin-left: auto; }
+.eleven-when[data-when="full"] .ew-date { min-width: 15.5rem; }
+.eleven-when[data-when="full"] .ew-today { margin-left: auto; }
+.eleven-page .eleven-jumphead { margin: 1.4rem 0 0.35rem; color: var(--ink-dim); font-size: 1rem; }
+.eleven-when[data-when="small"] .ew-go span { display: none; }
+.eleven-when[data-when="small"] .ew-go { padding: 0; }
+.eleven-when[data-when="small"] .ew-steps { display: flex; flex-wrap: wrap; border-radius: 1.2rem; }
+.eleven-when[data-when="small"] .ew-step { flex: 1 1 auto; }
+
+/* ─── all eleven on one screen ──────────────────────────────────────────── */
+.eleven-sameday { scroll-margin-top: 0; }
+.eleven-page .eleven-sameday .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; max-width: none; margin-bottom: 0.75rem; }
+.eleven-page .eleven-sameday .section-heading p { margin-top: 0.4rem; }
+@media (min-width: 64.01rem) {
+  .eleven-page .eleven-sameday { padding-top: 1.1rem; margin-top: clamp(3rem, 7vw, 6rem); --row: clamp(2.9rem, (100vh - 11.6rem) / 11, 5.4rem); }
+  .eleven-page .eleven-sameday .section-heading h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); white-space: nowrap; }
+  .eleven-page .eleven-sameday .section-heading p { font-size: 1rem; }
+  .eleven-sameday .eleven-ledger .row { box-sizing: border-box; height: var(--row); min-height: 0; padding-top: 0; padding-bottom: 0; align-content: center; row-gap: 0; }
+  .eleven-sameday .eleven-ledger .coin { align-self: center; width: calc(var(--row) - 0.65rem); height: calc(var(--row) - 0.65rem); max-width: 4rem; max-height: 4rem; }
+  .eleven-sameday .eleven-ledger .rk { font-size: 0.9375rem; line-height: 1.2; }
+  .eleven-sameday .eleven-ledger .rv { font-size: clamp(1.1rem, 2.5vh, 1.35rem); line-height: 1.15; white-space: nowrap; }
+  .eleven-sameday .eleven-ledger .rd { padding: 0.25rem 0.85rem 0.3rem; }
+  .eleven-sameday .eleven-cage { top: 1rem; }
+  .eleven-sameday #eleven-ringhost { width: min(100%, 100vh - 24rem); min-width: 15rem; }
+}
+@media (max-width: 64rem) {
+  .eleven-page .eleven-sameday .section-heading { flex-wrap: wrap; }
+  .eleven-when[data-when="full"] { flex-wrap: wrap; justify-content: center; border-radius: 1.6rem; }
+  .eleven-when[data-when="full"] .ew-steps { order: 5; }
+  .eleven-when[data-when="full"] .ew-today { order: 6; margin-left: 0; }
+  .eleven-when[data-when="full"] .ew-prev { margin-left: 0; }
+}
+@media (max-width: 40rem) {
+  .eleven-when[data-when="full"] .ew-go span { display: none; }
+  .eleven-when[data-when="full"] .ew-go { padding: 0; }
+  .eleven-when[data-when="full"] .ew-date { flex: 1 1 auto; min-width: 0; padding: 0 0.5rem; }
+  .eleven-when[data-when="full"] .ew-steps { flex: 1 1 auto; justify-content: space-between; }
+  .eleven-when .ew-step { padding: 0 0.55rem; font-size: 0.875rem; }
+  .eleven-when[data-when="full"] .ew-today { padding: 0 0.8rem; }
+  .eleven-when[data-when="small"] { width: 100%; }
+  .eleven-when[data-when="small"] .ew-date { flex: 1 1 auto; }
+  .ew-panel { left: 0; right: 0; width: auto; max-height: 70vh; overflow-y: auto; padding: 1rem; }
+  .ew-signs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ew-sign { padding: 0 0.4rem; gap: 0.3rem; font-size: 0.8125rem; } .ew-moon .mn { text-align: left; line-height: 1.2; }
+  .ew-moon { padding: 0 0.5rem; font-size: 0.875rem; } .ew-moon .md { font-size: 0.8125rem; }
+  .eleven-ledger .row { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  .eleven-ledger .coin { width: 2.9rem; height: 2.9rem; }
+  .eleven-ledger .rv { font-size: 1.05rem; }
+}

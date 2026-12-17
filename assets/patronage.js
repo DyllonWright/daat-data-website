@@ -153,6 +153,84 @@
     });
   }
 
+  /* ── the medals ──────────────────────────────────────────────────────────
+     Each sheet holds 24 frames of half a turn, and both faces carry the same
+     mark, so frame 24 meets frame 0 and a medal can spin without end. A mouse
+     crossing the row turns the medal under its light; a copy tosses it. The
+     sheet loads on the first hover or copy, never before, and a still holds
+     the place until then. The loop runs only while something still moves. */
+  var FRAMES = 24, REST = 0;
+  function makeMedal(row) {
+    var still = row.querySelector('.medal-still');
+    var img = null, asked = false, due = false;
+    var pos = REST, want = REST, shown = -1, going = false, then = 0;
+    var spin = null;
+    function fetchSheet() {
+      if (asked) { return; }
+      asked = true;
+      var sheet = new Image();
+      sheet.className = 'medal-sheet';
+      sheet.alt = '';
+      sheet.onload = function () {
+        (sheet.decode ? sheet.decode().catch(function () {}) : Promise.resolve()).then(function () {
+          img = sheet;
+          paint();
+          still.parentNode.appendChild(sheet);
+          still.parentNode.classList.add('ready');
+          if (due) { due = false; toss(); } else { wake(); }
+        });
+      };
+      sheet.onerror = function () { asked = false; };
+      sheet.src = still.getAttribute('data-sheet');
+    }
+    function toss() {
+      spin = { from: pos, by: FRAMES * 4 + (want - pos), t0: null };
+      wake();
+    }
+    function paint() {
+      var f = ((Math.round(pos) % FRAMES) + FRAMES) % FRAMES;
+      if (f === shown) { return; }
+      shown = f;
+      img.style.setProperty('--col', f % 6);
+      img.style.setProperty('--row', Math.floor(f / 6));
+    }
+    function tick(now) {
+      var dt = Math.min(50, now - (then || now));
+      then = now;
+      if (spin) {
+        if (spin.t0 === null) { spin.t0 = now; }
+        var p = Math.min(1, (now - spin.t0) / 1150);
+        pos = spin.from + spin.by * (1 - Math.pow(1 - p, 3));
+        if (p === 1) { pos -= FRAMES * Math.round((pos - want) / FRAMES); spin = null; }
+      } else {
+        pos += (want - pos) * (1 - Math.exp(-dt / 110));
+      }
+      paint();
+      if (spin || Math.abs(want - pos) > 0.05) { window.requestAnimationFrame(tick); }
+      else { going = false; then = 0; }
+    }
+    function wake() {
+      if (img && !going) { going = true; then = 0; window.requestAnimationFrame(tick); }
+    }
+    if (!still || reduced) { return { toss: function () {} }; }
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      row.addEventListener('pointerenter', fetchSheet);
+      row.addEventListener('pointermove', function (e) {
+        var box = row.getBoundingClientRect();
+        want = REST + ((e.clientX - box.left) / box.width - 0.12) * 11;
+        wake();
+      });
+      row.addEventListener('pointerleave', function () { want = REST; wake(); });
+    }
+    return {
+      toss: function () {
+        if (img) { toss(); return; }
+        due = true;
+        fetchSheet();
+      }
+    };
+  }
+
   /* The whole row answers: the mark, the label, the address and the word
      "copy" all do the same thing, so a thumb never has to find a small target.
      A press that ends a drag-selection stays a selection and copies nothing. */
@@ -161,20 +239,29 @@
     var button = row.querySelector('[data-copy]');
     if (!source || !button) { return; }
     var timer = 0;
-    function say(word) {
+    var medal = makeMedal(row);
+    function say(word, ok) {
       button.textContent = word;
-      button.classList.add('did');
+      button.classList.toggle('did', ok);
+      button.classList.toggle('missed', !ok);
+      if (ok) {
+        row.classList.remove('struck');
+        void row.offsetWidth;
+        row.classList.add('struck');
+        medal.toss();
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
         button.textContent = 'copy';
-        button.classList.remove('did');
+        button.classList.remove('did', 'missed');
+        row.classList.remove('struck');
       }, 1600);
     }
     row.addEventListener('click', function () {
       if (window.getSelection && String(window.getSelection())) { return; }
       copy(source.textContent.trim()).then(
-        function () { say('copied'); },
-        function () { say('select it'); }
+        function () { say('copied', true); },
+        function () { say('select it', false); }
       );
       if (pool.length) { shift(deal(), false); }
     });
@@ -254,5 +341,46 @@
     timer = window.setTimeout(function () {
       deal.classList.remove('turning');
     }, 650);
+  });
+})();
+
+/* The two charts draw themselves once, when the strip first comes into view. */
+(function () {
+  var strip = document.querySelector('.strip');
+  if (!strip || !window.IntersectionObserver) return;
+  var eye = new IntersectionObserver(function (seen) {
+    if (!seen[0].isIntersecting) return;
+    strip.classList.add('lit');
+    eye.disconnect();
+  }, { threshold: 0.3 });
+  eye.observe(strip);
+})();
+
+/* THE SIGNS. Rest on a lit fragment of an address and the line underneath says
+   what it spells. A finger has no hover, so there a tap tells instead of
+   copying; everywhere else on the row still copies the whole address. */
+(function () {
+  'use strict';
+  var line = document.getElementById('signs');
+  if (!line) { return; }
+  var said = line.firstElementChild, rest = said.textContent, told = null, finger = false, timer = 0;
+  function tell(mark) {
+    window.clearTimeout(timer);
+    if (told) { told.classList.remove('is-told'); }
+    told = mark;
+    if (mark) { mark.classList.add('is-told'); }
+    line.classList.toggle('is-telling', !!mark);
+    said.textContent = mark ? mark.getAttribute('data-sign') : rest;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.coin-addr mark'), function (mark) {
+    mark.addEventListener('pointerdown', function (e) { finger = e.pointerType === 'touch'; });
+    mark.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { tell(mark); } });
+    mark.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') { tell(null); } });
+    mark.addEventListener('click', function (e) {
+      if (!finger) { return; }
+      e.stopPropagation();
+      tell(mark);
+      timer = window.setTimeout(function () { tell(null); }, 5000);
+    });
   });
 })();

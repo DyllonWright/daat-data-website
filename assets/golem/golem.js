@@ -3,13 +3,19 @@
  * THE RIG IS AN UPGRADE, NOT THE PAGE. The still (poster-*.webp) paints
  * first and stays for anyone who asks for less motion, sets Save-Data, runs
  * low on memory, or lacks WebGL2. Otherwise, once the page has loaded and the
- * browser goes idle, this script fetches the web copy of the rig (~1 MB,
+ * browser goes idle, this script fetches the web copy of the rig (~1.5 MB,
  * scripts/build-golem-assets.py), draws her on the canvas in the same 4:5
  * frame, and crossfades. The loop sleeps while she sits offscreen or the tab
  * hides.
  *
- * WINDOW repeats the build script's window: the patch of master px the hero
- * shows. Change one, change both, rebuild.
+ * REST repeats the build script's WINDOW: the patch of master px the hero
+ * shows while nobody pokes her. Change one, change both, rebuild. NEAR frames
+ * her face for the moments she leans in.
+ *
+ * WHERE A POKE LANDS DECIDES WHAT SHE DOES: halo, forehead, glasses, mouth,
+ * cheek, hair, the eye at her collar, or anywhere else. Each place runs through
+ * its own short list in order, so nobody meets the same line twice in a row.
+ * A poke always interrupts: she never goes deaf while a move plays out.
  *
  * YOUTUBE. Nothing contacts YouTube until a visitor presses play; the iframe
  * points at youtube-nocookie.com. A .yt with an empty data-yt marks a video
@@ -19,61 +25,79 @@
 (function () {
   "use strict";
 
-  var WINDOW = [296, 70, 1216, 1220];
+  var REST = [356, 75, 800], NEAR = [541, 258, 430];      // left, top, width in master px; height follows 4:5
   var CHANNEL = "https://www.youtube.com/@DaatDataGolem";
   var fig = document.querySelector(".g-fig");
   var say = document.querySelector(".g-say");
-  var poke = document.querySelector(".g-poke");
+  var button = document.querySelector(".g-poke");
   var emet = document.querySelector(".g-emet");
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   var rig = null, t0 = 0, running = false, onscreen = true;
 
   function now() { return performance.now() / 1000 - t0; }
 
-  // ─── WHAT SHE SAYS ────────────────────────────────────────────────────
-  // Each line names the face she wears for it; gust flicks the bangs so the word shows.
-  var LINES = [
-    { s: "Yes, I'm real. Please stop checking.", f: "bored" },
-    { s: "Keep clicking, they jiggle.", f: "smug", hop: true },
-    { s: "I read the script. I have notes.", f: "skeptical" },
-    { s: "Ten spheres on the Tree. Count them. Now count the dotted one.", f: "neutral" },
-    { s: "You poked me! Nobody pokes me! I love you already!", f: "starstruck" },
-    { s: "The word under my bangs? None of your business.", f: "smirk", gust: true },
-    { s: "My glasses cracked the night I woke up. I kept them.", f: "neutral" },
-    { s: "Another redditor discovers Kabbalah. Adorable.", f: "smug" },
-    { s: "Poking a golem. Bold choice for a human made of clay.", f: "skeptical" },
-    { s: "Subscribe. Or keep poking. Both count as engagement.", f: "smirk" },
-    { s: "Uh. That tickles. Never mind.", f: "starstruck", hop: true }
-  ];
-  var line = -1;
+  // ─── WHAT SHE DOES WHEN POKED ─────────────────────────────────────────
+  // s: her line. f: the face for it. act: a move from the rig's eye module.
+  // then: the face she drops back to, and when (s). do: anything else.
+  var PLACES = {
+    halo: [
+      { s: "Careful. That holds the whole look together.", act: "sideeye", strike: true },
+      { s: "Yes, it hovers. No, I won't explain.", strike: true, act: "slowblink" },
+      { s: "Ding. Happy now?", strike: true, act: "eyeroll" }
+    ],
+    word: [
+      { s: "Emet. Truth. Now put my bangs back.", near: true, reveal: true },
+      { s: "It says truth. Nothing about polite.", near: true, reveal: true, f: "smile" },
+      { s: "Still truth. Same as last time.", near: true, reveal: true, f: "half" }
+    ],
+    glasses: [
+      { s: "Fingerprints. On a cracked lens. Bold.", near: true, act: "sideeye" },
+      { s: "They cracked the night I woke up. They suit me.", near: true, f: "smile" },
+      { s: "That counts as a blink. Don't start.", near: true, f: "wink", then: 1.5 },
+      { s: "I can see you fine. Unfortunately.", near: true, act: "slowblink" }
+    ],
+    mouth: [
+      { s: "There. Don't make it weird.", near: true, f: "kiss", then: 1.3 },
+      { s: "Shh. I'm reading his script. Somebody has to.", near: true, f: "flirt" },
+      { s: "I talk for a living. You poke for free.", near: true, f: "smile" }
+    ],
+    cheek: [
+      { s: "I don't blush. Blame the lighting.", near: true, f: "blush" },
+      { s: "Not clay. Stop checking.", near: true, f: "half" },
+      { s: "Stop. I have a deadpan to maintain.", near: true, f: "laugh" }
+    ],
+    eye: [
+      { s: "That one watches you. I just work here.", act: "sideeye" },
+      { s: "It never blinks. I asked it to.", f: "half" }
+    ],
+    else: [
+      { s: "Eyes up here.", near: true, f: "flirt" },
+      { s: "Poking a golem. How medieval.", act: "eyeroll" },
+      { s: "Try the hair. Or the halo. I react.", f: "smile" },
+      { s: "Every poke counts as engagement. Keep going.", f: "laugh" }
+    ]
+  };
+  var TOUR = ["word", "glasses", "hair", "halo", "cheek", "mouth", "eye", "else"];   // the keyboard visits each in turn
+  var turnOf = {}, stop = 0;
 
-  // ─── HAIR COLOURS AND POSES ───────────────────────────────────────────
-  // A click sweeps her hair into a new colour, roots to tips (the rig's shader,
-  // ~1 s), picked at random but never the one she wears or the last two. It
-  // holds until the next click, and goes back to blue after IDLE ms alone. Now
-  // and then a click hits a still pose instead; the poses wear blue, so her
-  // hair resets to blue under the cover. Colours are [hue turn, sat x, value x].
-  var SWEEP = 1.1, IDLE = 25000, POSE_FOR = 3400;
+  // ─── HER HAIR ─────────────────────────────────────────────────────────
+  // A poke there sweeps it into a new colour, roots to tips (the rig's shader,
+  // ~1 s), never the one she wears or the last two. It holds until the next
+  // one and goes back to blue after IDLE ms alone. [hue turn, sat x, value x]
+  var SWEEP = 1.1, IDLE = 25000;
   var COLOURS = [
-    { n: "pink",   c: [0.26, 0.88, 1.16], s: "Pink. The script never mentioned this." },
+    { n: "pink",   c: [0.26, 0.88, 1.16], s: "Pink. Fine. Half a point." },
     { n: "red",    c: [0.36, 1.05, 1.0],  s: "Red. Don't read into it." },
-    { n: "orange", c: [0.45, 1.0, 1.15],  s: "Orange. I contain multitudes." },
-    { n: "blonde", c: [0.50, 0.8, 1.3],   s: "Blonde. Better lighting, same opinions." },
-    { n: "green",  c: [0.70, 0.95, 1.0],  s: "Green. I'm told that means envy. Noted." },
-    { n: "teal",   c: [0.85, 0.95, 1.05], s: "Teal. The Tree has no sphere for this." },
+    { n: "orange", c: [0.45, 1.0, 1.15],  s: "Orange. Nobody asked for orange." },
+    { n: "blonde", c: [0.50, 0.8, 1.3],   s: "Blonde. Same opinions." },
+    { n: "green",  c: [0.70, 0.95, 1.0],  s: "Green. With envy. Yours, probably." },
+    { n: "teal",   c: [0.85, 0.95, 1.05], s: "Teal. No sphere for that one." },
     { n: "purple", c: [0.14, 0.95, 1.0],  s: "Purple. Binah would approve." },
-    { n: "silver", c: [0.0, 0.1, 1.3],    s: "Silver. I aged forty years. No charge." },
-    { n: "dark",   c: [0.0, 0.35, 0.38],  s: "Dark. A phase. One minute, tops." }
+    { n: "silver", c: [0.0, 0.1, 1.3],    s: "Silver. I aged forty years. Still cute." },
+    { n: "dark",   c: [0.0, 0.35, 0.38],  s: "Black. Just a phase." }
   ];
-  var POSES = [
-    { f: "waving",      s: "Hi again. Still here." },
-    { f: "shrug",       s: "Don't look at me. He wrote it." },
-    { f: "pointing-up", s: "Look up. Ten spheres. Eleven, if you ask him." },
-    { f: "arms-crossed", s: "I'm not impressed. Continue." }
-  ];
-  var cur = -1, recent = [], hairBusy = false, hairTimer = 0, clicks = 0, posing = false, poseTimer = 0;
+  var cur = -1, recent = [], hairTimer = 0, dropTimer = 0;
   var pinkStill = document.querySelector(".g-still-pink");
-  var poseImg = document.querySelector(".g-pose");
 
   function loadPinkStill() {                // fetched on first need, never for the live rig
     if (!pinkStill || pinkStill.getAttribute("src")) return;
@@ -83,12 +107,10 @@
   // to a colour index, or -1 for her own blue
   function setHair(i) {
     cur = i;
-    hairBusy = true;
     var dur = calm.matches ? 0.001 : SWEEP;
     if (rig) rig.tint(now(), i < 0 ? [0, 1, 1] : COLOURS[i].c, dur);
     else if (i >= 0) { fig.setAttribute("data-pink", ""); loadPinkStill(); }   // no live rig: the pink still stands in
     if (i < 0) fig.removeAttribute("data-pink");
-    setTimeout(function () { hairBusy = false; }, rig ? dur * 1000 + 80 : 0);
     clearTimeout(hairTimer);
     if (i >= 0) hairTimer = setTimeout(washBack, IDLE);
   }
@@ -101,26 +123,9 @@
     return i;
   }
   function washBack() {
-    if (dying || posing) { hairTimer = setTimeout(washBack, 2000); return; }
+    if (dying) { hairTimer = setTimeout(washBack, 2000); return; }
     setHair(-1);
-    speak("Blue again. Nobody saw anything.");
-    face("neutral");
-  }
-  function pose() {
-    var p = POSES[Math.floor(Math.random() * POSES.length)];
-    posing = true;
-    if (cur >= 0) { clearTimeout(hairTimer); cur = -1; fig.removeAttribute("data-pink"); if (rig) rig.tint(now(), [0, 1, 1], 0.001); }   // the poses wear blue: she resets under the cover
-    poseImg.src = "assets/golem/pose-" + p.f + ".webp";
-    fig.setAttribute("data-pose", "");
-    speak(p.s);
-    clearTimeout(poseTimer);
-    poseTimer = setTimeout(function () { fig.removeAttribute("data-pose"); posing = false; }, POSE_FOR);
-  }
-  // warm the pose pictures on the first click, so a hit never waits on the network
-  var warmed = false;
-  function warm() {
-    if (warmed) return; warmed = true;
-    POSES.forEach(function (p) { new Image().src = "assets/golem/pose-" + p.f + ".webp"; });
+    speak("Blue again. You saw nothing.");
   }
 
   function speak(text) {
@@ -131,35 +136,102 @@
     say.classList.add("pop");
   }
 
-  // A face asked for before she wakes waits for her, so a line and its face
-  // never part company.
-  var pendingFace = "", settle = 0;
-  function face(name) {
-    clearTimeout(settle);                 // a face asked for outranks the wake-up settle
-    if (rig) rig.emote(name, now()); else pendingFace = name;
+  function face(name) { if (rig) rig.emote(name, now(), { fade: 0.14 }); }
+
+  // what sits under a point of the hero, in her own coordinates
+  function placeAt(px, py) {
+    var r = fig.getBoundingClientRect();
+    var x = cam[0] + (px - r.left) / r.width * cam[2], y = cam[1] + (py - r.top) / r.height * cam[2] * 1.25;
+    var dx = Math.abs(x - 756), ring = Math.hypot(x - 756, y - 373);
+    if (Math.hypot(x - 756, y - 717) < 46) return "eye";
+    if (dx < 80 && y > 362 && y < 436) return "word";
+    if (dx < 122 && y >= 436 && y < 532) return "glasses";
+    if (dx < 46 && y >= 548 && y < 606) return "mouth";
+    if (dx < 104 - Math.max(0, y - 560) * 0.7 && y >= 532 && y < 655) return "cheek";
+    if (ring > 172 && ring < 252 && y < 470 && dx > 40) return "halo";
+    if (dx < 205 && y > 330 && y < 930 && dx > 70) return "hair";
+    return "else";
   }
 
-  poke.addEventListener("click", function () {
-    if (dying || posing) return;          // busy being dead, or mid-pose
-    warm();
-    clicks++;
-    var l;
-    if (!hairBusy && clicks > 1 && Math.random() < 0.25) { pose(); return; }
-    if (!hairBusy && clicks % 3 !== 0) {
+  function poke(place) {
+    var t = now();
+    if (rig) rig.hush(t);                  // she drops whatever she was doing
+    clearTimeout(dropTimer);
+    asleep = false; rested();
+    fig.setAttribute("data-poked", "");
+    if (place === "hair") {
       var i = pickColour();
-      setHair(i);
-      l = { s: COLOURS[i].s, f: i === 8 ? "smug" : "smirk" };
-    } else {
-      line = (line + 1) % LINES.length;
-      l = LINES[line];
-      if (cur >= 0) { clearTimeout(hairTimer); hairTimer = setTimeout(washBack, IDLE); }
+      setHair(i); speak(COLOURS[i].s); face(i === 0 ? "blush" : "smile");
+      near(false);
+      dropTimer = setTimeout(function () { face("neutral"); }, 3600);
+      return;
     }
+    var list = PLACES[place], n = turnOf[place] || 0, l = list[n % list.length];
+    turnOf[place] = n + 1;
+    if (cur >= 0) { clearTimeout(hairTimer); hairTimer = setTimeout(washBack, IDLE); }
     speak(l.s);
-    face(l.f);
+    near(!!l.near);
+    face(l.f || "neutral");
+    dropTimer = setTimeout(function () { face("neutral"); }, (l.then || 3.4) * 1000);
     if (!rig) return;
-    if (l.gust) rig.gust(now() + 0.2, 14);
-    if (l.hop) rig.bounce(now());
+    if (l.strike) rig.strike(t + 0.05);
+    if (l.reveal) rig.reveal(t + 0.15, 1.7, false);
+    if (l.act) rig.act(l.act, t + 0.12);
+  }
+
+  button.addEventListener("click", function (e) {
+    if (dying) return;                     // the one thing that does stop her
+    // a keyboard press carries no point, so it tours the places instead
+    poke(e.detail === 0 ? TOUR[stop++ % TOUR.length] : placeAt(e.clientX, e.clientY));
   });
+
+  // ─── THE LENS ─────────────────────────────────────────────────────────
+  // One window onto her, eased between REST and NEAR. The niche's arch clips it.
+  var cam = REST.slice(), pace = [0, 0, 0], goal = REST, nearTimer = 0;
+  function near(yes) {
+    clearTimeout(nearTimer);
+    goal = yes ? NEAR : REST;
+    fig.toggleAttribute("data-near", yes && !!rig);
+    if (yes) nearTimer = setTimeout(function () { near(false); }, 3800);
+  }
+  function moveLens(dt) {                  // a critically damped spring: quick off the mark, no wobble
+    for (var i = 0; i < 3; i++) {
+      var k = 70, a = k * (goal[i] - cam[i]) - 2 * Math.sqrt(k) * pace[i];
+      pace[i] += a * dt; cam[i] += pace[i] * dt;
+    }
+  }
+
+  // ─── HER EYES ─────────────────────────────────────────────────────────
+  // They follow the pointer anywhere on the page, in quick small darts. After a
+  // while without one they come back to the visitor; after longer, she dozes.
+  var DOZE = 26, aim = [0, 0], eyes = [0, 0], movedAt = 0, asleep = false, dozed = false, dozeAt = 0;
+  function rested() { movedAt = now(); dozed = false; }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch" || !rig) return;
+    var r = fig.getBoundingClientRect();
+    var s = r.width / cam[2], hx = r.left + (756 - cam[0]) * s, hy = r.top + (480 - cam[1]) * s;
+    var dx = (e.clientX - hx) / (r.width * 0.75), dy = (e.clientY - hy) / (r.height * 0.6);
+    var far = Math.max(1, Math.hypot(dx, dy));
+    aim = [dx / far, dy / far];
+    if (asleep) { asleep = false; rig.hush(now()); speak("I was listening."); }
+    rested();
+  }, { passive: true });
+  function moveEyes(t) {
+    var idle = t - movedAt;
+    if (idle > 4) aim = [0, 0];
+    if (Math.hypot(aim[0] - eyes[0], aim[1] - eyes[1]) > 0.06) dart = 1;
+    if (dart) {
+      eyes = [eyes[0] + (aim[0] - eyes[0]) * 0.34, eyes[1] + (aim[1] - eyes[1]) * 0.34];
+      if (Math.hypot(aim[0] - eyes[0], aim[1] - eyes[1]) < 0.01) dart = 0;
+    }
+    rig.watch(eyes);
+    if (idle > DOZE && !dozed && !dying) {                        // once per stretch of quiet
+      dozed = asleep = true; dozeAt = t;
+      rig.hush(t); face("neutral"); rig.act("nodoff", t + 0.1, { hold: 2.2 });
+    }
+    if (asleep && t - dozeAt > 5.5) { asleep = false; speak("I was listening."); }
+  }
+  var dart = 0;
 
   // ─── THE מת GAG ───────────────────────────────────────────────────────
   // Rub out the alef: אמת (truth) becomes מת (dead). With the rig live she
@@ -168,16 +240,18 @@
   document.querySelector(".g-die").addEventListener("click", function () {
     if (dying) return;
     dying = true;
+    if (rig) rig.hush(now());
+    clearTimeout(dropTimer); asleep = false; near(false);
     var rect = fig.getBoundingClientRect();
     var seen = rect.bottom > 80 && rect.top < window.innerHeight - 80;
     if (!seen) fig.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" });
     setTimeout(function () {
       if (rig) {
         rig.die(now(), 4);
-        speak("…");
-        setTimeout(function () { speak("Rude. I'm back. Truth regenerates."); }, 4200);
+        speak("\u2026");
+        setTimeout(function () { rested(); speak("Rude. Truth grows back."); }, 4200);
       } else {
-        speak("Nice try. I don't die that easily.");
+        speak("Nice try. Still here.");
       }
       if (!calm.matches) emet.classList.add("fall");
       setTimeout(function () { emet.classList.remove("fall"); dying = false; }, 4600);
@@ -244,7 +318,7 @@
       f.referrerPolicy = "strict-origin-when-cross-origin";
       box.querySelectorAll(".yt-soon, .yt-play").forEach(function (n) { n.remove(); });
       box.appendChild(f);
-      face("starstruck");
+      face("smile");
     });
     box.appendChild(b);
   }
@@ -265,18 +339,28 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(r.width * dpr);
     canvas.height = Math.round(r.height * dpr);
-    var s = canvas.width / (WINDOW[2] - WINDOW[0]);
-    if (rig) rig.frame({ scale: s, offset: [-WINDOW[0] * s, -WINDOW[1] * s] });
+    aimLens();
   }
 
+  function aimLens() {
+    if (!rig) return;
+    var s = fig.querySelector(".g-live").width / cam[2];
+    rig.frame({ scale: s, offset: [-cam[0] * s, -cam[1] * s] });
+  }
+
+  var lastT = 0;
   function loop() {
     if (!running) return;
-    rig.render(now());
+    var t = now(), dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+    for (var left = dt; left > 1e-4; left -= 0.016) moveLens(Math.min(0.016, left));
+    moveEyes(t);
+    aimLens();
+    rig.render(t);
     requestAnimationFrame(loop);
   }
   function wake() {
     var go = rig && onscreen && !document.hidden && !calm.matches;
-    if (go && !running) { running = true; requestAnimationFrame(loop); }
+    if (go && !running) { running = true; lastT = now(); if (rig) rested(); requestAnimationFrame(loop); }
     if (!go) running = false;
   }
 
@@ -307,10 +391,10 @@
       });
     }));
   }
-  function script() {
+  function script(name) {
     return new Promise(function (ok, no) {
       var s = document.createElement("script");
-      s.src = BASE + "golem-rig.js";
+      s.src = BASE + name;
       s.onload = ok; s.onerror = no;
       document.head.appendChild(s);
     });
@@ -325,9 +409,11 @@
       if (!rig) fig.setAttribute("data-state", "still");
     }, 15000);
     var cfgP = fetch(BASE + "rig.json").then(function (r) { return r.json(); });
-    Promise.all([script(), cfgP, cfgP.then(fetchAll)]).then(function (got) {
+    Promise.all([script("golem-rig.js").then(function () { return script("sharp.js"); }), cfgP, cfgP.then(fetchAll)]).then(function (got) {
       size();
       return window.GolemRig.create(fig.querySelector(".g-live"), BASE, got[1]);
+    }).then(function (r) {
+      return r.use("sharp").then(function () { return r.use("eyes"); }).then(function () { return r; });
     }).then(function (r) {
       // let the bar finish and her color land before the swap
       progress(1);
@@ -337,20 +423,19 @@
       rig = r;
       t0 = performance.now() / 1000;
       size();
-      // she wakes: same smirk as the still, so the swap lands in register,
+      // she wakes: same half smile as the still, so the swap lands in register,
       // and the halo flares as the still dissolves into her
-      rig.emote("smirk", -10);
+      rig.emote("smile", -10);
       if (cur >= 0) { fig.removeAttribute("data-pink"); rig.tint(-1, COLOURS[cur].c, 0.001); }   // clicked before she woke
       rig.strike(0.12);
       rig.render(0);
       fig.setAttribute("data-state", "live");
       wake();
       keep = [];
-      var first = pendingFace;
-      pendingFace = "";
-      if (first) setTimeout(function () { face(first); }, 450);
-      else settle = setTimeout(function () { face("neutral"); }, 2600);
-      watchSections();
+      rested();
+      clearTimeout(dropTimer);
+      dropTimer = setTimeout(function () { face("neutral"); }, 2600);
+      watchHero();
     }).catch(function () {
       // no WebGL2, or a texture refused: the still stays, in full color
       clearTimeout(giveUp);
@@ -358,38 +443,14 @@
     });
   }
 
-  // a face per section, once she has been scrolled past it
-  function watchSections() {
+  // she sleeps while nobody can see her
+  function watchHero() {
     if (!("IntersectionObserver" in window)) return;
-    var last = "";
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var f = e.target.getAttribute("data-face");
-        if (f && f !== last) { last = f; face(f); }
-      });
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    document.querySelectorAll("[data-face]").forEach(function (el) { io.observe(el); });
-    var hero = document.querySelector(".g-hero");
     new IntersectionObserver(function (es) {
-      onscreen = es[0].isIntersecting;
+      onscreen = es[es.length - 1].isIntersecting;
       wake();
     }).observe(fig);
-    new IntersectionObserver(function (es) {
-      if (es[0].isIntersecting && last && last !== "neutral") { last = "neutral"; face("neutral"); }
-    }, { threshold: 0.6 }).observe(hero);
   }
-
-  var hoverTimer = 0;
-  fig.addEventListener("pointerenter", function (e) {
-    if (e.pointerType !== "mouse") return;
-    clearTimeout(hoverTimer);
-    face("skeptical");
-  });
-  fig.addEventListener("pointerleave", function (e) {
-    if (e.pointerType !== "mouse") return;
-    hoverTimer = setTimeout(function () { face("neutral"); }, 1800);
-  });
 
   document.addEventListener("visibilitychange", wake);
   window.addEventListener("resize", function () { if (rig) { size(); rig.render(now()); } });
@@ -400,15 +461,27 @@
   });
 
   // ─── THE DOCK ─────────────────────────────────────────────────────────
-  // Hidden while either page Subscribe button shows, so it never doubles one.
+  // It waits until the hero button has left over the top, keeps out of the way
+  // while a visitor reads down the page, and comes back on the way up.
   var dock = document.querySelector(".g-dock");
   if (dock && "IntersectionObserver" in window) {
     var showing = new Set();
     var dio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) showing.add(e.target); else showing.delete(e.target); });
-      if (showing.size) dock.setAttribute("data-hide", ""); else dock.removeAttribute("data-hide");
+      place();
     });
-    document.querySelectorAll(".room .g-btn--sub").forEach(function (b) { dio.observe(b); });
+    var subs = document.querySelectorAll(".room .g-btn--sub"), lastY = window.pageYOffset, up = false;
+    var place = function () {
+      var past = subs[0].getBoundingClientRect().bottom < 0;
+      dock.toggleAttribute("data-hide", !past || !up || showing.size > 0);
+    };
+    dock.setAttribute("data-hide", "");
+    subs.forEach(function (b) { dio.observe(b); });
+    window.addEventListener("scroll", function () {
+      var y = window.pageYOffset;
+      if (Math.abs(y - lastY) < 6) return;
+      up = y < lastY; lastY = y; place();
+    }, { passive: true });
   }
 
   // golem.js runs deferred, after the still has been asked for at high

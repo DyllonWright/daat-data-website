@@ -1,7 +1,8 @@
-/* The 404's five small jobs.
+/* The 404's small jobs.
  *   .lost-path    ←  the address the visitor tried, read back via textContent
  *   [data-random] ←  the red pill: a real page, picked from the masthead nav
- *                    (the blue pill needs no script: it leaves the site)
+ *                    (the blue pill keeps its own address: it leaves the site)
+ *   [data-pill]   ←  both pills turn under the pointer and spin on a press
  *   .lost-stage   ←  a press swaps Saturn between its gold and matrix skins
  *   .lost-gold    ←  the gold pill: one upside down thought from data/thoughts.json
  *   .lost-rain    ←  digital rain; one still frame under reduced motion
@@ -26,9 +27,73 @@
     function (a) { return a.href; }
   ).filter(function (href) { return href && href !== location.href; });
   if (red && pages.length) {
-    red.addEventListener('click', function (e) {
+    /* A fresh page each time the pill draws the eye, set before the press, so
+       a middle click or a long press lands somewhere random as well. */
+    var deal = function () { red.href = pages[Math.floor(Math.random() * pages.length)]; };
+    deal();
+    window.addEventListener('pageshow', deal);
+  }
+
+  /* ── the glass ──
+     Each sheet holds 40 frames of one full turn, eight across and five down.
+     A mouse over a pill turns it under its light; a press spins it once and
+     then follows the link. */
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pill]'), function (pill) {
+    var img = pill.querySelector('.pill-glass img');
+    if (!img || calm) { return; }
+    var N = 40, pos = 0, want = 0, shown = 0, going = false, then = 0, spin = null, through = false;
+    function tick(now) {
+      var dt = Math.min(50, now - (then || now));
+      then = now;
+      if (spin) {
+        if (spin.t0 === null) { spin.t0 = now; }
+        var p = Math.min(1, (now - spin.t0) / 620);
+        pos = spin.from + N * (p * p * (3 - 2 * p));
+        if (p === 1) { pos = spin.from; spin = null; }
+      } else {
+        pos += (want - pos) * (1 - Math.exp(-dt / 150));
+      }
+      var f = ((Math.round(pos) % N) + N) % N;
+      if (f !== shown) {
+        shown = f;
+        img.style.setProperty('--col', f % 8);
+        img.style.setProperty('--row', Math.floor(f / 8));
+      }
+      if (spin || Math.abs(want - pos) > 0.05) { requestAnimationFrame(tick); } else { going = false; then = 0; }
+    }
+    function wake() { if (!going) { going = true; requestAnimationFrame(tick); } }
+    if (fine) {
+      pill.addEventListener('pointermove', function (e) {
+        var b = pill.getBoundingClientRect();
+        want = ((e.clientX - b.left) / b.width - 0.5) * 15;
+        wake();
+      });
+      pill.addEventListener('pointerleave', function () { want = 0; wake(); });
+    }
+    pill.addEventListener('click', function (e) {
+      if (through || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
       e.preventDefault();
-      location.href = pages[Math.floor(Math.random() * pages.length)];
+      if (spin) { return; }
+      spin = { from: pos, t0: null };
+      wake();
+      /* The link's own click carries its rel, so the blue pill sends no referrer. */
+      setTimeout(function () { through = true; pill.click(); through = false; }, 520);
+    });
+  });
+
+  /* ── the terminal leans toward the pointer ── */
+  var term = document.querySelector('.lost-term');
+  if (term && fine && !calm) {
+    term.addEventListener('pointermove', function (e) {
+      var b = term.getBoundingClientRect();
+      term.style.setProperty('--ry', (((e.clientX - b.left) / b.width - 0.5) * 5).toFixed(2) + 'deg');
+      term.style.setProperty('--rx', ((0.5 - (e.clientY - b.top) / b.height) * 4).toFixed(2) + 'deg');
+    });
+    term.addEventListener('pointerleave', function () {
+      term.style.setProperty('--ry', '0deg');
+      term.style.setProperty('--rx', '0deg');
     });
   }
 
@@ -44,39 +109,24 @@
   var gold = document.querySelector('.lost-gold');
   if (gold && window.fetch) {
     var link = gold.querySelector('.lost-vid');
-    var img = link.querySelector('img');
     var title = link.querySelector('b');
     var tag = link.querySelector('q');
     var thoughts = [], last = -1;
-    /* The first line of every thought names its sefirah; the tagline takes
-       one of the lines after it. */
-    var tagline = function (t) {
-      var lines = (t.lines || []).slice(1);
-      if (lines.length) { return lines[Math.floor(Math.random() * lines.length)]; }
-      /* No lines: drop the sefirah sentence, then split the run-on where a
-         lowercase word meets a capital one, and keep one clause. */
-      var rest = (t.text || '').replace(/^[^.]*\.\s*/, '');
-      var parts = rest.split(/(?<=[a-z]) (?=[A-Z])/).filter(function (p) {
-        return p.split(" ").length > 3 && !/ (a|an|the|of|to|in|on|with|and|or|for|by|from)$/i.test(p);
-      });
-      return parts[Math.floor(Math.random() * parts.length)] || '';
-    };
     var draw = function () {
       var i = Math.floor(Math.random() * thoughts.length);
       if (thoughts.length > 1 && i === last) { i = (i + 1) % thoughts.length; }
       last = i;
       var t = thoughts[i];
-      link.href = t.url;
-      img.src = t.thumb || '';
+      link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(t.yt);
       title.textContent = t.title;
-      tag.textContent = tagline(t).replace(/[^\p{L}\p{N}\p{P}\p{Zs}]/gu, '').trim();
+      tag.textContent = (t.sub || '').replace(/[^\p{L}\p{N}\p{P}\p{Zs}]/gu, '').trim();
       tag.hidden = !tag.textContent;
     };
     fetch('data/thoughts.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         thoughts = ((data && data.thoughts) || []).filter(function (t) {
-          return t && t.url && t.title;
+          return t && t.yt && t.title;
         });
         if (!thoughts.length) { return; }
         draw();
@@ -92,31 +142,42 @@
   var ctx = cv.getContext('2d');
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var glyphs = 'אבגדהוזחטיכלמנסעפצקרשת0123456789ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ∴☿♄';
-  var size = 16, cols = 0, drops = [], w = 0, h = 0;
+  /* Two depths: small dim columns far off, larger bright ones nearer. */
+  var sheets = [{ size: 13, pace: 0.6, lit: 0.42 }, { size: 22, pace: 1, lit: 1 }];
+  var w = 0, h = 0;
 
   function fit() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = cv.clientWidth; h = cv.clientHeight;
     cv.width = w * dpr; cv.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.ceil(w / size);
-    drops = [];
-    for (var i = 0; i < cols; i++) { drops[i] = Math.random() * (still ? h : -h) / size; }
+    sheets.forEach(function (s) {
+      s.drops = [];
+      for (var i = 0; i < Math.ceil(w / s.size); i++) {
+        s.drops[i] = (Math.random() * 2 - (still ? 0 : 1)) * h / s.size;
+      }
+    });
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, h);
   }
 
   function step() {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.075)';
     ctx.fillRect(0, 0, w, h);
-    ctx.font = size + 'px ui-monospace, Menlo, Consolas, monospace';
-    for (var i = 0; i < cols; i++) {
-      var y = drops[i] * size;
-      ctx.fillStyle = Math.random() < 0.04 ? '#e8c887' : (Math.random() < 0.5 ? '#39ff6a' : '#1fa847');
-      ctx.fillText(glyphs.charAt(Math.floor(Math.random() * glyphs.length)), i * size, y);
-      if (y > h && Math.random() > 0.975) { drops[i] = 0; }
-      drops[i] += 1;
-    }
+    sheets.forEach(function (s) {
+      ctx.globalAlpha = s.lit;
+      ctx.font = s.size + 'px ui-monospace, Menlo, Consolas, monospace';
+      for (var i = 0; i < s.drops.length; i++) {
+        var was = Math.floor(s.drops[i]);
+        s.drops[i] += s.pace;
+        if (Math.floor(s.drops[i]) === was) { continue; }
+        var y = was * s.size, r = Math.random();
+        ctx.fillStyle = r < 0.03 ? '#ffdf9c' : (r < 0.5 ? '#4dff7c' : '#1fa847');
+        ctx.fillText(glyphs.charAt(Math.floor(Math.random() * glyphs.length)), i * s.size, y);
+        if (y > h && Math.random() > 0.965) { s.drops[i] = 0; }
+      }
+    });
   }
 
   fit();

@@ -8,8 +8,7 @@
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/golem/golem.css">
-<link rel="preload" as="image" href="assets/golem/poster-600.webp" imagesrcset="assets/golem/poster-600.webp 600w, assets/golem/poster-920.webp 920w" imagesizes="(min-width: 900px) 420px, 74vw">
+<link rel="preload" as="image" href="assets/golem/poster-600.webp" imagesrcset="assets/golem/poster-600.webp 600w, assets/golem/poster-920.webp 920w" imagesizes="(min-width: 900px) 560px, 70vw">
 <link rel="canonical" href="https://daatdata.net/golem">
 <meta property="og:title" content="Da'at Data Golem">
 <meta property="og:site_name" content="Da'at Data">
@@ -52,11 +51,14 @@
      channel, with the premiere time in the visitor's own timezone, until the
      clock passes it; golem.js then arms the player without a reload.
 
-     Click her and her hair sweeps into a random colour, roots to tips, and
-     goes back to blue after a while; the rig does it in the shader.
-     poster-pink-*.webp covers visitors with no live rig (pink only). Now and
-     then a click hits a still pose (assets/golem/pose-*.webp) instead. The blank sign carries the closing call to action as real
+     Poke her and the place decides the answer: halo, forehead, glasses, mouth,
+     cheek, hair (it sweeps into a new colour, roots to tips) or the eye at her
+     collar. She leans in for the face ones, and her eyes follow the pointer.
+     poster-pink-*.webp covers visitors with no live rig (pink only). The blank sign carries the closing call to action as real
      text (assets/golem/pose-blank-sign.webp). -->
+<link rel="stylesheet" href="assets/voice.css">
+<link rel="stylesheet" href="assets/golem/golem.css?v=0208b73f">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="golem">
 
@@ -210,12 +212,12 @@
     <a href="faq">FAQ</a>
     <a href="patronage">Patronage</a>
   </nav>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:0s;--lane:8px;--exit:34px;--spin:-14deg"><ellipse cx="35" cy="22" rx="26" ry="7" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M22 18 A 14 11 0 0 1 48 18" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M13 25 A 24 12 0 0 0 57 25" fill="none" stroke="#c9a24b" stroke-width="1.4"/><circle cx="24" cy="22" r="1.5" fill="#e8c887"/><circle cx="30" cy="23" r="1.5" fill="#e8c887"/><circle cx="36" cy="23.4" r="1.5" fill="#e8c887"/><circle cx="42" cy="23" r="1.5" fill="#e8c887"/><circle cx="48" cy="22" r="1.5" fill="#e8c887"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-33s;--lane:21px;--exit:-60px;--spin:11deg"><path d="M35 7 L35 12" stroke="#e8c887" stroke-width="1.3"/><circle cx="35" cy="6" r="2.2" fill="#e8c887"/><path d="M27 32 C 27 18, 29 13, 35 12 C 41 13, 43 18, 43 32 Z" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="35" cy="33" rx="17" ry="4.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M21 21 Q 35 25 49 21" fill="none" stroke="#c9a24b" stroke-width="1"/><path d="M20 27 Q 35 31 50 27" fill="none" stroke="#c9a24b" stroke-width="1"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-66s;--lane:34px;--exit:34px;--spin:11deg"><ellipse cx="35" cy="24" rx="26" ry="6.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M24 20 A 13 10 0 0 1 46 20" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="33" cy="15" rx="7" ry="6" fill="#6cc46a"/><path d="M40 14 L46 10" stroke="#6cc46a" stroke-width="1.4"/><circle cx="47" cy="9" r="2.4" fill="#6cc46a"/><path d="M30 15 L34 16" stroke="#17140f" stroke-width="1.2"/><path d="M14 27 A 23 11 0 0 0 56 27" fill="none" stroke="#c9a24b" stroke-width="1.3"/><circle cx="28" cy="24" r="1.5" fill="#e8c887"/><circle cx="35" cy="25" r="1.5" fill="#e8c887"/><circle cx="42" cy="24" r="1.5" fill="#e8c887"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-99s;--lane:47px;--exit:-60px;--spin:-14deg"><circle cx="27" cy="16" r="7" fill="#b8402e"/><circle cx="44" cy="17" r="6.5" fill="#b8402e"/><path d="M33 10 L33 20 M39 10 L39 20" stroke="#f2ead9" stroke-width="1.3"/><circle cx="33" cy="8" r="2.6" fill="#f2ead9"/><circle cx="39" cy="8" r="2.6" fill="#f2ead9"/><path d="M8 23 Q 22 18 35 23 T 62 23" fill="none" stroke="#f2ead9" stroke-width="1.3"/><path d="M8 27 Q 22 22 35 27 T 62 27" fill="none" stroke="#e8dcc0" stroke-width="1.1"/><path d="M26 28 L22 36 M33 28 L31 37 M42 28 L46 36" stroke="#f2ead9" stroke-width="1"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-132s;--lane:60px;--exit:34px;--spin:11deg"><circle cx="35" cy="23" r="14" fill="#d8ab3f"/><path d="M35 9 Q 43 4 48 8 Q 43 13 36 11" fill="#6cc46a"/><path d="M31 7 L37 11 M37 7 L31 11" stroke="#f2ead9" stroke-width="1.2"/><path d="M28 12 A 14 14 0 0 0 28 34" fill="none" stroke="#9a7527" stroke-width="1"/><text x="35" y="26" font-size="5.5" font-family="Georgia,serif" fill="#5c4512" text-anchor="middle" letter-spacing=".3">KALLISTI</text></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-165s;--lane:73px;--exit:-60px;--spin:11deg"><path d="M14 14 L58 11 L56 31 L12 34 Z" fill="#e8dcc0" stroke="#c9a24b" stroke-width="1"/><path d="M13 20 L57 17 M13 25 L57 22 M12.5 29 L56.5 26" stroke="#b8402e" stroke-width="2.6"/><path d="M50 5 L57 10 M64 5 L57 10" stroke="#f2ead9" stroke-width="1.2"/></svg>
+  <img class="craft" src="assets/masthead/craft-disc.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:0s;--lane:8px;--exit:34px;--spin:-14deg">
+  <img class="craft" src="assets/masthead/craft-glocke.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-33s;--lane:21px;--exit:-60px;--spin:11deg">
+  <img class="craft" src="assets/masthead/craft-visitor.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-66s;--lane:34px;--exit:34px;--spin:11deg">
+  <img class="craft" src="assets/masthead/craft-noodle.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-99s;--lane:47px;--exit:-60px;--spin:-14deg">
+  <img class="craft" src="assets/masthead/craft-apple.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-132s;--lane:60px;--exit:34px;--spin:11deg">
+  <img class="craft" src="assets/masthead/craft-lasagna.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-165s;--lane:73px;--exit:-60px;--spin:11deg">
 </header>
 <script src="assets/globe.js" defer></script>
 <div class="eleven-band eleven-band--rail" data-eleven-band
@@ -238,13 +240,12 @@
           <picture>
             <img class="g-still" src="assets/golem/poster-600.webp"
                  srcset="assets/golem/poster-600.webp 600w, assets/golem/poster-920.webp 920w"
-                 sizes="(min-width: 900px) 420px, 74vw" width="600" height="750"
+                 sizes="(min-width: 900px) 560px, 70vw" width="600" height="750"
                  alt="The Golem: an anime nun in a cobalt veil and white habit, a gold halo behind her, cracked round glasses, a faint smirk.">
           </picture>
           <img class="g-still-pink" data-src="assets/golem/poster-pink-600.webp" data-srcset="assets/golem/poster-pink-600.webp 600w, assets/golem/poster-pink-920.webp 920w"
-               sizes="(min-width: 900px) 420px, 74vw" width="600" height="750" alt="" aria-hidden="true">
+               sizes="(min-width: 900px) 560px, 70vw" width="600" height="750" alt="" aria-hidden="true">
           <canvas class="g-live" aria-hidden="true"></canvas>
-          <img class="g-pose" alt="" aria-hidden="true" width="640" height="900">
         </div>
         <div class="g-sill" aria-hidden="true"></div>
         <!-- the waking bar: fills right to left, as Hebrew reads, and lights
@@ -255,6 +256,7 @@
         </div>
         <button class="g-poke" type="button" aria-label="Poke the Golem"></button>
         <p class="g-say" role="status" aria-live="polite"><span>Hi. Golem here.</span></p>
+        <p class="g-hint">Poke her. Where you poke matters.</p>
       </div>
 
       <div class="g-intro">
@@ -281,7 +283,7 @@
   </section>
 
   <!-- ─── WATCH ────────────────────────────────────────────────────────── -->
-  <section id="watch" class="g-watch" data-face="starstruck" aria-labelledby="watch-h">
+  <section id="watch" class="g-watch" aria-labelledby="watch-h">
     <div class="g-wrap">
       <h2 id="watch-h" class="g-h2">Watch</h2>
       <p class="g-sub">Nothing loads from YouTube until you press play.</p>
@@ -327,7 +329,7 @@
   </section>
 
   <!-- ─── WHO SHE IS ───────────────────────────────────────────────────── -->
-  <section class="g-who" data-face="smirk" aria-labelledby="who-h">
+  <section class="g-who" aria-labelledby="who-h">
     <div class="g-wrap g-who-grid">
       <div class="g-bio">
         <h2 id="who-h" class="g-h2">Who she is</h2>
@@ -350,7 +352,7 @@
   </section>
 
   <!-- ─── WHAT THE CHANNEL COVERS ──────────────────────────────────────── -->
-  <section class="g-covers" data-face="skeptical" aria-labelledby="covers-h">
+  <section class="g-covers" aria-labelledby="covers-h">
     <div class="g-wrap">
       <h2 id="covers-h" class="g-h2">What the channel covers</h2>
       <p class="g-lede">Kabbalah, hermeticism, gnosis and the rest of the hidden library, held up against data. Each episode draws on a chamber of daatdata.net, where the numbers wait for you to check them yourself.</p>
@@ -396,7 +398,7 @@
   </section>
 
   <!-- ─── THE ROOM'S OWN FOOT ──────────────────────────────────────────── -->
-  <section class="g-end" data-face="smug" aria-labelledby="end-h">
+  <section class="g-end" aria-labelledby="end-h">
     <div class="g-wrap">
       <div class="g-signfig">
         <img src="assets/golem/pose-blank-sign.webp" width="640" height="899" alt="The Golem holds up a blank white sign, deadpan." loading="lazy" decoding="async">
@@ -437,7 +439,7 @@
   </footer>
 </div>
 
-<script src="assets/golem/golem.js" defer></script>
+<script src="assets/golem/golem.js?v=9ec89467" defer></script>
 <script src="assets/chime.js"></script>
 </body>
 </html>

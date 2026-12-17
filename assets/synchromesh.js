@@ -64,7 +64,7 @@
   function fmt(y, approx) { return (approx ? "c. " : "") + calYear(cal, y); }
 
   Promise.all([
-    fetch("data/synchromesh.json?v=9").then(function (r) { return r.json(); }),
+    fetch("data/synchromesh.json?v=10").then(function (r) { return r.json(); }),
     fetch("data/reading.json").then(function (r) { return r.json(); }).catch(function () { return { books: [] }; })
   ]).then(function (res) { build(absorb(res[0], res[1])); });
 
@@ -175,7 +175,9 @@
     var layout = "mesh", pos = {};
     data.nodes.forEach(function (n) { pos[n.id] = meshAt(n.id); });
 
-    var svg = el("svg", { class: "chain-svg scene", viewBox: "0 0 " + MW + " " + MW, role: "group", "aria-label": "Synchromesh" });
+    var svg = el("svg", { class: "chain-svg scene", viewBox: "0 0 " + MW + " " + MW, "aria-hidden": "true" });
+    // the links stand on a plane of their own, a little nearer than the chains
+    var top = el("svg", { class: "chain-svg chain-live chain-top", viewBox: "0 0 " + MW + " " + MW, role: "group", "aria-label": "Synchromesh" });
     // sparks and pulses move every frame, so they paint into a canvas above
     // the scene: an SVG attribute write per spark per frame forces a style
     // recalc and a repaint, a canvas draw forces neither. Chimes stay SVG.
@@ -183,7 +185,7 @@
     var sky = document.createElement("canvas");
     sky.className = "chain-svg chain-live chain-sky"; sky.setAttribute("aria-hidden", "true");
     var ctx = sky.getContext("2d");
-    function both(f) { f(svg); f(live); f(sky); }
+    function both(f) { f(svg); f(live); f(sky); f(top); }
     var defs = el("defs", {}, svg);
     var grad = el("linearGradient", { id: "chain-gold", x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
     el("stop", { offset: 0, "stop-color": "#8a6a2a" }, grad);
@@ -221,6 +223,8 @@
     function buildRim() {
       var box = document.createElement("div");
       box.className = "chain-rim"; box.setAttribute("aria-hidden", "true");
+      // the dish, the light across it and the gear: rendered brass under the live lines
+      box.innerHTML = '<img class="dish" src="assets/props/synchromesh-dish.webp" width="2200" height="2200" alt="" decoding="async"><i class="sheen"></i><i class="glint"></i>';
       function layer(cls) { var l = el("svg", { class: "rim-layer " + cls, viewBox: "0 0 " + MW + " " + MW }); box.appendChild(l); return l; }
       function onRim(deg, r) { var a = (deg - 90) * Math.PI / 180; return { x: MC + Math.cos(a) * r, y: MC + Math.sin(a) * r }; }
       function ticks(r0, every, len, longEvery, longLen, majorEvery, majorLen) {
@@ -239,6 +243,9 @@
         var a0 = ti / N * Math.PI * 2, a1 = (ti + 0.5) / N * Math.PI * 2, w = Math.PI / N * 0.35;
         teeth.push([620, a0], [628, a0 + w], [628, a1 - w], [620, a1]);
       }
+      var wheel = document.createElement("img");
+      wheel.className = "wheel"; wheel.src = "assets/props/synchromesh-gear.webp"; wheel.alt = ""; wheel.width = wheel.height = 2200; wheel.decoding = "async";
+      box.appendChild(wheel);
       el("path", { class: "rim-gear", d: "M" + teeth.map(function (t) { return (MC + Math.cos(t[1]) * t[0]).toFixed(1) + "," + (MC + Math.sin(t[1]) * t[0]).toFixed(1); }).join("L") + "Z" }, gB);
       el("path", { class: "rim-ticks fine", d: ticks(612, 2, 3, 10, 5, 90, 5) }, gB);
       var band = layer("band");
@@ -341,7 +348,7 @@
       };
       ouroTick();
 
-      rimGears = [gA, gB];
+      rimGears = [gA, wheel];
       return box;
     }
 
@@ -396,20 +403,20 @@
       ed.sp = kind === "attested" ? sprite("--w-" + world, 3, LITE ? 0 : 4) : sprite("--smoke", 2.2, 0);
       if (ed.faint) g.classList.add("faint");
       if (ed.core) g.classList.add("to-core");
-      hit.addEventListener("pointerenter", function (ev) { showTip(ed, ev); });
+      hit.addEventListener("pointerenter", function (ev) { if (ev.pointerType !== "touch" && !LITE) showTip(ed, ev); });
       hit.addEventListener("pointermove", moveTip);
       hit.addEventListener("pointerleave", hideTip);
       return ed;
     });
 
     // geometry
-    function bez(a, b) {
+    function bez(a, b, slack) {
       if (layout === "chain") {
         var dx = Math.max(60, (b.x - a.x) * 0.5);
         return [a, { x: a.x + dx, y: a.y }, { x: b.x - dx, y: b.y }, b];
       }
       var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, nx = -(b.y - a.y), ny = b.x - a.x;
-      return [a, { x: mx + nx * 0.16, y: my + ny * 0.16 }, b];
+      return [a, { x: mx + nx * 0.16 * slack, y: my + ny * 0.16 * slack }, b];
     }
     function at(p, t) {
       var u = 1 - t;
@@ -445,9 +452,11 @@
     // cross between rings need their geometry rebuilt.
     // Every write below skips when its value has not changed: each SVG
     // attribute write invalidates style, so an unchanged one costs for nothing.
-    var nodeT = {}, ringT = [];
+    var nodeT = {}, ringT = [], pullLast = 0;
     function put(n, k, v, memo, key) { if (memo[key] !== v) { memo[key] = v; n.setAttribute(k, v); } }
     function shape() {
+      var strung = Math.abs(pull - pullLast) > .004;
+      if (strung) { pullLast = pull; edges.forEach(function (e) { if (e.taut) { e.based = false; e.ax = null; } }); }
       var spinning = layout === "mesh" && !morph;
       edges.forEach(function (e) {
         if (spinning && e.omega !== null) {
@@ -470,7 +479,7 @@
     }
     function geom(e, A, B) {
       (function () {
-        var p = bez(A, B);
+        var p = bez(A, B, e.taut ? 1 - pull : 1);
         if (layout === "mesh" && e.kind === "claimed") p = [p[0], { x: p[0].x + p[2].x - p[1].x, y: p[0].y + p[2].y - p[1].y }, p[2]];
         var d = e.kind === "claimed" ? waver(p, e) : dOf(p);
         e.rail.setAttribute("d", d); e.bore.setAttribute("d", d); e.hit.setAttribute("d", dOf(p));
@@ -499,7 +508,7 @@
       if (kind === "media") { var m = r * 0.9, cl = r * 0.45; return poly([[-m + cl, -m], [m, -m], [m, m - cl], [m - cl, m], [-m, m], [-m, -m + cl]]); }
       return "M" + (-r) + ",0 A" + r + "," + r + " 0 1,0 " + r + ",0 A" + r + "," + r + " 0 1,0 " + (-r) + ",0 Z";
     }
-    var gNode = el("g", { class: "nodes" }, svg);
+    var gNode = el("g", { class: "nodes" }, top);
     var order = data.nodes.slice().sort(function (a, b) { return chainPos[a.id].x - chainPos[b.id].x || chainPos[a.id].y - chainPos[b.id].y; });
     var nodeEls = {}, yrEls = {};
     order.forEach(function (n) {
@@ -507,11 +516,19 @@
       var g = el("g", { class: "node t-" + n.tier + (n.knot ? " knot" : "") + (faint ? " faint" : "") + (n.id === "you" ? " core" : ""),
         tabindex: 0, role: "button", "aria-label": n.name + ", " + n.when }, gNode);
       g.dataset.id = n.id;
-      var r = faint ? 7 : n.id === "you" ? 30 : n.knot ? 22 : n.tier === "major" ? 17 : 13;
+      var r = faint ? 7 : n.id === "you" ? 34 : n.knot ? 26 : n.tier === "major" ? 21 : 16;
+      n.r = r;
       if (n.saturn) el("ellipse", { class: "saturn", rx: 46, ry: 11 }, el("g", { class: "saturn-spin" }, g));
       g.classList.add("k-" + (n.kind || "person"));
       if (n.kind === "myth") el("circle", { class: "echo", cx: 2.5, cy: -2.5, r: r + 6 }, g);
       el("circle", { class: "ring", r: r + 5 }, g);
+      n.reach = el("circle", { class: "reach", r: Math.max(r + 6, 20) }, g);
+      if (!faint && n.id !== "you") { // a medallion of brass and enamel, one cell of the rendered sheet
+        var cell = ["myth", "text", "practice", "order", "person", "media"].indexOf(n.kind || "person"), q = r * 1.4;
+        el("ellipse", { class: "cast", cx: r * .22, cy: r * .34, rx: r * 1.12, ry: r * 1.06 }, g);
+        var m = el("svg", { x: -q, y: -q, width: q * 2, height: q * 2, viewBox: cell * 336 + " 0 336 336", class: "medal" }, el("g", {}, g));
+        el("image", { href: "assets/props/synchromesh-medals.webp", width: 2016, height: 336 }, m);
+      }
       el("path", { class: "disc", d: silhouette(n.kind, r) }, g);
       el("text", { class: "glyph" + (/^\d+$/.test(n.glyph) ? " num" : ""), x: 0, y: 1 }, g).textContent = glyph(n.glyph || "·");
       if (!faint) {
@@ -521,7 +538,7 @@
           el("circle", { r: 2.5, cx: Math.cos(ang) * (r + 5), cy: Math.sin(ang) * (r + 5), fill: "var(--w-" + w + ")" }, g);
         });
       }
-      el("text", { class: "label", x: 0, y: r + (faint ? 16 : 24) }, g).textContent = n.short || n.name;
+      n.lab = el("text", { class: "label", x: 0, y: r + (faint ? 16 : 24) }, g); n.lab.textContent = n.short || n.name;
       yrEls[n.id] = el("text", { class: "yr", x: 0, y: r + (faint ? 28 : 39) }, g);
       nodeEls[n.id] = g;
     });
@@ -533,7 +550,7 @@
     });
     var stack = document.createElement("div");
     stack.className = "chain-stack";
-    stack.appendChild(buildRim()); stack.appendChild(svg); stack.appendChild(sky); stack.appendChild(live);
+    stack.appendChild(buildRim()); stack.appendChild(svg); stack.appendChild(sky); stack.appendChild(live); stack.appendChild(top);
     track.appendChild(stack);
     shape();
 
@@ -551,15 +568,17 @@
       skyK = s * d; skyX = (w - vw * s) / 2 * d; skyY = (h - vh * s) / 2 * d;
       skySized = true;
     }
-    if ("ResizeObserver" in window) new ResizeObserver(function () { skySized = false; scl = 0; kick(); }).observe(stack);
+    if ("ResizeObserver" in window) new ResizeObserver(function () { skySized = false; scl = 0; if (layout === "mesh") centre(); names(); kick(); }).observe(stack);
     else window.addEventListener("resize", function () { skySized = false; scl = 0; kick(); });
 
     // ── the timeline's present: fixed mid-view, the chain slides under it ──
     var padPx = 0, nowX = CW, scl = 0, nowText = "", nowSpan = nowBox.querySelector("span"), nowQueued = false, nodeFut = {};
     function scale() { return scl || (scl = svg.getBoundingClientRect().width / CW); }
     function sizeTrack() {
-      padPx = layout === "chain" ? Math.round(scroller.clientWidth / 2) : 0;
-      track.style.paddingLeft = track.style.paddingRight = padPx + "px";
+      // the present stands three quarters along, so the past fills the window
+      padPx = layout === "chain" ? Math.round(scroller.clientWidth * .76) : 0;
+      track.style.paddingLeft = padPx + "px";
+      track.style.paddingRight = padPx ? scroller.clientWidth - padPx + "px" : "";
     }
     function scrollToX(x, smooth) {
       scroller.scrollTo({ left: Math.max(0, x * scale()), behavior: smooth && !still ? "smooth" : "auto" });
@@ -584,6 +603,102 @@
     }
     scroller.addEventListener("scroll", function () { if (!nowQueued) { nowQueued = true; requestAnimationFrame(readNow); } }, { passive: true });
     window.addEventListener("resize", function () { scl = 0; if (layout === "chain") { var x = nowX; sizeTrack(); scrollToX(x); } });
+
+    // on a phone the dish runs wider than the screen and pans: open on its middle
+    function centre() { scroller.scrollLeft = Math.max(0, (scroller.scrollWidth - scroller.clientWidth) / 2); }
+
+    // fourteen names stand at rest, the ones most of the chain runs through; the others answer a hover, a focus or a tap
+    var headline = {};
+    data.nodes.filter(function (n) { return n.id !== "you" && !FAINT[n.tier]; })
+      .map(function (n) { return { id: n.id, w: (n.knot ? 100 : n.tier === "major" ? 40 : 0) + up[n.id].length + down[n.id].length }; })
+      .sort(function (a, b) { return b.w - a.w; }).slice(0, 48).forEach(function (o, i) { headline[o.id] = i + 1; });
+    // ── names: as many as stand clear of one another, the weightiest first ──
+    // Type holds one size on the glass whatever the dish measures.
+    var RANK = { major: 2, contributor: 3, minor: 5, noted: 5, read: 5 }, lastNames = 0, nameK = 0, reachK = "", zoom = 1;
+    var phone = window.matchMedia("(max-width: 760px)");
+    var ruler = document.createElement("canvas").getContext("2d");
+    function names() {
+      lastNames = performance.now();
+      var k = stack.clientWidth / (layout === "mesh" ? MW : CW);
+      if (!k) return;
+      var fs = (LITE ? 12 : 13.5) / k, ys = fs * .92;
+      if (Math.abs(k - nameK) > .001) {
+        nameK = k;
+        top.style.setProperty("--lf", fs.toFixed(2) + "px"); top.style.setProperty("--yf", ys.toFixed(2) + "px");
+        ruler.font = "520 " + fs.toFixed(2) + "px Archivo, sans-serif";
+        data.nodes.forEach(function (n) { n.lw = ruler.measureText(n.lab.textContent).width + fs * .5; });
+      }
+      // every name takes a tap at least 24 pixels across, unless a neighbour stands closer than that
+      if (reachK !== k + layout && !morph) {
+        reachK = k + layout;
+        data.nodes.forEach(function (n) {
+          var gap = 1e9, a = pos[n.id];
+          data.nodes.forEach(function (o) { if (o !== n) { var b = pos[o.id]; gap = Math.min(gap, Math.hypot(a.x - b.x, a.y - b.y)); } });
+          n.reach.setAttribute("r", Math.max(n.r + 3, Math.min(Math.max(n.r + 6, 12.6 / k), Math.max(gap / 2, gap - 20))).toFixed(1));
+        });
+      }
+      var resting = layout === "mesh" && !tracing, shown = 0;
+      // the whole wheel fits a phone with six names; drawn closer, it gives up the rest
+      var snug = phone.matches && layout === "mesh", most = snug && zoom < 1.7 ? 6 : resting ? 15 : 1e3, big = snug ? 1.5 : 1;
+      var taken = [], P = morph ? null : pos;
+      if (!P) { P = {}; data.nodes.forEach(function (n) { P[n.id] = target(n.id); }); }
+      top.classList.toggle("snug", snug && zoom < 1.7);
+      // small on a phone, a name may cross the set-back pieces, never a lit one
+      function solid(n) { return !FAINT[n.tier] && (!snug || zoom >= 1.7 || n.id === "you" || (tracing ? /\blit\b(?!.*\bfar\b)/.test(nodeEls[n.id].getAttribute("class")) : headline[n.id] <= 6)); }
+      data.nodes.forEach(function (n) { if (solid(n)) { var q = P[n.id], h = n.r * 1.02 * big; taken.push([q.x - h, q.y - h, q.x + h, q.y + h, n.id]); } });
+      if (layout === "chain") Object.keys(data.worlds).forEach(function (w) { var y = data.worlds[w].y; taken.push([48, y - 24, 112, y - 4, ""]); });
+      function free(b, id) {
+        for (var i = 0; i < taken.length; i++) { var t = taken[i]; if (t[4] !== id && b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]) return false; }
+        return true;
+      }
+      data.nodes.map(function (n) {
+        var lit = nodeEls[n.id].classList.contains("lit");
+        return { n: n, lit: lit, w: n.id === selected || n.id === hot ? -1 : n.id === "you" ? 0 : n.knot ? 1 : RANK[n.tier] };
+      }).filter(function (o) {
+        var ok = tracing ? o.lit && (layout === "chain" || !nodeEls[o.n.id].classList.contains("far")) : (layout === "chain" || o.n.id === "you" || headline[o.n.id]) && !FAINT[o.n.tier] && !/ (off|unkind)/.test(nodeEls[o.n.id].getAttribute("class"));
+        if (!ok) nodeEls[o.n.id].classList.remove("lab", "yon");
+        return ok;
+      }).sort(function (a, b) {
+        if (resting && a.w > 0 && b.w > 0) return headline[a.n.id] - headline[b.n.id];
+        return a.w - b.w || a.n.year - b.n.year;
+      }).forEach(function (o) {
+        if (shown >= most && o.w > 0) { nodeEls[o.n.id].classList.remove("lab", "yon"); return; }
+        var n = o.n, q = P[n.id], w = n.lw / 2 * (resting ? 1.16 : 1), pad = big * (n.r + (n.kind === "practice" || n.kind === "myth" ? n.r * .25 : 4));
+        // near the rim a name slides inward rather than run off the glass
+        var dx = layout === "mesh" ? Math.max(0, 8 - q.x + w) - Math.max(0, q.x + w - MW + 8) : 0;
+        n.lab.setAttribute("x", dx.toFixed(1)); q = { x: q.x + dx, y: q.y };
+        var spots = { b: [q.x - w, q.y + pad, q.x + w, q.y + pad + fs * 1.15], t: [q.x - w, q.y - pad - fs * 1.15, q.x + w, q.y - pad] };
+        var pick = null, want = n.at === "t" ? ["t", "b"] : ["b", "t"];
+        want.forEach(function (s) { if (!pick && (free(spots[s], n.id) || o.w < 0 && s === "t")) pick = s; });
+        var g = nodeEls[n.id];
+        g.classList.toggle("lab", !!pick);
+        if (!pick) { g.classList.remove("yon"); return; }
+        n.at = pick; shown++;
+        var box = spots[pick]; taken.push(box.concat(""));
+        n.lab.setAttribute("y", (pick === "b" ? pad + fs * .92 : -pad - fs * .22).toFixed(1));
+        var y2 = [q.x - fs * 2.6, box[3], q.x + fs * 2.6, box[3] + ys * 1.2], yr = pick === "b" && free(y2, n.id);
+        g.classList.toggle("yon", yr);
+        if (yr) { taken.push(y2.concat("")); yrEls[n.id].setAttribute("y", (pad + fs * 1.15 + ys * .9).toFixed(1)); }
+      });
+    }
+    var hot = null;
+    // ── a chosen name pulls its chain taut: the lit links straighten, overshoot
+    //    once, and hold; let go and they sag back ──
+    var pull = 0, pullTo = 0, pullV = 0;
+    function strain(to) { pullTo = still ? 0 : to; kick(); }
+    if (document.fonts && document.fonts.load) document.fonts.load("520 16px Archivo").then(function () { nameK = 0; names(); });
+
+    // ── the instrument leans: at rest it turns a shoulder to the sun, and a
+    //    pointer tips it a little further. Phones and reduced motion hold the rest. ──
+    var leanStage = root.querySelector(".chain-stage");
+    if (!still && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      leanStage.addEventListener("pointermove", function (ev) {
+        if (layout !== "mesh") return;
+        var b = leanStage.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * 2 - 1, y = (ev.clientY - b.top) / b.height * 2 - 1;
+        stack.style.setProperty("--lx", x.toFixed(3)); stack.style.setProperty("--ly", y.toFixed(3));
+      }, { passive: true });
+      leanStage.addEventListener("pointerleave", function () { stack.style.setProperty("--lx", 0); stack.style.setProperty("--ly", 0); });
+    }
 
     function relabel() {
       data.nodes.forEach(function (n) { yrEls[n.id].textContent = n.id === "you" ? calYear(cal, 2026) : n.tier === "read" ? readOn(n.reading[0].end) : fmt(n.year, n.approx); });
@@ -612,13 +727,36 @@
 
     // tracing
     var tracing = false;
-    function clearLit() { svg.querySelectorAll(".lit").forEach(function (x) { x.classList.remove("lit"); }); edges.forEach(function (e) { e.lit = false; }); }
-    function light(ids, test) {
+    function clearLit() { stack.querySelectorAll(".lit, .far").forEach(function (x) { x.classList.remove("lit", "far"); }); edges.forEach(function (e) { e.lit = e.far = false; }); }
+    // the shortest way through the links, from a chosen name to another
+    function route(map, from, to) {
+      var back = {}, queue = [from]; back[from] = from;
+      while (queue.length && !(to in back)) {
+        var cur = queue.shift();
+        map[cur].forEach(function (h) { if (!(h.id in back)) { back[h.id] = cur; queue.push(h.id); } });
+      }
+      var path = []; if (!(to in back)) return path;
+      for (var at = to; at !== from; at = back[at]) path.push([at, back[at]]);
+      return path;
+    }
+    // Three things stand forward: the links that touch the name, the way back to
+    // its oldest source, and the way on to the middle. The rest of the line dims.
+    function near(id, anc, des) {
+      var oldest = Object.keys(anc).sort(function (a, b) { return byId[a].year - byId[b].year; })[0];
+      var keep = {}, pairs = {}; keep[id] = true;
+      up[id].concat(down[id]).forEach(function (h) { keep[h.id] = true; });
+      route(up, id, oldest).concat("you" in des ? route(down, id, "you") : []).forEach(function (p) {
+        keep[p[0]] = keep[p[1]] = true; pairs[p[0] + ">" + p[1]] = pairs[p[1] + ">" + p[0]] = true;
+      });
+      return { node: keep, edge: function (e) { return e.from === id || e.to === id || pairs[e.from + ">" + e.to]; } };
+    }
+    function light(ids, test, close) {
       clearLit();
       ids.forEach(function (id) { nodeEls[id].classList.add("lit"); });
-      edges.forEach(function (e) { if (test(e)) { e.g.classList.add("lit"); e.lit = true; } });
+      edges.forEach(function (e) { if (test(e)) { e.g.classList.add("lit"); e.lit = true; if (close && !close.edge(e)) { e.far = true; e.g.classList.add("far"); } } });
+      if (close) ids.forEach(function (id) { if (!close.node[id]) nodeEls[id].classList.add("far"); });
       both(function (x) { x.classList.add("tracing"); });
-      tracing = true; kick();
+      tracing = true; names(); kick();
     }
     function neighbours(id) {
       light([id].concat(up[id].concat(down[id]).map(function (h) { return h.id; })), function (e) { return e.from === id || e.to === id; });
@@ -640,7 +778,7 @@
       var anc = walk(up, id), des = walk(down, id);
       light(Object.keys(anc).concat(Object.keys(des)), function (e) {
         return (e.to in anc && e.from in anc) || (e.from in des && e.to in des);
-      });
+      }, near(id, anc, des));
       if (pulse && !still) {
         var now = performance.now();
         edges.forEach(function (e) {
@@ -666,17 +804,27 @@
     // Sound only ever answers a visitor's own click, at a quarter volume; it
     // keeps the site's gong mute and stays silent under reduced motion.
     var sounds = {};
-    function strike(name) {
+    function strike(name, rate, loud) {
       if (still) return;
       try { if (localStorage.getItem("daat-gong") === "off") return; } catch (err) {}
       var a = sounds[name] || (sounds[name] = new Audio("assets/" + name + ".mp3"));
-      a.volume = .25; a.currentTime = 0;
+      a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false;
+      a.playbackRate = rate || 1; a.volume = loud || .25; a.currentTime = 0;
       var played = a.play();
       if (played && played.catch) played.catch(function () {});
     }
 
+    // Each gear rings at its own weight: the hub answers with the gong, the
+    // great wheels low, the small ones high, and a name keeps its note.
+    function ring(id) {
+      if (id === "you") return strike("gong");
+      var t = byId[id].tier, step = [0, 2, 4, 7, 9][id.length % 5];
+      strike("chime", (t === "major" ? .72 : t === "contributor" ? .95 : 1.3) * Math.pow(2, step / 12), .2);
+    }
+    function tick() { strike("chime", 2.1, .09); }
+
     var selected = null;
-    function restore() { if (selected) line(selected, false); else { clearLit(); both(function (x) { x.classList.remove("tracing"); }); tracing = false; kick(); } }
+    function restore() { if (selected) line(selected, false); else { clearLit(); both(function (x) { x.classList.remove("tracing"); }); tracing = false; names(); kick(); } }
 
     // the card
     function hops(list) {
@@ -709,37 +857,54 @@
       card.innerHTML = html + "</div>";
       card.hidden = false;
     }
-    function select(id, scroll, quiet) {
+    // All, a tap on bare enamel, Escape, or the same name again: the whole map comes back
+    function release() {
+      if (!selected) return;
+      nodeEls[selected].classList.remove("selected"); selected = null; hot = null;
+      edges.forEach(function (e) { e.taut = e.based = false; e.ax = null; }); pull = pullTo = pullV = 0;
+      card.hidden = true; history.replaceState(null, "", location.pathname + location.search);
+      lampAll(); restore(); shape(); kick();
+    }
+    function lampAll() {
+      root.querySelector("[data-world-all]").setAttribute("aria-pressed", String(!selected && count(worldOn) === WORLDS.length));
+      root.querySelector("[data-kind-all]").setAttribute("aria-pressed", String(!selected && count(kindOn) === KINDS.length));
+    }
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !ringOpen) release(); });
+    function select(id, scroll, quiet, unasked) {
       if (!byId[id]) return;
       if (selected) nodeEls[selected].classList.remove("selected");
       selected = id;
       nodeEls[id].classList.add("selected");
       line(id, !quiet);
+      pull = pullV = 0; pullLast = 1;
+      edges.forEach(function (e) { e.based = false; e.ax = null; e.taut = e.lit && !e.far; });
+      strain(layout === "mesh" ? .9 : 0);
       fillCard(id);
-      history.replaceState(null, "", "#" + id);
+      lampAll();
+      if (!unasked) history.replaceState(null, "", "#" + id);
       if (scroll && layout === "chain") scrollToX(chainPos[id].x, scroll !== "instant");
     }
     card.addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-go]");
       if (!b) return;
-      select(b.dataset.go, true);
+      ring(b.dataset.go); select(b.dataset.go, true);
       nodeEls[b.dataset.go].focus({ preventScroll: true });
     });
 
     // node events
     var dragged = false, hovering = false;
-    svg.addEventListener("pointerenter", function () { hovering = true; });
-    svg.addEventListener("pointerleave", function () { hovering = false; });
+    stack.addEventListener("pointerenter", function () { hovering = true; });
+    stack.addEventListener("pointerleave", function () { hovering = false; });
     order.forEach(function (n, i) {
       var g = nodeEls[n.id];
-      g.addEventListener("mouseenter", function () { neighbours(n.id); });
-      g.addEventListener("mouseleave", restore);
+      g.addEventListener("mouseenter", function () { hot = n.id; neighbours(n.id); });
+      g.addEventListener("mouseleave", function () { hot = null; restore(); });
       g.addEventListener("focus", function () { neighbours(n.id); });
       g.addEventListener("blur", restore);
-      g.addEventListener("click", function () { if (!dragged) select(n.id, true); });
+      g.addEventListener("click", function () { if (dragged) return; ring(n.id); if (selected === n.id) release(); else select(n.id, true); });
       g.addEventListener("dblclick", function () { chime(n.id); strike("chime"); });
       g.addEventListener("keydown", function (ev) {
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(n.id, true); }
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ring(n.id); select(n.id, true); }
         var step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
         if (step && order[i + step]) { ev.preventDefault(); var nx = order[i + step]; nodeEls[nx.id].focus({ preventScroll: true }); select(nx.id, true); }
       });
@@ -765,9 +930,8 @@
     function applyFilters() {
       var allW = count(worldOn) === WORLDS.length, allK = count(kindOn) === KINDS.length;
       root.querySelectorAll("[data-world]").forEach(function (b) { b.setAttribute("aria-pressed", allW ? "false" : String(worldOn[b.dataset.world])); });
-      root.querySelector("[data-world-all]").setAttribute("aria-pressed", String(allW));
       root.querySelectorAll("[data-kind]").forEach(function (b) { b.setAttribute("aria-pressed", allK ? "false" : String(kindOn[b.dataset.kind])); });
-      root.querySelector("[data-kind-all]").setAttribute("aria-pressed", String(allK));
+      lampAll();
       both(function (x) { x.classList.toggle("tinted", !allW); });
       data.nodes.forEach(function (n) {
         var wOff = !allW && n.id !== "you" && !n.worlds.some(function (w) { return worldOn[w]; });
@@ -785,13 +949,13 @@
           if (e.kind === "attested") e.sp = sprite("--w-" + (hue || e.world), 3, LITE ? 0 : 4);
         }
       });
-      kick();
+      names(); kick();
     }
     root.querySelectorAll("[data-world]").forEach(function (b) {
       var w = b.dataset.world;
-      b.addEventListener("click", function () { turn(worldOn, WORLDS, w); applyFilters(); });
+      b.addEventListener("click", function () { tick(); release(); turn(worldOn, WORLDS, w); applyFilters(); });
     });
-    root.querySelector("[data-world-all]").addEventListener("click", function () { WORLDS.forEach(function (w) { worldOn[w] = true; }); applyFilters(); });
+    root.querySelector("[data-world-all]").addEventListener("click", function () { tick(); release(); WORLDS.forEach(function (w) { worldOn[w] = true; }); applyFilters(); });
 
     // the cabinet of specimens: the same dials, one per silhouette
     var cabinet = root.querySelector(".chain-kinds");
@@ -801,16 +965,16 @@
       b.dataset.kind = kd[0];
       b.innerHTML = '<span class="knob-cap"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="' + silhouette(kd[0], 11) + '"/></svg></span><b>' + kd[1] + "</b>";
       cabinet.appendChild(b);
-      b.addEventListener("click", function () { turn(kindOn, KINDS, kd[0]); applyFilters(); });
+      b.addEventListener("click", function () { tick(); release(); turn(kindOn, KINDS, kd[0]); applyFilters(); });
     });
-    root.querySelector("[data-kind-all]").addEventListener("click", function () { KINDS.forEach(function (k) { kindOn[k] = true; }); applyFilters(); });
+    root.querySelector("[data-kind-all]").addEventListener("click", function () { tick(); release(); KINDS.forEach(function (k) { kindOn[k] = true; }); applyFilters(); });
     applyFilters();
 
     // orbits <-> timeline
     var flatBtn = root.querySelector("[data-flat]"), morph = null;
     function target(id) { return layout === "mesh" ? meshAt(id) : chainPos[id]; }
     flatBtn.addEventListener("click", function () {
-      var toChain = layout === "mesh";
+      var toChain = layout === "mesh"; strike("gong", 1.35, .14);
       flatBtn.setAttribute("aria-pressed", toChain);
       both(function (x) { x.classList.add("fading"); });
       setTimeout(function () {
@@ -829,13 +993,46 @@
         edges.forEach(function (e) { e.ax = null; });
         skySized = false; scl = 0;
         sizeTrack();
-        if (!toChain) scroller.scrollLeft = 0; // the timeline's scroll would shove the orbits sideways
+        if (!toChain) centre(); // the timeline's scroll would shove the orbits sideways
         if (toChain) { scrollToX(selected ? chainPos[selected].x : CW - 20); readNow(); }
         morph = { t0: performance.now(), from: from, dur: still ? 0 : 1400 };
+        nameK = 0; names();
         kick();
         both(function (x) { x.classList.remove("fading"); });
       }, 350);
     });
+
+    // ── by touch: two fingers draw the wheel closer, a double tap does the same
+    //    in one go, and a tap takes the nearest name within a fingertip ──
+    function closer(z, cx, cy) {
+      z = Math.max(1, Math.min(3.2, z)); if (Math.abs(z - zoom) < .004) return;
+      var a = stack.getBoundingClientRect(), fx = (cx - a.left) / a.width, fy = (cy - a.top) / a.height;
+      zoom = z; root.style.setProperty("--zoom", z.toFixed(3));
+      var b = stack.getBoundingClientRect();
+      scroller.scrollLeft += b.left + fx * b.width - cx;
+      window.scrollBy({ top: b.top + fy * b.height - cy, behavior: "instant" });
+      skySized = false; nameK = 0; names(); kick();
+    }
+    var grip = null, tapped = 0;
+    function spread(ev) { var a = ev.touches[0], b = ev.touches[1]; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; }
+    scroller.addEventListener("touchstart", function (ev) { if (ev.touches.length === 2 && phone.matches && layout === "mesh") { grip = spread(ev); grip.z = zoom; } }, { passive: true });
+    scroller.addEventListener("touchmove", function (ev) { if (!grip || ev.touches.length !== 2) return; ev.preventDefault(); var s = spread(ev); closer(grip.z * s.d / grip.d, s.x, s.y); }, { passive: false });
+    scroller.addEventListener("touchend", function (ev) { if (ev.touches.length < 2) grip = null; });
+    scroller.addEventListener("click", function (ev) {
+      if (dragged || ringOpen) return;
+      if (phone.matches && layout === "mesh") {
+        var r = stack.getBoundingClientRect(), k = r.width / MW, x = (ev.clientX - r.left) / k, y = (ev.clientY - r.top) / k, best = null, d0 = 24 / k;
+        if (ev.detail) {
+          data.nodes.forEach(function (n) { var p = pos[n.id], d = Math.hypot(p.x - x, p.y - y) * (FAINT[n.tier] || nodeEls[n.id].classList.contains("far") ? 1.6 : 1); if (d < d0) { d0 = d; best = n.id; } });
+          ev.stopPropagation();
+          if (best) { if (best === selected) release(); else select(best, true); return; }
+          if (ev.timeStamp - tapped < 360) { tapped = 0; closer(zoom > 1.3 ? 1 : 2.2, ev.clientX, ev.clientY); return; }
+          tapped = ev.timeStamp; setTimeout(function () { if (tapped) { tapped = 0; release(); } }, 380);
+          return;
+        }
+      }
+      if (!ev.target.closest(".node, .edge")) release();
+    }, true);
 
     // drag to pan
     var startX = 0, startLeft = 0, held = false;
@@ -928,14 +1125,15 @@
     // and a trace keeps only its own lit
     function sparkAlpha(e) {
       if (e.off) return 0;
-      if (layout === "mesh" && e.core) return .35;
+      if (layout === "mesh" && !tracing && !e.tint) return e.core ? .06 : .22;
+      if (layout === "mesh" && e.core && !tracing) return .35;
       if (e.future && !e.lit) return .06;
-      if (tracing) return e.lit ? 1 : .14;
+      if (tracing) return e.lit ? (e.far && layout === "mesh" ? .12 : 1) : layout === "mesh" ? .04 : .14;
       return e.kind === "claimed" ? .6 : 1;
     }
     function stamp(sp, x, y) { ctx.drawImage(sp.c, x - sp.h, y - sp.h, sp.h * 2, sp.h * 2); }
     function kick() { if (!running && onscreen && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onscreen = es[0].isIntersecting; kick(); }).observe(scroller);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onscreen = es[es.length - 1].isIntersecting; kick(); }).observe(scroller);
     document.addEventListener("visibilitychange", kick);
     var last = performance.now();
     function frame(t) {
@@ -951,12 +1149,16 @@
           var e = 1 - Math.pow(1 - k, 3), to = target(n.id), fr = morph.from[n.id];
           pos[n.id] = { x: fr.x + (to.x - fr.x) * e, y: fr.y + (to.y - fr.y) * e };
         });
-        if (done) morph = null;
+        if (done) { morph = null; names(); }
         shape();
       } else if (moving && t - lastShape > SHAPE_MS) {
         lastShape = t;
+        if (t - lastNames > 1400) names();
         data.nodes.forEach(function (n) { pos[n.id] = meshAt(n.id); });
         shape();
+      }
+      if (layout === "mesh" && !morph && (Math.abs(pullTo - pull) > .003 || Math.abs(pullV) > .01)) {
+        pullV += ((pullTo - pull) * 95 - pullV * 11) * dt; pull += pullV * dt; shape();
       }
       var flat = layout === "chain";
       // the rim's gears are geared to the outer rings: each tick lands when its
@@ -995,6 +1197,9 @@
     relabel();
     kick();
     var start = location.hash.slice(1);
-    if (byId[start]) select(start, "instant", true);
+    // the page opens on one lineage, lit: the name in the address, or Hermes
+    if (byId[start]) select(start, "instant", true); else select("hermes", "instant", true, true);
+    // a link to another name, followed on the open page, turns to that card
+    addEventListener("hashchange", function () { var id = location.hash.slice(1); if (byId[id] && id !== selected) select(id, "smooth", true); });
   }
 })();

@@ -27,28 +27,15 @@
 
   function depthOf(w) { return dug[w.id] || 1; }
 
-  /* Strata colours: loam at the surface, ironstone midway, shale at the
-     root. d runs 0 (surface) to 1 (root). */
-  var EARTH = [[74, 64, 52], [84, 52, 40], [37, 45, 54]];
-  function earth(d) {
-    var seg = d < 0.5 ? 0 : 1, f = d < 0.5 ? d * 2 : (d - 0.5) * 2;
-    var a = EARTH[seg], b = EARTH[seg + 1];
-    return "rgb(" + a.map(function (v, k) { return Math.round(v + (b[k] - v) * f); }).join(",") + ")";
-  }
-
-  // A seeded wobble, so each word keeps the same strata edges on every visit.
-  function seeded(s) {
-    var h = 2166136261;
-    for (var c = 0; c < s.length; c++) { h ^= s.charCodeAt(c); h = Math.imul(h, 16777619); }
-    return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
-  }
-  function wavyEdge(key) {
-    var r = seeded(key), pts = ["0 0", "100% 0"], n = 12, ph = r() * 6.28, amp = 4 + r() * 5;
-    for (var k = n; k >= 0; k--) {
-      var y = amp * (0.5 + 0.5 * Math.sin(ph + k * (0.9 + r() * 0.5))) + r() * 2;
-      pts.push((k / n * 100).toFixed(1) + "% calc(100% - " + y.toFixed(1) + "px)");
-    }
-    return "polygon(" + pts.join(",") + ")";
+  /* What each depth cuts through: slate under the surface, red clay midway,
+     gold-bearing rock at the root. d runs 0 (surface) to 1 (root). The drill
+     cores in the rack (assets/props/non-nominalism-cores.webp) follow the
+     same thresholds, one band per stratum, in the order CORES names. */
+  var CORES = ["nominal", "denomination", "god", "spirit", "religion", "heresy", "symbol", "truth", "real"];
+  function rock(lang) {
+    if (lang === "Modern English") return "nn-paper";
+    if (lang === "Latin" || lang === "Ancient Greek") return "nn-marble";
+    return /^(Old English|Proto-|Origin)/.test(lang) ? "nn-clay" : "nn-vellum";
   }
 
   /* ─── one stratum ────────────────────────────────────────────────────── */
@@ -56,9 +43,10 @@
     var li = el("li", "nn-layer");
     var depth = total > 1 ? i / (total - 1) : 0;
     li.style.setProperty("--d", depth.toFixed(3));
-    li.style.setProperty("--earth", earth(depth));
+    li.classList.add(rock(layer.lang));
+    li.style.setProperty("--sy", (i * 37 + current * 23) % 100 + "%");
+    li.style.setProperty("--wx", 40 + (i * 13 + current * 17) % 31 + "%");
     li.style.zIndex = String(total - i);
-    if (i < total - 1) li.style.clipPath = wavyEdge(words[current].id + i);
     if (layer.star) li.classList.add("nn-recon");
     if (i === 0) li.classList.add("nn-surface");
     if (i === total - 1) li.classList.add("nn-root");
@@ -80,7 +68,16 @@
       li.appendChild(el("span", "nn-buried-mark", i === total - 1 ? "the root" : "unexcavated"));
       return li;
     }
-    if (fresh && !calm) li.classList.add("nn-fresh");
+    if (fresh && !calm) {
+      li.classList.add("nn-fresh");
+      for (var k = 0; k < 7; k++) {            // the brush passes left to right; each clod goes its own way
+        var clod = el("span", "nn-dirt");
+        clod.setAttribute("aria-hidden", "true");
+        clod.style.setProperty("--k", k);
+        clod.addEventListener("animationend", function () { this.remove(); });
+        li.appendChild(clod);
+      }
+    }
 
     var head = el("p", "nn-meta");
     head.appendChild(el("span", "nn-lang", layer.lang));
@@ -126,7 +123,7 @@
     });
 
     paintCores();
-    $("nn-gauge-fill").style.height = (n > 1 ? ((d - 1) / (n - 1)) * 100 : 100) + "%";
+    $("nn-gauge-fill").style.setProperty("--deep", n > 1 ? (d - 1) / (n - 1) : 1);
     $("nn-count").textContent = d >= n ? "At the root · " + n + " strata" : "Stratum " + d + " of " + n;
     $("nn-dig").disabled = d >= n;
     $("nn-all").disabled = d >= n;
@@ -169,8 +166,9 @@
   function paintCores() {
     var cores = $("nn-words").children;
     for (var c = 0; c < cores.length; c++) {
-      var bands = cores[c].firstChild.children, deep = depthOf(words[c]);
-      for (var k = 0; k < bands.length; k++) bands[k].classList.toggle("nn-dug", k < deep);
+      var deep = depthOf(words[c]), all = words[c].layers.length;
+      // the cap above the top band and the brass foot below the last one keep their share of the picture
+      cores[c].firstChild.style.setProperty("--dug", deep >= all ? 1 : ((8 + deep * 29) / (34 + all * 29)).toFixed(3));
     }
   }
 
@@ -242,11 +240,11 @@
       b.style.setProperty("--n", w.layers.length);
       var tube = el("span", "nn-core-tube");
       tube.setAttribute("aria-hidden", "true");
-      w.layers.forEach(function (L, k) {
-        var band = el("span", "nn-core-band");
-        band.style.setProperty("--earth", earth(w.layers.length > 1 ? k / (w.layers.length - 1) : 0));
-        tube.appendChild(band);
-      });
+      var at = CORES.indexOf(w.id);
+      tube.style.setProperty("--i", at < 0 ? i % CORES.length : at);
+      tube.style.setProperty("--lean", [-2.4, 1.6, -1.1, 2.7, -1.9, 1.2, -2.8, 2.1, -1.4][i % 9] + "deg");
+      tube.appendChild(el("span", "nn-core-rock"));
+      tube.appendChild(el("span", "nn-core-rock nn-core-lit"));
       b.appendChild(tube);
       b.appendChild(el("span", "nn-core-word", w.surface));
       b.addEventListener("click", function () { select(i, false); });
@@ -284,6 +282,13 @@
     if (!fig) return;
     var cap = $("nn-pyr-cap");
     var tiers = fig.querySelectorAll(".nn-tier");
+
+    /* Off screen the drawn crowd rests. */
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) {
+        fig.classList.toggle("nn-asleep", !es[es.length - 1].isIntersecting);
+      }).observe(fig);
+    }
     function pick(g) {
       var on = g.getAttribute("aria-pressed") !== "true";
       for (var i = 0; i < tiers.length; i++) tiers[i].setAttribute("aria-pressed", "false");
@@ -311,7 +316,7 @@
     var ORDER = ["saturn", "daat", "eye"];
     var GLYPH = { saturn: "\u2644", daat: "\u25CB", eye: "\u25EC" };
     var HINT = {
-      saturn: "Something keeps time beside the few.",
+      saturn: "A small ringed light keeps time in the sky beside the pyramid.",
       daat: "Between one name and none, an emptiness waits for a still hand.",
       eye: "Start among the many and keep climbing until no name remains."
     };
@@ -388,6 +393,7 @@
       function stop() { clearTimeout(timer); egg.classList.remove("nn-holding"); }
       egg.addEventListener("pointerenter", start);
       egg.addEventListener("pointerdown", start);
+      if (name === "saturn") egg.addEventListener("click", function () { stop(); found(name); });
       egg.addEventListener("pointerleave", stop);
       egg.addEventListener("pointercancel", stop);
       egg.addEventListener("contextmenu", function (e) { e.preventDefault(); });

@@ -9,7 +9,6 @@
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/eggs.css">
-<link rel="stylesheet" href="assets/academia.css">
 <link rel="canonical" href="https://daatdata.net/academia">
 <meta property="og:title" content="Academia — Da'at Data">
 <meta property="og:site_name" content="Da'at Data">
@@ -26,8 +25,11 @@
 <meta name="twitter:description" content="Publications by Dylan Wright on explainable AI and human-AI teaming, University of Alabama in Huntsville.">
 <meta name="twitter:image" content="https://daatdata.net/og/card">
 
+<link rel="stylesheet" href="assets/voice.css">
+<link rel="stylesheet" href="assets/academia.css?v=f6be6b0e">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body>
+<body class="academia">
 
 <div class="stars" aria-hidden="true"></div>
 
@@ -179,12 +181,12 @@
     <a href="faq">FAQ</a>
     <a href="patronage">Patronage</a>
   </nav>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:0s;--lane:8px;--exit:34px;--spin:-14deg"><ellipse cx="35" cy="22" rx="26" ry="7" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M22 18 A 14 11 0 0 1 48 18" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M13 25 A 24 12 0 0 0 57 25" fill="none" stroke="#c9a24b" stroke-width="1.4"/><circle cx="24" cy="22" r="1.5" fill="#e8c887"/><circle cx="30" cy="23" r="1.5" fill="#e8c887"/><circle cx="36" cy="23.4" r="1.5" fill="#e8c887"/><circle cx="42" cy="23" r="1.5" fill="#e8c887"/><circle cx="48" cy="22" r="1.5" fill="#e8c887"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-33s;--lane:21px;--exit:-60px;--spin:11deg"><path d="M35 7 L35 12" stroke="#e8c887" stroke-width="1.3"/><circle cx="35" cy="6" r="2.2" fill="#e8c887"/><path d="M27 32 C 27 18, 29 13, 35 12 C 41 13, 43 18, 43 32 Z" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="35" cy="33" rx="17" ry="4.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M21 21 Q 35 25 49 21" fill="none" stroke="#c9a24b" stroke-width="1"/><path d="M20 27 Q 35 31 50 27" fill="none" stroke="#c9a24b" stroke-width="1"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-66s;--lane:34px;--exit:34px;--spin:11deg"><ellipse cx="35" cy="24" rx="26" ry="6.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M24 20 A 13 10 0 0 1 46 20" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="33" cy="15" rx="7" ry="6" fill="#6cc46a"/><path d="M40 14 L46 10" stroke="#6cc46a" stroke-width="1.4"/><circle cx="47" cy="9" r="2.4" fill="#6cc46a"/><path d="M30 15 L34 16" stroke="#17140f" stroke-width="1.2"/><path d="M14 27 A 23 11 0 0 0 56 27" fill="none" stroke="#c9a24b" stroke-width="1.3"/><circle cx="28" cy="24" r="1.5" fill="#e8c887"/><circle cx="35" cy="25" r="1.5" fill="#e8c887"/><circle cx="42" cy="24" r="1.5" fill="#e8c887"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-99s;--lane:47px;--exit:-60px;--spin:-14deg"><circle cx="27" cy="16" r="7" fill="#b8402e"/><circle cx="44" cy="17" r="6.5" fill="#b8402e"/><path d="M33 10 L33 20 M39 10 L39 20" stroke="#f2ead9" stroke-width="1.3"/><circle cx="33" cy="8" r="2.6" fill="#f2ead9"/><circle cx="39" cy="8" r="2.6" fill="#f2ead9"/><path d="M8 23 Q 22 18 35 23 T 62 23" fill="none" stroke="#f2ead9" stroke-width="1.3"/><path d="M8 27 Q 22 22 35 27 T 62 27" fill="none" stroke="#e8dcc0" stroke-width="1.1"/><path d="M26 28 L22 36 M33 28 L31 37 M42 28 L46 36" stroke="#f2ead9" stroke-width="1"/></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-132s;--lane:60px;--exit:34px;--spin:11deg"><circle cx="35" cy="23" r="14" fill="#d8ab3f"/><path d="M35 9 Q 43 4 48 8 Q 43 13 36 11" fill="#6cc46a"/><path d="M31 7 L37 11 M37 7 L31 11" stroke="#f2ead9" stroke-width="1.2"/><path d="M28 12 A 14 14 0 0 0 28 34" fill="none" stroke="#9a7527" stroke-width="1"/><text x="35" y="26" font-size="5.5" font-family="Georgia,serif" fill="#5c4512" text-anchor="middle" letter-spacing=".3">KALLISTI</text></svg>
-  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" style="--at:-165s;--lane:73px;--exit:-60px;--spin:11deg"><path d="M14 14 L58 11 L56 31 L12 34 Z" fill="#e8dcc0" stroke="#c9a24b" stroke-width="1"/><path d="M13 20 L57 17 M13 25 L57 22 M12.5 29 L56.5 26" stroke="#b8402e" stroke-width="2.6"/><path d="M50 5 L57 10 M64 5 L57 10" stroke="#f2ead9" stroke-width="1.2"/></svg>
+  <img class="craft" src="assets/masthead/craft-disc.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:0s;--lane:8px;--exit:34px;--spin:-14deg">
+  <img class="craft" src="assets/masthead/craft-glocke.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-33s;--lane:21px;--exit:-60px;--spin:11deg">
+  <img class="craft" src="assets/masthead/craft-visitor.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-66s;--lane:34px;--exit:34px;--spin:11deg">
+  <img class="craft" src="assets/masthead/craft-noodle.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-99s;--lane:47px;--exit:-60px;--spin:-14deg">
+  <img class="craft" src="assets/masthead/craft-apple.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-132s;--lane:60px;--exit:34px;--spin:11deg">
+  <img class="craft" src="assets/masthead/craft-lasagna.webp" width="210" height="120" alt="" aria-hidden="true" decoding="async" style="--at:-165s;--lane:73px;--exit:-60px;--spin:11deg">
 </header>
 <script src="assets/globe.js" defer></script>
 <div class="eleven-band eleven-band--rail" data-eleven-band
@@ -197,7 +199,7 @@
   <figure class="campus-shot">
     <img src="assets/academia-uah-shelby.jpg"
          srcset="assets/academia-uah-shelby-800.jpg 800w, assets/academia-uah-shelby.jpg 1600w"
-         sizes="100vw" width="1600" height="685"
+         sizes="(max-width: 760px) 1350px, 100vw" width="1600" height="685"
          alt="The Shelby Center for Science and Technology on the University of Alabama in Huntsville campus, under a blue sky.">
   </figure>
   <div class="wrap">
@@ -256,7 +258,7 @@
     </dl>
   </section>
 
-  <section>
+  <section class="papers">
     <div class="clipboard">
       <span class="clip" aria-hidden="true"></span>
       <div class="sheet">
@@ -278,32 +280,50 @@
 
         <h3>I. Papers and Thesis</h3>
         <ol class="refs">
-          <li>
-            D. Wright and V. Menon,
-            &ldquo;In the Blink of an AI: Influence of Real-Time AI Explanations on Human-AI Teaming Performance in Simulated Environments,&rdquo;
-            accepted for oral presentation at <i>IEEE SoutheastCon 2027</i>, to appear.
+          <li class="has-cover">
+            <span class="cover-print drawn" aria-hidden="true"><img src="assets/academia/cover-drawn-blink.jpg" alt="" width="480" height="360" loading="lazy"></span>
+            <span class="ref-by">D. Wright and V. Menon,</span>
+            <span class="ref-t">&ldquo;In the Blink of an AI: Influence of Real-Time AI Explanations on Human-AI Teaming Performance in Simulated Environments,&rdquo;</span>
+            <span class="ref-at">accepted for oral presentation at <i>IEEE SoutheastCon 2027</i>, to appear.</span>
             <span class="hand ring" style="--lean:-4deg">coming soon!</span>
           </li>
-          <li>
-            D. Wright and V. Menon, a journal article in preparation, drawn from the dissertation
-            experiments on perceptual alignment of explainable AI for human-AI teaming.
+          <li class="has-cover">
+            <span class="cover-print drawn" aria-hidden="true"><img src="assets/academia/cover-drawn-align.jpg" alt="" width="480" height="360" loading="lazy"></span>
+            <span class="ref-by">D. Wright and V. Menon,</span>
+            <span class="ref-at ref-t">a journal article in preparation, drawn from the dissertation
+            experiments on perceptual alignment of explainable AI for human-AI teaming.</span>
             <span class="hand" style="--lean:-3deg">in the works!</span>
           </li>
-          <li>
-            D. Wright and V. Menon,
-            <a href="https://ieeexplore.ieee.org/document/11481231" target="_blank" rel="noopener">&ldquo;A Perceptually Aligned OODA-Centric XAI Framework for Improved Situational Awareness in AR Applications,&rdquo;</a>
-            in <i>2026 IEEE Conference on Cognitive and Computational Aspects of Situation Management (CogSIMA)</i>, 2026.
+          <li class="has-cover">
+            <button type="button" class="cover-print paper" style="--lean:2deg" data-full="assets/academia/cover-paper-cogsima.jpg"
+                    data-caption="first page, author version &middot; CogSIMA 2026" aria-label="Enlarge the first page of the CogSIMA 2026 paper">
+              <span class="paperclip" aria-hidden="true"></span>
+              <img src="assets/academia/cover-paper-cogsima-thumb.jpg" alt="" width="480" height="399" loading="lazy">
+            </button>
+            <span class="ref-by">D. Wright and V. Menon,</span>
+            <span class="ref-t"><a href="https://ieeexplore.ieee.org/document/11481231" target="_blank" rel="noopener">&ldquo;A Perceptually Aligned OODA-Centric XAI Framework for Improved Situational Awareness in AR Applications,&rdquo;</a></span>
+            <span class="ref-at">in <i>2026 IEEE Conference on Cognitive and Computational Aspects of Situation Management (CogSIMA)</i>, 2026.</span>
             <a class="hand jump" href="#roll-cogsima" style="--lean:-3deg">see the conference &darr;</a>
           </li>
-          <li>
-            D. Wright,
-            <a href="https://louis.uah.edu/cgi/viewcontent.cgi?article=1791&amp;context=uah-theses" target="_blank" rel="noopener">&ldquo;Augmenting Attention: An OODA-Centric Framework for Explainable AI in AR Human-AI Teaming Applications,&rdquo;</a>
-            M.S. thesis, University of Alabama in Huntsville, Dec. 2025.
+          <li class="has-cover">
+            <button type="button" class="cover-print paper" style="--lean:-2deg" data-full="assets/academia/cover-paper-thesis.jpg"
+                    data-caption="title page &middot; M.S. thesis, 2025" aria-label="Enlarge the thesis title page">
+              <span class="paperclip" aria-hidden="true"></span>
+              <img src="assets/academia/cover-paper-thesis-thumb.jpg" alt="" width="480" height="363" loading="lazy">
+            </button>
+            <span class="ref-by">D. Wright,</span>
+            <span class="ref-t"><a href="https://louis.uah.edu/cgi/viewcontent.cgi?article=1791&amp;context=uah-theses" target="_blank" rel="noopener">&ldquo;Augmenting Attention: An OODA-Centric Framework for Explainable AI in AR Human-AI Teaming Applications,&rdquo;</a></span>
+            <span class="ref-at">M.S. thesis, University of Alabama in Huntsville, Dec. 2025.</span>
           </li>
-          <li>
-            D. Wright and V. Menon,
-            <a href="https://ieeexplore.ieee.org/document/11417040" target="_blank" rel="noopener">&ldquo;Explaining at the Speed of Sight: Attention-Aware XAI for OODA-Inspired AI Design,&rdquo;</a>
-            in <i>2025 IEEE International Conference on Cognitive Machine Intelligence (CogMI)</i>, 2025.
+          <li class="has-cover">
+            <button type="button" class="cover-print paper" style="--lean:-2deg" data-full="assets/academia/cover-paper-cogmi.jpg"
+                    data-caption="first page, author version &middot; CogMI 2025" aria-label="Enlarge the first page of the CogMI 2025 paper">
+              <span class="paperclip" aria-hidden="true"></span>
+              <img src="assets/academia/cover-paper-cogmi-thumb.jpg" alt="" width="480" height="375" loading="lazy">
+            </button>
+            <span class="ref-by">D. Wright and V. Menon,</span>
+            <span class="ref-t"><a href="https://ieeexplore.ieee.org/document/11417040" target="_blank" rel="noopener">&ldquo;Explaining at the Speed of Sight: Attention-Aware XAI for OODA-Inspired AI Design,&rdquo;</a></span>
+            <span class="ref-at">in <i>2025 IEEE International Conference on Cognitive Machine Intelligence (CogMI)</i>, 2025.</span>
             <a class="hand jump" href="#roll-cogmi" style="--lean:-2deg">see the conference &darr;</a>
           </li>
         </ol>
@@ -312,7 +332,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="papers">
     <div class="clipboard">
       <span class="clip" aria-hidden="true"></span>
       <div class="sheet alt">
@@ -327,8 +347,8 @@
               <span class="paperclip" aria-hidden="true"></span>
               <img src="assets/academia/cover-ram18-thumb.jpg" alt="" width="240" height="135" loading="lazy">
             </button>
-            &ldquo;Modeling or Muddling Machines? The Tool&ndash;Operator Paradigm and 3C Model for XAI,&rdquo;
-            presented at the <i>RAM XVIII Training Summit</i>, Society of Reliability Engineers, Huntsville, Sept. 2026.
+            <span class="ref-t">&ldquo;Modeling or Muddling Machines? The Tool&ndash;Operator Paradigm and 3C Model for XAI,&rdquo;</span>
+            <span class="ref-at">presented at the <i>RAM XVIII Training Summit</i>, Society of Reliability Engineers, Huntsville, Sept. 2026.</span>
             <span class="hand ring" style="--lean:-5deg">2nd place &middot; $800</span>
           </li>
           <li class="has-cover">
@@ -337,13 +357,13 @@
               <span class="paperclip" aria-hidden="true"></span>
               <img src="assets/academia/cover-poster-2026-thumb.jpg" alt="" width="180" height="240" loading="lazy">
             </button>
-            &ldquo;A Perceptually Aligned OODA-Centric XAI Framework for Improved Situational Awareness in AR Applications,&rdquo;
-            poster, <i>Computer Science Expo</i> (2nd place) and <i>Graduate Poster Session</i>, University of Alabama in Huntsville, Mar. 2026.
+            <span class="ref-t">&ldquo;A Perceptually Aligned OODA-Centric XAI Framework for Improved Situational Awareness in AR Applications,&rdquo;</span>
+            <span class="ref-at">poster, <i>Computer Science Expo</i> (2nd place) and <i>Graduate Poster Session</i>, University of Alabama in Huntsville, Mar. 2026.</span>
             <span class="hand ring" style="--lean:-2deg">2nd place</span>
           </li>
           <li>
-            &ldquo;Designing Reliable AI: The Role of Dynamic Explanations in Enhancing Trust, Attention, and Usability in Human-AI Teaming,&rdquo;
-            presented at the <i>RAM XVII Training Summit</i>, Society of Reliability Engineers, Huntsville, Nov. 2025.
+            <span class="ref-t">&ldquo;Designing Reliable AI: The Role of Dynamic Explanations in Enhancing Trust, Attention, and Usability in Human-AI Teaming,&rdquo;</span>
+            <span class="ref-at">presented at the <i>RAM XVII Training Summit</i>, Society of Reliability Engineers, Huntsville, Nov. 2025.</span>
             <span class="hand ring" style="--lean:-3deg">3rd place &middot; $250</span>
           </li>
           <li class="has-cover">
@@ -352,12 +372,12 @@
               <span class="paperclip" aria-hidden="true"></span>
               <img src="assets/academia/cover-poster-2025-thumb.jpg" alt="" width="160" height="240" loading="lazy">
             </button>
-            &ldquo;Augmented Reality Hostage Rescue Simulation: Bridging AI Explanations and Human Decision-Making,&rdquo;
-            poster, <i>Graduate Poster Session</i> and <i>Computer Science Expo</i>, University of Alabama in Huntsville, Mar. 2025.
+            <span class="ref-t">&ldquo;Augmented Reality Hostage Rescue Simulation: Bridging AI Explanations and Human Decision-Making,&rdquo;</span>
+            <span class="ref-at">poster, <i>Graduate Poster Session</i> and <i>Computer Science Expo</i>, University of Alabama in Huntsville, Mar. 2025.</span>
           </li>
           <li>
-            &ldquo;Integrating Autonomous Agents into the OODA Loop for Optimized RAM Operations,&rdquo;
-            presented at the <i>RAM XVI Training Summit</i>, Society of Reliability Engineers, Huntsville, Nov. 2024.
+            <span class="ref-t">&ldquo;Integrating Autonomous Agents into the OODA Loop for Optimized RAM Operations,&rdquo;</span>
+            <span class="ref-at">presented at the <i>RAM XVI Training Summit</i>, Society of Reliability Engineers, Huntsville, Nov. 2024.</span>
             <span class="hand ring" style="--lean:-4deg">3rd place &middot; $500</span>
           </li>
           <li class="has-cover">
@@ -366,13 +386,13 @@
               <span class="paperclip" aria-hidden="true"></span>
               <img src="assets/academia/cover-hfetag-thumb.jpg" alt="" width="240" height="180" loading="lazy">
             </button>
-            &ldquo;Enhancing OODA with Augmented Reality in Simulated Environments,&rdquo;
-            presented at the <i>Department of Defense Human Factors Engineering Technical Advisory Group, Meeting 76</i>,
-            Marshall Space Flight Center, Apr. 2024.
+            <span class="ref-t">&ldquo;Enhancing OODA with Augmented Reality in Simulated Environments,&rdquo;</span>
+            <span class="ref-at">presented at the <i>Department of Defense Human Factors Engineering Technical Advisory Group, Meeting 76</i>,
+            Marshall Space Flight Center, Apr. 2024.</span>
           </li>
           <li>
-            Satellite cybersecurity research from the Space Testing and Resiliency Simulation team,
-            presented at the <i>1st Cyber Recon Symposium</i>, USCYBERCOM, DreamPort, Columbia, Maryland, Apr. 2023.
+            <span class="ref-t">Satellite cybersecurity research from the Space Testing and Resiliency Simulation team,</span>
+            <span class="ref-at">presented at the <i>1st Cyber Recon Symposium</i>, USCYBERCOM, DreamPort, Columbia, Maryland, Apr. 2023.</span>
             <span class="hand" style="--lean:-3deg">the first one EVER!</span>
           </li>
         </ol>
@@ -382,7 +402,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="shots">
     <div class="section-heading left">
       <h2>Pics and proof I showed up (not a robot, yet)</h2>
     </div>
@@ -574,7 +594,8 @@
     </div>
   </section>
 
-  <section>
+  <div class="clipboard closing"><div class="sheet">
+  <section class="reach">
     <div class="section-heading left">
       <h2>Papers, slides and collaboration</h2>
     </div>
@@ -595,7 +616,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="last-word">
     <div class="section-heading left">
       <h2>If you read this far</h2>
     </div>
@@ -615,6 +636,7 @@
       <p><a class="address" href="mailto:contact@daatdata.net?subject=Postdoc%20or%20research%20role">contact@daatdata.net</a></p>
     </div>
   </section>
+  </div></div>
 
   <footer>
     <div class="social-row">
@@ -634,7 +656,7 @@
     <img alt="">
     <p class="cover-caption hand"></p>
   </dialog>
-<script src="assets/academia.js"></script>
+<script src="assets/academia.js?v=ac1d2e02"></script>
 <script src="assets/sections.js"></script>
 <script src="assets/chime.js"></script>
 <script src="assets/eggs.js"></script>

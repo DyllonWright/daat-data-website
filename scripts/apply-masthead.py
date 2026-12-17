@@ -333,11 +333,9 @@ def wordmark(text):
 # repeats every 198, and each is on screen for three seconds at the outside:
 # one second tearing in, one bobbing above the globe, one leaving.
 #
-# NOT A COPIED ASSET. The originals draw in Python with PIL and live in a
-# private repository; these are silhouettes drawn again here. Porting the
-# real renders would be a deliberate hand-copy into website/assets/ with a
-# provenance line, per the publish boundary in docs/fleet/PROJECTS.md.
-CRAFT = {'disc': '<ellipse cx="35" cy="22" rx="26" ry="7" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M22 18 A 14 11 0 0 1 48 18" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M13 25 A 24 12 0 0 0 57 25" fill="none" stroke="#c9a24b" stroke-width="1.4"/><circle cx="24" cy="22" r="1.5" fill="#e8c887"/><circle cx="30" cy="23" r="1.5" fill="#e8c887"/><circle cx="36" cy="23.4" r="1.5" fill="#e8c887"/><circle cx="42" cy="23" r="1.5" fill="#e8c887"/><circle cx="48" cy="22" r="1.5" fill="#e8c887"/>', 'glocke': '<path d="M35 7 L35 12" stroke="#e8c887" stroke-width="1.3"/><circle cx="35" cy="6" r="2.2" fill="#e8c887"/><path d="M27 32 C 27 18, 29 13, 35 12 C 41 13, 43 18, 43 32 Z" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="35" cy="33" rx="17" ry="4.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M21 21 Q 35 25 49 21" fill="none" stroke="#c9a24b" stroke-width="1"/><path d="M20 27 Q 35 31 50 27" fill="none" stroke="#c9a24b" stroke-width="1"/>', 'visitor': '<ellipse cx="35" cy="24" rx="26" ry="6.5" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><path d="M24 20 A 13 10 0 0 1 46 20" fill="#17140f" stroke="#f2ead9" stroke-width="1.4"/><ellipse cx="33" cy="15" rx="7" ry="6" fill="#6cc46a"/><path d="M40 14 L46 10" stroke="#6cc46a" stroke-width="1.4"/><circle cx="47" cy="9" r="2.4" fill="#6cc46a"/><path d="M30 15 L34 16" stroke="#17140f" stroke-width="1.2"/><path d="M14 27 A 23 11 0 0 0 56 27" fill="none" stroke="#c9a24b" stroke-width="1.3"/><circle cx="28" cy="24" r="1.5" fill="#e8c887"/><circle cx="35" cy="25" r="1.5" fill="#e8c887"/><circle cx="42" cy="24" r="1.5" fill="#e8c887"/>', 'noodle': '<circle cx="27" cy="16" r="7" fill="#b8402e"/><circle cx="44" cy="17" r="6.5" fill="#b8402e"/><path d="M33 10 L33 20 M39 10 L39 20" stroke="#f2ead9" stroke-width="1.3"/><circle cx="33" cy="8" r="2.6" fill="#f2ead9"/><circle cx="39" cy="8" r="2.6" fill="#f2ead9"/><path d="M8 23 Q 22 18 35 23 T 62 23" fill="none" stroke="#f2ead9" stroke-width="1.3"/><path d="M8 27 Q 22 22 35 27 T 62 27" fill="none" stroke="#e8dcc0" stroke-width="1.1"/><path d="M26 28 L22 36 M33 28 L31 37 M42 28 L46 36" stroke="#f2ead9" stroke-width="1"/>', 'apple': '<circle cx="35" cy="23" r="14" fill="#d8ab3f"/><path d="M35 9 Q 43 4 48 8 Q 43 13 36 11" fill="#6cc46a"/><path d="M31 7 L37 11 M37 7 L31 11" stroke="#f2ead9" stroke-width="1.2"/><path d="M28 12 A 14 14 0 0 0 28 34" fill="none" stroke="#9a7527" stroke-width="1"/><text x="35" y="26" font-size="5.5" font-family="Georgia,serif" fill="#5c4512" text-anchor="middle" letter-spacing=".3">KALLISTI</text>', 'lasagna': '<path d="M14 14 L58 11 L56 31 L12 34 Z" fill="#e8dcc0" stroke="#c9a24b" stroke-width="1"/><path d="M13 20 L57 17 M13 25 L57 22 M12.5 29 L56.5 26" stroke="#b8402e" stroke-width="2.6"/><path d="M50 5 L57 10 M64 5 L57 10" stroke="#f2ead9" stroke-width="1.2"/>'}
+# Modelled and path-traced from scratch in Blender on 2026-12-16; the pictures
+# sit in assets/masthead/craft-*.webp. Nothing here came from the private
+# repository that holds the originals.
 
 CRAFT_ORDER = ["disc", "glocke", "visitor", "noodle", "apple", "lasagna"]
 
@@ -350,8 +348,9 @@ def craft():
         style = (f"--at:{-n * 33}s;--lane:{8 + n * 13}px;"
                  f"--exit:{-60 if n % 2 else 34}px;"
                  f"--spin:{-14 if n % 3 == 0 else 11}deg")
-        out.append(f'  <svg class="craft" viewBox="0 0 70 40" aria-hidden="true" '
-                   f'style="{style}">{CRAFT[name]}</svg>')
+        out.append(f'  <img class="craft" src="assets/masthead/craft-{name}.webp" '
+                   f'width="210" height="120" alt="" aria-hidden="true" '
+                   f'decoding="async" style="{style}">')
     return LF.join(out)
 
 

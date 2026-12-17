@@ -1,342 +1,342 @@
 /* ── THE THOUGHT OF THE DAY ──────────────────────────────────────────────────
-   Loaded only by thoughts.html, after site.css. Everything here carries a
-   .tt- prefix, so nothing leaks onto another page. One dark world, every
-   colour stated, the same family as poetry.css: a bay with a hairline rule,
-   a gold readout, small uppercase labels.
+   Loaded only by thoughts.html, after voice.css. Everything here carries a
+   .tt- prefix, so nothing leaks onto another page.
 
-   The shape: the Tree beside a reading card, then the almanac (a row per turn
-   down the Tree), then every thought, searchable through what got said.
+   The shape: a carved arch with the Tree hanging in the space behind it and a
+   reading card beside it, then the wall of photographs (a row per turn down
+   the Tree), then every thought, searchable through what got said.
    ─────────────────────────────────────────────────────────────────────────── */
+[hidden] { display: none !important; }
+[data-world="thoughts"] .wrap { max-width: 1240px; --ink-faint: #aba9ac; --ink-dim: #cac8cb; }
+[data-world="thoughts"] section { border-top: 0; padding: clamp(3.5rem, 9vh, 7rem) 0; }
+[data-world="thoughts"] section.first { padding-top: 0.5rem; }
+[data-world="thoughts"] .section-heading { margin: 0 0 clamp(1.8rem, 4vh, 3rem); text-align: left; }
+[data-world="thoughts"] .section-heading h2 { margin: 0; font-size: clamp(2.3rem, 5.8vw, 4.8rem); line-height: 0.98; letter-spacing: -0.045em; }
+[data-world="thoughts"] .section-heading h2::after { content: none; }
+[data-world="thoughts"] .note { margin: 0 auto; border: 1px solid var(--hair); border-radius: var(--r-panel); }
+[data-world="thoughts"] .note h3 { font-size: 1.3rem; letter-spacing: -0.02em; text-transform: none; }
 
-:root{
-  --tt-rule:rgba(242,234,217,.16);
-  --tt-soft:rgba(242,234,217,.62);
-  --tt-bay:rgba(242,234,217,.04);
-  --tt-panel:#0e0c09;
+/* ── stats for nerds ────────────────────────────────────────────────────── */
+.tt-nerd { margin: 1.8rem 0 0; max-width: 40rem; }
+.tt-nerd > summary, .tt-said > summary {
+  display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.5rem 1.15rem;
+  border: 1px solid var(--hair-lit); border-radius: var(--r-ctl); background: rgba(12, 11, 18, 0.6);
+  color: var(--ink); font-size: 0.98rem; font-weight: 560; list-style: none; cursor: pointer;
+  transition: background-color 0.2s ease;
 }
+.tt-nerd > summary::-webkit-details-marker, .tt-said > summary::-webkit-details-marker { display: none; }
+.tt-nerd > summary::before, .tt-said > summary::before { content: "+"; width: 0.7em; color: var(--gold-bright); font-size: 1.2em; line-height: 1; }
+.tt-nerd[open] > summary::before, .tt-said[open] > summary::before { content: "\2212"; }
+.tt-nerdgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 1.5rem; margin: 1.4rem 0 0; }
+.tt-nerdgrid b { display: block; font-size: clamp(1.7rem, 3vw, 2.5rem); font-stretch: 112%; font-weight: 560; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.tt-nerdgrid span { display: block; margin-top: 0.4rem; color: var(--ink-dim); font-size: 0.95rem; line-height: 1.35; }
+[data-world] .tt-asof { margin: 1.3rem 0 0; color: var(--ink-faint); font-size: 0.9rem; }
 
-/* ── the hero ───────────────────────────────────────────────────────────── */
-.tt-hero .standfirst{max-width:60ch}
-.tt-nerd{margin:1.2rem 0 0;max-width:60ch}
-.tt-nerd>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;
-  gap:.4rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--tt-soft);padding:.2rem 0}
-.tt-nerd>summary::-webkit-details-marker{display:none}
-.tt-nerd>summary::before{content:"+";color:var(--gold)}
-.tt-nerd[open]>summary::before{content:"\2212"}
-.tt-nerd>summary:hover{color:var(--ink)}
-.tt-nerdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));
-  gap:1px;background:var(--tt-rule);border:1px solid var(--tt-rule);margin:.5rem 0 0}
-.tt-nerdgrid div{background:#17140f;padding:.5rem .7rem}
-.tt-nerdgrid b{display:block;font-size:1.15rem;font-weight:500;line-height:1.15;
-  font-variant-numeric:tabular-nums}
-.tt-nerdgrid span{display:block;font-size:.72rem;color:var(--tt-soft);margin-top:.1rem}
-.tt-asof{font-size:.72rem;color:var(--ink-faint);margin:.4rem 0 0}
-
-/* ── the map: tree left, card right ─────────────────────────────────────── */
-.tt-map{display:grid;grid-template-columns:minmax(0,25rem) minmax(0,1fr);gap:2rem;
-  align-items:start}
-@media (max-width:820px){.tt-map{grid-template-columns:1fr}}
-
-.tt-treebox{position:relative;overflow:hidden;background:var(--tt-bay);border:1px solid var(--tt-rule);
-  padding:.4rem .4rem 0}
-.tt-tree svg{display:block;width:100%;max-width:30rem;margin:0 auto;height:auto}
-.tt-treebar{display:flex;justify-content:space-between;align-items:center;gap:.6rem;
-  padding:.5rem .4rem .6rem;border-top:1px solid var(--tt-rule);margin-top:.2rem}
-.tt-turn{flex:0 0 auto;cursor:pointer;font:inherit;font-size:.7rem;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--gold-bright);background:transparent;
-  border:1px solid var(--gold-deep);padding:.45rem .7rem;min-height:44px}
-.tt-turn:hover{border-color:var(--gold)}
-.tt-turn[aria-pressed="true"]{background:rgba(201,162,75,.12)}
-
-.tt-aura{pointer-events:none}
-.tt-abyss{stroke:var(--tt-soft);stroke-width:1;stroke-dasharray:2 6;opacity:.45}
-.tt-path{stroke:rgba(242,234,217,.2);stroke-width:1.4}
-.tt-flash{fill:none;stroke:var(--gold);stroke-width:1.1;stroke-opacity:.38;
-  stroke-dasharray:5 5;stroke-linejoin:round}
-.tt-trail{fill:none;stroke:#fff4d6;stroke-width:2.4;stroke-linejoin:round;
-  filter:drop-shadow(0 0 4px #e8c887)}
-.tt-spark{pointer-events:none}
-.tt-sparks{transition:opacity .6s ease}
-.tt-sparks.is-done{opacity:0}
-
-.tt-node{cursor:pointer;outline:none}
-.tt-hit{fill:transparent}
-.tt-orbit{fill:none;stroke:var(--c);stroke-opacity:.16;stroke-width:1}
-.tt-body{fill:var(--c);stroke:#0b0a08;stroke-width:2}
-.tt-body.tt-dark{fill:#15121c;stroke:var(--c);stroke-width:1.6}
-.tt-body.tt-hidden{fill:#0b0a08;stroke:var(--c);stroke-width:1.2;stroke-dasharray:3 3}
-.tt-ring{fill:none;stroke:var(--gold);stroke-width:2.2}
-.tt-rim{fill:none;stroke:#0b0a08;stroke-width:2}
-.tt-moon{fill:var(--c);cursor:pointer;transition:r .2s ease}
-.tt-moon.is-on{fill:#fffaf0;stroke:var(--c);stroke-width:2;opacity:1 !important}
-.tt-name{font-family:var(--serif);font-size:15px;font-weight:600;fill:var(--ink);
-  paint-order:stroke;stroke:#0b0a08;stroke-width:4px;stroke-linejoin:round}
-.tt-en{font-size:7.5px;letter-spacing:.16em;fill:var(--tt-soft);
-  paint-order:stroke;stroke:#0b0a08;stroke-width:3px}
-.tt-node:hover .tt-orbit,.tt-node:focus-visible .tt-orbit{stroke-opacity:.5}
-.tt-node:focus-visible .tt-hit{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:3 3}
-.tt-node.is-on .tt-orbit{stroke-opacity:.7;stroke-width:1.4}
-.tt-node.is-on .tt-name{fill:var(--gold-bright)}
-@media (prefers-reduced-motion:no-preference){
-  .tt-node.is-on .tt-body,.tt-node.is-on .tt-ring{animation:tt-pulse 2.8s ease-in-out infinite}
-  .tt-flash{animation:tt-crawl 18s linear infinite}
+/* ── the stage: the arch left, the words right ──────────────────────────── */
+.tt-map { display: grid; grid-template-columns: minmax(0, clamp(36rem, calc((100svh - 8.5rem) * 0.79), 44rem)) minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 3.5rem); align-items: center; }
+.tt-treebox { position: relative; }
+.tt-arch { position: relative; aspect-ratio: 760 / 960; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.tt-arch:active { cursor: grabbing; }
+/* the light that comes through spills a little onto the dark around it */
+.tt-arch::before { content: ""; position: absolute; inset: -6% -14% 4%; z-index: -1; background: radial-gradient(ellipse 50% 46% at 42% 40%, rgba(150, 118, 235, 0.16), transparent); pointer-events: none; }
+.tt-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
+.tt-tree {
+  position: absolute; left: 10%; top: 6.25%; width: 80%; height: 85.83%;
+  border-radius: 50% 50% 0 0 / 37% 37% 0 0; overflow: hidden;
+  background:
+    linear-gradient(128deg, rgba(255, 205, 150, 0.15) 4%, rgba(255, 196, 140, 0.05) 30%, transparent 46%),
+    radial-gradient(ellipse 80% 60% at 50% 42%, #15102a 0%, #0a0714 50%, #040308 100%);
 }
-@keyframes tt-pulse{0%,100%{filter:drop-shadow(0 0 2px var(--c))}50%{filter:drop-shadow(0 0 9px var(--c))}}
-@keyframes tt-crawl{to{stroke-dashoffset:-200}}
+.tt-tree svg, .tt-gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.tt-tree svg.tt-top { overflow: visible; }
+.tt-treebar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem auto 0; max-width: 37rem; }
 
-/* ── the reading card ───────────────────────────────────────────────────── */
-.tt-card{background:var(--tt-panel);border:1px solid var(--tt-rule);
-  border-top:2px solid var(--c,var(--gold));padding:1.4rem 1.5rem 1.2rem;
-  box-shadow:0 18px 50px rgba(0,0,0,.45);scroll-margin-top:1rem}
-@media (min-width:821px){.tt-card{position:sticky;top:1rem}}
-.tt-sef{display:flex;align-items:center;gap:.5rem;margin:0 0 .9rem;font-size:.7rem;
-  letter-spacing:.16em;text-transform:uppercase;color:var(--tt-soft)}
-.tt-swatch{width:9px;height:9px;border-radius:50%;background:var(--c);
-  box-shadow:0 0 8px var(--c);flex:0 0 auto}
-.tt-he{margin-left:auto;font-size:1rem;letter-spacing:0;color:var(--c);opacity:.85}
-.tt-thought{font-size:clamp(1.55rem,3.4vw,2.15rem);line-height:1.15;margin:0 0 .35rem;
-  font-weight:600}
-.tt-thought::before{content:"\201C";color:var(--c);margin-right:.05em}
-.tt-thought::after{content:"\201D";color:var(--c);margin-left:.03em}
-.tt-sub{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--gold-bright);
-  margin:0 0 .5rem}
-.tt-meta{font-size:.78rem;color:var(--ink-faint);margin:0 0 1.1rem;font-variant-numeric:tabular-nums}
-.tt-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1rem}
-.tt-act{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;padding:.5rem .95rem .5rem .7rem;
-  cursor:pointer;font:inherit;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
-  color:var(--gold-bright);background:transparent;border:1px solid var(--gold-deep);
-  transition:border-color .2s ease,background .2s ease,color .2s ease}
-.tt-act:hover,.tt-act:focus-visible{border-color:var(--gold);background:rgba(201,162,75,.08);color:#fffaf0}
-.tt-act-watch{border-color:var(--c);color:var(--ink)}
-.tt-act-watch:hover,.tt-act-watch:focus-visible{border-color:var(--c);
-  background:color-mix(in srgb,var(--c) 14%,transparent)}
-.tt-act-ico{width:1.35rem;height:1.35rem;flex:0 0 auto;overflow:visible}
-.tt-ico-orbit,.tt-ico-line{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;opacity:.55}
-.tt-act-watch .tt-ico-orbit{stroke:var(--c);opacity:.8}
-.tt-ico-moon{fill:var(--c)}
-.tt-ico-fill{fill:currentColor}
-.tt-act-watch .tt-ico-fill{fill:var(--c)}
-.tt-ico-dot{fill:currentColor;opacity:.7}
-@media (prefers-reduced-motion:no-preference){
-  .tt-act-watch .tt-ico-moon{transform-box:view-box;transform-origin:12px 12px;transition:transform .8s ease}
-  .tt-act-watch:hover .tt-ico-moon{transform:rotate(180deg)}
-  .tt-act-draw .tt-ico-line{stroke-dasharray:40;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease}
-  .tt-act-draw:hover .tt-ico-line{animation:tt-strike .7s ease}
-}
-@keyframes tt-strike{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
-.tt-walk{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
-  border-top:1px solid var(--tt-rule);border-bottom:1px solid var(--tt-rule);padding:.15rem 0;
-  margin:0 0 .8rem}
-.tt-walk-note{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
-.tt-step{cursor:pointer;background:none;border:0;font:inherit;font-size:.85rem;
-  color:var(--gold-bright);padding:.6rem .2rem;min-height:44px}
-.tt-step:hover:not(:disabled){color:var(--ink)}
-.tt-step:disabled{color:var(--ink-faint);cursor:default}
+/* ── the drawn Tree, for a browser without WebGL ────────────────────────── */
+.tt-aura, .tt-cosmos, .tt-spark, .tt-bolts { pointer-events: none; }
+.tt-abyss { stroke: rgba(244, 243, 241, 0.6); stroke-width: 1; stroke-dasharray: 2 7; opacity: 0.4; }
+.tt-path { stroke: rgba(242, 234, 217, 0.25); stroke-width: 1.6; }
+.tt-flash { fill: none; stroke: #ffe3b0; stroke-width: 1; stroke-opacity: 0.28; stroke-dasharray: 2 8; stroke-linecap: round; stroke-linejoin: round; }
+.tt-trail { fill: none; stroke: #fff4d6; stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 0 5px #e8c887); }
+.tt-sparks { transition: opacity 0.6s ease; }
+.tt-sparks.is-done { opacity: 0; }
+.tt-node { cursor: pointer; outline: none; }
+.tt-hit { fill: transparent; }
+.tt-orbit { fill: none; stroke: var(--c); stroke-opacity: 0.2; stroke-width: 1; }
+.tt-body { fill: var(--c); stroke: #08070c; stroke-width: 2; }
+.tt-body.tt-dark { fill: #15121c; stroke: var(--c); stroke-width: 1.6; }
+.tt-body.tt-hidden { fill: #08070c; stroke: var(--c); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.tt-ring { fill: none; stroke: #d9a94f; stroke-width: 2.2; }
+.tt-rim { fill: none; stroke: #08070c; stroke-width: 2; }
+.tt-moon { fill: var(--c); cursor: pointer; }
+.tt-moon.is-on { fill: #fffaf0; stroke: var(--c); stroke-width: 2; opacity: 1 !important; }
+.tt-halo { fill: var(--c); opacity: 0.2; pointer-events: none; }
+.tt-shade { pointer-events: none; }
+.tt-rimlight { fill: none; stroke: #fffaf0; stroke-width: 1; stroke-linecap: round; opacity: 0.28; pointer-events: none; }
+.tt-node.is-on .tt-halo { opacity: 0.4; }
+.tt-node.is-on .tt-orbit { stroke-opacity: 0.8; }
 
-.tt-said>summary{cursor:pointer;list-style:none;font-size:.7rem;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--tt-soft);padding:.5rem 0;display:inline-flex;gap:.4rem;
-  min-height:44px;align-items:center}
-.tt-said>summary::-webkit-details-marker{display:none}
-.tt-said>summary::before{content:"+";color:var(--gold)}
-.tt-said[open]>summary::before{content:"\2212"}
-.tt-said>summary:hover{color:var(--ink)}
-.tt-said-body{max-height:22rem;overflow:auto;padding-right:.4rem;
-  scrollbar-color:var(--gold-deep) transparent;scrollbar-width:thin}
-.tt-para{margin:0 0 .8rem;font-size:.93rem;line-height:1.65;color:var(--ink-dim)}
-.tt-stamp{display:inline-block;margin-right:.55rem;font-family:var(--mono);font-size:.7rem;
-  color:var(--gold);text-decoration:none;border:1px solid var(--gold-deep);padding:0 .3rem;
-  vertical-align:.08em}
-.tt-stamp:hover{color:var(--ink);border-color:var(--gold)}
-.tt-wait,.tt-note{font-size:.78rem;color:var(--ink-faint);font-style:italic;margin:.2rem 0 .6rem}
-mark{background:rgba(232,200,135,.28);color:var(--ink);padding:0 .08em}
+.tt-label { pointer-events: none; }
+.is-narrow .tt-en { display: none; }
+.is-narrow .tt-name { font-stretch: 80%; }
+.is-narrow .tt-veil-name { font-size: calc(12.4 * var(--px, 1px)); }
+.tt-name { font-family: var(--display); font-size: max(18.5px, calc(15.6 * var(--px, 1px))); font-stretch: 96%; font-weight: 600; letter-spacing: -0.02em; fill: #fff; paint-order: stroke; stroke: rgba(6, 4, 12, 0.85); stroke-width: 4px; stroke-linejoin: round; }
+.tt-en { font-family: var(--text); font-size: max(14.5px, calc(13.2 * var(--px, 1px))); font-stretch: 80%; font-weight: 500; fill: #dcd8e6; paint-order: stroke; stroke: rgba(6, 4, 12, 0.85); stroke-width: 3.5px; stroke-linejoin: round; }
+.tt-node.is-on .tt-name { fill: var(--gold-bright); }
+.tt-node:focus-visible .tt-hit { stroke: #fff; stroke-width: 2; stroke-dasharray: 4 4; }
 
-/* ── the almanac ────────────────────────────────────────────────────────── */
-.tt-almanac{overflow-x:auto;padding-bottom:.4rem}
-.tt-grid{min-width:36rem;display:grid;gap:3px}
-.tt-row{display:grid;grid-template-columns:5.6rem repeat(11,minmax(0,1fr));gap:3px;
-  align-items:center}
-.tt-rowlab{font-size:.72rem;color:var(--tt-soft);line-height:1.2;font-variant-numeric:tabular-nums}
-.tt-rowlab b{display:block;font-weight:600;color:var(--ink-dim);font-size:.72rem;
-  letter-spacing:.06em;text-transform:uppercase}
-.tt-colhead{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:0 0 .3rem}
-.tt-colhead i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-.tt-colhead b{font-size:.62rem;font-weight:500;letter-spacing:.04em;color:var(--tt-soft);
-  writing-mode:vertical-rl;transform:rotate(180deg);height:4.6rem;text-align:left}
-.tt-cell{display:block;height:1.6rem;border:1px solid transparent;cursor:pointer;padding:0;
-  background:var(--c);opacity:var(--o);transition:transform .15s ease,opacity .15s ease}
-.tt-cell:hover{opacity:1;transform:scale(1.08)}
-.tt-cell.is-on{opacity:1;outline:2px solid #fffaf0;outline-offset:1px}
-.tt-almanac.has-frames .tt-cell{height:auto;aspect-ratio:9/14}
-.tt-framed{background-color:var(--c);background-repeat:no-repeat;
-  box-shadow:inset 0 -3px 0 var(--c);opacity:calc(.35 + var(--o) * .65)}
-.tt-gap{background:none;border:1px dashed var(--tt-rule);opacity:1;cursor:default}
-.tt-gap:hover{transform:none}
+/* with WebGL the canvas paints every body; the drawing keeps words and hands */
+.has-gl .tt-orbit, .has-gl .tt-halo, .has-gl .tt-body, .has-gl .tt-ring, .has-gl .tt-rim, .has-gl .tt-shade,
+.has-gl .tt-node > path, .has-gl .tt-paths, .has-gl .tt-drawn, .has-gl .tt-land, .has-gl .tt-aura { display: none; }
+.has-gl .tt-moon, .has-gl .tt-moon.is-on { fill: transparent; stroke: none; }
 
-/* ── the catalogue ──────────────────────────────────────────────────────── */
-.tt-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;align-items:end;
-  margin:0 0 .8rem}
-.tt-tools label{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--tt-soft);margin:0 0 .3rem}
-.tt-tools input,.tt-tools select{width:100%;font:inherit;font-size:1rem;color:var(--ink);
-  background:var(--tt-panel);border:1px solid var(--tt-rule);padding:.6rem .7rem;min-height:44px}
-.tt-tools input:focus,.tt-tools select:focus{border-color:var(--gold)}
-@media (max-width:560px){.tt-tools{grid-template-columns:1fr}}
-.tt-chips{display:flex;flex-wrap:wrap;gap:.3rem;margin:0 0 .6rem}
-.tt-chip{cursor:pointer;background:var(--tt-bay);color:var(--ink);border:1px solid var(--tt-rule);
-  padding:.3rem .55rem;font:inherit;font-size:.8rem;display:inline-flex;align-items:center;gap:.35rem;
-  min-height:36px}
-.tt-chip i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:0 0 auto}
-.tt-chip u{text-decoration:none;font-size:.68rem;color:var(--tt-soft);font-variant-numeric:tabular-nums}
-.tt-chip[aria-pressed="true"]{border-color:var(--c,var(--gold));box-shadow:inset 0 0 0 1px var(--c,var(--gold))}
-.tt-count{font-size:.74rem;color:var(--ink-faint);margin:0 0 .5rem;letter-spacing:.06em}
-
-.tt-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--tt-rule)}
-.tt-item{border-bottom:1px solid var(--tt-rule)}
-.tt-itembtn{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;
-  grid-template-columns:4.2rem 10px minmax(0,1fr) 3.6rem;gap:.8rem;align-items:baseline;
-  padding:.75rem .3rem;min-height:44px}
-.tt-itembtn:hover{background:var(--tt-bay)}
-.tt-itembtn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-.tt-itembtn[aria-expanded="true"]{background:var(--tt-bay)}
-.tt-when{font-size:.76rem;color:var(--ink-faint);font-variant-numeric:tabular-nums}
-.tt-dot{width:8px;height:8px;border-radius:50%;background:var(--c);align-self:center}
-.tt-title{font-family:var(--serif);font-size:1.18rem;line-height:1.25;color:var(--ink)}
-.tt-itemsub{display:block;font-size:.8rem;color:var(--gold);font-style:italic;margin-top:.1rem}
-.tt-views{font-size:.72rem;color:var(--ink-faint);text-align:right;font-variant-numeric:tabular-nums}
-.tt-snip{margin:-.35rem 0 .7rem calc(4.2rem + 10px + 1.9rem);font-size:.82rem;color:var(--ink-dim);
-  font-style:italic}
-.tt-open{padding:.2rem .3rem 1rem calc(4.2rem + 10px + 1.9rem)}
-.tt-openacts{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;margin:0 0 .7rem;font-size:.85rem}
-.tt-openacts a{color:var(--gold-bright)}
-.tt-linkbtn{all:unset;cursor:pointer;color:var(--gold-bright);text-decoration:underline;
-  text-underline-offset:.2em}
-.tt-linkbtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.tt-empty{color:var(--ink-faint);font-style:italic;padding:1rem 0}
-@media (max-width:560px){
-  .tt-itembtn{grid-template-columns:3.4rem 8px minmax(0,1fr);gap:.6rem}
-  .tt-views{display:none}
-  .tt-snip,.tt-open{margin-left:0;padding-left:.3rem}
-}
-
-/* a phone fits all eleven columns: the row label shrinks to a number and a day */
-@media (max-width:560px){
-  .tt-grid{min-width:0}
-  .tt-row{grid-template-columns:2.7rem repeat(11,minmax(0,1fr));gap:2px}
-  .tt-grid{gap:2px}
-  .tt-tw{display:none}
-  .tt-rowlab{font-size:.62rem}
-  .tt-colhead b{font-size:.56rem;height:3.9rem}
-  .tt-cell{height:1.85rem}
-}
-
-/* ── the flip: a headstand and an arrow ─────────────────────────────────── */
-.tt-turn{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:.3rem .55rem}
-.tt-turn svg{width:2.1rem;height:1.7rem;overflow:visible}
-.tt-turn svg *{fill:none;stroke:var(--gold-bright);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tt-turn .tt-turn-ground{stroke:var(--gold-deep)}
-.tt-turn-body{transform-box:view-box;transform-origin:14px 16px;transition:transform .9s cubic-bezier(.65,0,.35,1)}
-.tt-turn[aria-pressed="true"] .tt-turn-body{transform:rotate(180deg)}
-.tt-turn:hover .tt-turn-arrow{stroke:#fffaf0}
+/* ── the sky behind: veils, constellations, Earth's name ────────────────── */
+.tt-star { fill: #f2ead9; }
+.tt-earth { opacity: 0.7; }
+.tt-limb { fill: none; stroke: #7fb8d8; stroke-width: 1.2; opacity: 0.2; }
+.tt-veil { fill: none; stroke: #ffdca0; stroke-width: 1.2; stroke-dasharray: 3 4; stroke-linecap: round; }
+.tt-veil-0 { opacity: 0.6; }
+.tt-veil-1 { opacity: 0.42; }
+.tt-veil-2 { opacity: 0.28; }
+.tt-veil-name { font-family: var(--text); font-size: max(13.5px, calc(13 * var(--px, 1px))); font-stretch: 92%; fill: #e6e0f2; opacity: 0.95; }
+.tt-veil-he { font-size: 1.04em; fill: #ffdca0; }
+.tt-earth-name { paint-order: stroke; stroke: rgba(4, 8, 18, 0.75); stroke-width: 3px; font-size: max(15px, calc(13.5 * var(--px, 1px))); fill: #fff; }
+.tt-earth-name .tt-veil-he { font-size: 16px; fill: #bfe2ff; }
+.tt-cline { fill: none; stroke: #c9d6e8; stroke-width: 0.6; opacity: 0.22; stroke-linejoin: round; }
+.tt-cstar { fill: #e6eefa; opacity: 0.6; }
+.tt-coast { fill: #4f6b45; fill-opacity: 0.28; }
+.tt-lake { fill: #10262e; fill-opacity: 0.9; }
+.tt-shore { fill: none; stroke: #9cc7de; stroke-width: 0.5; stroke-opacity: 0.35; stroke-linejoin: round; }
+.tt-grat { fill: none; stroke: #9cc7de; stroke-width: 0.4; opacity: 0.12; }
 
 /* ── hidden things ──────────────────────────────────────────────────────── */
-.tt-hunt{display:flex;align-items:center;gap:.6rem;margin:0;min-width:0}
-.tt-hunt-slots{display:inline-flex;gap:.35rem;flex:0 0 auto;
-  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:.9rem}
-.tt-hunt-slots i{font-style:normal;min-width:.9rem;text-align:center;color:rgba(242,234,217,.35)}
-.tt-hunt-slots i.tt-got{color:var(--gold-bright);text-shadow:0 0 8px rgba(232,200,135,.5)}
-.tt-hunt-hint{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--ink-faint);line-height:1.3}
-.tt-hunt.is-done .tt-hunt-hint{color:var(--gold-bright)}
-.tt-egg-sat{cursor:default;outline:none;transition:transform .9s cubic-bezier(.65,0,.35,1)}
-.tt-egg-sat:focus-visible{outline:1px dashed var(--gold);outline-offset:3px}
-.tt-found-saturn .tt-egg-sat{transform:rotate(0deg)}
-.tt-pillar{fill:none;stroke:#fffaf0;stroke-width:2.6;stroke-linecap:round;opacity:0;
-  transition:opacity 1.2s ease;pointer-events:none}
-.tt-found-pillar .tt-pillar{opacity:.55;filter:drop-shadow(0 0 4px #e8c887)}
-.tt-node.is-holding .tt-hidden{fill:rgba(232,200,135,.35);transition:fill 1.4s linear}
-.tt-found-daat .tt-hidden{fill:#e8c887;stroke-dasharray:none;stroke:#fffaf0;
-  filter:drop-shadow(0 0 6px #e8c887);transition:fill .6s ease}
-.tt-laundry{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--ink-faint);
-  margin:.7rem 0 0;text-align:right}
-@media (max-width:560px){.tt-treebar{align-items:flex-start}.tt-hunt{align-items:flex-start}}
+.tt-hunt { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.9rem; margin: 0; min-width: 0; }
+.tt-hunt-slots { display: inline-flex; gap: 0.45rem; flex: 0 0 auto; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; font-size: 1.05rem; }
+.tt-hunt-slots i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--hair-lit); border-radius: 50%; font-style: normal; color: var(--ink-faint); }
+.tt-hunt-slots i.tt-got { border-color: var(--gold-bright); background: color-mix(in srgb, var(--world) 22%, transparent); color: #fff; }
+.tt-hunt-hint { color: var(--ink-dim); font-size: 0.95rem; line-height: 1.4; }
+.tt-hunt.is-done .tt-hunt-hint { color: var(--gold-bright); }
+.tt-egg-sat { cursor: default; outline: none; transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.tt-egg-sat:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.tt-found-saturn .tt-egg-sat { transform: rotate(0deg); }
+.tt-pillar { fill: none; stroke: #fffaf0; stroke-width: 2.6; stroke-linecap: round; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.tt-found-pillar .tt-pillar { opacity: 0.55; }
+.tt-node.is-holding .tt-hidden { fill: rgba(232, 200, 135, 0.35); transition: fill 1.4s linear; }
+.tt-found-daat .tt-hidden { fill: #e8c887; stroke-dasharray: none; stroke: #fffaf0; transition: fill 0.6s ease; }
+.tt-rosecross { opacity: 0; transition: opacity 2.6s ease; pointer-events: none; }
+.tt-found-all .tt-rosecross { opacity: 0.85; }
+.tt-beam { stroke: #24160b; stroke-width: 1; }
+.tt-grain { fill: none; stroke: #2a1a0d; stroke-width: 0.7; opacity: 0.6; }
+.tt-rose ellipse { stroke: #3d0810; stroke-width: 0.6; }
 
-/* ── the catalogue's rail: the zodiac sign of each day ──────────────────── */
-.tt-item,.tt-signhead{padding-left:1rem;
-  background:linear-gradient(to right,var(--sig) 0 3px,transparent 3px) no-repeat}
-.tt-signhead{display:flex;align-items:baseline;gap:.45rem;padding-top:1rem;padding-bottom:.3rem;
-  font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tt-soft);
-  border-bottom:1px solid var(--tt-rule)}
-.tt-signglyph{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:.95rem;
-  letter-spacing:0;color:var(--sig)}
-
-/* ── the Flaming Sword: replays the lightning flash ─────────────────────── */
-.tt-treebtns{display:inline-flex;gap:.45rem;flex:0 0 auto}
-.tt-sword .tt-sword-pommel{fill:var(--gold-bright);stroke:none}
-.tt-sword .tt-sword-blade{stroke:#fff4d6;stroke-width:2.1}
-.tt-sword .tt-sword-flame{stroke:#e08a3c;stroke-width:1.7}
-@media (prefers-reduced-motion:no-preference){
-  .tt-sword:hover .tt-sword-flame,.tt-sword.is-striking .tt-sword-flame{animation:tt-flicker .35s steps(2) infinite}
-  .tt-sword.is-striking .tt-sword-blade{filter:drop-shadow(0 0 3px #e8c887)}
+/* ── the two tools under the sill ───────────────────────────────────────── */
+.tt-treebtns { display: inline-flex; gap: 0.6rem; flex: 0 0 auto; }
+.tt-turn {
+  display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; padding: 0;
+  border: 1px solid var(--hair-lit); border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 34% 26%, #3a3050, #17121f 62%, #0c0912);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), inset 0 -4px 9px rgba(0, 0, 0, 0.5);
+  transition: transform 0.25s var(--ease), border-color 0.2s ease;
 }
-@keyframes tt-flicker{50%{opacity:.35;transform:translateY(-.6px)}}
+.tt-turn:active { transform: translateY(2px) scale(0.95); }
+.tt-turn[aria-pressed="true"] { border-color: var(--gold-bright); }
+.tt-turn svg { width: 2.1rem; height: 1.7rem; overflow: visible; }
+.tt-turn svg * { fill: none; stroke: var(--gold-bright); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tt-turn .tt-turn-ground { stroke: var(--gold-deep); }
+.tt-turn-body { transform-box: view-box; transform-origin: 14px 16px; transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.tt-turn[aria-pressed="true"] .tt-turn-body { transform: rotate(180deg); }
+.tt-sword .tt-sword-pommel { fill: #ffd98f; stroke: none; }
+.tt-sword .tt-sword-blade { stroke: #fff4d6; stroke-width: 2.2; }
+.tt-sword .tt-sword-flame { stroke: #f09a4c; }
 
 /* the bolts: each press its own, overlapping freely */
-.tt-bolts{pointer-events:none}
-.tt-bolt{mix-blend-mode:screen}
-.tt-bolt polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
-.tt-bolt-glow{stroke:#e8c887;stroke-width:9;opacity:.9;filter:blur(3px)}
-.tt-bolt-core{stroke:#fffdf6;stroke-width:2.2}
-.tt-bolt-resid{stroke:#e8c887;stroke-width:3.2;opacity:.75;filter:drop-shadow(0 0 4px #e8c887)}
-.tt-bolt-head{opacity:0}
-.tt-bolt-ring{fill:none;stroke:#fffaf0;stroke-width:2;transform-box:fill-box;transform-origin:center;
-  animation:tt-ring .7s ease-out forwards}
-.tt-bolt-ring.is-touch{stroke:#e8c887;stroke-width:1.6;animation-duration:.85s}
-@keyframes tt-ring{from{opacity:.95;transform:scale(.8)}to{opacity:0;transform:scale(1.55)}}
+.tt-bolt { mix-blend-mode: screen; }
+.tt-bolt polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tt-bolt-glow { stroke: #e8c887; stroke-width: 9; opacity: 0.9; filter: blur(3px); }
+.tt-bolt-core { stroke: #fffdf6; stroke-width: 2.4; }
+.tt-bolt-resid { stroke: #ffe0a0; stroke-width: 3; opacity: 0.8; filter: drop-shadow(0 0 4px #e8c887); }
+.tt-bolt-head { opacity: 0; }
+.tt-bolt-ring { fill: none; stroke: #fffaf0; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: tt-ring 0.7s ease-out forwards; }
+.tt-bolt-ring.is-touch { stroke: #ffd98f; stroke-width: 1.4; animation-duration: 0.85s; }
+@keyframes tt-ring { from { opacity: 0.8; transform: scale(0.8); } to { opacity: 0; transform: scale(1.5); } }
 
-/* ── the backdrop: space, the veils, Earth ──────────────────────────────── */
-.tt-cosmos{pointer-events:none}
-.tt-star{fill:#f2ead9}
-.tt-earth{opacity:.7}
-.tt-limb{fill:none;stroke:#7fb8d8;stroke-width:1.2;opacity:.2;filter:blur(1.2px)}
-.tt-veil{fill:none;stroke:#e8c887;stroke-width:1.1;stroke-dasharray:3 4;stroke-linecap:round}
-.tt-veil-0{opacity:.5}
-.tt-veil-1{opacity:.36}
-.tt-veil-2{opacity:.24}
-.tt-veil-name{font-size:8px;letter-spacing:.2em;fill:var(--tt-soft);opacity:.6}
-.tt-veil-he{font-size:11px;letter-spacing:0;fill:#e8c887}
-.tt-cline{fill:none;stroke:#c9d6e8;stroke-width:.6;opacity:.14;stroke-linejoin:round}
-.tt-cstar{fill:#e6eefa;opacity:.45}
-.tt-coast{fill:#4f6b45;fill-opacity:.28;stroke:none}
-.tt-lake{fill:#10262e;fill-opacity:.9;stroke:none}
-.tt-shore{fill:none;stroke:#9cc7de;stroke-width:.5;stroke-opacity:.35;stroke-linejoin:round}
-.tt-grat{fill:none;stroke:#9cc7de;stroke-width:.4;opacity:.12}
-.tt-earth-name .tt-veil-he{fill:#9cc7de}
-.tt-earth-name{opacity:.55}
-
-/* ── the spheres: lit from the upper left ───────────────────────────────── */
-.tt-halo{fill:var(--c);opacity:.2;filter:blur(5px);pointer-events:none}
-.tt-shade{pointer-events:none}
-.tt-rimlight{fill:none;stroke:#fffaf0;stroke-width:1;stroke-linecap:round;opacity:.28;pointer-events:none}
-.tt-node.is-on .tt-halo{opacity:.4}
-
-/* the box itself darkens away from the Tree's light, and follows the turn */
-.tt-treebox{background:
-  radial-gradient(ellipse 70% 55% at 50% 30%,rgba(232,200,135,.06),transparent 70%),
-  radial-gradient(ellipse 75% 70% at 50% 34%,transparent 30%,rgba(0,0,0,.72) 100%),
-  var(--tt-bay)}
-.tt-treebox:has(.tt-tree.is-over){background:
-  radial-gradient(ellipse 70% 55% at 50% 70%,rgba(232,200,135,.06),transparent 70%),
-  radial-gradient(ellipse 75% 70% at 50% 66%,transparent 30%,rgba(0,0,0,.72) 100%),
-  var(--tt-bay)}
-
-/* the Rosy Cross: the reward for all three hidden things */
-.tt-rosecross{opacity:0;transition:opacity 2.6s ease;pointer-events:none}
-.tt-found-all .tt-rosecross{opacity:.55}
-.tt-beam{stroke:#24160b;stroke-width:1}
-.tt-grain{fill:none;stroke:#2a1a0d;stroke-width:.7;opacity:.6}
-.tt-rose ellipse{stroke:#3d0810;stroke-width:.6}
-@media (prefers-reduced-motion:no-preference){
-  .tt-rose{transform-box:fill-box;transform-origin:center}
-  .tt-found-all .tt-rose{animation:tt-bloom 3s ease-out}
+/* ── the words ──────────────────────────────────────────────────────────── */
+.tt-card { min-width: 0; scroll-margin-top: 1.5rem; }
+[data-world] .tt-sef { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.4rem; color: var(--ink); font-size: 1.08rem; font-weight: 560; }
+.tt-swatch { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, var(--c) 42%, #07060b 125%); box-shadow: 0 0 22px var(--c); }
+.tt-he { margin-left: auto; color: var(--c); font-size: 1.7rem; font-weight: 500; line-height: 1; }
+[data-world] .tt-thought { margin: 0 0 0.45em; font-size: clamp(2rem, 3.5vw, 3.35rem); line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere; }
+.tt-thought::before { content: "\201C"; margin-left: -0.46em; color: var(--c); }
+.tt-thought::after { content: "\201D"; color: var(--c); }
+[data-world] .tt-sub { margin: 0 0 0.7rem; color: var(--gold-bright); font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.4; }
+[data-world] .tt-meta { margin: 0 0 1.9rem; color: var(--ink-dim); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.tt-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 0 0 1.5rem; }
+.tt-act {
+  display: inline-flex; align-items: center; gap: 0.65rem; min-height: 52px; padding: 0.6rem 1.5rem 0.6rem 1.1rem;
+  border: 1px solid var(--hair-lit); border-radius: var(--r-ctl); background: rgba(255, 255, 255, 0.05);
+  color: var(--ink); font: 580 1.02rem/1.2 var(--text); text-decoration: none; cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s var(--ease);
 }
-@keyframes tt-bloom{from{transform:scale(.3) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.tt-act:active { transform: scale(0.97); }
+.tt-act-watch { border-color: transparent; background: var(--world); color: #120b20; }
+.tt-act-ico { flex: 0 0 auto; width: 1.5rem; height: 1.5rem; overflow: visible; }
+.tt-ico-orbit, .tt-ico-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; opacity: 0.7; }
+.tt-ico-moon, .tt-ico-fill { fill: currentColor; }
+.tt-ico-dot { fill: currentColor; opacity: 0.7; }
+.tt-ico-moon { transform-box: view-box; transform-origin: 12px 12px; transition: transform 0.8s ease; }
+.tt-walk { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0 0 1.2rem; padding: 0.3rem; border-radius: var(--r-ctl); background: rgba(255, 255, 255, 0.045); }
+.tt-walk-note { color: var(--ink-faint); font-size: 0.92rem; text-align: center; line-height: 1.2; }
+.tt-step { min-height: 44px; padding: 0.4rem 1.1rem; border: 0; border-radius: var(--r-ctl); background: none; color: var(--gold-bright); font: 560 1rem/1.2 var(--text); cursor: pointer; transition: background-color 0.2s ease; }
+.tt-step:disabled { color: var(--ink-faint); cursor: default; }
+.tt-said-body { max-height: 19rem; margin-top: 1rem; padding-right: 0.8rem; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--gold-deep) transparent; scrollbar-width: thin; }
+[data-world] .tt-para { margin: 0 0 1.1rem; color: #d9d7d6; font-size: 1.06rem; line-height: 1.65; }
+.tt-stamp { display: inline-block; margin-right: 0.6rem; padding: 0.05rem 0.5rem; border-radius: var(--r-ctl); background: color-mix(in srgb, var(--world) 18%, transparent); color: var(--gold-bright); font-size: 0.88rem; font-variant-numeric: tabular-nums; text-decoration: none; }
+[data-world] .tt-wait, [data-world] .tt-note { margin: 0.2rem 0 0.6rem; color: var(--ink-faint); font-size: 0.92rem; }
+mark { padding: 0 0.08em; border-radius: 3px; background: color-mix(in srgb, var(--world) 38%, transparent); color: #fff; }
+
+/* ── the wall: eleven to a row, hung edge to edge ───────────────────────── */
+.tt-almanac { content-visibility: auto; contain-intrinsic-size: auto 2300px; margin: 0 -0.75rem; padding: 0.75rem 0.75rem 1rem; }
+.tt-grid { display: grid; gap: 6px; }
+.tt-row { display: grid; grid-template-columns: 5rem repeat(11, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.tt-rowlab { align-self: end; padding-bottom: 0.35rem; color: var(--ink-faint); font-size: 0.92rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tt-rowlab b { display: block; color: var(--ink); font-size: 1.05rem; font-weight: 600; }
+.tt-colhead { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0 0 0.5rem; }
+.tt-colhead i { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, var(--c) 42%, #07060b 130%); }
+.tt-colhead b { font-size: 0.92rem; font-weight: 560; letter-spacing: -0.02em; color: var(--ink-dim); }
+.tt-cell { position: relative; display: block; height: 2rem; padding: 0; border: 0; border-radius: 5px; background: var(--c); cursor: pointer; }
+.tt-almanac.has-frames .tt-cell { height: auto; aspect-ratio: 90 / 140; }
+.tt-framed { background-color: #111; background-repeat: no-repeat; }
+.tt-cell:not(.tt-gap)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; border-radius: 2px; background: var(--c); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.4s var(--ease); }
+/* At rest the wall hangs in violet shadow. The hand carries a light: a photo
+   wakes at once and takes its time to fall dark again. The files stay as shot. */
+.tt-framed { filter: saturate(0.5) brightness(0.8); transition: filter 1.5s ease; }
+.tt-framed::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(155deg, #a98bea 0%, #5a35ab 55%, #2b1464 100%); mix-blend-mode: multiply; opacity: 0.86; transition: opacity 1.5s ease; pointer-events: none; }
+.tt-framed.is-on, .tt-framed:focus-visible { filter: none; transition-duration: 0.15s; }
+.tt-framed.is-on::before, .tt-framed:focus-visible::before { opacity: 0; transition-duration: 0.15s; }
+@media (hover: hover) and (pointer: fine) {
+  .tt-framed:hover { filter: none; transition-duration: 0.15s; }
+  .tt-framed:hover::before { opacity: 0; transition-duration: 0.15s; }
+}
+.tt-cell.is-on { z-index: 1; outline: 3px solid #fff; outline-offset: 2px; }
+.tt-gap { border: 1px dashed rgba(255, 255, 255, 0.13); background: none; cursor: default; }
+[data-world] .tt-laundry { margin: 1.4rem 0 0; color: var(--ink-dim); font-size: 1.05rem; text-align: right; }
+
+/* ── the catalogue ──────────────────────────────────────────────────────── */
+.tt-tools { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; align-items: end; margin: 0 0 1.2rem; }
+.tt-tools label { display: block; margin: 0 0 0.5rem 1.4rem; color: var(--ink-dim); font-size: 0.95rem; }
+.tt-tools input, .tt-tools select {
+  width: 100%; min-height: 60px; padding: 0.6rem 1.4rem; border: 1px solid var(--hair-lit); border-radius: var(--r-ctl);
+  background: #100e17; color: var(--ink); font: 480 1.2rem/1.2 var(--text); letter-spacing: -0.01em;
+}
+.tt-tools select { appearance: none; padding-right: 3rem; font-size: 1.05rem; background: #100e17 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23dccdf7' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 1.3rem center / 0.8rem; }
+.tt-tools input::placeholder { color: var(--ink-faint); }
+.tt-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.1rem; }
+.tt-chip { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.4rem 1rem 0.4rem 0.8rem; border: 1px solid var(--hair); border-radius: var(--r-ctl); background: rgba(255, 255, 255, 0.04); color: var(--ink); font: 540 0.98rem/1.2 var(--text); cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
+.tt-chip:first-child { padding-left: 1.2rem; padding-right: 1.2rem; }
+.tt-chip i { flex: 0 0 auto; width: 0.95rem; height: 0.95rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, var(--c) 42%, #07060b 130%); }
+.tt-chip u { color: var(--ink-faint); font-size: 0.88rem; font-variant-numeric: tabular-nums; text-decoration: none; }
+.tt-chip[aria-pressed="true"] { border-color: var(--c, var(--world)); background: color-mix(in srgb, var(--c, var(--world)) 24%, transparent); }
+.tt-chip[aria-pressed="true"] u { color: var(--ink); }
+[data-world] .tt-count { margin: 0 0 2.2rem; color: var(--ink-faint); font-size: 1rem; }
+
+/* the brass wheel: the signs' own year, half out of the page */
+.tt-groups { position: relative; }
+#tt-list:has(.tt-wheel) { position: relative; }
+.tt-wheel { position: absolute; inset: 0 auto 0 0; width: 15rem; pointer-events: none; }
+.tt-wheel > div { position: sticky; top: calc(50vh - 14rem); width: 52rem; height: 52rem; margin-left: -54rem; max-height: none; }
+.tt-wheel img { display: block; width: 100%; height: 100%; max-width: none; }
+/* the light stands still while the brass turns under it */
+.tt-wheel > div::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: linear-gradient(152deg, transparent 40%, rgba(8, 4, 20, 0.5) 58%, rgba(5, 3, 12, 0.93) 84%); }
+/* a sign holds its place at the left while its days pass on the right */
+.tt-group { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2.5rem; padding: 1.6rem 0 2.6rem; border-top: 1px solid var(--hair); content-visibility: auto; }
+.tt-group-plain { grid-template-columns: minmax(0, 1fr); }
+[data-world] .tt-signhead { position: sticky; top: 1.5rem; align-self: start; display: flex; align-items: baseline; gap: 0.6rem; margin: 0.4rem 0 0; font-family: var(--display); font-size: 1.75rem; font-stretch: 114%; font-weight: 560; line-height: 1.1; letter-spacing: -0.04em; }
+.tt-signglyph { font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; font-size: 1.5rem; letter-spacing: 0; color: var(--sig); }
+.tt-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 0.2rem 1rem; align-items: start; margin: 0; padding: 0; list-style: none; }
+.tt-item.is-open { grid-column: 1 / -1; border-radius: var(--r-panel); background: rgba(255, 255, 255, 0.04); }
+.tt-itembtn {
+  all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) auto auto; gap: 0.1rem 0.9rem; align-items: center;
+  width: 100%; min-height: 64px; padding: 0.75rem 0.9rem; border-radius: 14px; cursor: pointer; transition: background-color 0.2s ease;
+}
+.tt-itembtn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.tt-dot { grid-row: 1; grid-column: 1; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, var(--c) 42%, #07060b 130%); }
+.tt-what { grid-row: 1; grid-column: 2; min-width: 0; }
+.tt-title { font-size: 1.14rem; font-weight: 560; line-height: 1.25; letter-spacing: -0.015em; color: var(--ink); overflow-wrap: anywhere; }
+.tt-itemsub { display: block; margin-top: 0.2rem; color: var(--ink-faint); font-size: 0.95rem; line-height: 1.35; }
+.tt-when { grid-row: 1; grid-column: 3; color: var(--ink-faint); font-size: 0.98rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tt-views { grid-row: 1; grid-column: 4; min-width: 2.2em; color: var(--ink-dim); font-size: 0.92rem; text-align: right; font-variant-numeric: tabular-nums; }
+.tt-item.is-open .tt-title { font-size: 1.6rem; letter-spacing: -0.03em; }
+[data-world] .tt-snip { margin: -0.2rem 0.9rem 0.9rem 2.9rem; color: var(--ink-dim); font-size: 0.98rem; line-height: 1.5; }
+.tt-open { padding: 0.2rem 1.4rem 1.5rem 2.9rem; }
+[data-world] .tt-openacts { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 0 0 0.6rem; }
+.tt-openacts a, .tt-linkbtn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-height: 44px; padding: 0.4rem 1.15rem; border: 1px solid var(--hair-lit); border-radius: var(--r-ctl); color: var(--ink); font-size: 0.98rem; font-weight: 560; cursor: pointer; }
+.tt-openacts a:focus-visible, .tt-linkbtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+[data-world] .tt-empty { padding: 2rem 0; color: var(--ink-dim); font-size: 1.3rem; }
+
+@media (hover: hover) and (pointer: fine) {
+  .tt-nerd > summary:hover, .tt-said > summary:hover, .tt-act-draw:hover { background: rgba(255, 255, 255, 0.12); }
+  .tt-act-watch:hover { background: var(--gold-bright); }
+  .tt-act-watch:hover .tt-ico-moon { transform: rotate(180deg); }
+  .tt-turn:hover { border-color: var(--gold-bright); transform: translateY(-2px); }
+  .tt-step:hover:not(:disabled), .tt-itembtn:hover { background: rgba(255, 255, 255, 0.07); }
+  .tt-stamp:hover { background: var(--world); color: #120b20; }
+  .tt-chip:hover { border-color: var(--hair-lit); background: rgba(255, 255, 255, 0.1); }
+  .tt-openacts a:hover, .tt-linkbtn:hover { background: rgba(255, 255, 255, 0.1); }
+  /* a picture comes off the wall to meet the hand */
+  .tt-cell { transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+  .tt-cell:not(.tt-gap):hover { z-index: 2; transform: perspective(500px) translateY(-6px) rotateX(5deg) scale(1.13); box-shadow: 0 22px 34px rgba(0, 0, 0, 0.75); }
+  .tt-cell:hover::after { transform: scaleX(1); }
+}
+
+/* The wheel ends where the words begin. A wide screen parks it out in the
+   margin; a narrower one gives it the first column and stands each sign's name
+   over its own list. */
+@media (min-width: 981px) and (max-width: 1599px) {
+  .tt-wheel > div { margin-left: -40rem; }
+  .tt-group:not(.tt-group-plain) { grid-template-columns: 11rem minmax(0, 1fr); gap: 0 2.5rem; }
+  .tt-group:not(.tt-group-plain) > * { grid-column: 2; }
+  [data-world] .tt-signhead { position: static; margin-bottom: 1rem; }
+}
+@media (max-width: 980px) {
+  .tt-map { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .tt-treebox { width: 100%; max-width: 41rem; margin: 0 auto; }
+  .tt-group { grid-template-columns: minmax(0, 1fr); }
+  .tt-wheel { display: none; }
+  [data-world] .tt-signhead { position: static; margin-bottom: 0.8rem; }
+}
+@media (max-width: 640px) {
+  /* the arch grows past the screen's edges, so the Tree keeps its size */
+  [data-world="thoughts"] section.first { overflow-x: clip; overflow-y: visible; margin-inline: -1rem; padding-inline: 1rem; }
+  .tt-arch { width: 124vw; margin-left: calc(50% - 62vw); }
+  .tt-treebar { align-items: flex-start; }
+  .tt-hunt { align-items: flex-start; flex-direction: column; gap: 0.6rem; }
+  .tt-nerdgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-world] .tt-thought { font-size: clamp(2rem, 9.4vw, 2.7rem); }
+  .tt-thought::before { margin-left: 0; }
+  .tt-act { flex: 1 1 auto; justify-content: center; }
+  .tt-step { padding-inline: 0.8rem; }
+  .tt-almanac { contain-intrinsic-size: auto 900px; margin: 0 -0.8rem; padding-inline: 0; }
+  .tt-grid, .tt-row { gap: 2px; }
+  .tt-row { grid-template-columns: 2.5rem repeat(11, minmax(0, 1fr)); }
+  .tt-tw { display: none; }
+  .tt-rowlab { padding: 0 0 0.1rem 0.15rem; font-size: 0.82rem; font-stretch: 84%; white-space: nowrap; }
+  .tt-rowlab b { font-size: 0.95rem; }
+  .tt-cell { border-radius: 2px; }
+  .tt-colhead { align-items: center; }
+  .tt-colhead i { width: 0.8rem; height: 0.8rem; }
+  .tt-colhead b { height: 4.6rem; font-size: 0.82rem; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; order: -1; }
+  [data-world] .tt-laundry { padding: 0 0.8rem; text-align: left; }
+  .tt-tools { grid-template-columns: minmax(0, 1fr); }
+  .tt-chips { flex-wrap: nowrap; margin-inline: -1rem; padding: 0.2rem 1rem; overflow-x: auto; scrollbar-width: none; }
+  .tt-chip { flex: 0 0 auto; }
+  .tt-rows { grid-template-columns: minmax(0, 1fr); }
+  .tt-open { padding: 0.2rem 1rem 1.2rem; }
+  [data-world] .tt-snip { margin-left: 2.9rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tt-sword.is-striking .tt-sword-flame { animation: tt-flicker 0.35s steps(2) infinite; }
+  .tt-rose { transform-box: fill-box; transform-origin: center; }
+  .tt-found-all .tt-rose { animation: tt-bloom 3s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .tt-cell, .tt-turn, .tt-ico-moon, .tt-turn-body { transition: none; } }
+@keyframes tt-flicker { 50% { opacity: 0.35; transform: translateY(-0.6px); } }
+@keyframes tt-bloom { from { transform: scale(0.3) rotate(-40deg); } to { transform: scale(1) rotate(0); } }

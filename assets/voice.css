@@ -1,0 +1,157 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   VOICE: how every page but the hub speaks
+   ───────────────────────────────────────────────────────────────────────────
+   The old-style serif came from the banner and read as an antique beside the
+   planets. One modern family now carries titles, text and menus, and each
+   page takes its accent from its own world rather than from gold.
+
+   Props keep their costumes: the Transcripture book, the Exit Interview
+   paper, CALENDAR.EXE, the plugin window and the 404 terminal name their own
+   faces and stay out of this file. Loaded last.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Archivo, SIL Open Font License 1.1; the licence sits beside it as OFL-archivo.txt. */
+@font-face {
+  font-family: "Archivo"; src: url("fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo"; src: url("fonts/archivo-latin-ext.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo"; src: url("fonts/archivo-latin-italic.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo"; src: url("fonts/archivo-latin-ext-italic.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --display: "Archivo", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --text: "Archivo", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --bg-panel: #0b0b0d;
+  --serif: var(--display);
+  --ink: #f4f3f1;
+  --ink-dim: #b9b8b6;
+  --ink-faint: #8d8c8b;
+}
+body { font-family: var(--text); }
+
+/* each page wears its planet's colour */
+[data-world] {
+  --gold: var(--world);
+  --gold-bright: color-mix(in srgb, var(--world) 62%, #fff);
+  --gold-deep: color-mix(in srgb, var(--world) 55%, #000);
+  --border-soft: color-mix(in srgb, var(--world) 20%, transparent);
+  background: #050506;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-stretch: 118%;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+[data-world] header.page-hero h1 {
+  font-size: clamp(2.7rem, 6.4vw, 5.4rem);
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.lockup .word { font-family: var(--display); font-stretch: 118%; font-weight: 560; letter-spacing: -0.03em; }
+
+/* A stressed word changes colour, never letterform: titles have to read at a
+   glance. (A cursive got tried here on 2026-12-16 and lost.) */
+h1 em, h2 em, h3 em, header.page-hero h1 em, .wrap h2 em { font-style: normal; color: var(--gold-bright); }
+[data-world] header.page-hero .kicker,
+[data-world] header.page-hero .chain-kicker {
+  font-size: 1.02rem;
+  font-stretch: 108%;
+  font-weight: 550;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── The menu ───────────────────────────────────────────────────────────────
+   One dark glass bar, so every link reads the same over a bright planet as
+   over empty space. Links wrap inside it; nothing scrolls sideways or hides
+   behind a button. No backdrop blur: the world behind it never stops moving,
+   and blurring a moving picture costs a frame every frame. */
+.sitenav {
+  width: fit-content;
+  max-width: min(1010px, calc(100vw - 2rem));
+  margin: 0.7rem auto 0.4rem;
+  padding: 5px;
+  gap: 0;
+  border: 1px solid var(--hair);
+  border-top-color: var(--hair-lit);
+  border-radius: 24px;
+  background: rgba(8, 9, 12, 0.74);
+}
+.sitenav a {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  border-radius: 17px;
+  font-family: var(--text);
+  font-size: 0.875rem;
+  font-weight: 520;
+  color: #dcdcdb;
+  transition: color 140ms, background-color 140ms;
+}
+.sitenav a[aria-current="page"] {
+  color: #08090b;
+  font-weight: 620;
+  background: var(--gold-bright);
+}
+.sitenav a[aria-current="page"]::after { content: none; }
+@media (hover: hover) {
+  .sitenav a:not([aria-current]):hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+}
+@media (min-width: 1500px) {
+  .sitenav { max-width: calc(100vw - 3rem); flex-wrap: nowrap; }
+  .sitenav a { padding: 0 0.68rem; font-size: 0.86rem; white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  .sitenav { max-width: calc(100vw - 1rem); padding: 4px; border-radius: 20px; }
+  .sitenav a { min-height: 32px; padding: 0 0.55rem; font-size: 0.8125rem; }
+}
+
+/* ── The shared kit ─────────────────────────────────────────────────────────
+   Glass over space: panels hold a faint tint of the page's own world, a
+   hairline that catches light along the top, and soft corners. */
+:root {
+  --r-panel: 18px;
+  --r-ctl: 999px;
+  --glass: rgba(16, 17, 21, 0.62);
+  --hair: rgba(255, 255, 255, 0.09);
+  --hair-lit: rgba(255, 255, 255, 0.2);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-world] { --max-width: 1120px; }
+[data-world] h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.7rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+[data-world] h3 { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.2; }
+[data-world] p, [data-world] li { line-height: 1.65; }
+.glass {
+  border: 1px solid var(--hair);
+  border-top-color: var(--hair-lit);
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--world, #c9a24b) 7%, var(--glass)), var(--glass));
+}
+.btn { border-radius: var(--r-ctl); font-family: var(--text); font-weight: 560; letter-spacing: 0; }
+
+/* Nothing decorative may widen a page. Clip on both, so the overflow never
+   becomes something to scroll, by finger or by script; sticky still works. */
+html, html body { overflow-x: clip; }
+/* Tabbing stops above the calendar rail instead of under it. */
+html { scroll-padding-bottom: 5rem; }
+@media (prefers-reduced-motion: reduce) { html body .glow, html body .rays { animation: none; } }

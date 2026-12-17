@@ -61,10 +61,10 @@
  ],
  "motion": {
   "breath_period": 4.2,
-  "breath_px": 5,
-  "lean_deg": 0.55,
+  "breath_px": 4,
+  "lean_deg": 0.2,
   "lean_period": 7.5,
-  "head_deg": 1.6,
+  "head_deg": 0.6,
   "head_period": 5.3,
   "hair_px": 7,
   "hair_period": 3.1,
@@ -92,98 +92,6 @@
    "blink": true,
    "talk": true
   },
-  "smirk": {
-   "aside": true,
-   "face": "smirk",
-   "hair": {
-    "hue": 18,
-    "sat": 0.95,
-    "light": -0.12
-   },
-   "blink": true,
-   "talk": true,
-   "mouth": {
-    "smile": 2.0,
-    "tilt": 4.0,
-    "wide": 1.08,
-    "open_rest": true
-   }
-  },
-  "bored": {
-   "aside": true,
-   "face": "bored",
-   "hair": {
-    "hue": 0,
-    "sat": 0.45,
-    "light": -0.15
-   },
-   "blink": true,
-   "talk": true,
-   "mouth": {
-    "tall": 0.75,
-    "open_rest": true
-   }
-  },
-  "skeptical": {
-   "aside": true,
-   "face": "skeptical",
-   "hair": {
-    "hue": 12,
-    "sat": 0.8,
-    "light": -0.1
-   },
-   "blink": true,
-   "talk": true,
-   "mouth": {
-    "tilt": 3.0,
-    "wide": 0.95
-   }
-  },
-  "starstruck": {
-   "face": "starstruck",
-   "hair": {
-    "hue": -30,
-    "sat": 1.2,
-    "light": 0.12
-   },
-   "blink": true,
-   "talk": true,
-   "mouth": {
-    "smile": 3.0,
-    "wide": 1.12,
-    "tall": 1.12,
-    "open_rest": true,
-    "box": [
-     704,
-     540,
-     808,
-     618
-    ]
-   }
-  },
-  "smug": {
-   "aside": true,
-   "face": "smug",
-   "hair": {
-    "hue": 6,
-    "sat": 0.3,
-    "light": -0.68
-   },
-   "blink": true,
-   "talk": true,
-   "mouth": {
-    "smile": 3.5,
-    "tilt": 4.5,
-    "wide": 1.16,
-    "open_rest": true
-   },
-   "gem": [
-    0.93,
-    0.1,
-    0.16,
-    1.7
-   ]
-  },
   "dead": {
    "face": "dead",
    "hair": {
@@ -193,6 +101,86 @@
    },
    "blink": false,
    "talk": false
+  },
+  "smile": {
+   "face": "smile",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": true,
+   "talk": true
+  },
+  "laugh": {
+   "face": "laugh",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": true,
+   "talk": true
+  },
+  "blush": {
+   "face": "blush",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": true,
+   "talk": true
+  },
+  "flirt": {
+   "face": "flirt",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": true,
+   "talk": true
+  },
+  "half": {
+   "face": "half",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": false,
+   "talk": true
+  },
+  "wink": {
+   "face": "wink",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": false,
+   "talk": true
+  },
+  "kiss": {
+   "face": "kiss",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": false,
+   "talk": true
+  },
+  "shut": {
+   "face": "shut",
+   "hair": {
+    "hue": 0,
+    "sat": 1.0,
+    "light": 0.0
+   },
+   "blink": false,
+   "talk": true
   }
  },
  "emotion_fade": 0.45,
@@ -240,6 +228,24 @@
   0.18,
   2.4
  ],
+ "sharp": {
+  "faces": [
+   "base",
+   "smile",
+   "laugh",
+   "blush",
+   "flirt",
+   "half",
+   "wink",
+   "kiss",
+   "shut"
+  ],
+  "rect": [
+   606.879,
+   354.491,
+   299.049
+  ]
+ },
  "crop": [
   150,
   60,
@@ -248,26 +254,26 @@
  ],
  "ext": ".webp",
  "files": [
-  "alef.webp",
-  "bangs.webp",
-  "brows_base.webp",
-  "brows_bored.webp",
-  "brows_dead.webp",
-  "brows_skeptical.webp",
-  "brows_smirk.webp",
-  "brows_smug.webp",
-  "brows_starstruck.webp",
-  "face_blink.webp",
-  "face_bored.webp",
-  "face_dead.webp",
-  "face_eyes_half.webp",
-  "face_skeptical.webp",
-  "face_smirk.webp",
-  "face_smug.webp",
-  "face_starstruck.webp",
-  "hair.webp",
+  "master.webp",
   "halo.webp",
+  "hair.webp",
+  "bangs.webp",
   "letters.webp",
-  "master.webp"
+  "face_blink.webp",
+  "face_eyes_half.webp",
+  "face_dead.webp",
+  "alef.webp",
+  "brows_base.webp",
+  "brows_dead.webp",
+  "sharp-base.webp",
+  "sharp-smile.webp",
+  "sharp-laugh.webp",
+  "sharp-blush.webp",
+  "sharp-flirt.webp",
+  "sharp-half.webp",
+  "sharp-wink.webp",
+  "sharp-kiss.webp",
+  "sharp-shut.webp",
+  "eyes/atlas.webp"
  ]
 }

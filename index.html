@@ -93,6 +93,14 @@ body.arrived #again { visibility: visible; }
 .vol input::-moz-range-thumb { width: .5rem; height: .5rem; border: 0; border-radius: 0; background: var(--cold); box-shadow: 0 0 6px var(--cold); }
 
 
+/* Shown only while the browser holds sound back, and only during the fall, which never waits for it. */
+.hint {
+  position: absolute; left: 50%; bottom: clamp(2.2rem, 9vh, 5rem); transform: translateX(-50%); z-index: 4; margin: 0; white-space: nowrap; pointer-events: none;
+  font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; color: #fff; text-shadow: 0 0 3px #000, 0 0 10px rgba(0, 0, 0, .95), 0 0 22px rgba(0, 0, 0, .8); opacity: 0; transition: opacity .6s;
+}
+.hint.on { opacity: .72; }
+.hint .by-touch { display: none; }
+@media (pointer: coarse) { .hint .by-mouse { display: none; } .hint .by-touch { display: inline; } }
 /* The thesis arrives one line per stage of the fall. */
 .thesis {
   position: absolute; left: var(--pad); bottom: clamp(3.5rem, 11vh, 7rem);
@@ -263,6 +271,7 @@ body.arrived .more { opacity: .55; visibility: visible; }
 
     <a class="mark" href="./">Da&rsquo;at <i>Data</i></a>
     <div class="vol" id="vol"><button class="snd" id="again" type="button" aria-label="Replay the intro" title="Replay the intro"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.2 2.6v3.6h-3.6"/></svg></button><button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h2.6L9.5 4.6v10.8L5.6 12H3z"/><path class="wave" d="M12.4 7.6a3.4 3.4 0 0 1 0 4.8"/><path class="wave" d="M14.6 5.4a6.5 6.5 0 0 1 0 9.2"/><path class="cut" d="M2.5 17.5l15-15"/></svg></button><input id="volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volume"></div>
+    <p class="hint" id="hint" aria-hidden="true"><span class="by-mouse">Click anywhere for sound</span><span class="by-touch">Tap for sound</span></p>
 
     <!-- The thesis, re-cut by the owner on 2026-12-16 for this hub: three lines across the fall.
          Raise any change with the owner first. -->
@@ -977,7 +986,7 @@ void main() {
   var sndBtn = document.getElementById("snd"), volIn = document.getElementById("volume");
   volIn.value = Math.round(level * 100);
   function gainFor(v) { return v * v * 1.4; }   // squared, so the slider tracks loudness as heard; the default, 85, matches the level settled by ear on 2026-12-16
-  function sndPaint() { sndBtn.setAttribute("aria-pressed", muted ? "false" : "true"); sndBtn.setAttribute("aria-label", muted ? "Sound off: switch on" : "Sound on: switch off"); }
+  function sndPaint() { offer(); sndBtn.setAttribute("aria-pressed", muted ? "false" : "true"); sndBtn.setAttribute("aria-label", muted ? "Sound off: switch on" : "Sound on: switch off"); }
   sndPaint();
   if (reduce.matches) { document.getElementById("vol").hidden = true; }
   function sfx(fn) {
@@ -1039,9 +1048,9 @@ void main() {
     lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(260, t + 2.2);
     src.connect(lp); lp.connect(env(c, 0.07, t, 0.12, 0.1, 2.2, 0.8)); src.start(t);
   }
-  function drums(c, t, cross, level) {        // the lead-up: a drum that quickens
+  function drums(c, t, cross, level, from) {        // the lead-up: a drum that quickens
     var at = 0, gap = 0.4;
-    while (at < cross - 0.05) { var k = at / cross; thump(c, t + at, 74 + 16 * k, level * (0.35 + 0.65 * k)); at += gap; gap = Math.max(0.085, gap * 0.82); }
+    while (at < cross - 0.05) { var k = at / cross; if (at >= from) { thump(c, t + at - from, 74 + 16 * k, level * (0.35 + 0.65 * k)); } at += gap; gap = Math.max(0.085, gap * 0.82); }
   }
   function racing(c, t, cross, level) {       // the lead-up: a heart that speeds
     var at = 0, gap = 0.5;
@@ -1074,9 +1083,11 @@ void main() {
     tone(c, "sine", 216, t, dur + 1.2, g); tone(c, "sine", 218, t, dur + 1.2, g);
     var sub = c.createGain(); sub.gain.value = 0.9; sub.connect(g); tone(c, "sine", 108, t, dur + 1.2, sub);
   }
-  function rise(c) {
-    var t = c.currentTime, dark = DIVE * 0.42;
-    drums(c, t, dark, 0.12); swell216(c, t, dark); wash(c, t + dark);
+  function rise(c, from) {                    // `from`: seconds already fallen, when a press lets the sound in late
+    from = from || 0;
+    var t = c.currentTime, dark = DIVE * 0.42, left = dark - from;
+    if (left < 0.1) { return; }
+    drums(c, t, dark, 0.12, from); swell216(c, t, left); wash(c, t + left);
   }
   function beats() {                          // schedule the heart a little ahead of the clock, beat by beat
     if (!ambientOn || !aud || aud.state !== "running" || muted) { return; }
@@ -1109,10 +1120,12 @@ void main() {
     soft(aud, FAMILY[i % FAMILY.length], aud.currentTime);
   }
   function wake() { if (prog >= 1) { sfx(ambient); } }
-  window.addEventListener("pointerdown", wake); window.addEventListener("keydown", wake);
+  // a mouse press counts as a gesture on the way down, a finger only once it lifts
+  ["pointerdown", "pointerup", "keydown"].forEach(function (ev) { window.addEventListener(ev, wake); });
   document.addEventListener("visibilitychange", function () {
     if (!aud) { return; }
     if (document.hidden) { aud.suspend(); } else if (!muted) { aud.resume(); }
+    offer();
   });
   ["click", "pointerdown"].forEach(function (ev) { volIn.addEventListener(ev, function (e) { e.stopPropagation(); }); });
   volIn.addEventListener("input", function () {
@@ -1140,7 +1153,7 @@ void main() {
   /* One press starts the dive. Nothing else does, so the score always has a gesture to start from. */
   function land() {
     if (diving) { sfx(ambient); }           // dropped by sfx when the browser still holds sound back; wake() picks it up at the first press
-    diving = false; prog = 1;
+    diving = false; prog = 1; offer();
     document.documentElement.style.overflow = "";
     try { sessionStorage.setItem("hub-arrived", "1"); } catch (e) {}
   }
@@ -1156,28 +1169,34 @@ void main() {
   if (location.search.indexOf("replay") >= 0 || (nav && nav.type === "reload" && location.hash.length < 2)) { seen = false; }
   function arm() {
     // The fall starts by itself once the planet images have loaded, sound on. A browser that holds
-    // sound back until the first click, tap or key gets a silent fall; the page never waits or asks.
+    // sound back until the first click, tap or key gets a silent fall and a faint line offering it;
+    // the page never waits for an answer.
     document.documentElement.style.overflow = "hidden";
+    sfx(function () {});                      // builds the audio context, so its state shows whether sound may play
+    if (aud) {
+      aud.addEventListener("statechange", offer);
+      setTimeout(offer, 500);
+    }
     var t0 = performance.now();
     var wait = setInterval(function () {
       var el = performance.now() - t0;
       if (el < 1500 || (settled < bodies.length && el < 6000)) { return; }   // the first phrase holds at least a beat and a half
       clearInterval(wait); pre = 1; kick = 0.9;
-      sfx(function () {});                    // builds the audio context ahead of the fall
       setTimeout(dive, 1100);
     }, 100);
   }
-  // A press during a silent fall lets the sound in from there: the exhale, when the dark still lies ahead.
+  function offer() {                          // the faint line, while sound sits blocked before or during the fall
+    document.getElementById("hint").classList.toggle("on", !!aud && aud.state !== "running" && !muted && !reduce.matches && !document.hidden && prog < 1);
+  }
+  // A press during a silent fall brings the whole score in from that moment; one before it just unlocks the sound.
   function join() {
-    if (!diving || heard) { return; }
+    if (prog >= 1 || heard) { return; }
     sfx(function (c) {
       if (!diving || heard) { return; }
-      heard = true;
-      var left = DIVE * 0.42 - (performance.now() - diveAt) / 1000;
-      if (left > 0.05) { wash(c, c.currentTime + left); }
+      heard = true; rise(c, (performance.now() - diveAt) / 1000);
     });
   }
-  window.addEventListener("pointerdown", join); window.addEventListener("keydown", join);
+  ["pointerdown", "pointerup", "keydown"].forEach(function (ev) { window.addEventListener(ev, join); });
   var replaying = false;
   function replay(e) {                        // the arrow replays the whole opening; so does the hole, unannounced
     if (reduce.matches) { return; }

@@ -57,9 +57,9 @@
     var bpmEl = $("ex-sh-bpm"), dot = $("ex-sh-dot"), clock = $("ex-sh-clock");
     var note = $("ex-sh-gap"), kindEl = $("ex-sh-kind");
     var moments = all(".ex-sh-moments button");
-    function sweep() { return NARROW.matches ? 3.5 : 4; }
+    function sweep() { return NARROW.matches ? 3.5 : 6; }   // seconds across the screen; the grid in exodus.css keeps the same count
     var strip, loopLen, peaks, fs, t0Session, start = performance.now(), lastIdx = -1, lastBeatAt = null, timer = null;
-    var lo, hi, curKey = "low";
+    var lo, hi, curKey = "low", penX = null, penY = null, live = false, raf = 0;
     function range() {
       lo = Infinity; hi = -Infinity;
       ["baseline", "low"].forEach(function (q) { (CUR.ecg[q].mv || []).forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; }); });
@@ -70,12 +70,12 @@
     var wave = true;
     function base() { return cv.height * 0.72; }
     function at(i) { return wave ? Y(strip[i]) : base(); }
-    function tick(x) { ctx.beginPath(); ctx.moveTo(x, base()); ctx.lineTo(x, cv.height * 0.22); ctx.stroke(); }
+    function tick(x) { ctx.beginPath(); ctx.moveTo(x, base()); ctx.lineTo(x, cv.height * 0.22); glow(devicePixelRatio || 1); }
     function clockText(ts) { return String(Math.floor(ts / 60)).padStart(2, "0") + ":" + String(Math.floor(ts % 60)).padStart(2, "0"); }
     function size() {
-      var r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-      cv.width = pen.width = Math.round(r.width * dpr); cv.height = pen.height = Math.round(r.height * dpr);
-      ctx.clearRect(0, 0, cv.width, cv.height); lastIdx = -1;
+      var dpr = devicePixelRatio || 1;   // layout size, so a leaning case never skews the count
+      cv.width = pen.width = Math.round(cv.offsetWidth * dpr); cv.height = pen.height = Math.round(cv.offsetHeight * dpr);
+      ctx.clearRect(0, 0, cv.width, cv.height); lastIdx = -1; penX = null;
       if (REDUCED && loopLen) staticDraw();
     }
     function setMoment(k) {
@@ -107,38 +107,48 @@
       note.textContent = key === "low"
         ? (WORDS[Math.round(s.t_start_s / 60)] || Math.round(s.t_start_s / 60)) + " minutes in: about " + mean.toFixed(1) + " seconds of quiet between beats."
         : (CUR.posture_consistent ? "The first minutes, lying still: about " : "The first minutes: about ") + mean.toFixed(1) + " seconds between beats.";
-      start = performance.now(); lastIdx = -1; lastBeatAt = null; bpmEl.textContent = "––";
+      start = performance.now(); lastIdx = -1; lastBeatAt = null; bpmEl.textContent = "––"; bpmEl.classList.add("ex-wait");
       ctx.clearRect(0, 0, cv.width, cv.height);
       if (REDUCED) { staticDraw(); beatTimer(); }
     }
     function frame(now) {
       var el = (now - start) / 1000, n = Math.floor(el * fs), W = cv.width, H = cv.height, SW = sweep(), pxPerS = W / SW, dpr = devicePixelRatio || 1;
       var from = Math.max(lastIdx + 1, n - Math.ceil(fs * 2));      // catch up after a slow or throttled frame
-      ctx.lineWidth = 2 * dpr; ctx.strokeStyle = "#9cc3ea"; ctx.lineJoin = "round";
+      if (from > lastIdx + 1) lastBeatAt = null;                   // samples got skipped, so the next gap would read false
+      ctx.lineJoin = "round";
       for (var i = from; i <= n; i++) {
         var x = ((i / fs) % SW) * pxPerS, xp = (((i - 1) / fs) % SW) * pxPerS;
         ctx.clearRect(x, 0, Math.ceil(pxPerS * 0.3), H);
-        if (i > 0 && x > xp) { ctx.beginPath(); ctx.moveTo(xp, at((i - 1) % loopLen)); ctx.lineTo(x, at(i % loopLen)); ctx.stroke(); }
+        if (i > 0 && x > xp) { ctx.beginPath(); ctx.moveTo(xp, at((i - 1) % loopLen)); ctx.lineTo(x, at(i % loopLen)); glow(dpr); }
         if (!wave && peaks.indexOf(i % loopLen) >= 0) tick(x);
         if (peaks.indexOf(i % loopLen) >= 0) {
-          var tb = i / fs; if (lastBeatAt != null) bpmEl.textContent = Math.round(60 / (tb - lastBeatAt));
+          var tb = i / fs; if (lastBeatAt != null) { bpmEl.textContent = Math.round(60 / (tb - lastBeatAt)); bpmEl.classList.remove("ex-wait"); }
           lastBeatAt = tb; flash();
         }
       }
       lastIdx = n;
       var px = ((n / fs) % SW) * pxPerS, py = at(n % loopLen);
-      pctx.clearRect(0, 0, W, H); pctx.beginPath(); pctx.arc(px, py, 3 * dpr, 0, 6.2832);
-      pctx.fillStyle = "#f2ead9"; pctx.shadowColor = "rgba(232,200,135,.9)"; pctx.shadowBlur = 10 * dpr; pctx.fill();
+      var pad = 30 * dpr;
+      if (penX != null) pctx.clearRect(penX - pad, penY - pad, pad * 2, pad * 2);   // wipe the old dot, not the whole sheet
+      penX = px; penY = py;
+      pctx.beginPath(); pctx.arc(px, py, 4 * dpr, 0, 6.2832);
+      pctx.fillStyle = "#ffffff"; pctx.shadowColor = "rgba(127,184,242,1)"; pctx.shadowBlur = 16 * dpr; pctx.fill();
       clock.textContent = clockText(t0Session + (n % loopLen) / fs);
-      requestAnimationFrame(frame);
+      raf = live ? requestAnimationFrame(frame) : 0;
+    }
+    // a wide faint stroke under a bright one reads as phosphor, without a blur
+    function glow(dpr) {
+      ctx.strokeStyle = "rgba(90,160,235,.17)"; ctx.lineWidth = 10 * dpr; ctx.stroke();
+      ctx.strokeStyle = "#b5dafc"; ctx.lineWidth = 2.6 * dpr; ctx.stroke();
     }
     function staticDraw() {
       var W = cv.width, H = cv.height, m = Math.min(loopLen, Math.floor(fs * sweep()));
-      ctx.clearRect(0, 0, W, H); ctx.lineWidth = 2 * (devicePixelRatio || 1); ctx.strokeStyle = "#9cc3ea"; ctx.beginPath();
+      ctx.clearRect(0, 0, W, H); ctx.lineJoin = "round"; ctx.beginPath();
       for (var i = 0; i < m; i++) { var x = i / m * W; if (i) ctx.lineTo(x, at(i)); else ctx.moveTo(x, at(i)); }
-      ctx.stroke();
+      glow(devicePixelRatio || 1);
       if (!wave) peaks.forEach(function (pk) { if (pk < m) tick(pk / m * W); });
       var rr = []; for (var q = 1; q < peaks.length; q++) rr.push((peaks[q] - peaks[q - 1]) / fs);
+      bpmEl.classList.remove("ex-wait");
       bpmEl.textContent = Math.round(60 / (rr.reduce(function (a, b) { return a + b; }, 0) / rr.length));
       clock.textContent = clockText(t0Session);
     }
@@ -153,9 +163,47 @@
       b.addEventListener("click", function () { auto = false; clearTimeout(autoTimer); setMoment(b.dataset.k); });
     });
     monitorSession = function () { range(); replayMoments(); };
-    size(); addEventListener("resize", size);
+    var wasW = cv.offsetWidth;
+    size(); addEventListener("resize", function () {
+      if (cv.offsetWidth !== wasW) { wasW = cv.offsetWidth; size(); }   // a phone's address bar changes the height alone
+    });
     setMoment(auto ? "early" : "low");
-    if (!REDUCED) requestAnimationFrame(frame);
+    // the sweep runs only while the monitor shows; its first showing starts the story from the baseline
+    function run(on) {
+      live = on;
+      if (on && !raf) raf = requestAnimationFrame(frame);
+    }
+    if (!REDUCED) {
+      if (window.IntersectionObserver) {
+        clearTimeout(autoTimer);
+        var met = false;
+        new IntersectionObserver(function (es) {
+          var on = es[es.length - 1].isIntersecting;
+          if (on && !met) { met = true; replayMoments(); }
+          run(on);
+        }, { threshold: 0.2 }).observe(cv);
+      } else run(true);
+    }
+  })();
+
+  /* ── the case leans toward the pointer, and its glass slides ─ */
+  (function () {
+    var fig = root.querySelector(".ex-sh-monitor"), box = fig && fig.querySelector(".ex-case");
+    if (!box || REDUCED || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    function step() {
+      x += (tx - x) * .09; y += (ty - y) * .09;
+      box.style.setProperty("--ry", (x * 2.6).toFixed(3) + "deg");
+      box.style.setProperty("--rx", (-y * 2.2).toFixed(3) + "deg");
+      box.style.setProperty("--gl", (x * -9).toFixed(2) + "%");
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .004 ? requestAnimationFrame(step) : 0;
+    }
+    function go() { if (!raf) raf = requestAnimationFrame(step); }
+    fig.addEventListener("pointermove", function (e) {
+      var r = fig.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; go();
+    });
+    fig.addEventListener("pointerleave", function () { tx = ty = 0; go(); });
   })();
 
   /* ── the arc ─────────────────────────────────────────────── */
@@ -163,11 +211,11 @@
     var svg = $("ex-sh-arc"), animated = false;
     return function () {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      var narrow = NARROW.matches, W = narrow ? 520 : 980, H = narrow ? 380 : 260, L = narrow ? 44 : 40, R = narrow ? 8 : 14, T = 20, B = narrow ? 40 : 32;
+      var narrow = NARROW.matches, W = Math.max(300, Math.round(svg.clientWidth || 980)), H = narrow ? 340 : Math.round(Math.min(500, W * 0.36)), L = narrow ? 30 : 40, R = narrow ? 4 : 190, T = 20, B = narrow ? 34 : 40;
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-      var scale = (svg.clientWidth || W) / W, FS = Math.max(13, 12 / scale);
+      var FS = narrow ? 13 : 15;
       function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; }
-      function tx(x, y, s, a) { var e = el("text", Object.assign({ x: x, y: y, fill: "#8a8171", "font-size": FS, "font-family": "system-ui,sans-serif" }, a || {})); e.textContent = s; return e; }
+      function tx(x, y, s, a) { var e = el("text", Object.assign({ x: x, y: y, fill: "#93a1b0", "font-size": FS, "font-family": "Archivo,system-ui,sans-serif" }, a || {})); e.textContent = s; return e; }
       var t = CUR.hr.t, v = CUR.hr.bpm, S = CUR.duration_s, Y0 = 36, Y1 = 86, ph = CUR.phases;
       function X(s) { return L + s / S * (W - L - R); }
       function Y(b) { return T + (Y1 - Math.max(Y0, Math.min(Y1, b))) / (Y1 - Y0) * (H - T - B); }
@@ -192,42 +240,48 @@
       Y1 = Math.max(86, Math.ceil((peak + 2) / 5) * 5);
       var pts = sm.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); });
       [{ a: 0, b: ph.pre[1], name: "baseline" }, { a: ph.during[0], b: ph.during[1], name: "the practice", shade: 1 }, { a: ph.post[0], b: S, name: "after" }].forEach(function (p, i, arr) {
-        if (p.shade) el("rect", { x: X(p.a), y: T, width: X(p.b) - X(p.a), height: H - T - B, fill: "#6f9ac4", opacity: .05 });
-        if (p.a > 0) el("line", { x1: X(p.a), x2: X(p.a), y1: T, y2: H - B, stroke: "rgba(201,162,75,.22)", "stroke-dasharray": "3 4" });
+        if (p.shade) el("rect", { x: X(p.a), y: T, width: X(p.b) - X(p.a), height: H - T - B, fill: "#7fb8f2", opacity: .05 });
+        if (p.a > 0) el("line", { x1: X(p.a), x2: X(p.a), y1: T, y2: H - B, stroke: "rgba(176,208,240,.3)", "stroke-dasharray": "3 5" });
         var first = i === 0, last = i === arr.length - 1;
-        tx(first ? L : last ? W - R : X((p.a + p.b) / 2), H - 5, p.name, { "text-anchor": first ? "start" : last ? "end" : "middle", fill: p.shade ? "#b8ae9a" : "#8a8171" });
+        tx(first ? L : last ? W - R : X((p.a + p.b) / 2), H - 5, p.name, { "text-anchor": first ? "start" : last ? "end" : "middle", fill: p.shade ? "#dfe8f1" : "#93a1b0" });
       });
-      for (var tk = 40; tk <= Y1; tk += 10) tx(L - 8, Y(tk) + FS * 0.35, tk, { "text-anchor": "end" });
+      for (var tk = 40; tk <= Y1; tk += 10) {
+        el("line", { x1: L, x2: W - R, y1: Y(tk), y2: Y(tk), stroke: "rgba(176,208,240,.09)" });
+        tx(L - 8, Y(tk) + FS * 0.35, tk, { "text-anchor": "end" });
+      }
       if (ov) {
         if (ox.length) {
-          el("polyline", { points: ox.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" "), fill: "none", stroke: "#c9a24b", "stroke-width": 1.8, "stroke-dasharray": ov.squeeze ? "" : "5 4", opacity: .95 });
-          tx(X(d0) + 6, T + FS, narrow ? ov.short : ov.label, { fill: "#c9a24b" });
+          el("polyline", { points: ox.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" "), fill: "none", stroke: "#e3b85c", "stroke-width": 1.8, "stroke-linejoin": "round", "stroke-dasharray": ov.squeeze ? "" : "5 4", opacity: .9 });
+          tx(X(d0) + 12, T + FS + 4, narrow ? ov.short : ov.label, { fill: "#e3b85c", class: "halo" });
         }
       }
       // below my average night: the deficit, shaded
       var ys = Y(D.sleep_mean_60);
       var cp = el("clipPath", { id: "ex-sh-below-sleep" }), cr = document.createElementNS(NS, "rect");
       cr.setAttribute("x", X(ph.during[0])); cr.setAttribute("y", ys); cr.setAttribute("width", X(ph.during[1]) - X(ph.during[0])); cr.setAttribute("height", H - B - ys); cp.appendChild(cr);
-      el("polygon", { points: X(sm[0][0]).toFixed(1) + "," + ys.toFixed(1) + " " + pts.join(" ") + " " + X(sm[sm.length - 1][0]).toFixed(1) + "," + ys.toFixed(1), fill: "#6f9ac4", opacity: .14, "clip-path": "url(#ex-sh-below-sleep)" });
-      el("line", { x1: L, x2: W - R, y1: ys, y2: ys, stroke: "#b8ae9a", "stroke-width": 1.5, "stroke-dasharray": "6 4" });
-      tx(L + 6, ys - 7, "my average night, " + D.sleep_mean_60, { fill: "#b8ae9a" });
+      el("polygon", { points: X(sm[0][0]).toFixed(1) + "," + ys.toFixed(1) + " " + pts.join(" ") + " " + X(sm[sm.length - 1][0]).toFixed(1) + "," + ys.toFixed(1), fill: "#5aa5f0", opacity: .26, "clip-path": "url(#ex-sh-below-sleep)" });
+      el("line", { x1: L, x2: W - R, y1: ys, y2: ys, stroke: "#dfe8f1", "stroke-width": 1.5, "stroke-dasharray": "6 5" });
       // the steady stretch: middle third of the practice, when it held within 2 bpm
       var st = CUR.stats;
       if (st.middle_third_sd <= 2) {
         var m0 = d0 + dl / 3, m1 = d0 + 2 * dl / 3, yb = Y(Math.min(st.middle_third_mean - st.middle_third_sd, st.during_min10)) + 14;
         var lowIn = st.during_min10_t >= m0 && st.during_min10_t <= m1;
-        el("path", { d: "M" + X(m0) + "," + (yb - 6) + "V" + yb + "H" + X(m1) + "V" + (yb - 6), fill: "none", stroke: "#e8c887", "stroke-width": 1.2 });
-        tx(X((m0 + m1) / 2), yb + FS + 2, (lowIn ? "low " + st.during_min10.toFixed(1) + " · " : "") + Math.round(dl / 180) + " min at " + Math.round(st.middle_third_mean - st.middle_third_sd) + "–" + Math.round(st.middle_third_mean + st.middle_third_sd) + " bpm", { fill: "#e8c887", "text-anchor": "middle" });
+        el("path", { d: "M" + X(m0) + "," + (yb - 6) + "V" + yb + "H" + X(m1) + "V" + (yb - 6), fill: "none", stroke: "#eaf4ff", "stroke-width": 1.4 });
+        tx(X((m0 + m1) / 2), yb + FS + 2, (lowIn ? "low " + st.during_min10.toFixed(1) + " · " : "") + Math.round(dl / 180) + " min at " + Math.round(st.middle_third_mean - st.middle_third_sd) + "–" + Math.round(st.middle_third_mean + st.middle_third_sd) + " bpm", { fill: "#eaf4ff", "text-anchor": "middle", "font-weight": 600, class: "halo" });
       }
-      var path = el("polyline", { points: pts.join(" "), fill: "none", stroke: "#6f9ac4", "stroke-width": 2.4, "stroke-linejoin": "round" });
-      el("circle", { cx: X(st.during_min10_t), cy: Y(st.during_min10), r: 5, fill: "#0d0b08", stroke: "#e8c887", "stroke-width": 2 });
+      var halo = el("polyline", { points: pts.join(" "), fill: "none", stroke: "#7fb8f2", "stroke-width": 11, "stroke-linejoin": "round", opacity: .12 });
+      var path = el("polyline", { points: pts.join(" "), fill: "none", stroke: "#8fc5fa", "stroke-width": narrow ? 2.4 : 3.2, "stroke-linejoin": "round" });
+      // the sleep line takes its name in the margin on a wide screen, over the traces on a phone
+      tx(narrow ? W - R : W - R + 12, narrow ? ys - 8 : ys + FS * 0.35, "my average night, " + D.sleep_mean_60, { fill: "#dfe8f1", class: "halo", "text-anchor": narrow ? "end" : "start" });
+      el("circle", { cx: X(st.during_min10_t), cy: Y(st.during_min10), r: 7, fill: "#050506", stroke: "#ffffff", "stroke-width": 3 });
       if (!(st.middle_third_sd <= 2 && st.during_min10_t >= d0 + dl / 3 && st.during_min10_t <= d0 + 2 * dl / 3))
-        tx(X(st.during_min10_t) + 11, Y(st.during_min10) + FS * 0.35, st.during_min10.toFixed(1) + " bpm", { fill: "#e8c887" });
+        tx(X(st.during_min10_t) + 11, Y(st.during_min10) + FS * 0.35, st.during_min10.toFixed(1) + " bpm", { fill: "#eaf4ff", "font-weight": 600, class: "halo" });
       if (!REDUCED && !animated && CUR.id === D.default && window.IntersectionObserver) {
-        var len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+        var len = path.getTotalLength(), both = [path, halo];
+        both.forEach(function (n) { n.style.strokeDasharray = len; n.style.strokeDashoffset = len; });
         new IntersectionObserver(function (es, o) {
           es.forEach(function (e) {
-            if (e.isIntersecting) { animated = true; path.style.transition = "stroke-dashoffset 3.2s cubic-bezier(.4,0,.2,1)"; path.style.strokeDashoffset = 0; o.disconnect(); }
+            if (e.isIntersecting) { animated = true; both.forEach(function (n) { n.style.transition = "stroke-dashoffset 2.6s cubic-bezier(.4,0,.2,1)"; n.style.strokeDashoffset = 0; }); o.disconnect(); }
           });
         }, { threshold: .4 }).observe(svg);
       }
@@ -292,11 +346,11 @@
       function Y(v) { return 2 + (80 - Math.max(38, Math.min(80, v))) / (80 - 38) * 22; }
       var ln = document.createElementNS(NS, "line");
       ln.setAttribute("x1", 0); ln.setAttribute("x2", 100); ln.setAttribute("y1", Y(D.sleep_mean_60)); ln.setAttribute("y2", Y(D.sleep_mean_60));
-      ln.setAttribute("stroke", "#8a8171"); ln.setAttribute("stroke-dasharray", "2 3"); ln.setAttribute("stroke-width", ".8"); ln.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(ln);
+      ln.setAttribute("stroke", "#93a1b0"); ln.setAttribute("stroke-dasharray", "2 3"); ln.setAttribute("stroke-width", ".8"); ln.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(ln);
       var S = x.duration_s, pts = [];
       x.hr.t.forEach(function (t, i) { if (x.hr.bpm[i] != null) pts.push((t / S * 100).toFixed(1) + "," + Y(x.hr.bpm[i]).toFixed(1)); });
       var pl = document.createElementNS(NS, "polyline");
-      pl.setAttribute("points", pts.join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#6f9ac4"); pl.setAttribute("stroke-width", "1.4"); pl.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(pl);
+      pl.setAttribute("points", pts.join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#7fb8f2"); pl.setAttribute("stroke-width", "1.6"); pl.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(pl);
       b.appendChild(svg); b.addEventListener("click", function () { choose(x.id); }); host.appendChild(b);
     });
     host.addEventListener("scroll", edges, { passive: true });
@@ -331,7 +385,7 @@
     var HOVER = matchMedia("(hover: hover) and (pointer: fine)");
     function place(b) {
       if (NARROW.matches) { tip.style.left = ""; tip.style.top = ""; return; }
-      var r = b.getBoundingClientRect(), left = Math.min(scrollX + r.left, scrollX + document.documentElement.clientWidth - 316);
+      var r = b.getBoundingClientRect(), left = Math.min(scrollX + r.left, scrollX + document.documentElement.clientWidth - 336);
       tip.style.left = Math.max(8, left) + "px"; tip.style.top = (scrollY + r.bottom + 8) + "px";
     }
     function show(b, pin) {
@@ -360,8 +414,9 @@
     var svg = $("ex-sh-wrist"), e = D.fid;
     if (!svg) return;
     function el(t, a) { var n = document.createElementNS(NS, t); for (var k in a) n.setAttribute(k, a[k]); svg.appendChild(n); return n; }
-    var W = 320, H = 150, P = 6, vals = e.h10.concat(e.fitbit).filter(function (x) { return x != null; });
+    var W = Math.max(300, Math.round(svg.clientWidth || 320)), H = Math.round(Math.max(170, W * 0.38)), P = 6, vals = e.h10.concat(e.fitbit).filter(function (x) { return x != null; });
     var Y0 = Math.min.apply(null, vals) - 2, Y1 = Math.max.apply(null, vals) + 2, S = e.t[e.t.length - 1];
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     function X(s) { return P + s / S * (W - 2 * P); }
     function Y(b) { return P + (Y1 - b) / (Y1 - Y0) * (H - 2 * P); }
     function line(arr, c, w, d) {
@@ -369,7 +424,7 @@
       arr.forEach(function (b, i) { if (b != null) pts.push(X(e.t[i]).toFixed(1) + "," + Y(b).toFixed(1)); });
       el("polyline", { points: pts.join(" "), fill: "none", stroke: c, "stroke-width": w, "stroke-dasharray": d || "" });
     }
-    line(e.h10, "#6f9ac4", 2.2); line(e.fitbit, "#c9a24b", 1.3, "4 3");
+    line(e.h10, "#7fb8f2", 3.2); line(e.fitbit, "#e3b85c", 1.8, "5 3");
     $("ex-sh-wrist-text").textContent = D.wristText;
   })();
 })();

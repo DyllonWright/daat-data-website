@@ -1,0 +1,6 @@
+The worlds behind each page and the small planets in the masthead start from
+planet maps by Solar System Scope (https://www.solarsystemscope.com/textures/),
+which draw on NASA elevation and imagery data. Licence: Creative Commons
+Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Da'at Data
+recoloured, reshaped and combined them. The clockwork world on Techne, the
+masthead craft and the objects in assets/props came out of Blender for this site.
