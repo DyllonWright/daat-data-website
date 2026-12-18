@@ -1,11 +1,11 @@
-// Serves one of the three share cards at random, for link previews.
-// Every page names https://daatdata.net/og/card as its og:image; a preview
-// that fetches it afresh gets whichever card the dice choose. Platforms that
-// cache a preview keep showing the card they first drew.
+// Serves the share card for link previews. Every page names
+// https://daatdata.net/og/card as its og:image, so swapping the card here
+// changes every preview at once. Since 2026-12-17 one card stands: the fall
+// down the hub's tunnel, the wireframe body waiting at its end
+// (scripts/art/scenes/share-card says how it was made). The list still allows several,
+// drawn at random; platforms that cache a preview keep the card they first drew.
 const CARDS = [
-  "/assets/social-card-eleventh.jpg",
-  "/assets/social-card-abyssence.jpg",
-  "/assets/social-card-unsaid.jpg",
+  "/assets/social-card-fall.jpg",
 ];
 
 export async function onRequest({ request, env }) {
