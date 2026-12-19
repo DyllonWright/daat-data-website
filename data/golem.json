@@ -8,7 +8,7 @@
     "handle": "@DaatDataGolem",
     "url": "https://www.youtube.com/@DaatDataGolem"
   },
-  "count": 3,
+  "count": 4,
   "videos": [
     {
       "id": "7tSAE-STBzg",
@@ -27,6 +27,12 @@
       "title": "Are Aliens From Sirius Hiding in Books? | Da'at Data, Decoded 02",
       "url": "https://www.youtube.com/watch?v=hm-JEdvsTCc",
       "durationSeconds": 721
+    },
+    {
+      "id": "7pG9Ij5nBXk",
+      "title": "He Meditated for 1,185 Days. Did Silence Teach Him Anything? | Da'at Data, Decoded 03",
+      "url": "https://www.youtube.com/watch?v=7pG9Ij5nBXk",
+      "durationSeconds": 635
     }
   ]
 }
