@@ -23,8 +23,8 @@
     "Yesod",
     "Malkuth"
   ],
-  "count": 124,
-  "viewsAsOf": "2026-12-15",
+  "count": 127,
+  "viewsAsOf": "2026-12-18",
   "thoughts": [
     {
       "id": "2026-07-23-death-isnt-scary-but-the-fear-of-death",
@@ -77,7 +77,7 @@
       "title": "Guru Deva Chiaroscuro",
       "date": "2026-07-31",
       "seconds": 136,
-      "views": 158,
+      "views": 159,
       "sub": "Enduring the Canvas of Contrast",
       "words": 246
     },
@@ -374,7 +374,7 @@
       "title": "It's not about how much you can lift",
       "date": "2026-08-28",
       "seconds": 145,
-      "views": 14,
+      "views": 15,
       "sub": "Matching Your Colors Inwardly",
       "words": 309
     },
@@ -495,7 +495,7 @@
       "title": "Twilight of the Idols",
       "date": "2026-09-09",
       "seconds": 117,
-      "views": 131,
+      "views": 132,
       "sub": "Fun God Paradox",
       "words": 291
     },
@@ -836,7 +836,7 @@
       "title": "Don't be evil",
       "date": "2026-10-11",
       "seconds": 109,
-      "views": 39,
+      "views": 40,
       "sub": "Google Slogan Discount",
       "words": 215
     },
@@ -1040,7 +1040,7 @@
       "title": "Jesus never suffered on the cross",
       "date": "2026-10-30",
       "seconds": 122,
-      "views": 4,
+      "views": 5,
       "words": 401
     },
     {
@@ -1180,7 +1180,7 @@
       "title": "Cursing the strength of the wicked",
       "date": "2026-11-16",
       "seconds": 122,
-      "views": 6,
+      "views": 7,
       "words": 235
     },
     {
@@ -1200,7 +1200,7 @@
       "title": "Meditation is a time machine",
       "date": "2026-11-18",
       "seconds": 98,
-      "views": 7,
+      "views": 8,
       "words": 207
     },
     {
@@ -1260,7 +1260,7 @@
       "title": "Know thy limits",
       "date": "2026-11-25",
       "seconds": 114,
-      "views": 5,
+      "views": 6,
       "words": 236
     },
     {
@@ -1270,7 +1270,7 @@
       "title": "Brace or break",
       "date": "2026-11-26",
       "seconds": 105,
-      "views": 4,
+      "views": 5,
       "words": 205
     },
     {
@@ -1290,7 +1290,7 @@
       "title": "Health, wealth, and relationships, for what",
       "date": "2026-11-28",
       "seconds": 119,
-      "views": 2,
+      "views": 3,
       "words": 282
     },
     {
@@ -1300,7 +1300,7 @@
       "title": "The man in the middle",
       "date": "2026-12-06",
       "seconds": 108,
-      "views": 7,
+      "views": 8,
       "words": 230
     },
     {
@@ -1310,7 +1310,7 @@
       "title": "renouncing renunciation",
       "date": "2026-12-07",
       "seconds": 111,
-      "views": 3,
+      "views": 5,
       "words": 195
     },
     {
@@ -1330,7 +1330,7 @@
       "title": "You can't spell synchronicity without sin",
       "date": "2026-12-09",
       "seconds": 121,
-      "views": 4,
+      "views": 6,
       "words": 337
     },
     {
@@ -1352,6 +1352,36 @@
       "seconds": 117,
       "views": 51,
       "words": 268
+    },
+    {
+      "id": "2026-12-05-invest-in-yourself",
+      "yt": "Z-ThGKD_MYo",
+      "sefirah": "Gevurah",
+      "title": "Invest in yourself",
+      "date": "2026-12-16",
+      "seconds": 134,
+      "views": 6,
+      "words": 195
+    },
+    {
+      "id": "2026-12-06-right-on-time",
+      "yt": "ogFZTcVcpqc",
+      "sefirah": "Tiferet",
+      "title": "Right on time",
+      "date": "2026-12-17",
+      "seconds": 136,
+      "views": null,
+      "words": 255
+    },
+    {
+      "id": "2026-12-07-take-the-win",
+      "yt": "3WHzVWiwxdM",
+      "sefirah": "Netzach",
+      "title": "Take the win",
+      "date": "2026-12-18",
+      "seconds": 139,
+      "views": null,
+      "words": 235
     }
   ]
 }

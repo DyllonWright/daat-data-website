@@ -16,7 +16,7 @@
     "url": "https://www.youtube.com/@DaatData",
     "lastHarvested": "2026-12-14",
     "viewsAsOf": "2026-10-31",
-    "count": 88
+    "count": 90
   },
   "videos": [
     {
@@ -874,6 +874,15 @@
       "playlists": []
     },
     {
+      "id": "1Zo1YCas4mo",
+      "title": "God's Journal is the Bible",
+      "url": "https://www.youtube.com/watch?v=1Zo1YCas4mo",
+      "thumb": "https://i.ytimg.com/vi/1Zo1YCas4mo/hqdefault.jpg",
+      "views": 8,
+      "durationSeconds": 835,
+      "playlists": []
+    },
+    {
       "id": "1ySP41bkGLQ",
       "title": "If Satan Rules This World, Why Are You Following Conventional Morality?",
       "url": "https://www.youtube.com/watch?v=1ySP41bkGLQ",
@@ -931,6 +940,15 @@
       "thumb": "https://i.ytimg.com/vi/-bp0M_n7pBU/hqdefault.jpg",
       "views": null,
       "durationSeconds": 1677,
+      "playlists": []
+    },
+    {
+      "id": "WPUMp_RME2c",
+      "title": "What Getting a Ph.D. Actually Teaches You About Reality",
+      "url": "https://www.youtube.com/watch?v=WPUMp_RME2c",
+      "thumb": "https://i.ytimg.com/vi/WPUMp_RME2c/hqdefault.jpg",
+      "views": null,
+      "durationSeconds": 1762,
       "playlists": []
     }
   ]
