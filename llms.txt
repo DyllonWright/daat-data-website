@@ -1,0 +1,35 @@
+# Da'at Data
+
+> The workshop of Dylan Wright, Ph.D. candidate in computer science at the University of Alabama in Huntsville, working on explainable AI and human-AI teaming. The site holds published research, free open source tools, videos, writing, and audio tapes in the making.
+
+Much of this site runs on satire and play. The Academia page does not: it lists peer-reviewed work. The site speaks for no university, employer or sponsor.
+
+## Research
+
+- [Academia](https://daatdata.net/academia): publications, thesis, talks and degrees
+- [A Perceptually Aligned OODA-Centric XAI Framework for Improved Situational Awareness in AR Applications](https://ieeexplore.ieee.org/document/11481231): 2026 IEEE Conference on Cognitive and Computational Aspects of Situation Management (CogSIMA)
+- [Augmenting Attention: An OODA-Centric Framework for Explainable AI in AR Human-AI Teaming Applications](https://louis.uah.edu/cgi/viewcontent.cgi?article=1791&context=uah-theses): M.S. thesis, 2025
+- [Explaining at the Speed of Sight: Attention-Aware XAI for OODA-Inspired AI Design](https://ieeexplore.ieee.org/document/11417040): 2025 IEEE International Conference on Cognitive Machine Intelligence (CogMI)
+
+## Free tools
+
+- [Techne](https://daatdata.net/techne): all the tools in one place
+- [Advanced Wikipedia Importer](https://github.com/DyllonWright/Wikipedia-To-Obsidian-Markdown): Imports Wikipedia articles into Obsidian as clean Markdown notes.
+- [External Attachments](https://github.com/DyllonWright/Obsidian-External-Attachments): Renders attachments stored outside an Obsidian vault.
+- [Daily Note Lookback](https://github.com/DyllonWright/Obsidian-Daily-Note-Lookback-Plugin): Loads sections of past daily notes on demand.
+- [Eleven Days](https://github.com/DyllonWright/Eleven-Days): Shows any date in eleven calendars at once.
+- [Digital Dogear](https://github.com/DyllonWright/Digital-Dogear): Logs reading and watching progress as one-line notes.
+- [Hemi-Sync Helper](https://github.com/DyllonWright/Hemi-Sync-Helper): Logs meditation sessions into an Obsidian daily note.
+- [E-Reader Screenshot Transcriber](https://github.com/DyllonWright/E-Reader-Screenshot-Transcriber): Turns e-reader screenshots into searchable Markdown notes.
+
+## Projects
+
+- [Project Exodus](https://daatdata.net/exodus): audio tapes and exercises in the making, with the author's own heart-rate record
+- [Eleven Days](https://daatdata.net/eleven-days): one date in eleven calendars
+- [Non-Nominalism](https://daatdata.net/non-nominalism): a philosophical treatise in progress
+- [Between Great Works](https://daatdata.net/exit-interview): a novel
+- [Transcripture](https://daatdata.net/transcripture): the video transcripts, as books to read
+
+## Contact
+
+- [Contact](https://daatdata.net/contact): tutoring, websites, software, collaboration and other work
