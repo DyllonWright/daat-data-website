@@ -85,7 +85,16 @@ below account for that.
 > `docs/website/WEBSITE-DESIGN-LEARNINGS.md` — read that before the next visual or
 > copy change.
 
-## Brand reskin (2026-07-19)
+## Brand marks (2026-12-20)
+
+The site wears the dark set of the 2026-12-17 kit (`assets/brand/dark/`).
+`scripts/art/brand-marks/build.py` draws the tab icon (`favicon.svg`,
+`favicon.ico`), the phone home-screen icon (`apple-touch-icon.png`),
+`assets/logo.png` and `assets/logo-mark*.png`. The tab icon drops the globe and
+thickens the letters so it still reads at 16 px. `legacy.html` keeps its 2026-07
+hero background on purpose.
+
+## Brand reskin (2026-07-19), superseded for the logo and icons above
 
 The page now carries the ivory/gold/black chiaroscuro treatment drawn from the
 brand art delivered in the repo-root folder `brand/`:
