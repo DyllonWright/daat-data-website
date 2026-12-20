@@ -14,8 +14,9 @@ docs/fleet/PROJECTS.md → Asset provenance, and remain the source for any
 future derivation.
 
   banner.png     1672x941  ->  hero-bg.jpg         836x470, blur baked in
-  logo-mark.png  1254x1254 ->  logo-mark-224.png   224x224
-  logo.png       1254x1254 ->  favicon-64.png      64x64
+
+The logo, its small copy and the tab icons come from
+scripts/art/brand-marks/build.py since 2026-12-20.
 
 The 2026-10-31 audit caught the one this pass first missed. The novel's cover
 shipped at 401 KB and carried exit-interview.html 63% past the same ceiling,
@@ -53,12 +54,6 @@ def main():
     banner = banner.resize((836, 470), Image.LANCZOS).filter(ImageFilter.GaussianBlur(5))
     banner.save(ASSETS / "hero-bg.jpg", quality=78, optimize=True, progressive=True)
 
-    mark = Image.open(ASSETS / "logo-mark.png").convert("RGBA")
-    mark.resize((224, 224), Image.LANCZOS).save(ASSETS / "logo-mark-224.png", optimize=True)
-
-    icon = Image.open(ASSETS / "logo.png").convert("RGB")
-    icon.resize((64, 64), Image.LANCZOS).save(ASSETS / "favicon-64.png", optimize=True)
-
     cover_src = Image.open(ASSETS / "exit-interview-cover.jpg").convert("RGB")
     cover_src.resize((560, 840), Image.LANCZOS).save(
         ASSETS / "exit-interview-cover-560.jpg", quality=80, optimize=True,
@@ -79,8 +74,7 @@ def main():
     plate.save(ASSETS / "exit-interview-card.jpg", quality=82, optimize=True,
                progressive=True)
 
-    for name in ("banner.png", "hero-bg.jpg", "logo-mark.png", "logo-mark-224.png",
-                 "logo.png", "favicon-64.png",
+    for name in ("banner.png", "hero-bg.jpg",
                  "exit-interview-cover.jpg", "exit-interview-cover-560.jpg",
                  "social-card.jpg", "exit-interview-card.jpg"):
         print(f"{name:22} {(ASSETS / name).stat().st_size // 1024:>5} KB")
