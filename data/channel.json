@@ -865,21 +865,21 @@
       "playlists": []
     },
     {
+      "id": "1Zo1YCas4mo",
+      "title": "God's Journal is the Bible",
+      "url": "https://www.youtube.com/watch?v=1Zo1YCas4mo",
+      "thumb": "https://i.ytimg.com/vi/1Zo1YCas4mo/hqdefault.jpg",
+      "views": 10,
+      "durationSeconds": 835,
+      "playlists": []
+    },
+    {
       "id": "MoSkVkOu98M",
       "title": "Getting a PhD for Free: My Truth About Grad School",
       "url": "https://www.youtube.com/watch?v=MoSkVkOu98M",
       "thumb": "https://i.ytimg.com/vi/MoSkVkOu98M/hqdefault.jpg",
       "views": 8,
       "durationSeconds": 1996,
-      "playlists": []
-    },
-    {
-      "id": "1Zo1YCas4mo",
-      "title": "God's Journal is the Bible",
-      "url": "https://www.youtube.com/watch?v=1Zo1YCas4mo",
-      "thumb": "https://i.ytimg.com/vi/1Zo1YCas4mo/hqdefault.jpg",
-      "views": 8,
-      "durationSeconds": 835,
       "playlists": []
     },
     {
@@ -903,6 +903,15 @@
       "playlists": [
         "Commute Vids"
       ]
+    },
+    {
+      "id": "WPUMp_RME2c",
+      "title": "What Getting a Ph.D. Actually Teaches You About Reality",
+      "url": "https://www.youtube.com/watch?v=WPUMp_RME2c",
+      "thumb": "https://i.ytimg.com/vi/WPUMp_RME2c/hqdefault.jpg",
+      "views": 5,
+      "durationSeconds": 1762,
+      "playlists": []
     },
     {
       "id": "tkirMmP7UUg",
@@ -940,15 +949,6 @@
       "thumb": "https://i.ytimg.com/vi/-bp0M_n7pBU/hqdefault.jpg",
       "views": null,
       "durationSeconds": 1677,
-      "playlists": []
-    },
-    {
-      "id": "WPUMp_RME2c",
-      "title": "What Getting a Ph.D. Actually Teaches You About Reality",
-      "url": "https://www.youtube.com/watch?v=WPUMp_RME2c",
-      "thumb": "https://i.ytimg.com/vi/WPUMp_RME2c/hqdefault.jpg",
-      "views": null,
-      "durationSeconds": 1762,
       "playlists": []
     }
   ]
