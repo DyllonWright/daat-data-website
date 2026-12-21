@@ -23,8 +23,8 @@
     "Yesod",
     "Malkuth"
   ],
-  "count": 127,
-  "viewsAsOf": "2026-12-18",
+  "count": 129,
+  "viewsAsOf": "2026-12-20",
   "thoughts": [
     {
       "id": "2026-07-23-death-isnt-scary-but-the-fear-of-death",
@@ -693,7 +693,7 @@
       "title": "Eyes on the prize",
       "date": "2026-09-27",
       "seconds": 116,
-      "views": 12,
+      "views": 13,
       "sub": "Burning House Buffet Mirage",
       "words": 253
     },
@@ -924,7 +924,7 @@
       "title": "Not a trinity, a quaternity",
       "date": "2026-10-19",
       "seconds": 120,
-      "views": 21,
+      "views": 22,
       "sub": "Theotokos Fulcrum",
       "words": 241
     },
@@ -935,7 +935,7 @@
       "title": "Kill your conscience",
       "date": "2026-10-20",
       "seconds": 114,
-      "views": 22,
+      "views": 23,
       "sub": "Burroughs Virus Tithe",
       "words": 269
     },
@@ -1290,7 +1290,7 @@
       "title": "Health, wealth, and relationships, for what",
       "date": "2026-11-28",
       "seconds": 119,
-      "views": 3,
+      "views": 4,
       "words": 282
     },
     {
@@ -1350,7 +1350,7 @@
       "title": "You lucky devil",
       "date": "2026-12-11",
       "seconds": 117,
-      "views": 51,
+      "views": 52,
       "words": 268
     },
     {
@@ -1360,7 +1360,7 @@
       "title": "Invest in yourself",
       "date": "2026-12-16",
       "seconds": 134,
-      "views": 6,
+      "views": 10,
       "words": 195
     },
     {
@@ -1370,7 +1370,7 @@
       "title": "Right on time",
       "date": "2026-12-17",
       "seconds": 136,
-      "views": null,
+      "views": 10,
       "words": 255
     },
     {
@@ -1380,8 +1380,28 @@
       "title": "Take the win",
       "date": "2026-12-18",
       "seconds": 139,
-      "views": null,
+      "views": 2,
       "words": 235
+    },
+    {
+      "id": "2026-12-08-nothing-is-real",
+      "yt": "R4jhoWDdVZ0",
+      "sefirah": "Hod",
+      "title": "Nothing is real",
+      "date": "2026-12-19",
+      "seconds": 132,
+      "views": null,
+      "words": 227
+    },
+    {
+      "id": "2026-12-09-fight-your-soul",
+      "yt": "DDxMOzwyx5A",
+      "sefirah": "Yesod",
+      "title": "Fight your soul",
+      "date": "2026-12-20",
+      "seconds": 136,
+      "views": null,
+      "words": 253
     }
   ]
 }
