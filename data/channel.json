@@ -16,7 +16,7 @@
     "url": "https://www.youtube.com/@DaatData",
     "lastHarvested": "2026-12-14",
     "viewsAsOf": "2026-10-31",
-    "count": 90
+    "count": 91
   },
   "videos": [
     {
@@ -949,6 +949,15 @@
       "thumb": "https://i.ytimg.com/vi/-bp0M_n7pBU/hqdefault.jpg",
       "views": null,
       "durationSeconds": 1677,
+      "playlists": []
+    },
+    {
+      "id": "cjMWvsKoGcI",
+      "title": "My Best Advice Is Don't Take My Advice",
+      "url": "https://www.youtube.com/watch?v=cjMWvsKoGcI",
+      "thumb": "https://i.ytimg.com/vi/cjMWvsKoGcI/hqdefault.jpg",
+      "views": null,
+      "durationSeconds": 2636,
       "playlists": []
     }
   ]
