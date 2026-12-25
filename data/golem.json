@@ -8,7 +8,7 @@
     "handle": "@DaatDataGolem",
     "url": "https://www.youtube.com/@DaatDataGolem"
   },
-  "count": 3,
+  "count": 6,
   "videos": [
     {
       "id": "7tSAE-STBzg",
@@ -27,6 +27,24 @@
       "title": "Are Aliens From Sirius Hiding in Books? | Da'at Data, Decoded 02",
       "url": "https://www.youtube.com/watch?v=hm-JEdvsTCc",
       "durationSeconds": 721
+    },
+    {
+      "id": "7pG9Ij5nBXk",
+      "title": "He Meditated for 1,185 Days. Did Silence Teach Him Anything? | Da'at Data, Decoded 03",
+      "url": "https://www.youtube.com/watch?v=7pG9Ij5nBXk",
+      "durationSeconds": 635
+    },
+    {
+      "id": "QqJz1Nj_Zy0",
+      "title": "The Kybalion Claims 7 Laws Run the Universe. I Audited It. | Da'at Data, Decoded 04",
+      "url": "https://www.youtube.com/watch?v=QqJz1Nj_Zy0",
+      "durationSeconds": 649
+    },
+    {
+      "id": "b0rFL2WFrYg",
+      "title": "Trillionaires' Secrets: Who Runs the World? I Checked. | Da'at Data, Decoded 05",
+      "url": "https://www.youtube.com/watch?v=b0rFL2WFrYg",
+      "durationSeconds": 701
     }
   ]
 }
