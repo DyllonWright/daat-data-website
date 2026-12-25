@@ -23,8 +23,8 @@
     "Yesod",
     "Malkuth"
   ],
-  "count": 129,
-  "viewsAsOf": "2026-12-21",
+  "count": 133,
+  "viewsAsOf": "2026-12-23",
   "thoughts": [
     {
       "id": "2026-07-23-death-isnt-scary-but-the-fear-of-death",
@@ -660,7 +660,7 @@
       "title": "Sin is self hypnosis",
       "date": "2026-09-24",
       "seconds": 121,
-      "views": 12,
+      "views": 13,
       "sub": "Da'at: The Architecture of Belief",
       "words": 246
     },
@@ -1330,7 +1330,7 @@
       "title": "You can't spell synchronicity without sin",
       "date": "2026-12-09",
       "seconds": 121,
-      "views": 6,
+      "views": 7,
       "words": 337
     },
     {
@@ -1380,7 +1380,7 @@
       "title": "Take the win",
       "date": "2026-12-18",
       "seconds": 139,
-      "views": 2,
+      "views": 3,
       "words": 235
     },
     {
@@ -1390,7 +1390,7 @@
       "title": "Nothing is real",
       "date": "2026-12-19",
       "seconds": 132,
-      "views": null,
+      "views": 2,
       "words": 227
     },
     {
@@ -1400,8 +1400,48 @@
       "title": "Fight your soul",
       "date": "2026-12-20",
       "seconds": 136,
-      "views": null,
+      "views": 137,
       "words": 253
+    },
+    {
+      "id": "2026-12-10-dont-doubt-double-down",
+      "yt": "e7udvVp-Lik",
+      "sefirah": "Malkuth",
+      "title": "Don't doubt, double down",
+      "date": "2026-12-21",
+      "seconds": 133,
+      "views": 6,
+      "words": 220
+    },
+    {
+      "id": "2026-12-11-dont-let-the-truth-out-of-your-sight",
+      "yt": "C1TmLkXxVXk",
+      "sefirah": "Keter",
+      "title": "Don't let the truth out of your sight",
+      "date": "2026-12-22",
+      "seconds": 135,
+      "views": null,
+      "words": 215
+    },
+    {
+      "id": "2026-12-12-nothing-is-the-only-thing-that-matters-in",
+      "yt": "MM9skNrTpqM",
+      "sefirah": "Chokhmah",
+      "title": "Nothing is the only thing that matters in life",
+      "date": "2026-12-23",
+      "seconds": 139,
+      "views": null,
+      "words": 257
+    },
+    {
+      "id": "2026-12-13-anything-goes",
+      "yt": "xU2wvQJ3adE",
+      "sefirah": "Binah",
+      "title": "Anything goes",
+      "date": "2026-12-24",
+      "seconds": 136,
+      "views": null,
+      "words": 252
     }
   ]
 }

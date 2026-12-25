@@ -16,7 +16,7 @@
     "url": "https://www.youtube.com/@DaatData",
     "lastHarvested": "2026-12-14",
     "viewsAsOf": "2026-10-31",
-    "count": 91
+    "count": 92
   },
   "videos": [
     {
@@ -845,6 +845,15 @@
       ]
     },
     {
+      "id": "WPUMp_RME2c",
+      "title": "What Getting a Ph.D. Actually Teaches You About Reality",
+      "url": "https://www.youtube.com/watch?v=WPUMp_RME2c",
+      "thumb": "https://i.ytimg.com/vi/WPUMp_RME2c/hqdefault.jpg",
+      "views": 11,
+      "durationSeconds": 1762,
+      "playlists": []
+    },
+    {
       "id": "UxaiV8fzhB4",
       "title": "Ego-Theists Romancing the Imaginary God Virus from Space",
       "url": "https://www.youtube.com/watch?v=UxaiV8fzhB4",
@@ -894,6 +903,15 @@
       ]
     },
     {
+      "id": "cjMWvsKoGcI",
+      "title": "My Best Advice Is Don't Take My Advice",
+      "url": "https://www.youtube.com/watch?v=cjMWvsKoGcI",
+      "thumb": "https://i.ytimg.com/vi/cjMWvsKoGcI/hqdefault.jpg",
+      "views": 8,
+      "durationSeconds": 2636,
+      "playlists": []
+    },
+    {
       "id": "6_lZy4y2j_8",
       "title": "Money is Fake, But the Pyramid is Real",
       "url": "https://www.youtube.com/watch?v=6_lZy4y2j_8",
@@ -905,15 +923,6 @@
       ]
     },
     {
-      "id": "WPUMp_RME2c",
-      "title": "What Getting a Ph.D. Actually Teaches You About Reality",
-      "url": "https://www.youtube.com/watch?v=WPUMp_RME2c",
-      "thumb": "https://i.ytimg.com/vi/WPUMp_RME2c/hqdefault.jpg",
-      "views": 5,
-      "durationSeconds": 1762,
-      "playlists": []
-    },
-    {
       "id": "tkirMmP7UUg",
       "title": "So You Want to Summon a Succubus",
       "url": "https://www.youtube.com/watch?v=tkirMmP7UUg",
@@ -923,6 +932,15 @@
       "playlists": [
         "Commute Vids"
       ]
+    },
+    {
+      "id": "sUTfeOOMlko",
+      "title": "99% of You Are Spiritually Incels (Spirit In-A-Cell)",
+      "url": "https://www.youtube.com/watch?v=sUTfeOOMlko",
+      "thumb": "https://i.ytimg.com/vi/sUTfeOOMlko/hqdefault.jpg",
+      "views": null,
+      "durationSeconds": 1063,
+      "playlists": []
     },
     {
       "id": "1rsEB78t0t0",
@@ -949,15 +967,6 @@
       "thumb": "https://i.ytimg.com/vi/-bp0M_n7pBU/hqdefault.jpg",
       "views": null,
       "durationSeconds": 1677,
-      "playlists": []
-    },
-    {
-      "id": "cjMWvsKoGcI",
-      "title": "My Best Advice Is Don't Take My Advice",
-      "url": "https://www.youtube.com/watch?v=cjMWvsKoGcI",
-      "thumb": "https://i.ytimg.com/vi/cjMWvsKoGcI/hqdefault.jpg",
-      "views": null,
-      "durationSeconds": 2636,
       "playlists": []
     }
   ]
